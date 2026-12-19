@@ -11,22 +11,20 @@ A visual novel for Android, written in Kotlin. Every push builds a debug APK wit
 
 ## What is in it so far
 
-- **Title screen:** splash ("Ketuk layar untuk mulai"), then Mulai Baru, Lanjutkan, Muat, Pengaturan, Keluar over an animated dusk sky drawn in code. Credits live inside Settings.
-- **In-game phone (main game screen):** status bar, date line, analog clock widget, app icons, dock and search bar. Apps open by zooming out of their icon.
-  - **ChatApp:** contact list (last message, time, unread count, search) and conversations with bubbles, photos, a typing indicator and reply choices.
-  - **Galeri:** pictures unlocked by the story (Aira's photo unlocks the first one).
-  - **Memo:** notes. **Pengaturan:** game settings, save, credits, back to the title screen.
-  - Pay, Kerja, Kalender, Cuaca, Musik, Peta, Telepon, Kamera, Surel, Berita, Jelajah: "coming soon" pages for now.
-- **Saving:** autosave plus 5 slots; progress is which chat replies were picked.
+A five-day story told through an in-game phone. Aira, a childhood friend, moves away on the night of the full moon; what you say and do during the week decides one of four endings.
 
-## Code layout
+- **Title screen:** splash, Mulai Baru, Lanjutkan, Muat, Pengaturan, Keluar, theme music.
+- **Phone home screen:** in-game clock, a "Saran" card that suggests the next step, 15 apps, dock, search, notifications (banners, a shade from the status bar, badges).
+- **Apps:** ChatApp, Telepon, Pay, Kerja (mini-games pay into Pay), Kalender (wait, sleep), Surel, Berita, Cuaca, Peta (travel triggers visual-novel scenes), Kamera, Galeri, Memo, Jelajah (in-game web and shop), Musik, Pengaturan.
+- **Themes:** Senja, Fajar, Neon Malam, Kertas, plus icon size, text size and icon shape.
+- **Audio:** music and sound effects synthesised in code.
+- **Saving:** autosave plus 5 slots; gallery pictures and endings carry over.
 
-- `MainActivity.kt`: title screen and main menu.
-- `PhoneActivity.kt`: the phone home screen.
-- `phone/`: app icons, clock, status bar, screen stack, ChatApp and the other apps.
-- `ui/`: shared drawn views (sky, buttons, sliders, toggles, pictures) and the panel/dialog host.
-- `screens/`: Load/Save, Settings and Credits panels.
-- `data/`: settings, game progress, save slots and the chat story.
+Story rules live in `story/` (pure Kotlin, unit-tested). Development notes: `docs/CATATAN.md`. Emulator screenshots of every screen: `docs/screenshots/`.
+
+## Artwork
+
+Optional images go in `app/src/main/assets/art/` and replace the drawn placeholders automatically. Names: `portrait_<contact id>.png`, `cg_<0..11>.png`, `wall_<senja|fajar|neon|kertas>.png`.
 
 ## Build locally
 
