@@ -76,10 +76,12 @@ class MainActivity : Activity() {
 
         prompt = label("Ketuk layar untuk mulai", 17f, Palette.TEXT, Fonts.medium, Gravity.CENTER).apply {
             setShadowLayer(dpf(8), 0f, 0f, 0xCCFFC896.toInt())
+            background = com.rudi.game.ui.roundRect(0x661A1030, dpf(22), 0x55FFD696, dp(1))
+            setPadding(dp(22), dp(10), dp(22), dp(10))
             alpha = 0f
         }
         root.addView(prompt, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-            Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(170) })
+            Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(230) })
 
         fade = View(this).apply { setBackgroundColor(0xFF000000.toInt()) }
         root.addView(fade, matchParent())

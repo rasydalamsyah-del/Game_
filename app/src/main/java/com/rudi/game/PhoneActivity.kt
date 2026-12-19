@@ -379,7 +379,7 @@ class PhoneActivity : Activity(), PhoneHost {
         if (app != null) card.addView(AppIcon(this, app, showLabel = false, sizeDp = 34).apply { isClickable = false; setOnTouchListener(null) },
             LinearLayout.LayoutParams(dp(50), dp(46)))
         val texts = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(8), 0, 0, 0) }
-        texts.addView(ptext((app?.name ?: "Info") + " · " + n.title, 12.5f, t.accent, bold = true).apply { maxLines = 1 })
+        texts.addView(ptext(noteTitle(app?.name, n.title), 12.5f, t.accent, bold = true).apply { maxLines = 1 })
         texts.addView(ptext(n.text, 14.5f, t.text).apply { maxLines = 2 })
         card.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         root.addView(card, root.indexOfChild(fade), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP).apply {
@@ -394,8 +394,12 @@ class PhoneActivity : Activity(), PhoneHost {
         card.setOnClickListener { card.haptic(); n.seen = true; hide { openApp(n.app, n.ref) } }
         card.translationY = -dpf(160)
         card.animate().translationY(0f).setDuration(380).setInterpolator(DecelerateInterpolator(2f)).start()
-        card.postDelayed({ hide() }, 3200)
+        card.postDelayed({ hide() }, 2600)
     }
+
+    /** "ChatApp · Aira", without repeating the app name when the title already starts with it. */
+    private fun noteTitle(app: String?, title: String): String =
+        if (app == null) title else if (title.startsWith(app)) title else "$app · $title"
 
     /** The notification shade, pulled down from the status bar. */
     private fun openShade() {
@@ -422,7 +426,7 @@ class PhoneActivity : Activity(), PhoneHost {
             val app = (Apps.besideClock + Apps.grid.flatten() + Apps.dock).firstOrNull { it.id == n.app }
             val row = W.card(this, 16f)
             val top = W.row(this)
-            top.addView(ptext((app?.name ?: "Info") + " · " + n.title, 12.5f, if (n.seen) t.textDim else t.accent, bold = true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            top.addView(ptext(noteTitle(app?.name, n.title), 12.5f, if (n.seen) t.textDim else t.accent, bold = true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             top.addView(ptext("H${n.day} ${World.clockText(n.minutes)}", 11f, t.textDim))
             row.addView(top)
             row.addView(ptext(n.text, 14f, t.text).apply { maxLines = 2 })
@@ -483,8 +487,11 @@ class PhoneActivity : Activity(), PhoneHost {
         }
         hint.alpha = 0f; hint.animate().alpha(1f).setStartDelay(700).setDuration(500).start()
         root.postDelayed({
-            // Replay the newest unseen notifications as banners when the phone is first opened.
-            engine.w.notes.filter { !it.seen }.take(2).reversed().forEach { bannerQueue += it }
+            // On opening the phone, sum up what's new in one banner instead of replaying each one.
+            val unseen = engine.w.notes.filter { !it.seen }
+            if (unseen.size == 1) bannerQueue += unseen[0]
+            else if (unseen.size > 1) bannerQueue += Note(0, unseen[0].app, "${unseen.size} notifikasi baru",
+                "Terbaru: " + unseen[0].text + ". Ketuk status bar untuk melihat semua.", unseen[0].ref, 0, 0)
             changed()
         }, 1300)
     }

@@ -133,10 +133,11 @@ class Engine(val w: World) {
     }
 
     /** Threads in the order the contact list shows them: newest activity first. */
-    fun threadsByActivity(): List<Contact> = Content.contacts.sortedByDescending { c ->
-        val last = beats(c.id).lastOrNull() ?: return@sortedByDescending -1
-        Content.beats.indexOf(last) + (if (unread(c.id) > 0) 1000 else 0)
-    }
+    fun threadsByActivity(): List<Contact> = Content.contacts.sortedWith(
+        compareByDescending<Contact> { if (pendingReply(it.id) != null) 2 else if (unread(it.id) > 0) 1 else 0 }
+            .thenByDescending { c -> beats(c.id).maxOfOrNull { b -> if (b.msgs.first().time.isEmpty()) Content.beats.indexOf(b) else -1 } ?: -2 }
+            .thenBy { Content.contacts.indexOf(it) }
+    )
 
     // ---------------------------------------------------------------- places
 

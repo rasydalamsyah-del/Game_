@@ -8,7 +8,7 @@ import android.widget.TextView
 import com.rudi.game.data.GameSettings
 
 enum class Wallpaper { SENJA, FAJAR, NEON, KERTAS }
-enum class IconShape(val label: String) { CIRCLE("Lingkaran"), SQUIRCLE("Squircle"), ROUNDED("Kotak membulat"), DROP("Tetes") }
+enum class IconShape(val label: String) { CIRCLE("Bulat"), SQUIRCLE("Squircle"), ROUNDED("Kotak"), DROP("Tetes") }
 enum class IconStyle { COLOR, LIGHT, GLASS, INK }
 enum class ClockStyle { SCALLOP, DIGITAL, RING, MINIMAL }
 
