@@ -8,7 +8,9 @@ Sesi berikutnya: baca bagian **Berikutnya** dulu.
 | Bagian | Status |
 | --- | --- |
 | Menu awal (Mulai Baru, Lanjutkan, Muat, Pengaturan, Keluar) | Berfungsi, ada musik tema |
-| Mesin cerita (waktu, uang, tanda, 5 hari, 4 akhir) | Berfungsi, 11 unit test |
+| Mesin cerita (waktu, uang, tanda, 5 hari, 4 akhir, rute Aira, Bima, Dita) | Berfungsi, 16 unit test |
+| Peta Pilihan (semua keputusan per hari, ulangi dari awal hari) | Berfungsi, terbuka penuh setelah akhir pertama |
+| 12 ilustrasi kenangan (digambar dalam kode, tiap adegan berbeda) | Berfungsi, bisa diganti gambar asli |
 | Layar HP (jam, saran, ikon, dock, cari) | Berfungsi |
 | Notifikasi (banner, panel, badge, ketuk membuka aplikasi) | Berfungsi |
 | 15 aplikasi | Semua berfungsi (lihat tabel di bawah) |
@@ -41,23 +43,31 @@ Sesi berikutnya: baca bagian **Berikutnya** dulu.
 
 | Akhir | Syarat |
 | --- | --- |
-| Menyusul | Kirim lamaran + kedekatan dengan Aira 4 atau lebih |
+| Menyusul | Kirim lamaran ATAU terima rekomendasi Pak Harun (rute Dita) + kedekatan dengan Aira 4 atau lebih |
 | Janji di Bawah Bulan | Kedekatan 3 atau lebih |
 | Perpisahan | Datang ke festival tapi kedekatan rendah |
 | Terlambat | Tidur di malam purnama tanpa datang ke festival |
 
+Setiap akhir diikuti epilog singkat untuk Bima, Dita, Pak Harun dan Ibu, tergantung hubunganmu dengan mereka.
+
+## Rute teman
+
+- **Bima (persahabatan):** ikut futsal hari 1, hibur dia hari 3 sore, datang ke Taman Kota hari 4 sore. Bima menawarkan tempat menumpang di Kota Pelabuhan.
+- **Dita (pekerjaan):** bantu presentasi hari 2 (tugas Kerja "Presentasi bersama Dita"), selesaikan Laporan mingguan, lalu hari 4 Pak Harun mengirim surel rekomendasi ke kantor cabang Kota Pelabuhan.
+
 ## Berikutnya
 
 1. Pasang gambar SpriteCook (aira-sprite, bima-sprite, wallpaper-senja, wallpaper-purnama) saat file sudah ada di /mnt/project-files/game/art/. Potong ruang transparan, perkecil ke lebar sekitar 720 px, salin ke app/src/main/assets/art/ dengan nama: portrait_aira.png, portrait_bima.png, wall_senja.png, dan wallpaper purnama sebagai latar adegan festival.
-2. Rute cerita tambahan: Bima (persahabatan) dan Dita (pekerjaan), masing-masing 2 sampai 3 adegan dan satu akhir kecil.
-3. Uji main penuh di emulator: skrip adb yang memainkan hari 1 sampai 5 dan memotret akhir cerita.
-4. Efek suara untuk tombol menu awal dan transisi adegan; musik berbeda per tempat.
-5. Ilustrasi kenangan (CG) asli untuk 12 slot Galeri.
+2. Uji main penuh di emulator: skrip adb yang mengetuk dari hari 1 sampai 5 (sekarang baru tes mesin untuk 4 akhir dan 2 rute, plus foto layar akhir cerita dan Peta Pilihan).
+3. Efek suara untuk transisi adegan; musik berbeda per tempat.
+4. Ganti ilustrasi kenangan dengan gambar asli (cg_0.png sampai cg_11.png) bila ada kredit SpriteCook lagi.
+5. Tinjau Peta Pilihan dari sudut pandang pemain: apakah judul pilihan cukup jelas tanpa membocorkan cerita.
 
 ## Catatan proses
 
 | Tanggal | Hal | Catatan |
 | --- | --- | --- |
+| 19 Des 2026 | Rute dan Peta Pilihan | Rute Bima dan Dita, epilog di layar akhir, 12 ilustrasi kenangan berbeda, Peta Pilihan dengan pilihan yang pernah ditemukan dan tombol ulangi dari awal hari. 5 temuan tinjauan pemain diperbaiki (panah ketuk, nama pembicara, badge chat, simpan cepat, panduan pertama). |
 | 19 Des 2026 | Adegan VN | Tombol Log (riwayat dialog), Auto (jeda dari Pengaturan), Lewati (berhenti di teks baru jika diatur), panah ketuk-untuk-lanjut, dan tanda "Aira akan mengingat ini" setelah pilihan penting, sesuai tinjauan pemain dari jalan otomatis. |
 | 19 Des 2026 | Konten | Adegan Stasiun hari ke-4 (menemani Aira beli tiket) dan halaman Pencapaian di Pengaturan HP (akhir cerita dan kenangan yang ditemukan). |
 | 19 Des 2026 | Aksesibilitas | Kontras teks diperiksa dengan rumus WCAG; warna yang kurang dari 4,5:1 (mis. teks hijau Pay di tema Fajar, tombol hijau) kini otomatis digelapkan. Tombol minimal 46dp. Pembaca layar membaca jumlah notifikasi di ikon dan nilai slider/saklar. |
