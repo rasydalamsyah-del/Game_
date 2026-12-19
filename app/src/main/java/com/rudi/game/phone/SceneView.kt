@@ -101,6 +101,7 @@ class SceneView(
     private val settings = GameSettings(context)
     private val seen = context.getSharedPreferences("seen_lines", Context.MODE_PRIVATE)
     private val advance = Runnable { if (!waitingChoice && !finished) next() }
+    private val firstSpeaker: String = lines.firstOrNull { it is Line.Say && it.who.isNotEmpty() }?.let { (it as Line.Say).who } ?: ""
 
     init {
         isClickable = true
@@ -140,8 +141,9 @@ class SceneView(
         }
         body = context.label("", 17f, Palette.TEXT, Fonts.body).apply { setLineSpacing(0f, 1.3f) }
         panel.addView(body)
-        arrow = context.label("▼", 13f, Palette.GOLD).apply { alpha = 0f; contentDescription = "Ketuk untuk lanjut" }
-        panel.addView(arrow, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, -context.dp(6), -context.dp(10)) })
+        arrow = context.label("▼", 18f, Palette.GOLD).apply { alpha = 0f; contentDescription = "Ketuk untuk lanjut" }
+        panel.setPadding(context.dp(20), context.dp(24), context.dp(20), context.dp(30))
+        panel.addView(arrow, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, context.dp(2), -context.dp(18)) })
         box.addView(panel, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         choices = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         box.addView(choices, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = context.dp(8) })
@@ -210,7 +212,10 @@ class SceneView(
     private fun say(l: Line.Say) {
         nameTag.visibility = if (l.who.isEmpty()) View.INVISIBLE else View.VISIBLE
         nameTag.text = l.who
-        showPortrait(l.who)
+        // Narration keeps the last (or the coming) speaker on screen, dimmed; a speaker steps forward.
+        val who = l.who.ifEmpty { portraitFor.ifEmpty { firstSpeaker } }
+        showPortrait(who)
+        portraitHolder.animate().alpha(if (l.who.isEmpty()) 0.55f else 1f).setDuration(250).start()
         log += l.who to l.text
         val key = "l" + (l.who + l.text).hashCode()
         val wasSeen = seen.getBoolean(key, false)

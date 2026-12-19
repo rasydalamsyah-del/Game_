@@ -349,8 +349,9 @@ class PhoneActivity : Activity(), PhoneHost {
     override fun playScene(title: String, place: String, lines: List<Line>, onEffects: (List<Effect>) -> Unit, onDone: () -> Unit) {
         busy = true
         val e = engine
+        val guarded: (List<Effect>) -> Unit = { fx -> if (com.rudi.game.phone.remembers(fx) != null) saveBeforeChoice(); onEffects(fx) }
         val view = SceneView(this, place, e.w.slot, e.w.has("hujan"),
-            e.w.day == World.LAST_DAY && e.w.slot == Slot.MALAM && place == "bukit", title, lines, onEffects) {
+            e.w.day == World.LAST_DAY && e.w.slot == Slot.MALAM && place == "bukit", title, lines, guarded) {
             busy = false
             onDone()
             changed()
@@ -414,7 +415,10 @@ class PhoneActivity : Activity(), PhoneHost {
         }
         val head = W.row(this)
         head.addView(ptext("Notifikasi", 20f, t.text, bold = true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        val clear = ptext("Hapus semua", 13f, t.accent, bold = true)
+        val quick = ptext("Simpan cepat", 13f, W.ink(t.accent, t.bg), bold = true).apply { setPadding(dp(10), dp(8), dp(10), dp(8)) }
+        W.tappable(quick) { quickSave() }
+        head.addView(quick)
+        val clear = ptext("Hapus semua", 13f, W.ink(t.accent, t.bg), bold = true).apply { setPadding(dp(10), dp(8), dp(4), dp(8)) }
         W.tappable(clear) { engine.w.notes.clear(); changed(); closeShade() }
         head.addView(clear)
         panel.addView(head)
@@ -442,6 +446,17 @@ class PhoneActivity : Activity(), PhoneHost {
         panel.animate().translationY(0f).setDuration(320).setInterpolator(DecelerateInterpolator(2f)).start()
         wrap.alpha = 0f; wrap.animate().alpha(1f).setDuration(200).start()
     }
+
+    /** Save to the autosave slot right now. */
+    private fun quickSave() {
+        SaveStore(this).put(SaveStore.AUTOSAVE, engine.w)
+        GameStore.commit(this)
+        sfx(Sfx.SUCCESS)
+        toast("Tersimpan. Bisa dimuat lewat menu Muat > Simpan otomatis.")
+    }
+
+    /** Before a choice that changes how someone feels, keep a copy so the player can go back. */
+    fun saveBeforeChoice() { SaveStore(this).put(SaveStore.AUTOSAVE, engine.w) }
 
     private fun closeShade() {
         val s = shade ?: return
@@ -477,7 +492,47 @@ class PhoneActivity : Activity(), PhoneHost {
 
     // ------------------------------------------------------------ intro & life
 
+    /** Three short tips shown the first time the phone opens (and from Pengaturan). */
+    fun showTips() {
+        val t = Themes.cur.t
+        val tips = listOf(
+            "HP ini adalah dunia game" to "Semua aplikasi bisa dipakai. Pesan, surel dan telepon datang sesuai cerita. Ketuk status bar untuk melihat semua notifikasi.",
+            "Waktu berjalan karena kamu" to "Bekerja di Kerja dan bepergian lewat Peta memakan waktu. Di Kalender kamu bisa menunggu 1 jam atau tidur ke hari berikutnya.",
+            "Pilihanmu diingat" to "Balasan chat dan pilihan di adegan menentukan akhir cerita di malam bulan purnama (hari ke-5). Kartu Saran di layar utama memberi petunjuk langkah berikutnya.",
+        )
+        var i = 0
+        val wrap = FrameLayout(this).apply { setBackgroundColor(0xAA05030C.toInt()); isClickable = true; alpha = 0f }
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = roundRect(t.surface, dpf(24)); setPadding(dp(22), dp(22), dp(22), dp(18)); elevation = dpf(12)
+        }
+        val step = ptext("", 12f, W.ink(t.accent), bold = true)
+        val title = ptext("", 20f, t.text, bold = true)
+        val body = ptext("", 15f, t.text).apply { setLineSpacing(0f, 1.3f) }
+        card.addView(step); card.addView(title, W.lp().apply { topMargin = dp(6) }); card.addView(body, W.lp().apply { topMargin = dp(8) })
+        val row = W.row(this).apply { setPadding(0, dp(18), 0, 0) }
+        val skip = W.button(this, "Lewati", filled = false) {}
+        val next = W.button(this, "Lanjut") {}
+        row.addView(skip, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(6) })
+        row.addView(next, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(6) })
+        card.addView(row)
+        fun close() { GameSettings(this).tipsShown = true; wrap.animate().alpha(0f).setDuration(200).withEndAction { root.removeView(wrap) }.start() }
+        fun show() {
+            val (a, b) = tips[i]
+            step.text = "PANDUAN ${i + 1} / ${tips.size}"; title.text = a; body.text = b
+            next.text = if (i == tips.lastIndex) "Mulai" else "Lanjut"
+            card.alpha = 0f; card.translationY = dpf(16); card.animate().alpha(1f).translationY(0f).setDuration(250).start()
+        }
+        skip.setOnClickListener { close() }
+        next.setOnClickListener { if (i < tips.lastIndex) { i++; show() } else close() }
+        wrap.addView(card, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER).apply { setMargins(dp(24), 0, dp(24), 0) })
+        root.addView(wrap, root.indexOfChild(fade), full())
+        wrap.animate().alpha(1f).setDuration(250).start()
+        show()
+    }
+
     private fun intro() {
+        if (!GameSettings(this).tipsShown && intent.getStringExtra(DebugShots.EXTRA).isNullOrEmpty()) root.postDelayed({ showTips() }, 900)
         fade.animate().alpha(0f).setDuration(600).start()
         clock.scaleX = 0.6f; clock.scaleY = 0.6f; clock.alpha = 0f
         clock.animate().scaleX(1f).scaleY(1f).alpha(1f).setStartDelay(150).setDuration(500).setInterpolator(OvershootInterpolator(1.4f)).start()
@@ -562,6 +617,7 @@ class PhoneActivity : Activity(), PhoneHost {
                 }
                 "call" -> Content.calls.firstOrNull { it.contact == parts.getOrNull(1) }?.let { CallFlow(this).incoming(it, root) }
                 "search" -> openSearch()
+                "tips" -> showTips()
                 else -> openApp(parts[0], parts.getOrNull(1) ?: "")
             }
         }, 1600)

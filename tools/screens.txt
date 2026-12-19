@@ -25,6 +25,7 @@
 35-settings        phone:settings        --ei theme 0
 36-shade           phone:shade           --ei theme 0
 37-search          phone:search          --ei theme 0
+38-tips            phone:tips            --ei theme 0
 40-scene-bukit     phone:scene:bukit_1   --ei theme 0
 41-call-aira       phone:call:aira       --ei theme 0
 42-scene-stasiun   phone:scene:stasiun_4 --ei theme 0

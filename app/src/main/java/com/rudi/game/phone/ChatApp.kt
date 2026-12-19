@@ -227,6 +227,7 @@ class ChatApp(private val h: PhoneHost) {
         private fun pick(beat: Beat, i: Int) {
             val r = beat.replies[i]
             val before = e.messages(ct.id).size
+            if (remembers(r.effects) != null) (h as? com.rudi.game.PhoneActivity)?.saveBeforeChoice()
             e.reply(beat, i)
             e.markRead(ct.id)
             h.sfx(Sfx.POP)

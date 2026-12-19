@@ -283,6 +283,7 @@ class SettingsApp(private val h: PhoneHost, private val onLook: () -> Unit, priv
         }
         item("Pengaturan game", "Kecepatan teks, musik, suara, getar, gerakan latar") { SettingsPanel.open(h.overlay, c) { _ -> onLook() } }
         item("Simpan permainan", "Simpan progres ke salah satu dari 5 slot") { SaveLoadPanel.open(h.overlay, c, saving = true) }
+        item("Lihat panduan", "Tiga tips singkat cara bermain") { (h as? com.rudi.game.PhoneActivity)?.showTips() }
         item("Kredit", "Siapa saja yang membuat game ini") { CreditsPanel.open(h.overlay, c) }
         item("Kembali ke menu utama", "Progres disimpan otomatis") {
             h.overlay.confirm("Kembali ke menu utama?\nProgres disimpan otomatis.", "Kembali") { onQuit() }

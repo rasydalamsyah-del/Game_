@@ -21,7 +21,7 @@ class Engine(val w: World) {
 
     /** Unseen notifications for an app (chat and mail count their own unread items instead). */
     fun badge(app: String): Int = when (app) {
-        "chat" -> totalUnread()
+        "chat" -> Content.contacts.count { unread(it.id) > 0 || pendingReply(it.id) != null }
         "mail" -> unreadMail()
         "news" -> newsFeed().count { it.id !in w.readNews }
         else -> w.notes.count { it.app == app && !it.seen }
@@ -282,6 +282,9 @@ class Engine(val w: World) {
             e.addMemo("Janji sore ini", "Ketemu Aira di Bukit Senja. Jangan telat lagi!")
             e.addMemo("Belanja", "Roti, susu, kopi bubuk, baterai senter.")
             e.refresh()
+            // Older conversations from before the story starts count as already read.
+            w.readBeats += setOf("harun_1", "dita_1")
+            w.notes.removeAll { it.app == "chat" && (it.ref == "harun" || it.ref == "dita") }
             e.takeNotices()
             return w
         }

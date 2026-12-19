@@ -56,6 +56,10 @@ class GameSettings(context: Context) {
         get() = p.getInt("iconShape", -1)
         set(v) = p.edit().putInt("iconShape", v).apply()
 
+    var tipsShown: Boolean
+        get() = p.getBoolean("tipsShown", false)
+        set(v) = p.edit().putBoolean("tipsShown", v).apply()
+
     fun reset() = p.edit().clear().apply()
 
     companion object {
