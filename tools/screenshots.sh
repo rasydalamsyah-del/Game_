@@ -11,10 +11,11 @@ adb logcat -c
 
 shot() {
   local name="$1"; shift
-  adb shell am force-stop com.rudi.game
-  adb shell am start -W -n com.rudi.game/.MainActivity --es shot "$@" >/dev/null
-  sleep 6
-  adb exec-out screencap -p > "$OUT/$name.png"
+  # </dev/null: adb would otherwise swallow the rest of screens.txt from stdin.
+  adb shell am force-stop com.rudi.game </dev/null
+  adb shell am start -W -n com.rudi.game/.MainActivity --es shot "$@" </dev/null >/dev/null
+  sleep "${WAIT:-6}"
+  adb exec-out screencap -p </dev/null > "$OUT/$name.png"
   echo "captured $name"
 }
 
@@ -27,7 +28,8 @@ while read -r name value rest; do
 done < tools/screens.txt
 
 adb logcat -d > "$OUT/logcat.txt"
-grep -E "FATAL EXCEPTION|AndroidRuntime" "$OUT/logcat.txt" > "$OUT/crashes.txt" || true
+grep -A 30 "FATAL EXCEPTION" "$OUT/logcat.txt" > "$OUT/crashes.txt" || true
 if [ -s "$OUT/crashes.txt" ]; then
   echo "App crashed during screenshots:"; cat "$OUT/crashes.txt"; exit 1
 fi
+echo "No crashes."
