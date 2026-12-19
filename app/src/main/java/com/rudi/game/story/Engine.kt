@@ -159,7 +159,7 @@ class Engine(val w: World) {
         if (w.ending == null && w.day == World.LAST_DAY && w.location == "bukit" && w.slot == Slot.MALAM && "festival" !in w.doneEvents) {
             return Content.festivalScene(w)
         }
-        return Content.scenes.firstOrNull { it.id !in w.doneEvents && it.cond.ok(w) }
+        return (Content.scenes + Content.moreScenes).firstOrNull { it.id !in w.doneEvents && it.cond.ok(w) }
     }
 
     fun finishScene(s: Scene) {

@@ -260,6 +260,19 @@ class SettingsApp(private val h: PhoneHost, private val onLook: () -> Unit, priv
         chooser("Ukuran teks", Themes.SIZE_NAMES, s.textScale) { s.textScale = it }
         chooser("Bentuk ikon", listOf("Tema") + IconShape.values().map { it.label }, s.iconShape + 1) { s.iconShape = it - 1 }
 
+        body.addView(W.header(c, "Pencapaian"))
+        val store = SaveStore(c)
+        val ach = W.card(c)
+        ach.addView(c.ptext("Kenangan terbuka: ${store.unlockedCount()} / ${SaveStore.GALLERY_SIZE}", 15f, t.text))
+        ach.addView(c.ptext("Akhir cerita ditemukan: ${Content.endings.count { store.endingSeen(it.id) }} / ${Content.endings.size}", 15f, t.text), W.lp().apply { topMargin = c.dp(4) })
+        for (en in Content.endings) {
+            val seen = store.endingSeen(en.id)
+            ach.addView(c.ptext((if (seen) "✓ " else "• ") + (if (seen) en.title else "???"), 13.5f, if (seen) W.ink(t.accent) else t.textDim), W.lp().apply { topMargin = c.dp(2) })
+        }
+        val w = h.engine.w
+        ach.addView(c.ptext("Permainan ini: hari ${w.day}, ${w.photos.size} foto, ${w.txns.count { it.amount > 0 }} kali gajian, ${w.calls.size} panggilan", 13f, t.textDim), W.lp().apply { topMargin = c.dp(8) })
+        body.addView(ach)
+
         body.addView(W.header(c, "Permainan"))
         fun item(title: String, sub: String, action: () -> Unit) {
             val row = W.card(c)

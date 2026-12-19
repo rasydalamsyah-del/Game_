@@ -48,16 +48,17 @@ Sesi berikutnya: baca bagian **Berikutnya** dulu.
 
 ## Berikutnya
 
-1. Tinjauan sebagai pemain dari foto layar emulator, perbaiki yang kurang (tahap 6).
-2. Cek aksesibilitas: kontras teks, ukuran sentuh minimal 48dp, contentDescription.
-3. Pasang gambar SpriteCook saat file muncul di /mnt/project-files/game/art/ (salin ke app/src/main/assets/art/ dengan nama di art/Art.kt).
-4. Tambah isi cerita setelah hari 5 atau rute tokoh lain (Bima, Dita).
-5. Simpan cepat di menu HP, statistik permainan, daftar akhir cerita yang ditemukan.
+1. Pasang gambar SpriteCook (aira-sprite, bima-sprite, wallpaper-senja, wallpaper-purnama) saat file sudah ada di /mnt/project-files/game/art/. Potong ruang transparan, perkecil ke lebar sekitar 720 px, salin ke app/src/main/assets/art/ dengan nama: portrait_aira.png, portrait_bima.png, wall_senja.png, dan wallpaper purnama sebagai latar adegan festival.
+2. Rute cerita tambahan: Bima (persahabatan) dan Dita (pekerjaan), masing-masing 2 sampai 3 adegan dan satu akhir kecil.
+3. Uji main penuh di emulator: skrip adb yang memainkan hari 1 sampai 5 dan memotret akhir cerita.
+4. Efek suara untuk tombol menu awal dan transisi adegan; musik berbeda per tempat.
+5. Ilustrasi kenangan (CG) asli untuk 12 slot Galeri.
 
 ## Catatan proses
 
 | Tanggal | Hal | Catatan |
 | --- | --- | --- |
+| 19 Des 2026 | Konten | Adegan Stasiun hari ke-4 (menemani Aira beli tiket) dan halaman Pencapaian di Pengaturan HP (akhir cerita dan kenangan yang ditemukan). |
 | 19 Des 2026 | Aksesibilitas | Kontras teks diperiksa dengan rumus WCAG; warna yang kurang dari 4,5:1 (mis. teks hijau Pay di tema Fajar, tombol hijau) kini otomatis digelapkan. Tombol minimal 46dp. Pembaca layar membaca jumlah notifikasi di ikon dan nilai slider/saklar. |
 | 19 Des 2026 | Tahap 3-5 | 15 aplikasi, notifikasi, tema, audio. Build lolos. Emulator menemukan crash di wallpaper Neon (indeks negatif di pratinjau kecil), sudah diperbaiki. |
 | 19 Des 2026 | Tahap 2 | Mesin cerita murni Kotlin dengan 11 unit test (akhir cerita, simpan/muat, hujan, kerja, uang). |

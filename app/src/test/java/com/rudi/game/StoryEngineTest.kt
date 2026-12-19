@@ -176,4 +176,16 @@ class StoryEngineTest {
             Regex("\\]\\(([^)]+)\\)").findAll(p.body).forEach { assertTrue("dead link ${it.groupValues[1]}", it.groupValues[1] in urls) }
         }
     }
+
+    @Test
+    fun stationSceneNeedsTheAgreement() {
+        val e = Engine(Engine.newWorld())
+        repeat(3) { e.sleep() }           // day 4, morning
+        replyAll(e, 0)                     // agree to go to the station
+        assertTrue(e.w.has("temani"))
+        while (e.w.slot != Slot.SORE) e.advance(60)
+        val s = e.travel("stasiun")
+        assertNotNull(s)
+        assertEquals("stasiun_4", s!!.id)
+    }
 }

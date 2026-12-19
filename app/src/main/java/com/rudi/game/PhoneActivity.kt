@@ -231,7 +231,7 @@ class PhoneActivity : Activity(), PhoneHost {
         if (e.unreadMail() > 0) return "Ada surel baru yang belum dibaca" to "mail"
         val here = e.sceneHere()
         if (here != null) return "Sesuatu menunggumu di ${Content.place(e.w.location).name}" to "map"
-        val scene = Content.scenes.firstOrNull { it.id !in e.w.doneEvents && it.cond.copy(at = null).ok(e.w) }
+        val scene = (Content.scenes + Content.moreScenes).firstOrNull { it.id !in e.w.doneEvents && it.cond.copy(at = null).ok(e.w) }
         if (scene != null) return "Pergi ke ${Content.place(scene.cond.at ?: "rumah").name} lewat Peta" to "map"
         if (e.w.day == World.LAST_DAY && e.w.ending == null) return if (e.w.slot == Slot.MALAM) "Festival Lentera sudah mulai di Bukit Senja" to "map" else "Malam ini Festival Lentera. Tunggu sampai malam" to "calendar"
         val job = e.jobsToday().firstOrNull { e.canWork(it) }
@@ -556,7 +556,7 @@ class PhoneActivity : Activity(), PhoneHost {
                 null -> Unit
                 "shade" -> openShade()
                 "scene" -> {
-                    val s = Content.scenes.first { it.id == parts.getOrNull(1) }
+                    val s = (Content.scenes + Content.moreScenes).first { it.id == parts.getOrNull(1) }
                     engine.w.location = s.cond.at ?: "rumah"
                     playScene(s.title, engine.w.location, s.lines) {}
                 }

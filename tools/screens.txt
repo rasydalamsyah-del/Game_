@@ -27,6 +27,7 @@
 37-search          phone:search          --ei theme 0
 40-scene-bukit     phone:scene:bukit_1   --ei theme 0
 41-call-aira       phone:call:aira       --ei theme 0
+42-scene-stasiun   phone:scene:stasiun_4 --ei theme 0
 50-chat-fajar      phone:chat:aira       --ei theme 1
 51-map-neon        phone:map             --ei theme 2
 52-pay-kertas      phone:pay             --ei theme 3

@@ -121,6 +121,13 @@ object Content {
         )),
 
         // Day 4.
+        Beat("aira_4", "aira", Cond(dayFrom = 4, dayTo = 4, slots = setOf(Slot.PAGI, Slot.SIANG)), listOf(
+            Msg(false, "Sore nanti aku ke stasiun beli tiket"),
+            Msg(false, "Temani aku, mau?"),
+        ), listOf(
+            Reply("Aku temani. Jam 4 ya?", listOf(flag("temani")), listOf(Msg(false, "Oke! Ketemu di stasiun jam 4"))),
+            Reply("Maaf, aku harus kerja.", emptyList(), listOf(Msg(false, "Iya, nggak apa-apa. Semangat kerjanya"))),
+        )),
         Beat("harun_4", "harun", Cond(dayFrom = 4, dayTo = 4, none = setOf("laporan")), listOf(
             Msg(false, "Hari ini batas laporan mingguan. Saya tunggu sebelum malam."),
         )),
@@ -202,6 +209,19 @@ object Content {
                 Option("Tertawa malu", emptyList(), listOf(Say("Aira", "Tulisanmu jelek banget waktu itu, hehe."))),
             )),
         ), listOf(flag("surat_lama"), Effect.Cg(5), Effect.Time(60))),
+    )
+
+    // Added after the main list so ids stay stable.
+    val moreScenes = listOf(
+        Scene("stasiun_4", "Stasiun", Cond(dayFrom = 4, dayTo = 4, slots = setOf(Slot.SORE), all = setOf("temani"), at = "stasiun"), listOf(
+            Say("", "Peron sore itu sepi. Aira memegang tiket kereta ke Kota Pelabuhan, membolak-baliknya pelan."),
+            Say("Aira", "Rasanya baru kemarin kita naik kereta ini waktu karyawisata SD."),
+            Choose(listOf(
+                Option("\"Nanti aku antar kamu ke sini.\"", listOf(love(1)), listOf(Say("Aira", "Janji? Jangan telat kayak biasanya."))),
+                Option("\"Kota Pelabuhan nggak jauh kok.\"", listOf(love(1), flag("bilang_dekat")), listOf(Say("Aira", "Dua jam naik kereta. Iya juga ya... nggak sejauh itu."))),
+                Option("Diam saja", emptyList(), listOf(Say("", "Kereta lewat. Angin sore menerbangkan ujung rambut Aira."))),
+            )),
+        ), listOf(flag("stasiun_4"), Effect.Time(60))),
     )
 
     // ------------------------------------------------------------------- calls
@@ -319,6 +339,7 @@ object Content {
     val calendar = listOf(
         CalEvent(1, "19.00", "Ketemu Aira di Bukit Senja"),
         CalEvent(2, "16.00", "Futsal di Taman Kota", Cond(all = setOf("futsal_ya"))),
+        CalEvent(4, "16.00", "Temani Aira beli tiket di Stasiun", Cond(all = setOf("temani"))),
         CalEvent(4, "23.59", "Batas laporan mingguan Pak Harun"),
         CalEvent(5, "19.00", "Festival Lentera di Bukit Senja (bulan purnama)"),
     )
