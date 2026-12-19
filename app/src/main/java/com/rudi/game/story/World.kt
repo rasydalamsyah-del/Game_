@@ -1,0 +1,97 @@
+package com.rudi.game.story
+
+/** Parts of the in-game day. Working and travelling move the clock forward. */
+enum class Slot(val label: String, val start: Int) {
+    PAGI("Pagi", 7 * 60), SIANG("Siang", 12 * 60), SORE("Sore", 16 * 60), MALAM("Malam", 19 * 60);
+
+    companion object {
+        fun of(minutes: Int): Slot = values().last { minutes >= it.start || it == PAGI }
+    }
+}
+
+data class Txn(val day: Int, val minutes: Int, val amount: Long, val label: String)
+data class CallRecord(val day: Int, val minutes: Int, val contact: String, val incoming: Boolean, val answered: Boolean)
+data class Photo(val id: Int, val day: Int, val minutes: Int, val location: String)
+data class Memo(val id: Int, var title: String, var text: String, var day: Int)
+
+/**
+ * The whole game progress. Everything an app shows is read from here, and
+ * every action changes it. A save slot is this object written as JSON.
+ */
+class World {
+    var day = 1
+    var minutes = START_MINUTES
+    var money = START_MONEY
+    var location = "rumah"
+    var ending: String? = null
+    var nextId = 1
+
+    val flags = LinkedHashSet<String>()
+    val vars = LinkedHashMap<String, Int>()
+    /** Chat beat id -> chosen reply index. */
+    val choices = LinkedHashMap<String, Int>()
+    /** Chat beat id -> clock text when it arrived. */
+    val delivered = LinkedHashMap<String, String>()
+    val readBeats = LinkedHashSet<String>()
+    val doneEvents = LinkedHashSet<String>()   // scenes, calls, one-off events
+    val readMail = LinkedHashSet<String>()
+    val deletedMail = LinkedHashSet<String>()
+    val readNews = LinkedHashSet<String>()
+    val jobsDone = LinkedHashMap<String, Int>() // job id + day -> score (0..100)
+    val txns = ArrayList<Txn>()
+    val calls = ArrayList<CallRecord>()
+    val photos = ArrayList<Photo>()
+    val memos = ArrayList<Memo>()
+
+    val slot: Slot get() = Slot.of(minutes)
+    val clock: String get() = clockText(minutes)
+
+    fun v(name: String): Int = vars[name] ?: 0
+    fun has(flag: String) = flag in flags
+
+    fun toJson(): String = Json.write(mapOf(
+        "v" to 1,
+        "day" to day, "minutes" to minutes, "money" to money, "location" to location,
+        "ending" to ending, "nextId" to nextId,
+        "flags" to flags.toList(), "vars" to vars, "choices" to choices, "delivered" to delivered,
+        "readBeats" to readBeats.toList(), "doneEvents" to doneEvents.toList(),
+        "readMail" to readMail.toList(), "deletedMail" to deletedMail.toList(), "readNews" to readNews.toList(),
+        "jobsDone" to jobsDone,
+        "txns" to txns.map { listOf(it.day, it.minutes, it.amount, it.label) },
+        "calls" to calls.map { listOf(it.day, it.minutes, it.contact, it.incoming, it.answered) },
+        "photos" to photos.map { listOf(it.id, it.day, it.minutes, it.location) },
+        "memos" to memos.map { listOf(it.id, it.title, it.text, it.day) },
+    ))
+
+    companion object {
+        const val START_MINUTES = 18 * 60 + 10
+        const val START_MONEY = 150_000L
+        const val LAST_DAY = 5
+
+        fun clockText(m: Int): String = String.format("%02d.%02d", (m / 60) % 24, m % 60)
+
+        fun fromJson(text: String): World {
+            val w = World()
+            val m = runCatching { Json.parse(text).asMap() }.getOrDefault(emptyMap())
+            if (m.isEmpty()) return w
+            w.day = m["day"].asInt(1); w.minutes = m["minutes"].asInt(START_MINUTES)
+            w.money = m["money"].asLong(START_MONEY); w.location = m["location"].asStr("rumah")
+            w.ending = m["ending"] as? String; w.nextId = m["nextId"].asInt(1)
+            m["flags"].asList().forEach { w.flags += it.asStr() }
+            m["vars"].asMap().forEach { (k, x) -> w.vars[k] = x.asInt() }
+            m["choices"].asMap().forEach { (k, x) -> w.choices[k] = x.asInt() }
+            m["delivered"].asMap().forEach { (k, x) -> w.delivered[k] = x.asStr() }
+            m["readBeats"].asList().forEach { w.readBeats += it.asStr() }
+            m["doneEvents"].asList().forEach { w.doneEvents += it.asStr() }
+            m["readMail"].asList().forEach { w.readMail += it.asStr() }
+            m["deletedMail"].asList().forEach { w.deletedMail += it.asStr() }
+            m["readNews"].asList().forEach { w.readNews += it.asStr() }
+            m["jobsDone"].asMap().forEach { (k, x) -> w.jobsDone[k] = x.asInt() }
+            m["txns"].asList().forEach { val l = it.asList(); w.txns += Txn(l[0].asInt(), l[1].asInt(), l[2].asLong(), l[3].asStr()) }
+            m["calls"].asList().forEach { val l = it.asList(); w.calls += CallRecord(l[0].asInt(), l[1].asInt(), l[2].asStr(), l[3].asBool(), l[4].asBool()) }
+            m["photos"].asList().forEach { val l = it.asList(); w.photos += Photo(l[0].asInt(), l[1].asInt(), l[2].asInt(), l[3].asStr()) }
+            m["memos"].asList().forEach { val l = it.asList(); w.memos += Memo(l[0].asInt(), l[1].asStr(), l[2].asStr(), l[3].asInt()) }
+            return w
+        }
+    }
+}

@@ -1,0 +1,368 @@
+package com.rudi.game.story
+
+import com.rudi.game.story.Line.Choose
+import com.rudi.game.story.Line.Do
+import com.rudi.game.story.Line.Say
+
+/**
+ * All story content: five days in a small town until the full moon.
+ * Aira, a childhood friend, will move away on the night of the full moon
+ * (day 5). What the player says and does during the week decides the ending.
+ */
+object Content {
+
+    // ------------------------------------------------------------------ people
+
+    val contacts = listOf(
+        Contact("aira", "Aira", 0xFFEC628C.toInt(), "online", "0812-3305-1717"),
+        Contact("bima", "Bima", 0xFF5A96E6.toInt(), "sibuk main futsal", "0813-4420-9001"),
+        Contact("harun", "Pak Harun", 0xFFC88C46.toInt(), "Kepala bagian", "0811-2000-4567"),
+        Contact("ibu", "Ibu", 0xFF46B482.toInt(), "Rumah", "0812-7788-2020"),
+        Contact("dita", "Dita", 0xFFA06EDC.toInt(), "rekan kerja", "0857-1212-3434"),
+    )
+
+    fun contact(id: String): Contact? = contacts.firstOrNull { it.id == id }
+
+    // ------------------------------------------------------------------- chats
+
+    private fun d(day: Int, vararg slots: Slot) = Cond(dayFrom = day, dayTo = day, slots = slots.toSet())
+
+    val beats = listOf(
+        // Day 1 (the game starts here, early evening).
+        Beat("aira_1", "aira", Cond.ALWAYS, listOf(
+            Msg(false, "Langitnya cantik banget sore ini", "18.05"),
+            Msg(false, "Aku sudah di bukit, tempat biasa", "18.06"),
+            Msg(true, "Wah, aku masih di jalan", "18.09"),
+            Msg(false, "Lihat deh", "18.11", photo = 0),
+            Msg(false, "Kamu sudah sampai?", "18.12"),
+        ), listOf(
+            Reply("Sebentar lagi! Tunggu aku ya.", listOf(love(1)), listOf(
+                Msg(false, "Oke! Aku tunggu di bangku dekat pohon."),
+                Msg(false, "Jangan lama-lama, bulannya keburu naik."))),
+            Reply("Maaf, sepertinya aku telat...", listOf(flag("telat_d1")), listOf(
+                Msg(false, "Yah... ya sudah, aku tunggu."),
+                Msg(false, "Tapi kamu traktir es krim, ya."))),
+        )),
+        Beat("bima_1", "bima", Cond.ALWAYS, listOf(
+            Msg(false, "Bro, minggu ini kita kurang satu pemain", "17.38"),
+            Msg(false, "Besok sore futsal di taman, ikut kan?", "17.40"),
+        ), listOf(
+            Reply("Ikut! Jam berapa?", listOf(flag("futsal_ya"), friend("bima", 1)), listOf(Msg(false, "Jam 4 sore. Jangan telat, kiper kita cuma kamu harapannya"))),
+            Reply("Kayaknya aku nggak bisa", listOf(flag("futsal_tidak")), listOf(Msg(false, "Yah... ya udah, nanti aku cari pengganti."))),
+        )),
+        Beat("harun_1", "harun", Cond.ALWAYS, listOf(
+            Msg(false, "Selamat sore. Laporan mingguan sudah sampai mana?", "14.50"),
+            Msg(true, "Sore, Pak. Masih saya kerjakan.", "14.58"),
+            Msg(false, "Baik. Saya tunggu paling lambat hari ke-4. Bisa dikerjakan lewat aplikasi Kerja.", "15.03"),
+        )),
+        Beat("ibu_1", "ibu", Cond.ALWAYS, listOf(
+            Msg(false, "Nak, sudah makan?", "12.15"),
+            Msg(false, "Jangan lupa makan malam ya.", "12.20"),
+        ), listOf(
+            Reply("Iya Bu, nanti aku makan.", listOf(friend("ibu", 1)), listOf(Msg(false, "Bagus. Hati-hati di jalan ya."))),
+            Reply("Lagi sibuk, Bu. Nanti saja.", emptyList(), listOf(Msg(false, "Sesibuk apa pun, makan tetap nomor satu."))),
+        )),
+        Beat("dita_1", "dita", Cond.ALWAYS, listOf(
+            Msg(true, "Tadi rapatnya gimana?", "Kemarin"),
+            Msg(false, "Lancar kok. Pak Harun malah bercanda terus", "Kemarin"),
+            Msg(true, "Serius? Jarang banget", "Kemarin"),
+            Msg(false, "Haha iya. Eh, kalau ada waktu mampir ke Kafe Lentera ya, ada yang mau aku ceritain.", "Kemarin"),
+        )),
+
+        // After the evening on the hill.
+        Beat("aira_1b", "aira", Cond(all = setOf("bukit_1")), listOf(
+            Msg(false, "Makasih ya sudah datang tadi"),
+            Msg(false, "Maaf aku tiba-tiba cerita soal pindah"),
+        ), listOf(
+            Reply("Aku senang kamu cerita.", listOf(love(1)), listOf(Msg(false, "Hehe. Selamat tidur ya"))),
+            Reply("Aku masih kaget, jujur.", emptyList(), listOf(Msg(false, "Aku juga. Pelan-pelan ya."))),
+        )),
+        Beat("aira_1x", "aira", Cond(dayFrom = 2, none = setOf("bukit_1")), listOf(
+            Msg(false, "Kemarin kamu nggak jadi datang ya"),
+            Msg(false, "Nggak apa-apa. Cuma... ada yang mau aku omongin sebenarnya."),
+        ), effects = listOf(love(-1))),
+
+        // Day 2.
+        Beat("aira_2", "aira", Cond(dayFrom = 2, dayTo = 2, slots = setOf(Slot.SIANG, Slot.SORE, Slot.MALAM)), listOf(
+            Msg(false, "Kamu lihat berita? Festival Lentera jadi diadakan pas bulan purnama"),
+            Msg(false, "Itu malam terakhir aku di sini"),
+        ), listOf(
+            Reply("Kita datang bareng ya.", listOf(love(1), flag("janji_festival")), listOf(Msg(false, "Janji ya? Aku pegang lho"))),
+            Reply("Nanti kita lihat dulu ya.", emptyList(), listOf(Msg(false, "Oh... oke."))),
+        )),
+        Beat("bima_2", "bima", Cond(dayFrom = 2, dayTo = 2, slots = setOf(Slot.PAGI, Slot.SIANG), all = setOf("futsal_ya")), listOf(
+            Msg(false, "Nanti sore jadi ya, lapangan taman"),
+            Msg(false, "Bawa air minum sendiri, kas tim lagi kosong"),
+        )),
+        Beat("bima_2b", "bima", Cond(all = setOf("futsal_main")), listOf(
+            Msg(false, "Gila, penyelamatan kamu tadi keren banget"),
+            Msg(false, "Kayaknya kamu lagi banyak pikiran ya? Cerita aja kalau mau"),
+        ), listOf(
+            Reply("Aira mau pindah kota.", listOf(friend("bima", 1), flag("cerita_bima")), listOf(
+                Msg(false, "Serius?? Terus kamu diam aja?"),
+                Msg(false, "Bro, kalau penting, bilang. Jangan sampai nyesel."))),
+            Reply("Nggak kok, aman.", emptyList(), listOf(Msg(false, "Oke deh. Tapi aku ada kalau butuh"))),
+        )),
+
+        // Day 3 (rain).
+        Beat("aira_3", "aira", Cond(dayFrom = 3, dayTo = 3, slots = setOf(Slot.PAGI, Slot.SIANG)), listOf(
+            Msg(false, "Hujan terus ya hari ini"),
+            Msg(false, "Aku lagi beres-beres kardus. Ternyata barangku banyak juga"),
+        ), listOf(
+            Reply("Mau aku bantu beres-beres?", listOf(love(1), flag("bantu_aira")), listOf(Msg(false, "Beneran? Nanti malam aku kabari ya. Makasih!"))),
+            Reply("Semangat beres-beresnya!", emptyList(), listOf(Msg(false, "Makasih"))),
+        )),
+        Beat("aira_3b", "aira", Cond(dayFrom = 3, all = setOf("telat_d1"), none = setOf("traktir")), listOf(
+            Msg(false, "Btw, es krimku mana? Hehe"),
+            Msg(false, "Kirim lewat Pay juga boleh, Rp 15.000 aja"),
+        )),
+        Beat("dita_3", "dita", Cond(dayFrom = 3, dayTo = 3), listOf(
+            Msg(false, "Siang ini aku di Kafe Lentera. Mampir ya, sekalian aku traktir kopi"),
+        )),
+
+        // Day 4.
+        Beat("harun_4", "harun", Cond(dayFrom = 4, dayTo = 4, none = setOf("laporan")), listOf(
+            Msg(false, "Hari ini batas laporan mingguan. Saya tunggu sebelum malam."),
+        )),
+        Beat("harun_4ok", "harun", Cond(dayFrom = 2, all = setOf("laporan")), listOf(
+            Msg(false, "Laporan sudah saya terima. Rapi, terima kasih."),
+        ), effects = listOf(friend("harun", 1))),
+        Beat("dita_4", "dita", Cond(dayFrom = 4, dayTo = 4, all = setOf("lamaran")), listOf(
+            Msg(false, "Katanya kamu melamar ke Kota Pelabuhan? Keren!"),
+            Msg(false, "Aku doakan lolos. Aira pasti senang dengar ini"),
+        )),
+
+        // Day 5.
+        Beat("aira_5", "aira", Cond(dayFrom = 5, dayTo = 5), listOf(
+            Msg(false, "Hari ini purnama"),
+            Msg(false, "Festival mulai jam 7 malam di bukit. Aku tunggu ya"),
+        )),
+        Beat("ibu_5", "ibu", Cond(dayFrom = 5, dayTo = 5), listOf(
+            Msg(false, "Nak, Ibu dengar dari tetangga, Aira mau pindah ya?"),
+            Msg(false, "Kalau ada yang mau disampaikan, sampaikan. Ibu dukung kamu."),
+        )),
+    )
+
+    // ------------------------------------------------------------------ places
+
+    val places = listOf(
+        Place("rumah", "Rumah", "Kamar kecilmu dengan jendela menghadap barat.", 0.22f, 0.72f, 0, Slot.values().toSet()),
+        Place("kantor", "Kantor", "Kantor tempatmu bekerja di bagian administrasi.", 0.62f, 0.62f, 30, setOf(Slot.PAGI, Slot.SIANG, Slot.SORE)),
+        Place("kafe", "Kafe Lentera", "Kafe hangat dengan lampu gantung kuning.", 0.48f, 0.42f, 20, setOf(Slot.PAGI, Slot.SIANG, Slot.SORE, Slot.MALAM)),
+        Place("taman", "Taman Kota", "Lapangan futsal dan pohon-pohon tua.", 0.30f, 0.40f, 20, setOf(Slot.PAGI, Slot.SIANG, Slot.SORE, Slot.MALAM)),
+        Place("bukit", "Bukit Senja", "Tempat terbaik melihat matahari terbenam dan bulan.", 0.76f, 0.20f, 40, setOf(Slot.SORE, Slot.MALAM),
+            closedWhen = setOf("hujan"), closedText = "Jalan ke bukit licin karena hujan."),
+        Place("stasiun", "Stasiun", "Stasiun kecil di ujung kota.", 0.84f, 0.80f, 30, Slot.values().toSet()),
+    )
+
+    fun place(id: String) = places.first { it.id == id }
+
+    /** Scenes that play when the player arrives somewhere. The first one whose condition holds plays once. */
+    val scenes = listOf(
+        Scene("bukit_1", "Bukit Senja", Cond(dayFrom = 1, dayTo = 1, at = "bukit"), listOf(
+            Say("", "Angin sore membawa bau rumput basah. Aira duduk di bangku dekat pohon, menatap kota di bawah."),
+            Say("Aira", "Akhirnya datang juga. Lihat, lampu-lampu kota mulai menyala."),
+            Say("Aira", "Aku mau bilang sesuatu... Akhir minggu ini, pas bulan purnama, aku pindah ke Kota Pelabuhan."),
+            Choose(listOf(
+                Option("\"Kenapa baru bilang sekarang?\"", listOf(love(-1)), listOf(
+                    Say("Aira", "Aku takut kamu marah. Maaf ya."))),
+                Option("\"Aku pasti kangen.\"", listOf(love(1)), listOf(
+                    Say("Aira", "Aku juga. Makanya aku mau minggu ini jadi minggu yang bagus."))),
+                Option("Diam dan menggenggam tangannya", listOf(love(2)), listOf(
+                    Say("", "Aira terdiam sebentar, lalu tersenyum kecil."))),
+            )),
+            Say("Aira", "Janji ya, sebelum aku pergi kita lihat bulan purnama dari sini."),
+        ), listOf(flag("bukit_1"), Effect.Cg(1))),
+
+        Scene("taman_futsal", "Taman Kota", Cond(dayFrom = 2, dayTo = 2, slots = setOf(Slot.SORE), all = setOf("futsal_ya"), at = "taman"), listOf(
+            Say("", "Lapangan futsal ramai. Bima melambai dari tengah lapangan."),
+            Say("Bima", "Pas banget! Kamu jaga gawang ya."),
+            Choose(listOf(
+                Option("Lompat menyelamatkan bola", listOf(friend("bima", 1)), listOf(Say("", "Tanganmu menepis bola tepat di sudut gawang. Tim bersorak."))),
+                Option("Main aman saja", emptyList(), listOf(Say("", "Kalian kalah tipis, tapi semua tertawa."))),
+            )),
+            Say("Bima", "Mantap. Minggu depan main lagi ya."),
+        ), listOf(flag("futsal_main"), Effect.Cg(4), Effect.Time(90))),
+
+        Scene("kafe_dita", "Kafe Lentera", Cond(dayFrom = 3, dayTo = 3, slots = setOf(Slot.SIANG, Slot.SORE), at = "kafe"), listOf(
+            Say("", "Hujan mengetuk kaca jendela. Dita melambaikan tangan dari meja pojok."),
+            Say("Dita", "Kamu tahu kan Aira mau pindah? Dia diterima kerja di perpustakaan Kota Pelabuhan."),
+            Say("Dita", "Kantor pelabuhan di sana juga lagi buka lowongan. Cek surelmu, aku sudah teruskan infonya."),
+            Choose(listOf(
+                Option("\"Aku akan coba melamar.\"", listOf(flag("niat_lamar")), listOf(Say("Dita", "Nah gitu! Jangan cuma dipendam."))),
+                Option("\"Aku nggak tahu harus gimana.\"", emptyList(), listOf(Say("Dita", "Pikirkan baik-baik. Yang penting jangan menyesal."))),
+            )),
+        ), listOf(flag("kafe_dita"), Effect.Cg(3))),
+
+        Scene("rumah_bantu", "Rumah Aira", Cond(dayFrom = 3, dayTo = 3, slots = setOf(Slot.MALAM), all = setOf("bantu_aira"), at = "rumah"), listOf(
+            Say("", "Kamu membantu Aira menempelkan label di kardus-kardus. Di salah satu kardus ada surat lama."),
+            Say("Aira", "Ini surat yang kamu tulis waktu kita SD. Aku simpan terus."),
+            Choose(listOf(
+                Option("\"Masih kamu simpan?\"", listOf(love(1)), listOf(Say("Aira", "Tentu. Ini salah satu hal paling berharga yang aku punya."))),
+                Option("Tertawa malu", emptyList(), listOf(Say("Aira", "Tulisanmu jelek banget waktu itu, hehe."))),
+            )),
+        ), listOf(flag("surat_lama"), Effect.Cg(5), Effect.Time(60))),
+    )
+
+    // ------------------------------------------------------------------- calls
+
+    val calls = listOf(
+        Call("ibu_call_3", "ibu", true, Cond(dayFrom = 3, dayTo = 3), listOf(
+            Say("Ibu", "Halo, Nak? Di sana hujan juga?"),
+            Say("Ibu", "Ibu cuma mau dengar suaramu. Akhir pekan pulang?"),
+            Choose(listOf(
+                Option("\"Iya Bu, aku pulang.\"", listOf(friend("ibu", 1)), listOf(Say("Ibu", "Ibu masak opor ya."))),
+                Option("\"Belum tahu, Bu.\"", emptyList(), listOf(Say("Ibu", "Ya sudah. Jaga kesehatan."))),
+            )),
+        )),
+        Call("aira_call_4", "aira", true, Cond(dayFrom = 4, dayTo = 4, slots = setOf(Slot.MALAM)), listOf(
+            Say("Aira", "Halo... belum tidur?"),
+            Say("Aira", "Aku nggak bisa tidur. Kepikiran besok."),
+            Say("Aira", "Kalau aku sudah di sana, kamu bakal tetap chat aku kan?"),
+            Choose(listOf(
+                Option("\"Setiap hari.\"", listOf(love(1)), listOf(Say("Aira", "Aku tagih ya. Setiap hari."))),
+                Option("\"Mungkin aku bakal menyusul.\"", listOf(love(1), flag("bilang_susul")), listOf(Say("Aira", "Eh? Serius? ...Jangan bercanda soal itu."))),
+                Option("\"Kita lihat nanti.\"", listOf(love(-1)), listOf(Say("Aira", "Oh. Iya, kita lihat nanti."))),
+            )),
+            Say("Aira", "Sampai besok di bukit ya."),
+        )),
+    )
+
+    /** What a contact says when the player calls them and no story call is waiting. */
+    fun idleCall(contact: String): List<Line> = when (contact) {
+        "aira" -> listOf(Say("Aira", "Halo? Aku lagi di jalan, nanti aku chat ya!"))
+        "bima" -> listOf(Say("Bima", "Bro! Lagi nonton bola nih. Nanti aku telepon balik."))
+        "harun" -> listOf(Say("Pak Harun", "Ya, halo. Kalau soal pekerjaan, kirim lewat surel saja ya."))
+        "ibu" -> listOf(Say("Ibu", "Halo, Nak. Sudah makan? Ibu lagi di pasar, nanti Ibu telepon lagi."))
+        "dita" -> listOf(Say("Dita", "Halo! Aku lagi rapat, chat aja ya."))
+        else -> listOf(Say("", "Nomor yang Anda tuju tidak menjawab."))
+    }
+
+    // -------------------------------------------------------------------- mail
+
+    val mails = listOf(
+        Mail("m_selamat", "Tim Langit Senja", "halo@langitsenja.sj", "Selamat datang di HP-mu",
+            "Semua aplikasi di HP ini bisa dipakai. Waktu di dalam game berjalan saat kamu bekerja, bepergian, atau tidur.\n\n" +
+                "Kerja memberi uang di Pay. Peta membawamu ke tempat-tempat di kota. Kalender mencatat janji penting. Tidur lewat Kalender untuk lanjut ke hari berikutnya.",
+            Cond.ALWAYS),
+        Mail("m_harun_format", "Pak Harun", "harun@kantor-senja.sj", "Format laporan mingguan",
+            "Selamat pagi.\n\nTolong laporan mingguan memakai format baru. Datanya ada di aplikasi Kerja, tugas \"Laporan mingguan\". Batas waktunya hari ke-4.\n\nTerima kasih,\nHarun",
+            Cond(dayFrom = 2), listOf(MailAction("Balas: Siap, Pak", "Siap, Pak. Akan saya kerjakan.", listOf(friend("harun", 1))))),
+        Mail("m_lowongan", "Dita", "dita@kantor-senja.sj", "Fwd: Lowongan Kantor Pelabuhan",
+            "Ini infonya ya.\n\n---\nKantor Pelabuhan Kota Pelabuhan membuka lowongan staf administrasi. Lamaran dikirim lewat surel paling lambat malam bulan purnama.",
+            Cond(dayFrom = 3, all = setOf("kafe_dita")),
+            listOf(MailAction("Kirim lamaran", "Dengan hormat, bersama surel ini saya mengirimkan lamaran untuk posisi staf administrasi.", listOf(flag("lamaran"))))),
+        Mail("m_harun_marah", "Pak Harun", "harun@kantor-senja.sj", "Laporan mingguan belum masuk",
+            "Laporan mingguan belum saya terima sampai batas waktu. Tolong lebih disiplin.",
+            Cond(dayFrom = 5, none = setOf("laporan"))),
+        Mail("m_toko", "Toko Buku Kenanga", "info@kenanga.sj", "Promo pembatas buku",
+            "Pembatas buku kayu ukir tangan, cocok untuk hadiah. Harga Rp 35.000. Bisa dibeli lewat Jelajah di kenanga.sj.",
+            Cond(dayFrom = 2)),
+    )
+
+    // -------------------------------------------------------------------- news
+
+    val news = listOf(
+        News("n_cerah", "Cuaca", "Senja paling cerah bulan ini", "Warga memadati Bukit Senja untuk menikmati matahari terbenam yang jingga keunguan.", Cond(dayTo = 2), 1),
+        News("n_festival", "Kota", "Festival Lentera digelar malam bulan purnama", "Panitia memastikan Festival Lentera tahun ini digelar di Bukit Senja pada malam bulan purnama, hari ke-5, mulai pukul 19.00.", Cond(dayFrom = 2), 6),
+        News("n_hujan", "Cuaca", "Hujan seharian, jalan ke bukit ditutup", "Jalur menuju Bukit Senja ditutup sementara karena licin. Diperkirakan dibuka kembali besok.", Cond(dayFrom = 3, dayTo = 3), 3),
+        News("n_pelabuhan", "Ekonomi", "Kota Pelabuhan butuh banyak tenaga muda", "Pembangunan dermaga baru membuka puluhan lowongan, dari teknisi sampai staf administrasi.", Cond(dayFrom = 3), 8),
+        News("n_purnama", "Kota", "Malam ini bulan purnama", "Langit diperkirakan cerah. Festival Lentera siap menerbangkan ratusan lentera kertas.", Cond(dayFrom = 5), 9),
+    )
+
+    // -------------------------------------------------------------------- jobs
+
+    val jobs = listOf(
+        Job("rekap", "Rekap data penjualan", "Kantor", "Urutkan angka penjualan dari terkecil ke terbesar.", 75_000, 180, JobGame.SORT, 1,
+            Cond(dayFrom = 2, slots = setOf(Slot.PAGI))),
+        Job("arsip", "Arsip dokumen", "Kantor", "Cocokkan pasangan dokumen yang sama.", 60_000, 150, JobGame.MATCH, 1,
+            Cond(dayFrom = 2, slots = setOf(Slot.SIANG))),
+        Job("laporan", "Laporan mingguan", "Kantor", "Susun angka laporan dengan teliti. Untuk Pak Harun.", 100_000, 180, JobGame.SORT, 2,
+            Cond(dayFrom = 2, dayTo = 4, slots = setOf(Slot.PAGI, Slot.SIANG), none = setOf("laporan")), listOf(flag("laporan"))),
+        Job("lembur", "Lembur input data", "Kantor", "Cocokkan kode barang. Bayaran lembur.", 90_000, 120, JobGame.MATCH, 2,
+            Cond(dayFrom = 2, slots = setOf(Slot.SORE))),
+    )
+
+    // ----------------------------------------------------------------- weather
+
+    val weather = listOf(
+        Weather(1, "cerah", 27, "Cerah, senja jingga"),
+        Weather(2, "berawan", 26, "Cerah berawan"),
+        Weather(3, "hujan", 22, "Hujan seharian"),
+        Weather(4, "berawan", 24, "Berawan, sisa hujan"),
+        Weather(5, "cerah", 25, "Cerah, bulan purnama"),
+    )
+
+    fun weatherOn(day: Int) = weather.firstOrNull { it.day == day } ?: weather.last()
+
+    // ------------------------------------------------------------------- music
+
+    val tracks = listOf(
+        Track("senja", "Langit Senja", "Tema utama", 7, 76),
+        Track("pagi", "Pagi di Kota", "Ringan", 21, 96),
+        Track("hujan", "Hari Hujan", "Tenang", 33, 64, unlock = "kafe_dita"),
+        Track("lentera", "Lentera", "Hangat", 45, 84, unlock = "bukit_1"),
+    )
+
+    // --------------------------------------------------------------------- web
+
+    val pages = listOf(
+        WebPage("beranda.sj", "Beranda", "Selamat datang di Jelajah.\n\n[Berita Kota](berita.sj)\n[Toko Buku Kenanga](kenanga.sj)\n[Lowongan Kerja](lowongan.sj)\n[Forum Warga](forum.sj)"),
+        WebPage("berita.sj", "Berita Kota", "Semua berita terbaru ada di aplikasi Berita.\n\n[Kembali ke beranda](beranda.sj)"),
+        WebPage("kenanga.sj", "Toko Buku Kenanga", "Pembatas buku kayu ukir tangan. Rp 35.000.\n\n[[beli:pembatas:35000:Pembatas buku kayu]]\n\n[Kembali ke beranda](beranda.sj)", Cond(dayFrom = 2)),
+        WebPage("lowongan.sj", "Lowongan Kerja", "Kantor Pelabuhan membuka lowongan staf administrasi. Lamaran lewat surel.\n\n[Kembali ke beranda](beranda.sj)", Cond(dayFrom = 3)),
+        WebPage("forum.sj", "Forum Warga", "Warga1: Ada yang tahu festival lentera tahun ini jam berapa?\nWarga2: Katanya malam purnama, jam 7.\nWarga3: Bawa lentera sendiri juga boleh!\n\n[Kembali ke beranda](beranda.sj)"),
+    )
+
+    // ---------------------------------------------------------------- calendar
+
+    val calendar = listOf(
+        CalEvent(1, "19.00", "Ketemu Aira di Bukit Senja"),
+        CalEvent(2, "16.00", "Futsal di Taman Kota", Cond(all = setOf("futsal_ya"))),
+        CalEvent(4, "23.59", "Batas laporan mingguan Pak Harun"),
+        CalEvent(5, "19.00", "Festival Lentera di Bukit Senja (bulan purnama)"),
+    )
+
+    // ----------------------------------------------------------------- endings
+
+    val endings = listOf(
+        Ending("susul", "Menyusul", "Kamu mengirim lamaran dan berjanji menyusul. Di bawah bulan purnama, Aira menangis sambil tertawa.", 9),
+        Ending("janji", "Janji di Bawah Bulan", "Kalian menerbangkan lentera bersama dan berjanji bertemu lagi di bulan purnama berikutnya.", 6),
+        Ending("pisah", "Perpisahan", "Kalian melihat lentera dalam diam. Esok paginya, Aira berangkat dari stasiun kecil.", 8),
+        Ending("terlambat", "Terlambat", "Kamu tidak datang ke festival. Pagi itu hanya ada satu pesan dari Aira: \"Aku berangkat ya.\"", 7),
+    )
+
+    /** The festival scene on the last night; its words depend on how the week went. */
+    fun festivalScene(w: World): Scene {
+        val e = pickEnding(w)
+        val lines = mutableListOf<Line>(
+            Say("", "Ratusan lentera kertas menyala di Bukit Senja. Bulan purnama bulat sempurna di atas kota."),
+            Say("Aira", "Kamu datang."),
+        )
+        if (w.has("beli_pembatas")) lines += listOf(
+            Say("", "Kamu memberikan pembatas buku kayu. Aira memandanginya lama sekali."),
+            Say("Aira", "Aku pakai di buku pertama yang aku baca di sana. Janji."))
+        when (e.id) {
+            "susul" -> lines += listOf(
+                Say("Aira", "Dita bilang kamu melamar ke Kota Pelabuhan. Benar?"),
+                Say("", "Kamu mengangguk. Aira menutup mulutnya, matanya berkaca-kaca."),
+                Say("Aira", "Kalau begitu ini bukan perpisahan. Ini cuma... sampai jumpa sebentar."))
+            "janji" -> lines += listOf(
+                Say("Aira", "Ayo terbangkan lentera kita bareng."),
+                Say("Aira", "Bulan purnama berikutnya, kita lihat lagi ya. Di mana pun kita berada."))
+            else -> lines += listOf(
+                Say("", "Kalian berdiri berdampingan tanpa banyak kata."),
+                Say("Aira", "Terima kasih untuk semuanya. Jaga dirimu ya."))
+        }
+        return Scene("festival", "Festival Lentera", Cond.ALWAYS, lines, listOf(Effect.Cg(e.cg), Effect.Cg(10)))
+    }
+
+    /** Aira's feelings, counting a gift and the ice cream treat. */
+    fun closeness(w: World): Int = w.v("aira") + (if (w.has("beli_pembatas")) 1 else 0) + (if (w.has("traktir")) 1 else 0)
+
+    fun pickEnding(w: World): Ending = when {
+        w.has("lamaran") && closeness(w) >= 4 -> endings[0]
+        closeness(w) >= 3 -> endings[1]
+        else -> endings[2]
+    }
+}
