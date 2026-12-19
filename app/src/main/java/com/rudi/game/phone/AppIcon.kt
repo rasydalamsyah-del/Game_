@@ -2,6 +2,7 @@ package com.rudi.game.phone
 
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
@@ -15,8 +16,14 @@ import com.rudi.game.ui.spf
 import kotlin.math.cos
 import kotlin.math.sin
 
-/** A round app icon with a white glyph, an optional label below and an optional red badge. */
-class AppIcon(context: Context, val app: AppInfo, private val showLabel: Boolean = true, private val sizeDp: Int = 56) : View(context) {
+/**
+ * An app icon in the current theme's shape and style, with an optional label
+ * and red badge. Size follows the player's icon-size setting.
+ */
+class AppIcon(context: Context, val app: AppInfo, private val showLabel: Boolean = true, sizeDp: Int = 0) : View(context) {
+
+    private val sizeDp: Int = if (sizeDp > 0) sizeDp else Themes.cur.iconDp
+    private val theme = Themes.cur
 
     var badge = 0
         set(v) { field = v; invalidate() }
@@ -24,10 +31,14 @@ class AppIcon(context: Context, val app: AppInfo, private val showLabel: Boolean
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val s = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        typeface = Fonts.medium; textSize = context.spf(12); color = 0xFFFFFFFF.toInt(); textAlign = Paint.Align.CENTER
-        setShadowLayer(context.dpf(3), 0f, context.dpf(1), 0xAA000000.toInt())
+        typeface = theme.t.font; textSize = context.spf(12 * theme.textScale); color = theme.t.homeText; textAlign = Paint.Align.CENTER
+        if (Color.alpha(theme.t.homeShadow) > 0) setShadowLayer(context.dpf(3), 0f, context.dpf(1), theme.t.homeShadow)
+    }
+    private val badgeText = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = Fonts.medium; textSize = context.spf(11); color = 0xFFFFFFFF.toInt(); textAlign = Paint.Align.CENTER
     }
     private val path = Path()
+    private val shapePath = Path()
     private val r = RectF()
 
     init {
@@ -39,43 +50,83 @@ class AppIcon(context: Context, val app: AppInfo, private val showLabel: Boolean
     val iconCenterY: Float get() = context.dpf(sizeDp / 2f + 6)
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val h = context.dp(sizeDp + 12) + if (showLabel) context.dp(22) else 0
+        val h = context.dp(sizeDp + 12) + if (showLabel) context.dp(22 * theme.textScale) else 0
         setMeasuredDimension(resolveSize(context.dp(sizeDp + 24), widthMeasureSpec), h)
+    }
+
+    private fun buildShape(cx: Float, cy: Float, rad: Float) {
+        shapePath.reset()
+        when (theme.shape) {
+            IconShape.CIRCLE -> shapePath.addCircle(cx, cy, rad, Path.Direction.CW)
+            IconShape.ROUNDED -> { r.set(cx - rad, cy - rad, cx + rad, cy + rad); shapePath.addRoundRect(r, rad * 0.5f, rad * 0.5f, Path.Direction.CW) }
+            IconShape.DROP -> {
+                r.set(cx - rad, cy - rad, cx + rad, cy + rad)
+                val big = rad; val small = rad * 0.22f
+                shapePath.addRoundRect(r, floatArrayOf(big, big, small, small, big, big, big, big), Path.Direction.CW)
+            }
+            IconShape.SQUIRCLE -> {
+                // Superellipse |x|^4 + |y|^4 = r^4.
+                for (k in 0..72) {
+                    val a = k / 72.0 * 2 * Math.PI
+                    val c = cos(a); val sn = sin(a)
+                    val x = cx + rad * Math.signum(c).toFloat() * Math.pow(Math.abs(c), 0.5).toFloat()
+                    val y = cy + rad * Math.signum(sn).toFloat() * Math.pow(Math.abs(sn), 0.5).toFloat()
+                    if (k == 0) shapePath.moveTo(x, y) else shapePath.lineTo(x, y)
+                }
+                shapePath.close()
+            }
+        }
     }
 
     override fun onDraw(canvas: Canvas) {
         val cx = width / 2f
         val cy = iconCenterY
         val rad = context.dpf(sizeDp / 2f)
+        val white = 0xFFFFFFFF.toInt()
+        val (bg, fg, cut) = when (theme.t.style) {
+            IconStyle.COLOR -> Triple(app.color, white, app.color)
+            IconStyle.LIGHT -> Triple(0xFFFFFFFF.toInt(), app.color, 0xFFFFFFFF.toInt())
+            IconStyle.GLASS -> Triple(0xE6101428.toInt(), MenuButton.blend(app.color, white, 0.25f), 0xFF101428.toInt())
+            IconStyle.INK -> Triple(0xFFFBF6EC.toInt(), 0xFF2E2A24.toInt(), 0xFFFBF6EC.toInt())
+        }
+        buildShape(cx, cy + context.dpf(2.5f), rad)
         p.style = Paint.Style.FILL
-        p.color = 0x40000000
-        canvas.drawCircle(cx, cy + context.dpf(2.5f), rad, p)
-        p.color = app.color
-        canvas.drawCircle(cx, cy, rad, p)
+        p.color = if (theme.t.dark) 0x50000000 else 0x26000000
+        canvas.drawPath(shapePath, p)
+        buildShape(cx, cy, rad)
+        p.color = bg
+        canvas.drawPath(shapePath, p)
+        when (theme.t.style) {
+            IconStyle.GLASS -> { s.color = app.color; s.strokeWidth = context.dpf(1.6f); canvas.drawPath(shapePath, s) }
+            IconStyle.INK -> { s.color = 0xFF2E2A24.toInt(); s.strokeWidth = context.dpf(1.3f); canvas.drawPath(shapePath, s) }
+            else -> Unit
+        }
 
         canvas.save()
         val k = rad / 24f
         canvas.translate(cx - 24 * k, cy - 24 * k)
         canvas.scale(k, k)
-        drawGlyph(canvas, app.glyph, app.color)
+        drawGlyph(canvas, app.glyph, fg, cut)
         canvas.restore()
+        if (theme.t.style == IconStyle.INK) {
+            p.color = app.color
+            canvas.drawCircle(cx + rad * 0.62f, cy + rad * 0.62f, rad * 0.12f, p)
+        }
 
-        if (showLabel) canvas.drawText(app.name, cx, cy + rad + context.dpf(18), text)
+        if (showLabel) canvas.drawText(app.name, cx, cy + rad + context.dpf(18 * theme.textScale), text)
 
         if (badge > 0) {
-            val bx = cx + rad * 0.72f; val by = cy - rad * 0.78f; val br = context.dpf(10)
-            p.color = 0xFFFF5A5A.toInt(); canvas.drawCircle(bx, by, br, p)
-            val t = text.textSize
-            text.textSize = context.spf(11)
-            canvas.drawText(badge.toString(), bx, by - (text.descent() + text.ascent()) / 2, text)
-            text.textSize = t
+            val bx = cx + rad * 0.78f; val by = cy - rad * 0.8f; val br = context.dpf(10)
+            p.color = 0xFFFF4D5E.toInt(); canvas.drawCircle(bx, by, br, p)
+            s.color = if (theme.t.dark) 0xFF15112A.toInt() else 0xFFFFFFFF.toInt(); s.strokeWidth = context.dpf(1.5f)
+            canvas.drawCircle(bx, by, br, s)
+            canvas.drawText(if (badge > 9) "9+" else badge.toString(), bx, by - (badgeText.descent() + badgeText.ascent()) / 2, badgeText)
         }
     }
 
     /** Glyphs are drawn on a 48 x 48 grid. */
-    private fun drawGlyph(c: Canvas, g: Glyph, bg: Int) {
-        val white = 0xFFFFFFFF.toInt()
-        val soft = MenuButton.blend(bg, white, 0.55f)
+    private fun drawGlyph(c: Canvas, g: Glyph, white: Int, bg: Int) {
+        val soft = MenuButton.blend(white, bg, 0.45f)
         p.color = white; s.color = white
         fun rr(l: Float, t: Float, rt: Float, b: Float, rad: Float, color: Int = white) {
             p.color = color; r.set(l, t, rt, b); c.drawRoundRect(r, rad, rad, p)

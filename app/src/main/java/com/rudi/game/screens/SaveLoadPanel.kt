@@ -4,7 +4,7 @@ import android.content.Context
 import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.LinearLayout
-import com.rudi.game.data.GameState
+import com.rudi.game.data.GameStore
 import com.rudi.game.data.SaveSlot
 import com.rudi.game.data.SaveStore
 import com.rudi.game.ui.CgView
@@ -41,11 +41,11 @@ object SaveLoadPanel {
                 row.setOnClickListener {
                     if (saving) {
                         if (slot == null) {
-                            row.haptic(); store.put(i, GameState(context)); refresh(); host.toast("Tersimpan di Slot $i")
+                            row.haptic(); store.put(i, GameStore.engine(context).w); refresh(); host.toast("Tersimpan di Slot $i")
                         } else {
                             row.haptic()
                             host.confirm("Timpa simpanan di Slot $i?", "Timpa") {
-                                store.put(i, GameState(context)); refresh(); host.toast("Tersimpan di Slot $i")
+                                store.put(i, GameStore.engine(context).w); refresh(); host.toast("Tersimpan di Slot $i")
                             }
                         }
                     } else {
@@ -80,7 +80,7 @@ object SaveLoadPanel {
         val name = if (index == SaveStore.AUTOSAVE) "Simpan otomatis" else "Slot $index"
         texts.addView(c.label(name, 16f, Palette.TEXT, Fonts.medium))
         if (slot != null) {
-            texts.addView(c.label("Hari 1 · ${slot.replies} balasan dipilih", 14f, Palette.GOLD))
+            texts.addView(c.label(slot.label, 14f, Palette.GOLD))
             texts.addView(c.label(dateFormat.format(Date(slot.time)), 12f, Palette.TEXT_DIM))
         } else {
             texts.addView(c.label("Kosong", 14f, Palette.TEXT_FAINT))

@@ -14,7 +14,7 @@ shot() {
   # </dev/null: adb would otherwise swallow the rest of screens.txt from stdin.
   adb shell am force-stop com.rudi.game </dev/null
   adb shell am start -W -n com.rudi.game/.MainActivity --es shot "$@" </dev/null >/dev/null
-  sleep "${WAIT:-6}"
+  sleep "${WAIT:-7}"
   adb exec-out screencap -p </dev/null > "$OUT/$name.png"
   echo "captured $name"
 }

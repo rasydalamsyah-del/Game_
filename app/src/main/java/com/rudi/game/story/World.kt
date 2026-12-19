@@ -14,6 +14,9 @@ data class CallRecord(val day: Int, val minutes: Int, val contact: String, val i
 data class Photo(val id: Int, val day: Int, val minutes: Int, val location: String)
 data class Memo(val id: Int, var title: String, var text: String, var day: Int)
 
+/** An in-game phone notification. [app] is the app id to open, [ref] what to show in it. */
+data class Note(val id: Int, val app: String, val title: String, val text: String, val ref: String, val day: Int, val minutes: Int, var seen: Boolean = false)
+
 /**
  * The whole game progress. Everything an app shows is read from here, and
  * every action changes it. A save slot is this object written as JSON.
@@ -42,6 +45,9 @@ class World {
     val calls = ArrayList<CallRecord>()
     val photos = ArrayList<Photo>()
     val memos = ArrayList<Memo>()
+    val notes = ArrayList<Note>()
+    /** Mail, news, jobs and reminders already announced with a notification. */
+    val announced = LinkedHashSet<String>()
 
     val slot: Slot get() = Slot.of(minutes)
     val clock: String get() = clockText(minutes)
@@ -61,6 +67,8 @@ class World {
         "calls" to calls.map { listOf(it.day, it.minutes, it.contact, it.incoming, it.answered) },
         "photos" to photos.map { listOf(it.id, it.day, it.minutes, it.location) },
         "memos" to memos.map { listOf(it.id, it.title, it.text, it.day) },
+        "notes" to notes.map { listOf(it.id, it.app, it.title, it.text, it.ref, it.day, it.minutes, it.seen) },
+        "announced" to announced.toList(),
     ))
 
     companion object {
@@ -91,6 +99,8 @@ class World {
             m["calls"].asList().forEach { val l = it.asList(); w.calls += CallRecord(l[0].asInt(), l[1].asInt(), l[2].asStr(), l[3].asBool(), l[4].asBool()) }
             m["photos"].asList().forEach { val l = it.asList(); w.photos += Photo(l[0].asInt(), l[1].asInt(), l[2].asInt(), l[3].asStr()) }
             m["memos"].asList().forEach { val l = it.asList(); w.memos += Memo(l[0].asInt(), l[1].asStr(), l[2].asStr(), l[3].asInt()) }
+            m["notes"].asList().forEach { val l = it.asList(); w.notes += Note(l[0].asInt(), l[1].asStr(), l[2].asStr(), l[3].asStr(), l[4].asStr(), l[5].asInt(), l[6].asInt(), l[7].asBool()) }
+            m["announced"].asList().forEach { w.announced += it.asStr() }
             return w
         }
     }

@@ -3,27 +3,59 @@ package com.rudi.game
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.DecelerateInterpolator
 import android.view.animation.OvershootInterpolator
+import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
-import com.rudi.game.data.Chats
+import com.rudi.game.audio.Audio
 import com.rudi.game.data.GameSettings
-import com.rudi.game.data.GameState
+import com.rudi.game.data.GameStore
 import com.rudi.game.data.SaveStore
 import com.rudi.game.phone.AppIcon
 import com.rudi.game.phone.AppInfo
 import com.rudi.game.phone.Apps
-import com.rudi.game.phone.Avatar
+import com.rudi.game.phone.CalendarApp
+import com.rudi.game.phone.CallFlow
+import com.rudi.game.phone.CameraApp
 import com.rudi.game.phone.ChatApp
 import com.rudi.game.phone.ClockWidget
-import com.rudi.game.phone.OtherApps
+import com.rudi.game.phone.GalleryApp
+import com.rudi.game.phone.MailApp
+import com.rudi.game.phone.MapApp
+import com.rudi.game.phone.MemoApp
+import com.rudi.game.phone.MusicApp
+import com.rudi.game.phone.NewsApp
+import com.rudi.game.phone.PayApp
+import com.rudi.game.phone.PhoneApp
+import com.rudi.game.phone.PhoneHost
 import com.rudi.game.phone.PhoneNav
+import com.rudi.game.phone.RainView
+import com.rudi.game.phone.SceneView
+import com.rudi.game.phone.SettingsApp
+import com.rudi.game.phone.Sfx
 import com.rudi.game.phone.StatusBar
-import com.rudi.game.ui.Fonts
+import com.rudi.game.phone.Themes
+import com.rudi.game.phone.W
+import com.rudi.game.phone.Wallpapers
+import com.rudi.game.phone.WallpaperView
+import com.rudi.game.phone.WeatherApp
+import com.rudi.game.phone.WebApp
+import com.rudi.game.phone.WorkApp
+import com.rudi.game.phone.ptext
+import com.rudi.game.story.Content
+import com.rudi.game.story.Effect
+import com.rudi.game.story.Engine
+import com.rudi.game.story.Line
+import com.rudi.game.story.Note
+import com.rudi.game.story.Slot
+import com.rudi.game.story.World
+import com.rudi.game.ui.CgView
 import com.rudi.game.ui.OverlayHost
 import com.rudi.game.ui.SkyView
 import com.rudi.game.ui.bounceOnPress
@@ -31,76 +63,71 @@ import com.rudi.game.ui.dp
 import com.rudi.game.ui.dpf
 import com.rudi.game.ui.goImmersive
 import com.rudi.game.ui.haptic
-import com.rudi.game.ui.label
 import com.rudi.game.ui.roundRect
-import com.rudi.game.ui.shake
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 /**
- * The main in-game screen: a phone home screen with a status bar, date line,
- * clock widget, app icons and a dock. Apps open on top of it.
+ * The main game screen: an in-game phone. Home screen with clock, hints,
+ * app icons and dock; apps open on top; notifications drop in from the top.
  */
-class PhoneActivity : Activity() {
+class PhoneActivity : Activity(), PhoneHost {
+
+    override val ctx get() = this
+    override lateinit var nav: PhoneNav
+    override lateinit var overlay: OverlayHost
+    override val engine: Engine get() = GameStore.engine(this)
 
     private lateinit var root: FrameLayout
-    private lateinit var sky: SkyView
+    private lateinit var wallpaper: View
+    private var rain: RainView? = null
     private lateinit var clock: ClockWidget
     private lateinit var appLayer: FrameLayout
     private lateinit var home: LinearLayout
+    private lateinit var status: StatusBar
+    private lateinit var glance: LinearLayout
+    private lateinit var hint: LinearLayout
     private lateinit var fade: View
-    private lateinit var host: OverlayHost
-    private lateinit var nav: PhoneNav
-    private lateinit var state: GameState
     private val icons = ArrayList<AppIcon>()
-    private var banner: View? = null
     private var chatApp: ChatApp? = null
+    private val bannerQueue = ArrayDeque<Note>()
+    private var bannerShowing = false
+    private var busy = false          // a scene, call or ending is on screen
+    private var endingShown = false
+    private var shade: View? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        state = GameState(this)
+        Audio.init(this)
+        if (DebugShots.allowed(this)) intent.getIntExtra("theme", -1).let { if (it >= 0) GameSettings(this).theme = it }
+        Themes.load(this)
+        val t = Themes.cur.t
         root = FrameLayout(this)
-        host = OverlayHost(root)
-        sky = SkyView(this).apply { dim = 50; motion = GameSettings(this@PhoneActivity).backgroundMotion }
-        root.addView(sky, full())
-
+        overlay = OverlayHost(root)
+        wallpaper = Wallpapers.create(this, t.wallpaper)
+        root.addView(wallpaper, full())
         home = buildHome()
         root.addView(home, full())
         appLayer = FrameLayout(this)
         root.addView(appLayer, full())
-        nav = PhoneNav(appLayer) { updateBadges() }
-
-        root.addView(StatusBar(this), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP))
-        // Home handle: tap to go back to the home screen.
+        nav = PhoneNav(appLayer) { refreshHome(); status.onLight = !t.dark }
+        status = StatusBar(this) { "${engine.w.clock}  ·  Hari ${engine.w.day}" to engine.w.notes.count { !it.seen } }
+        status.onLight = !t.dark
+        status.setOnClickListener { openShade() }
+        root.addView(status, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP))
         val handle = FrameLayout(this).apply {
             isClickable = true
-            setOnClickListener { haptic(); nav.home() }
-            addView(View(this@PhoneActivity).apply { background = roundRect(0xDDFFFFFF.toInt(), dpf(3)) },
+            contentDescription = "Layar utama"
+            setOnClickListener { haptic(); if (!busy) nav.home() }
+            addView(View(this@PhoneActivity).apply { background = roundRect(if (t.dark) 0xDDFFFFFF.toInt() else 0xAA2A2433.toInt(), dpf(3)) },
                 FrameLayout.LayoutParams(dp(110), dp(5), Gravity.CENTER))
         }
         root.addView(handle, FrameLayout.LayoutParams(dp(180), dp(26), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL))
-
         fade = View(this).apply { setBackgroundColor(0xFF000000.toInt()) }
         root.addView(fade, full())
         setContentView(root)
 
-        updateBadges()
+        refreshHome()
         root.post { intro() }
         intent.getStringExtra(DebugShots.EXTRA)?.let { if (DebugShots.allowed(this)) runShot(it) }
-    }
-
-    /** Debug builds only: open an app (and optionally a page in it) so CI can photograph it. */
-    private fun runShot(shot: String) {
-        val parts = shot.split(":").filter { it.isNotEmpty() }
-        val app = parts.firstOrNull() ?: return
-        val info = (Apps.besideClock + Apps.grid.flatten() + Apps.dock).firstOrNull { it.id == app } ?: return
-        root.postDelayed({
-            val icon = icons.first { it.app == info }
-            open(info, icon)
-            val page = parts.getOrNull(1)
-            if (page != null) root.postDelayed({ chatApp?.openThread(page) }, 700)
-        }, 1200)
     }
 
     private fun full() = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
@@ -108,46 +135,45 @@ class PhoneActivity : Activity() {
     // ------------------------------------------------------------ home screen
 
     private fun buildHome(): LinearLayout {
-        val col = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(14), dp(50), dp(14), dp(30))
-        }
-        val date = SimpleDateFormat("EEEE, d MMMM", Locale("id", "ID")).format(Date())
-        col.addView(label(date.replaceFirstChar { it.uppercase() }, 24f, 0xFFFFFFFF.toInt(), Fonts.medium).apply {
-            setShadowLayer(dpf(4), 0f, dpf(1), 0x88000000.toInt())
-        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(10) })
-        col.addView(label("Janji dengan Aira · 19.00   ·   Cerah 24°C", 14f, 0xEEFFECDC.toInt()).apply {
-            setShadowLayer(dpf(4), 0f, dpf(1), 0x88000000.toInt())
-        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(10); topMargin = dp(4) })
+        val t = Themes.cur.t
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(46), dp(14), dp(30)) }
+        glance = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(10), 0, dp(10), 0) }
+        col.addView(glance)
 
-        // Clock widget beside a 2 x 2 block of icons.
         val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        clock = ClockWidget(this)
+        clock = ClockWidget(this) { engine.w.minutes to "Hari ${engine.w.day}" }
+        W.tappable(clock) { openApp("calendar") }
+        clock.background = null
         top.addView(clock, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         val block = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         block.addView(iconRow(Apps.besideClock.subList(0, 2)))
         block.addView(iconRow(Apps.besideClock.subList(2, 4)))
         top.addView(block, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        col.addView(top, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(16) })
+        col.addView(top, W.lp().apply { topMargin = dp(10) })
+        for (r in Apps.grid) col.addView(iconRow(r), W.lp().apply { topMargin = dp(4) })
 
-        for (r in Apps.grid) col.addView(iconRow(r), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(6) })
+        // "What now?" card: a gentle hint about what can be done next, plus money and place.
+        hint = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = roundRect(if (t.dark) 0x33000000 else 0x99FFFFFF.toInt(), dpf(20), if (t.dark) 0x22FFFFFF else 0x22000000, dp(1))
+            setPadding(dp(16), dp(12), dp(16), dp(12))
+        }
+        col.addView(hint, W.lp().apply { setMargins(dp(6), dp(10), dp(6), 0) })
         col.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
-        col.addView(iconRow(Apps.dock, labels = false), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-            setMargins(dp(30), 0, dp(30), dp(8))
-        })
+        val dock = iconRow(Apps.dock, labels = false).apply { background = roundRect(t.dock, dpf(30)); setPadding(dp(8), dp(4), dp(8), 0) }
+        col.addView(dock, W.lp().apply { setMargins(dp(20), 0, dp(20), dp(10)) })
 
-        // Search bar (decorative for now).
         val search = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = roundRect(0xEEFFF8F0.toInt(), dpf(26))
+            background = roundRect(if (t.dark) 0xEEFFF8F0.toInt() else 0xFFFFFFFF.toInt(), dpf(26), 0x14000000, dp(1))
             setPadding(dp(22), 0, dp(18), 0)
             isClickable = true
             bounceOnPress()
-            setOnClickListener { shake(); host.toast("Pencarian belum aktif") }
+            setOnClickListener { haptic(); openSearch() }
         }
-        search.addView(label("Cari di HP", 16f, 0xFF6E5A82.toInt()), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        search.addView(label("⌕", 24f, Apps.CHAT.color, Fonts.medium))
-        col.addView(search, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52)).apply { setMargins(dp(10), dp(4), dp(10), 0) })
+        search.addView(ptext("Cari aplikasi, kontak, catatan", 15f, 0xFF6E5A82.toInt()), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        search.addView(ptext("⌕", 22f, Apps.CHAT.color, bold = true))
+        col.addView(search, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(50)).apply { setMargins(dp(10), dp(2), dp(10), 0) })
         return col
     }
 
@@ -155,98 +181,317 @@ class PhoneActivity : Activity() {
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         for (a in apps) {
             val icon = AppIcon(this, a, showLabel = labels)
-            icon.setOnClickListener { icon.haptic(); open(a, icon) }
+            icon.setOnClickListener { icon.haptic(); sfx(Sfx.TAP); openApp(a.id) }
             icons += icon
             row.addView(icon, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         }
         return row
     }
 
-    private fun updateBadges() {
-        val unread = state.totalUnread()
-        for (i in icons) if (i.app == Apps.CHAT) i.badge = unread
+    /** Date line, next event, badges and the hint card. */
+    private fun refreshHome() {
+        val t = Themes.cur.t
+        val e = engine
+        glance.removeAllViews()
+        val wx = e.weather
+        glance.addView(ptext("Hari ${e.w.day} dari ${World.LAST_DAY} · ${e.w.slot.label}", 24f, t.homeText, bold = true).apply {
+            if (android.graphics.Color.alpha(t.homeShadow) > 0) setShadowLayer(dpf(4), 0f, dpf(1), t.homeShadow)
+        })
+        val next = (e.w.day..World.LAST_DAY).flatMap { d -> e.calendarFor(d).map { d to it } }.firstOrNull { (d, ev) ->
+            d > e.w.day || ev.time >= e.w.clock
+        }
+        val line = (next?.let { (d, ev) -> (if (d == e.w.day) "" else "Hari $d · ") + "${ev.time} ${ev.title}" } ?: "Tidak ada acara") + "   ·   ${wx.text} ${wx.temp}°"
+        glance.addView(ptext(line, 13.5f, t.homeText).apply {
+            maxLines = 2; if (android.graphics.Color.alpha(t.homeShadow) > 0) setShadowLayer(dpf(4), 0f, dpf(1), t.homeShadow)
+        }, W.lp().apply { topMargin = dp(4) })
+        for (i in icons) i.badge = e.badge(i.app.id)
+        // Hint card.
+        hint.removeAllViews()
+        val fg = if (t.dark) 0xFFFFFFFF.toInt() else t.text
+        val top = W.row(this)
+        top.addView(ptext("Saran", 12f, t.accent, bold = true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        top.addView(ptext(SaveStore.money(e.w.money) + "  ·  " + Content.place(e.w.location).name, 12f, (fg and 0x00FFFFFF) or 0xBB000000.toInt()))
+        hint.addView(top)
+        val (text, app) = suggestion()
+        hint.addView(ptext(text, 15f, fg, bold = true), W.lp().apply { topMargin = dp(4) })
+        hint.setOnClickListener { haptic(); if (app != null) openApp(app) }
+        hint.isClickable = app != null
+        // Rain over the wallpaper on rainy days.
+        val raining = e.w.has("hujan")
+        if (raining && rain == null) { rain = RainView(this); root.addView(rain, 1, full()) }
+        if (!raining && rain != null) { root.removeView(rain); rain = null }
+        status.invalidate()
     }
 
-    // ------------------------------------------------------------------ apps
+    /** What a player could do next, most urgent first. */
+    private fun suggestion(): Pair<String, String?> {
+        val e = engine
+        val reply = Content.contacts.firstOrNull { e.pendingReply(it.id) != null }
+        if (reply != null) return "Balas pesan dari ${reply.name}" to "chat"
+        if (e.unreadMail() > 0) return "Ada surel baru yang belum dibaca" to "mail"
+        val here = e.sceneHere()
+        if (here != null) return "Sesuatu menunggumu di ${Content.place(e.w.location).name}" to "map"
+        val scene = Content.scenes.firstOrNull { it.id !in e.w.doneEvents && it.cond.copy(at = null).ok(e.w) }
+        if (scene != null) return "Pergi ke ${Content.place(scene.cond.at ?: "rumah").name} lewat Peta" to "map"
+        if (e.w.day == World.LAST_DAY && e.w.ending == null) return if (e.w.slot == Slot.MALAM) "Festival Lentera sudah mulai di Bukit Senja" to "map" else "Malam ini Festival Lentera. Tunggu sampai malam" to "calendar"
+        val job = e.jobsToday().firstOrNull { e.canWork(it) }
+        if (job != null) return "Ada pekerjaan: ${job.title}" to "work"
+        if (e.canSleep) return "Sudah malam. Tidur lewat Kalender" to "calendar"
+        return "Jelajahi kota lewat Peta, atau tunggu waktu berlalu di Kalender" to "map"
+    }
 
-    private fun open(app: AppInfo, from: View) {
-        if (!nav.isHome) return
-        hideBanner()
-        val loc = IntArray(2); from.getLocationInWindow(loc)
-        val rootLoc = IntArray(2); appLayer.getLocationInWindow(rootLoc)
-        val px = loc[0] - rootLoc[0] + from.width / 2f
-        val py = loc[1] - rootLoc[1] + if (from is AppIcon) from.iconCenterY else from.height / 2f
-        val view = when (app) {
-            Apps.CHAT -> ChatApp(this, nav, host) { updateBadges() }.also { chatApp = it }.build()
-            Apps.GALLERY -> OtherApps.gallery(this, nav, host)
-            Apps.MEMO -> OtherApps.memo(this, nav)
-            Apps.SETTINGS -> OtherApps.settings(this, nav, host, { on -> setMotion(on) }) { leave() }
-            else -> OtherApps.comingSoon(this, nav, app)
+    // ------------------------------------------------------------------- apps
+
+    override fun openApp(id: String, ref: String) {
+        if (busy) return
+        val info = (Apps.besideClock + Apps.grid.flatten() + Apps.dock).firstOrNull { it.id == id } ?: return
+        closeShade()
+        nav.home()
+        val icon = icons.firstOrNull { it.app == info }
+        val px: Float; val py: Float
+        if (icon != null && icon.isShown) {
+            val loc = IntArray(2); icon.getLocationInWindow(loc)
+            val rl = IntArray(2); appLayer.getLocationInWindow(rl)
+            px = loc[0] - rl[0] + icon.width / 2f; py = loc[1] - rl[1] + icon.iconCenterY
+        } else { px = appLayer.width / 2f; py = appLayer.height / 2f }
+        status.onLight = !Themes.cur.t.dark && !Themes.cur.t.tintBars
+        val view = when (id) {
+            "chat" -> ChatApp(this).also { chatApp = it }.build()
+            "phone" -> PhoneApp(this).build()
+            "pay" -> PayApp(this).build()
+            "work" -> WorkApp(this).build()
+            "calendar" -> CalendarApp(this).build()
+            "mail" -> MailApp(this).also { m -> if (ref.isNotEmpty()) appLayer.post { m.openById(ref) } }.build()
+            "news" -> NewsApp(this).also { n -> if (ref.isNotEmpty()) appLayer.post { n.openById(ref) } }.build()
+            "weather" -> WeatherApp(this).build()
+            "map" -> MapApp(this).build()
+            "camera" -> CameraApp(this).build()
+            "gallery" -> GalleryApp(this).build()
+            "memo" -> MemoApp(this).build()
+            "web" -> WebApp(this).build()
+            "music" -> MusicApp(this).build()
+            "settings" -> SettingsApp(this, onLook = { relook() }, onQuit = { leave() }).build()
+            else -> return
         }
         nav.openApp(view, px, py)
+        if (id == "chat" && ref.isNotEmpty()) appLayer.postDelayed({ chatApp?.open(ref) }, 250)
+        changed()
     }
 
-    private fun setMotion(on: Boolean) {
-        sky.motion = on
-        clock.animating = on
-        clock.invalidate()
+    /** Re-create the screen after a theme or size change. */
+    private fun relook() {
+        GameStore.commit(this)
+        fade.animate().alpha(1f).setDuration(200).withEndAction {
+            recreate()
+        }.start()
     }
 
-    // ------------------------------------------------------------ intro & banner
+    private fun openSearch() {
+        val t = Themes.cur.t
+        val body = W.col(this)
+        val input = EditText(this).apply {
+            hint = "Ketik untuk mencari"; setTextColor(t.text); setHintTextColor(t.textDim)
+            background = roundRect(t.surface, dpf(24)); setPadding(dp(18), dp(12), dp(18), dp(12))
+        }
+        val results = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        body.addView(input, W.lp()); body.addView(results, W.lp().apply { topMargin = dp(10) })
+        fun search(q: String) {
+            results.removeAllViews()
+            if (q.isBlank()) { results.addView(W.empty(this, "Cari aplikasi, kontak, atau catatan.")); return }
+            val apps = (Apps.besideClock + Apps.grid.flatten() + Apps.dock).filter { it.name.contains(q, true) }
+            val people = Content.contacts.filter { it.name.contains(q, true) }
+            val memos = engine.w.memos.filter { it.title.contains(q, true) || it.text.contains(q, true) }
+            fun item(title: String, sub: String, go: () -> Unit) {
+                val card = W.card(this)
+                card.addView(ptext(title, 15f, t.text, bold = true)); card.addView(ptext(sub, 12f, t.textDim))
+                W.tappable(card) { go() }
+                results.addView(card, W.lp().apply { bottomMargin = dp(8) })
+            }
+            apps.forEach { a -> item(a.name, "Aplikasi") { openApp(a.id) } }
+            people.forEach { p -> item(p.name, "Kontak · ${p.phone}") { openApp("chat", p.id) } }
+            memos.forEach { m -> item(m.title, "Memo") { openApp("memo") } }
+            if (apps.isEmpty() && people.isEmpty() && memos.isEmpty()) results.addView(W.empty(this, "Tidak ditemukan \"$q\"."))
+        }
+        input.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(s: Editable?) { search(s?.toString() ?: "") }
+        })
+        search("")
+        nav.home()
+        nav.openApp(nav.page("Cari", Apps.CHAT.color, W.scroll(this, body)), appLayer.width / 2f, appLayer.height * 0.9f)
+    }
 
-    /** Fade in, icons pop in one by one, then (on a fresh game) Aira's message drops in. */
+    // ------------------------------------------------------------ host duties
+
+    override fun changed() {
+        val fresh = GameStore.commit(this)
+        if (fresh.isNotEmpty()) bannerQueue += Note(0, "gallery", "Galeri", "Kenangan baru: " + fresh.joinToString { CgView.titles[it] }, "", 0, 0)
+        for (n in engine.takeNotices()) bannerQueue += n
+        if (nav.isHome) refreshHome() else { for (i in icons) i.badge = engine.badge(i.app.id); status.invalidate() }
+        showNextBanner()
+        if (!busy) checkEvents()
+    }
+
+    private fun checkEvents() {
+        val e = engine
+        if (e.w.ending != null && !endingShown) { showEnding(); return }
+        val call = e.incomingCall()
+        if (call != null) {
+            busy = true
+            root.postDelayed({
+                CallFlow(this).incoming(call, root)
+                busy = false
+            }, 900)
+        }
+    }
+
+    override fun playScene(title: String, place: String, lines: List<Line>, onEffects: (List<Effect>) -> Unit, onDone: () -> Unit) {
+        busy = true
+        val e = engine
+        val view = SceneView(this, place, e.w.slot, e.w.has("hujan"),
+            e.w.day == World.LAST_DAY && e.w.slot == Slot.MALAM && place == "bukit", title, lines, onEffects) {
+            busy = false
+            onDone()
+            changed()
+        }
+        root.addView(view, root.indexOfChild(fade), full())
+    }
+
+    override fun sfx(kind: Sfx) = Audio.sfx(kind)
+
+    // ------------------------------------------------------------ notifications
+
+    private fun showNextBanner() {
+        if (bannerShowing || busy) return
+        val n = bannerQueue.removeFirstOrNull() ?: return
+        bannerShowing = true
+        sfx(Sfx.NOTIFY)
+        val t = Themes.cur.t
+        val app = (Apps.besideClock + Apps.grid.flatten() + Apps.dock).firstOrNull { it.id == n.app }
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            background = roundRect(if (t.dark) 0xF2241C44.toInt() else 0xF8FFFFFF.toInt(), dpf(20), (t.accent and 0x00FFFFFF) or 0x55000000, dp(1))
+            setPadding(dp(12), dp(10), dp(16), dp(10))
+            elevation = dpf(10)
+            isClickable = true
+        }
+        if (app != null) card.addView(AppIcon(this, app, showLabel = false, sizeDp = 34).apply { isClickable = false; setOnTouchListener(null) },
+            LinearLayout.LayoutParams(dp(50), dp(46)))
+        val texts = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(8), 0, 0, 0) }
+        texts.addView(ptext((app?.name ?: "Info") + " · " + n.title, 12.5f, t.accent, bold = true).apply { maxLines = 1 })
+        texts.addView(ptext(n.text, 14.5f, t.text).apply { maxLines = 2 })
+        card.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        root.addView(card, root.indexOfChild(fade), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP).apply {
+            setMargins(dp(10), dp(36), dp(10), 0)
+        })
+        fun hide(after: () -> Unit = {}) {
+            if (card.parent == null) return
+            card.animate().translationY(-dpf(160)).alpha(0f).setDuration(260).withEndAction {
+                root.removeView(card); bannerShowing = false; after(); showNextBanner()
+            }.start()
+        }
+        card.setOnClickListener { haptic(); n.seen = true; hide { openApp(n.app, n.ref) } }
+        card.translationY = -dpf(160)
+        card.animate().translationY(0f).setDuration(380).setInterpolator(DecelerateInterpolator(2f)).start()
+        card.postDelayed({ hide() }, 3200)
+    }
+
+    /** The notification shade, pulled down from the status bar. */
+    private fun openShade() {
+        if (shade != null || busy) return
+        val t = Themes.cur.t
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = roundRect(if (t.dark) 0xF0120E26.toInt() else 0xF5F7F4EF.toInt(), dpf(26))
+            setPadding(dp(16), dp(44), dp(16), dp(16))
+            isClickable = true
+            elevation = dpf(12)
+        }
+        val head = W.row(this)
+        head.addView(ptext("Notifikasi", 20f, t.text, bold = true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val clear = ptext("Hapus semua", 13f, t.accent, bold = true)
+        W.tappable(clear) { engine.w.notes.clear(); changed(); closeShade() }
+        head.addView(clear)
+        panel.addView(head)
+        panel.addView(ptext("Hari ${engine.w.day} · ${engine.w.slot.label} ${engine.w.clock} · ${SaveStore.money(engine.w.money)}", 13f, t.textDim), W.lp().apply { bottomMargin = dp(10) })
+        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val notes = engine.w.notes
+        if (notes.isEmpty()) list.addView(W.empty(this, "Tidak ada notifikasi."))
+        for (n in notes.take(25)) {
+            val app = (Apps.besideClock + Apps.grid.flatten() + Apps.dock).firstOrNull { it.id == n.app }
+            val row = W.card(this, 16f)
+            val top = W.row(this)
+            top.addView(ptext((app?.name ?: "Info") + " · " + n.title, 12.5f, if (n.seen) t.textDim else t.accent, bold = true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            top.addView(ptext("H${n.day} ${World.clockText(n.minutes)}", 11f, t.textDim))
+            row.addView(top)
+            row.addView(ptext(n.text, 14f, t.text).apply { maxLines = 2 })
+            W.tappable(row) { n.seen = true; closeShade(); openApp(n.app, n.ref) }
+            list.addView(row, W.lp().apply { bottomMargin = dp(8) })
+        }
+        panel.addView(W.scroll(this, list), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        val wrap = FrameLayout(this).apply { setBackgroundColor(0x66000000); isClickable = true; setOnClickListener { closeShade() } }
+        wrap.addView(panel, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (resources.displayMetrics.heightPixels * 0.72f).toInt(), Gravity.TOP))
+        root.addView(wrap, root.indexOfChild(fade), full())
+        shade = wrap
+        panel.translationY = -resources.displayMetrics.heightPixels * 0.72f
+        panel.animate().translationY(0f).setDuration(320).setInterpolator(DecelerateInterpolator(2f)).start()
+        wrap.alpha = 0f; wrap.animate().alpha(1f).setDuration(200).start()
+    }
+
+    private fun closeShade() {
+        val s = shade ?: return
+        shade = null
+        s.animate().alpha(0f).setDuration(200).withEndAction { root.removeView(s) }.start()
+        engine.w.notes.forEach { it.seen = true }
+        GameStore.commit(this)
+        status.invalidate()
+    }
+
+    // ------------------------------------------------------------------ ending
+
+    private fun showEnding() {
+        endingShown = true
+        busy = true
+        val e = engine
+        val end = Content.endings.first { it.id == e.w.ending }
+        val view = FrameLayout(this).apply { setBackgroundColor(0xFF07060F.toInt()); isClickable = true; alpha = 0f }
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(dp(24), dp(70), dp(24), dp(40)) }
+        col.addView(CgView(this, end.cg, false).apply { ratio = 0.9f })
+        col.addView(ptext("AKHIR CERITA", 13f, 0xFFFFD696.toInt(), bold = true, gravity = Gravity.CENTER).apply { letterSpacing = 0.3f }, W.lp().apply { topMargin = dp(24) })
+        col.addView(ptext(end.title, 32f, 0xFFFFF8EC.toInt(), bold = true, gravity = Gravity.CENTER).apply { typeface = com.rudi.game.ui.Fonts.title }, W.lp().apply { topMargin = dp(6) })
+        col.addView(ptext(end.text, 16f, 0xCCFFFFFF.toInt(), gravity = Gravity.CENTER).apply { setLineSpacing(0f, 1.35f) }, W.lp().apply { topMargin = dp(12) })
+        val seen = Content.endings.count { SaveStore(this).endingSeen(it.id) }
+        col.addView(ptext("Akhir cerita ditemukan: $seen / ${Content.endings.size}", 13f, 0x99FFFFFF.toInt(), gravity = Gravity.CENTER), W.lp().apply { topMargin = dp(14) })
+        col.addView(W.button(this, "Kembali ke menu utama", color = 0xFFFFD696.toInt()) { leave() }, W.lp().apply { topMargin = dp(24) })
+        view.addView(W.scroll(this, col))
+        root.addView(view, root.indexOfChild(fade), full())
+        view.animate().alpha(1f).setDuration(1200).start()
+        sfx(Sfx.SUCCESS)
+        Audio.play("lentera")
+    }
+
+    // ------------------------------------------------------------ intro & life
+
     private fun intro() {
         fade.animate().alpha(0f).setDuration(600).start()
         clock.scaleX = 0.6f; clock.scaleY = 0.6f; clock.alpha = 0f
         clock.animate().scaleX(1f).scaleY(1f).alpha(1f).setStartDelay(150).setDuration(500).setInterpolator(OvershootInterpolator(1.4f)).start()
         icons.forEachIndexed { i, ic ->
             ic.alpha = 0f; ic.scaleX = 0.5f; ic.scaleY = 0.5f
-            ic.animate().alpha(1f).scaleX(1f).scaleY(1f).setStartDelay(200L + i * 35L).setDuration(380)
-                .setInterpolator(OvershootInterpolator(1.6f)).start()
+            ic.animate().alpha(1f).scaleX(1f).scaleY(1f).setStartDelay(200L + i * 35L).setDuration(380).setInterpolator(OvershootInterpolator(1.6f)).start()
         }
-        val aira = Chats.thread("aira")
-        if (aira != null && state.unread(aira) > 0) root.postDelayed({ showBanner(aira) }, 1600)
+        hint.alpha = 0f; hint.animate().alpha(1f).setStartDelay(700).setDuration(500).start()
+        root.postDelayed({
+            // Replay the newest unseen notifications as banners when the phone is first opened.
+            engine.w.notes.filter { !it.seen }.take(2).reversed().forEach { bannerQueue += it }
+            changed()
+        }, 1300)
     }
-
-    private fun showBanner(t: Chats.Thread) {
-        if (!nav.isHome || banner != null) return
-        val msgs = state.messages(t)
-        val card = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = roundRect(0xF2241C44.toInt(), dpf(20), 0x55B4A0FF, dp(1))
-            setPadding(dp(14), dp(12), dp(16), dp(12))
-            elevation = dpf(8)
-            isClickable = true
-            setOnClickListener {
-                haptic(); hideBanner()
-                val chatIcon = icons.first { it.app == Apps.CHAT }
-                open(Apps.CHAT, chatIcon)
-            }
-        }
-        card.addView(Avatar(this, t.contact.name, t.contact.color), LinearLayout.LayoutParams(dp(40), dp(40)))
-        val texts = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), 0, 0, 0) }
-        texts.addView(label("${Apps.CHAT.name} · ${t.contact.name}", 13f, 0xFFB4A0FF.toInt(), Fonts.medium))
-        texts.addView(label(msgs.last().text, 15f, 0xFFFFFFFF.toInt()))
-        card.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        root.addView(card, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP).apply {
-            setMargins(dp(10), dp(36), dp(10), 0)
-        })
-        banner = card
-        card.translationY = -dpf(140)
-        card.animate().translationY(0f).setDuration(420).setInterpolator(DecelerateInterpolator(2f)).start()
-        card.postDelayed({ hideBanner() }, 5000)
-    }
-
-    private fun hideBanner() {
-        val b = banner ?: return
-        banner = null
-        b.animate().translationY(-dpf(140)).setDuration(280).withEndAction { root.removeView(b) }.start()
-    }
-
-    // ------------------------------------------------------------ lifecycle
 
     private fun leave() {
-        SaveStore(this).put(SaveStore.AUTOSAVE, state)
+        SaveStore(this).put(SaveStore.AUTOSAVE, engine.w)
+        GameStore.commit(this)
         fade.animate().alpha(1f).setDuration(400).withEndAction {
             finish()
             @Suppress("DEPRECATION")
@@ -256,12 +501,24 @@ class PhoneActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        sky.running = true
+        (wallpaper as? SkyView)?.running = true
+        (wallpaper as? WallpaperView)?.running = true
+        rain?.running = true
+        val motion = GameSettings(this).backgroundMotion
+        (wallpaper as? SkyView)?.motion = motion
+        (wallpaper as? WallpaperView)?.motion = motion
+        clock.animating = motion; clock.invalidate()
+        if (Audio.current == null) Audio.play("senja") else Audio.resume()
+        Audio.refreshVolume()
     }
 
     override fun onPause() {
-        sky.running = false
-        SaveStore(this).put(SaveStore.AUTOSAVE, state)
+        (wallpaper as? SkyView)?.running = false
+        (wallpaper as? WallpaperView)?.running = false
+        rain?.running = false
+        SaveStore(this).put(SaveStore.AUTOSAVE, engine.w)
+        GameStore.commit(this)
+        Audio.pause()
         super.onPause()
     }
 
@@ -274,9 +531,32 @@ class PhoneActivity : Activity() {
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         when {
-            host.pop() -> Unit
+            shade != null -> closeShade()
+            overlay.pop() -> Unit
+            busy -> Unit
             nav.back() -> Unit
-            else -> host.confirm("Kembali ke menu utama?\nProgres disimpan otomatis.", "Kembali") { leave() }
+            else -> overlay.confirm("Kembali ke menu utama?\nProgres disimpan otomatis.", "Kembali") { leave() }
         }
+    }
+
+    // ------------------------------------------------------------ debug shots
+
+    /** Debug builds only: open a screen so CI can photograph it. */
+    private fun runShot(shot: String) {
+        val parts = shot.split(":").filter { it.isNotEmpty() }
+        root.postDelayed({
+            when (parts.firstOrNull()) {
+                null -> Unit
+                "shade" -> openShade()
+                "scene" -> {
+                    val s = Content.scenes.first { it.id == parts.getOrNull(1) }
+                    engine.w.location = s.cond.at ?: "rumah"
+                    playScene(s.title, engine.w.location, s.lines) {}
+                }
+                "call" -> Content.calls.firstOrNull { it.contact == parts.getOrNull(1) }?.let { CallFlow(this).incoming(it, root) }
+                "search" -> openSearch()
+                else -> openApp(parts[0], parts.getOrNull(1) ?: "")
+            }
+        }, 1600)
     }
 }

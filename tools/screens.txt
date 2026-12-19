@@ -1,11 +1,33 @@
 # file-name  shot-value  [extra am arguments]
-01-splash         splash
-02-menu           menu
-03-menu-settings  menu:settings
-04-menu-load      menu:load
-10-phone-home     phone
-11-chat-list      phone:chat
-12-chat-aira      phone:chat:aira
-13-gallery        phone:gallery
-14-memo           phone:memo
-15-phone-settings phone:settings
+01-splash          splash
+02-menu            menu
+03-menu-settings   menu:settings
+04-menu-load       menu:load
+10-home-senja      phone                 --ei theme 0
+11-home-fajar      phone                 --ei theme 1
+12-home-neon       phone                 --ei theme 2
+13-home-kertas     phone                 --ei theme 3
+20-chat-list       phone:chat            --ei theme 0
+21-chat-aira       phone:chat:aira       --ei theme 0
+22-phone           phone:phone           --ei theme 0
+23-pay             phone:pay             --ei theme 0
+24-work            phone:work            --ei theme 0
+25-calendar        phone:calendar        --ei theme 0
+26-mail            phone:mail            --ei theme 0
+27-news            phone:news            --ei theme 0
+28-weather         phone:weather         --ei theme 0
+29-map             phone:map             --ei theme 0
+30-camera          phone:camera          --ei theme 0
+31-gallery         phone:gallery         --ei theme 0
+32-memo            phone:memo            --ei theme 0
+33-web             phone:web             --ei theme 0
+34-music           phone:music           --ei theme 0
+35-settings        phone:settings        --ei theme 0
+36-shade           phone:shade           --ei theme 0
+37-search          phone:search          --ei theme 0
+40-scene-bukit     phone:scene:bukit_1   --ei theme 0
+41-call-aira       phone:call:aira       --ei theme 0
+50-chat-fajar      phone:chat:aira       --ei theme 1
+51-map-neon        phone:map             --ei theme 2
+52-pay-kertas      phone:pay             --ei theme 3
+53-settings-fajar  phone:settings        --ei theme 1

@@ -1,0 +1,279 @@
+package com.rudi.game.phone
+
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.method.LinkMovementMethod
+import android.text.style.ClickableSpan
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
+import android.widget.EditText
+import android.widget.LinearLayout
+import com.rudi.game.audio.Audio
+import com.rudi.game.data.GameSettings
+import com.rudi.game.data.SaveStore
+import com.rudi.game.screens.CreditsPanel
+import com.rudi.game.screens.SaveLoadPanel
+import com.rudi.game.screens.SettingsPanel
+import com.rudi.game.story.Content
+import com.rudi.game.story.Memo
+import com.rudi.game.ui.dp
+import com.rudi.game.ui.dpf
+import com.rudi.game.ui.roundRect
+import kotlin.math.sin
+
+/** Memo: write, edit and delete notes. Notes are part of the save. */
+class MemoApp(private val h: PhoneHost) {
+    private val c = h.ctx
+    private val t get() = Themes.cur.t
+    private val e get() = h.engine
+    private val list = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; setPadding(c.dp(14), c.dp(14), c.dp(14), c.dp(30)) }
+
+    fun build(): View {
+        refresh()
+        val add = c.ptext("+ Baru", 15f, PhoneNav.barTextColor(), bold = true).apply { setPadding(c.dp(10), c.dp(6), c.dp(6), c.dp(6)) }
+        W.tappable(add) { edit(null) }
+        return h.nav.page(Apps.MEMO.name, Apps.MEMO.color, W.scroll(c, list), actions = add)
+    }
+
+    private fun refresh() {
+        list.removeAllViews()
+        if (e.w.memos.isEmpty()) list.addView(W.empty(c, "Belum ada catatan. Ketuk \"+ Baru\" untuk menulis."))
+        for (m in e.w.memos) {
+            val card = W.card(c)
+            card.addView(c.ptext(m.title.ifBlank { "Tanpa judul" }, 16f, Apps.MEMO.color, bold = true))
+            card.addView(c.ptext(m.text, 14.5f, t.text).apply { maxLines = 4; setLineSpacing(0f, 1.2f) }, W.lp().apply { topMargin = c.dp(6) })
+            card.addView(c.ptext("Hari ${m.day}", 11f, t.textDim), W.lp().apply { topMargin = c.dp(6) })
+            W.tappable(card) { edit(m) }
+            list.addView(card, W.lp().apply { bottomMargin = c.dp(10) })
+        }
+    }
+
+    private fun edit(m: Memo?) {
+        val body = W.col(c)
+        fun field(hint: String, value: String, big: Boolean) = EditText(c).apply {
+            this.hint = hint; setText(value)
+            setTextColor(t.text); setHintTextColor(t.textDim); typeface = if (big) t.titleFont else t.font
+            textSize = (if (big) 20f else 16f) * Themes.cur.textScale
+            background = roundRect(t.surface, c.dpf(14)); setPadding(c.dp(16), c.dp(12), c.dp(16), c.dp(12))
+            if (!big) { minLines = 8; gravity = Gravity.TOP; imeOptions = EditorInfo.IME_FLAG_NO_ENTER_ACTION }
+        }
+        val title = field("Judul", m?.title ?: "", true)
+        val text = field("Tulis catatan...", m?.text ?: "", false)
+        body.addView(title, W.lp())
+        body.addView(text, W.lp().apply { topMargin = c.dp(10) })
+        body.addView(W.button(c, "Simpan", color = Apps.MEMO.color) {
+            if (title.text.isBlank() && text.text.isBlank()) { h.toast("Catatan masih kosong"); return@button }
+            if (m == null) e.addMemo(title.text.toString(), text.text.toString())
+            else { m.title = title.text.toString(); m.text = text.text.toString(); m.day = e.w.day }
+            h.changed(); h.toast("Catatan disimpan"); h.nav.back()
+        }, W.lp().apply { topMargin = c.dp(16) })
+        if (m != null) body.addView(W.button(c, "Hapus", filled = false, color = 0xFFE5484D.toInt()) {
+            h.overlay.confirm("Hapus catatan \"${m.title}\"?", "Hapus") { e.deleteMemo(m.id); h.changed(); h.nav.back() }
+        }, W.lp().apply { topMargin = c.dp(10) })
+        h.nav.openPage(h.nav.page(if (m == null) "Catatan baru" else "Ubah catatan", Apps.MEMO.color, W.scroll(c, body))) { refresh() }
+    }
+}
+
+/** Jelajah: an in-game web browser with an address bar, links, history and a small shop. */
+class WebApp(private val h: PhoneHost) {
+    private val c = h.ctx
+    private val t get() = Themes.cur.t
+    private val e get() = h.engine
+    private val history = ArrayList<String>()
+    private val content = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; setPadding(c.dp(18), c.dp(16), c.dp(18), c.dp(30)) }
+    private lateinit var address: EditText
+
+    fun build(): View {
+        val body = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
+        val bar = W.row(c).apply { setPadding(c.dp(12), c.dp(10), c.dp(12), c.dp(6)) }
+        val back = c.ptext("‹", 26f, t.text, bold = true).apply { setPadding(c.dp(8), 0, c.dp(12), 0) }
+        W.tappable(back) { if (history.size > 1) { history.removeAt(history.lastIndex); load(history.removeAt(history.lastIndex)) } }
+        bar.addView(back)
+        address = EditText(c).apply {
+            isSingleLine = true; textSize = 14f; setTextColor(t.text)
+            imeOptions = EditorInfo.IME_ACTION_GO
+            background = roundRect(t.surface, c.dpf(20)); setPadding(c.dp(14), c.dp(9), c.dp(14), c.dp(9))
+            setOnEditorActionListener { _, _, _ -> load(text.toString()); true }
+        }
+        bar.addView(address, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        body.addView(bar)
+        body.addView(W.scroll(c, content), W.lp(h = 0).apply { weight = 1f })
+        load("beranda.sj")
+        return h.nav.page(Apps.WEB.name, Apps.WEB.color, body)
+    }
+
+    private fun load(url: String) {
+        val clean = url.trim().lowercase().removePrefix("https://").removePrefix("http://").removeSuffix("/")
+        history += clean
+        address.setText(clean)
+        content.removeAllViews()
+        val page = e.page(clean)
+        if (page == null) {
+            content.addView(c.ptext("Halaman tidak ditemukan", 20f, t.text, bold = true))
+            content.addView(c.ptext("Alamat \"$clean\" tidak ada. Coba beranda.sj", 14f, t.textDim), W.lp().apply { topMargin = c.dp(8) })
+            content.addView(link("Ke beranda", "beranda.sj"))
+            return
+        }
+        content.addView(c.ptext(page.title, 24f, t.text, bold = true), W.lp().apply { bottomMargin = c.dp(12) })
+        for (para in page.body.split("\n\n")) {
+            val buy = Regex("\\[\\[beli:([^:]+):(\\d+):([^\\]]+)]]").find(para)
+            if (buy != null) {
+                val (id, price, label) = buy.destructured
+                val owned = e.w.has("beli_$id")
+                val btn = W.button(c, if (owned) "Sudah dibeli" else "Beli $label · ${SaveStore.money(price.toLong())}", color = Apps.WEB.color) {
+                    h.overlay.confirm("Beli $label seharga ${SaveStore.money(price.toLong())} dengan Pay?", "Beli") {
+                        if (e.buy(id, price.toLong(), label)) { h.sfx(Sfx.COIN); h.changed(); h.toast("Pembelian berhasil"); history.removeAt(history.lastIndex); load(clean) }
+                        else { h.sfx(Sfx.ERROR); h.toast("Saldo Pay tidak cukup") }
+                    }
+                }
+                W.disable(btn, owned)
+                content.addView(btn, W.lp().apply { bottomMargin = c.dp(12) })
+                continue
+            }
+            val sb = SpannableStringBuilder()
+            var last = 0
+            for (m in Regex("\\[([^\\]]+)]\\(([^)]+)\\)").findAll(para)) {
+                sb.append(para.substring(last, m.range.first))
+                val start = sb.length
+                sb.append(m.groupValues[1])
+                val target = m.groupValues[2]
+                sb.setSpan(object : ClickableSpan() { override fun onClick(widget: View) { h.sfx(Sfx.TAP); load(target) } }, start, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                last = m.range.last + 1
+            }
+            sb.append(para.substring(last))
+            content.addView(c.ptext("", 16f, t.text).apply {
+                text = sb; movementMethod = LinkMovementMethod.getInstance(); setLinkTextColor(Apps.WEB.color); setLineSpacing(0f, 1.35f)
+            }, W.lp().apply { bottomMargin = c.dp(12) })
+        }
+    }
+
+    private fun link(label: String, url: String): View = c.ptext(label, 16f, Apps.WEB.color, bold = true).apply {
+        setPadding(0, c.dp(12), 0, 0); W.tappable(this) { load(url) }
+    }
+}
+
+/** Musik: play the game's songs. New songs unlock through the story. */
+class MusicApp(private val h: PhoneHost) {
+    private val c = h.ctx
+    private val t get() = Themes.cur.t
+    private val e get() = h.engine
+
+    fun build(): View {
+        val body = W.col(c)
+        val now = Content.tracks.firstOrNull { it.id == Audio.current }
+        val hero = W.card(c, 24f).apply { gravity = Gravity.CENTER_HORIZONTAL }
+        hero.addView(Equalizer(c), LinearLayout.LayoutParams(c.dp(160), c.dp(80)))
+        hero.addView(c.ptext(now?.title ?: "Tidak ada lagu", 22f, t.text, bold = true, gravity = Gravity.CENTER), W.lp().apply { topMargin = c.dp(10) })
+        hero.addView(c.ptext(now?.mood ?: "Pilih lagu di bawah", 14f, t.textDim, gravity = Gravity.CENTER))
+        val controls = W.row(c).apply { gravity = Gravity.CENTER; setPadding(0, c.dp(14), 0, 0) }
+        val play = W.button(c, if (Audio.playing) "Jeda" else "Putar", color = Apps.MUSIC.color) {
+            if (Audio.playing) Audio.pause() else if (Audio.current != null) Audio.resume() else Audio.play(Content.tracks.first().id)
+            refresh()
+        }
+        controls.addView(play)
+        controls.addView(W.button(c, "Berikutnya", filled = false, color = Apps.MUSIC.color) {
+            val open = Content.tracks.filter { e.trackUnlocked(it) }
+            val i = open.indexOfFirst { it.id == Audio.current }
+            Audio.play(open[(i + 1) % open.size].id); refresh()
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = c.dp(10) })
+        hero.addView(controls)
+        body.addView(hero)
+        body.addView(c.ptext("Volume musik: ${GameSettings(c).musicVolume}% (ubah di Pengaturan)", 12f, t.textDim, gravity = Gravity.CENTER), W.lp().apply { topMargin = c.dp(8) })
+        body.addView(W.header(c, "Daftar lagu"))
+        for (tr in Content.tracks) {
+            val open = e.trackUnlocked(tr)
+            val row = W.row(c).apply { setPadding(c.dp(12), c.dp(12), c.dp(12), c.dp(12)) }
+            val playingThis = tr.id == Audio.current
+            row.addView(c.ptext(if (playingThis && Audio.playing) "♪" else if (open) "▶" else "🔒", 18f, if (open) Apps.MUSIC.color else t.textDim, gravity = Gravity.CENTER), LinearLayout.LayoutParams(c.dp(36), ViewGroup.LayoutParams.WRAP_CONTENT))
+            val mid = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
+            mid.addView(c.ptext(tr.title, 16f, if (open) t.text else t.textDim, bold = playingThis))
+            mid.addView(c.ptext(if (open) "${tr.mood} · ${tr.bpm} bpm" else "Terbuka lewat cerita", 12f, t.textDim))
+            row.addView(mid, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            if (open) W.tappable(row) { Audio.play(tr.id); h.toast("Memutar ${tr.title}"); row.postDelayed({ refresh() }, 300) }
+            body.addView(row)
+        }
+        return h.nav.page(Apps.MUSIC.name, Apps.MUSIC.color, W.scroll(c, body))
+    }
+
+    private fun refresh() { h.nav.back(); h.openApp("music") }
+
+    private class Equalizer(context: android.content.Context) : View(context) {
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Apps.MUSIC.color }
+        override fun onDraw(cv: Canvas) {
+            val tt = android.os.SystemClock.uptimeMillis() / 1000f
+            val n = 9; val bw = width / (n * 1.6f)
+            for (i in 0 until n) {
+                val level = if (Audio.playing) 0.25f + 0.75f * (0.5f + 0.5f * sin(tt * (3 + i * 0.7f) + i)) else 0.15f
+                val bh = height * level
+                cv.drawRoundRect(i * bw * 1.6f, height - bh, i * bw * 1.6f + bw, height.toFloat(), bw / 2, bw / 2, p)
+            }
+            postInvalidateOnAnimation()
+        }
+    }
+}
+
+/** The phone's Pengaturan: themes and sizes, game settings, save and load, credits, back to the title. */
+class SettingsApp(private val h: PhoneHost, private val onLook: () -> Unit, private val onQuit: () -> Unit) {
+    private val c = h.ctx
+    private val t get() = Themes.cur.t
+
+    fun build(): View {
+        val s = GameSettings(c)
+        val body = W.col(c)
+        body.addView(W.header(c, "Tema HP"))
+        val themes = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL }
+        for (th in Themes.all) {
+            val card = LinearLayout(c).apply {
+                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
+                val on = th.id == Themes.cur.t.id
+                background = roundRect(t.surface, c.dpf(16), if (on) t.accent else 0x00000000, c.dp(2.5f))
+                setPadding(c.dp(6), c.dp(6), c.dp(6), c.dp(10))
+            }
+            val preview = android.widget.FrameLayout(c).apply { clipToOutline = true; background = roundRect(0xFF000000.toInt(), c.dpf(12)) }
+            preview.addView(Wallpapers.create(c, th.wallpaper).also { (it as? WallpaperView)?.motion = false; (it as? com.rudi.game.ui.SkyView)?.motion = false })
+            card.addView(preview, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, c.dp(110)))
+            card.addView(c.ptext(th.name, 13f, t.text, bold = true, gravity = Gravity.CENTER), W.lp().apply { topMargin = c.dp(6) })
+            W.tappable(card) { s.theme = th.id; s.iconShape = -1; onLook() }
+            themes.addView(card, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(c.dp(3), 0, c.dp(3), 0) })
+        }
+        body.addView(themes)
+        body.addView(c.ptext(Themes.cur.t.desc, 13f, t.textDim), W.lp().apply { topMargin = c.dp(8) })
+
+        fun chooser(title: String, options: List<String>, selected: Int, set: (Int) -> Unit) {
+            body.addView(W.header(c, title))
+            val row = W.row(c)
+            options.forEachIndexed { i, o ->
+                val on = i == selected
+                val chip = c.ptext(o, 13.5f, if (on) t.onAccent else t.text, bold = true, gravity = Gravity.CENTER).apply {
+                    background = roundRect(if (on) t.accent else t.surface, c.dpf(18)); setPadding(c.dp(8), c.dp(10), c.dp(8), c.dp(10))
+                }
+                W.tappable(chip) { set(i); onLook() }
+                row.addView(chip, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(c.dp(3), 0, c.dp(3), 0) })
+            }
+            body.addView(row)
+        }
+        chooser("Ukuran ikon", Themes.SIZE_NAMES, s.iconSize) { s.iconSize = it }
+        chooser("Ukuran teks", Themes.SIZE_NAMES, s.textScale) { s.textScale = it }
+        chooser("Bentuk ikon", listOf("Tema") + IconShape.values().map { it.label }, s.iconShape + 1) { s.iconShape = it - 1 }
+
+        body.addView(W.header(c, "Permainan"))
+        fun item(title: String, sub: String, action: () -> Unit) {
+            val row = W.card(c)
+            row.addView(c.ptext(title, 16f, t.text, bold = true))
+            row.addView(c.ptext(sub, 13f, t.textDim))
+            W.tappable(row) { action() }
+            body.addView(row, W.lp().apply { bottomMargin = c.dp(8) })
+        }
+        item("Pengaturan game", "Kecepatan teks, musik, suara, getar, gerakan latar") { SettingsPanel.open(h.overlay, c) { _ -> onLook() } }
+        item("Simpan permainan", "Simpan progres ke salah satu dari 5 slot") { SaveLoadPanel.open(h.overlay, c, saving = true) }
+        item("Kredit", "Siapa saja yang membuat game ini") { CreditsPanel.open(h.overlay, c) }
+        item("Kembali ke menu utama", "Progres disimpan otomatis") {
+            h.overlay.confirm("Kembali ke menu utama?\nProgres disimpan otomatis.", "Kembali") { onQuit() }
+        }
+        return h.nav.page(Apps.SETTINGS.name, Apps.SETTINGS.color, W.scroll(c, body))
+    }
+}

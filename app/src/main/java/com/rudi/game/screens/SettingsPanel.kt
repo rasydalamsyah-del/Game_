@@ -43,8 +43,8 @@ object SettingsPanel {
         val textSpeed = SliderView(c, "Kecepatan teks", 0, 100, s.textSpeed, { GameSettings.speedName(it) }) {
             s.textSpeed = it; replay()
         }
-        val music = SliderView(c, "Volume musik", 0, 100, s.musicVolume, { "$it%" }) { s.musicVolume = it }
-        val sfx = SliderView(c, "Volume efek suara", 0, 100, s.sfxVolume, { "$it%" }) { s.sfxVolume = it }
+        val music = SliderView(c, "Volume musik", 0, 100, s.musicVolume, { "$it%" }) { s.musicVolume = it; com.rudi.game.audio.Audio.refreshVolume() }
+        val sfx = SliderView(c, "Volume efek suara", 0, 100, s.sfxVolume, { "$it%" }) { s.sfxVolume = it; com.rudi.game.audio.Audio.sfx(com.rudi.game.phone.Sfx.TAP) }
         val vibrate = ToggleView(c, "Getar saat ketuk", s.vibrate) { s.vibrate = it }
         val motion = ToggleView(c, "Gerakan latar", s.backgroundMotion) { s.backgroundMotion = it; onMotionChanged(it) }
 
@@ -76,8 +76,7 @@ object SettingsPanel {
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                 gravity = Gravity.CENTER_HORIZONTAL; bottomMargin = c.dp(14)
             })
-        body.addView(c.label("Musik dan efek suara belum ada. Pengaturannya sudah disimpan untuk nanti.",
-            12f, Palette.TEXT_FAINT, Fonts.body, Gravity.CENTER), full)
+        
 
         val panel = host.panel("Pengaturan", body)
         host.push(panel)

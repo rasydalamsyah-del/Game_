@@ -1,0 +1,247 @@
+package com.rudi.game.phone
+
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import com.rudi.game.story.Content
+import com.rudi.game.story.Mail
+import com.rudi.game.story.News
+import com.rudi.game.story.World
+import com.rudi.game.ui.CgView
+import com.rudi.game.ui.dp
+import com.rudi.game.ui.dpf
+import com.rudi.game.ui.roundRect
+
+/** Kalender: the five days of the story, events, and resting until the next day. */
+class CalendarApp(private val h: PhoneHost) {
+    private val c = h.ctx
+    private val t get() = Themes.cur.t
+    private val e get() = h.engine
+
+    fun build(): View {
+        e.markSeen("calendar")
+        val body = W.col(c)
+        body.addView(c.ptext("Minggu bulan purnama", 22f, t.text, bold = true))
+        body.addView(c.ptext("Sekarang: Hari ${e.w.day} · ${e.w.slot.label} ${e.w.clock}", 14f, t.textDim), W.lp().apply { bottomMargin = c.dp(12) })
+        val strip = W.row(c)
+        for (d in 1..World.LAST_DAY) {
+            val wx = Content.weatherOn(d)
+            val cell = LinearLayout(c).apply {
+                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+                val today = d == e.w.day
+                background = roundRect(if (today) Apps.CALENDAR.color else t.surface, c.dpf(16))
+                setPadding(0, c.dp(10), 0, c.dp(10))
+            }
+            val fg = if (d == e.w.day) 0xFFFFFFFF.toInt() else t.text
+            cell.addView(c.ptext("Hari", 11f, fg, gravity = Gravity.CENTER))
+            cell.addView(c.ptext("$d", 22f, fg, bold = true, gravity = Gravity.CENTER))
+            cell.addView(WeatherIcon(c, wx.kind).apply { layoutParams = LinearLayout.LayoutParams(c.dp(26), c.dp(26)) })
+            if (d == World.LAST_DAY) cell.addView(c.ptext("Purnama", 10f, fg, gravity = Gravity.CENTER))
+            strip.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(c.dp(3), 0, c.dp(3), 0) })
+        }
+        body.addView(strip)
+        for (d in e.w.day..World.LAST_DAY) {
+            val events = e.calendarFor(d)
+            body.addView(W.header(c, if (d == e.w.day) "Hari ini (hari $d)" else "Hari $d"))
+            if (events.isEmpty()) body.addView(c.ptext("Tidak ada acara.", 14f, t.textDim).apply { setPadding(c.dp(4), 0, 0, c.dp(4)) })
+            for (ev in events) {
+                val card = W.card(c)
+                val row = W.row(c)
+                row.addView(c.ptext(ev.time, 15f, Apps.CALENDAR.color, bold = true), LinearLayout.LayoutParams(c.dp(64), ViewGroup.LayoutParams.WRAP_CONTENT))
+                row.addView(c.ptext(ev.title, 15f, t.text), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                card.addView(row)
+                body.addView(card, W.lp().apply { bottomMargin = c.dp(8) })
+            }
+        }
+        body.addView(W.header(c, "Waktu"))
+        val wait = W.button(c, "Tunggu 1 jam", filled = false, color = Apps.CALENDAR.color) {
+            e.advance(60); h.changed(); refresh()
+        }
+        W.disable(wait, e.w.minutes >= 23 * 60)
+        body.addView(wait, W.lp().apply { bottomMargin = c.dp(8) })
+        val sleep = W.button(c, if (e.w.day >= World.LAST_DAY) "Tidur (malam terakhir)" else "Tidur sampai besok pagi", color = Apps.CALENDAR.color) {
+            val msg = if (e.w.day >= World.LAST_DAY && e.w.ending == null) "Ini malam bulan purnama. Kalau tidur sekarang, kamu melewatkan Festival Lentera. Tetap tidur?" else "Tidur dan lanjut ke hari ${e.w.day + 1}?"
+            h.overlay.confirm(msg, "Tidur") { h.nav.back(); e.sleep(); h.changed() }
+        }
+        W.disable(sleep, !e.canSleep)
+        body.addView(sleep, W.lp())
+        if (!e.canSleep) body.addView(c.ptext("Kamu baru bisa tidur mulai pukul 20.00.", 12f, t.textDim, gravity = Gravity.CENTER), W.lp().apply { topMargin = c.dp(6) })
+        return h.nav.page(Apps.CALENDAR.name, Apps.CALENDAR.color, W.scroll(c, body))
+    }
+
+    private fun refresh() { h.nav.back(); h.openApp("calendar") }
+}
+
+/** Surel: inbox, reading, and replying with the offered action. */
+class MailApp(private val h: PhoneHost) {
+    private val c = h.ctx
+    private val t get() = Themes.cur.t
+    private val e get() = h.engine
+    private val list = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
+
+    fun build(): View {
+        refresh()
+        return h.nav.page(Apps.MAIL.name, Apps.MAIL.color, W.scroll(c, list))
+    }
+
+    private fun refresh() {
+        list.removeAllViews()
+        list.setPadding(0, c.dp(6), 0, c.dp(30))
+        val inbox = e.inbox()
+        if (inbox.isEmpty()) list.addView(W.empty(c, "Kotak masuk kosong."))
+        for (m in inbox) {
+            val unread = m.id !in e.w.readMail
+            val row = W.row(c).apply { setPadding(c.dp(16), c.dp(12), c.dp(16), c.dp(12)) }
+            W.tappable(row) { open(m) }
+            row.addView(Avatar(c, m.from, Apps.MAIL.color), LinearLayout.LayoutParams(c.dp(42), c.dp(42)))
+            val mid = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; setPadding(c.dp(14), 0, 0, 0) }
+            mid.addView(c.ptext(m.from, 15f, t.text, bold = unread))
+            mid.addView(c.ptext(m.subject, 14f, if (unread) t.text else t.textDim, bold = unread).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
+            mid.addView(c.ptext(m.body.replace("\n", " "), 12.5f, t.textDim).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
+            row.addView(mid, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            if (unread) row.addView(View(c).apply { background = roundRect(Apps.MAIL.color, c.dpf(5)) }, LinearLayout.LayoutParams(c.dp(10), c.dp(10)))
+            list.addView(row)
+            list.addView(W.divider(c), W.lp(h = c.dp(1)))
+        }
+    }
+
+    fun openById(id: String) { e.inbox().firstOrNull { it.id == id }?.let { open(it) } }
+
+    private fun open(m: Mail) {
+        e.w.readMail += m.id
+        h.changed()
+        val body = W.col(c)
+        body.addView(c.ptext(m.subject, 21f, t.text, bold = true))
+        body.addView(c.ptext("${m.from} <${m.address}>", 13f, t.textDim), W.lp().apply { topMargin = c.dp(4); bottomMargin = c.dp(14) })
+        body.addView(c.ptext(m.body, 15.5f, t.text).apply { setLineSpacing(0f, 1.3f) })
+        if (m.actions.isNotEmpty()) {
+            body.addView(W.header(c, "Balas"))
+            if (e.mailDone(m)) body.addView(c.ptext("Kamu sudah membalas surel ini.", 14f, Apps.MAIL.color, bold = true))
+            else for (a in m.actions) {
+                body.addView(W.button(c, a.label, color = Apps.MAIL.color) {
+                    h.overlay.confirm("Kirim balasan ini?\n\n\"${a.reply}\"", "Kirim") {
+                        e.mailAction(m, a); h.sfx(Sfx.SUCCESS); h.changed(); h.toast("Balasan terkirim")
+                        h.nav.back(); open(m)
+                    }
+                }, W.lp().apply { bottomMargin = c.dp(8) })
+            }
+        }
+        val del = W.button(c, "Hapus surel", filled = false, color = 0xFFE5484D.toInt()) {
+            h.overlay.confirm("Hapus surel ini?", "Hapus") { e.w.deletedMail += m.id; h.changed(); h.nav.back() }
+        }
+        body.addView(del, W.lp().apply { topMargin = c.dp(20) })
+        h.nav.openPage(h.nav.page("Surel", Apps.MAIL.color, W.scroll(c, body))) { refresh() }
+    }
+}
+
+/** Berita: the town's news feed. */
+class NewsApp(private val h: PhoneHost) {
+    private val c = h.ctx
+    private val t get() = Themes.cur.t
+    private val e get() = h.engine
+
+    fun build(): View {
+        val body = W.col(c, padH = 14)
+        val feed = e.newsFeed()
+        if (feed.isEmpty()) body.addView(W.empty(c, "Belum ada berita."))
+        feed.forEachIndexed { i, n ->
+            val card = W.card(c).apply { setPadding(0, 0, 0, c.dp(14)) }
+            card.clipToOutline = true
+            card.addView(CgView(c, n.picture, false).apply { ratio = if (i == 0) 1.9f else 2.6f })
+            val inner = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; setPadding(c.dp(16), c.dp(12), c.dp(16), 0) }
+            val tag = W.row(c)
+            tag.addView(W.pill(c, n.category, Apps.NEWS.color))
+            if (n.id !in e.w.readNews) tag.addView(W.pill(c, "Baru", 0xFFE5484D.toInt()), LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = c.dp(6) })
+            inner.addView(tag)
+            inner.addView(c.ptext(n.title, if (i == 0) 19f else 16f, t.text, bold = true), W.lp().apply { topMargin = c.dp(8) })
+            card.addView(inner)
+            W.tappable(card) { open(n) }
+            body.addView(card, W.lp().apply { bottomMargin = c.dp(12) })
+        }
+        return h.nav.page(Apps.NEWS.name, Apps.NEWS.color, W.scroll(c, body))
+    }
+
+    fun openById(id: String) { e.newsFeed().firstOrNull { it.id == id }?.let { open(it) } }
+
+    private fun open(n: News) {
+        e.w.readNews += n.id
+        h.changed()
+        val body = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
+        body.addView(CgView(c, n.picture, false).apply { ratio = 1.6f })
+        val inner = W.col(c)
+        inner.addView(W.pill(c, n.category, Apps.NEWS.color), W.lp(ViewGroup.LayoutParams.WRAP_CONTENT))
+        inner.addView(c.ptext(n.title, 22f, t.text, bold = true), W.lp().apply { topMargin = c.dp(10) })
+        inner.addView(c.ptext("Kabar Senja · Hari ${e.w.day}", 12f, t.textDim), W.lp().apply { topMargin = c.dp(4); bottomMargin = c.dp(14) })
+        inner.addView(c.ptext(n.body, 16f, t.text).apply { setLineSpacing(0f, 1.35f) })
+        body.addView(inner)
+        h.nav.openPage(h.nav.page("Berita", Apps.NEWS.color, W.scroll(c, body)))
+    }
+}
+
+/** Cuaca: today's weather, big and animated, and the forecast to the full moon. */
+class WeatherApp(private val h: PhoneHost) {
+    private val c = h.ctx
+    private val t get() = Themes.cur.t
+    private val e get() = h.engine
+
+    fun build(): View {
+        e.markSeen("weather")
+        val body = W.col(c)
+        val now = e.weather
+        val hero = W.card(c, 24f).apply { gravity = Gravity.CENTER_HORIZONTAL; setPadding(c.dp(20), c.dp(24), c.dp(20), c.dp(24)) }
+        hero.addView(WeatherIcon(c, now.kind, animated = true), LinearLayout.LayoutParams(c.dp(120), c.dp(120)))
+        hero.addView(c.ptext("${now.temp}°", 54f, t.text, bold = true, gravity = Gravity.CENTER))
+        hero.addView(c.ptext(now.text, 17f, t.text, gravity = Gravity.CENTER))
+        hero.addView(c.ptext("Kota Senja · Hari ${e.w.day} · ${e.w.slot.label}", 13f, t.textDim, gravity = Gravity.CENTER), W.lp().apply { topMargin = c.dp(6) })
+        body.addView(hero)
+        if (now.kind == "hujan") body.addView(c.ptext("Jalan ke Bukit Senja ditutup karena licin.", 14f, 0xFFE5484D.toInt(), gravity = Gravity.CENTER), W.lp().apply { topMargin = c.dp(10) })
+        body.addView(W.header(c, "Prakiraan"))
+        for (wx in Content.weather.filter { it.day >= e.w.day }) {
+            val row = W.row(c).apply { setPadding(c.dp(4), c.dp(8), c.dp(4), c.dp(8)) }
+            row.addView(c.ptext(if (wx.day == e.w.day) "Hari ini" else "Hari ${wx.day}", 15f, t.text, bold = wx.day == e.w.day), LinearLayout.LayoutParams(c.dp(90), ViewGroup.LayoutParams.WRAP_CONTENT))
+            row.addView(WeatherIcon(c, wx.kind), LinearLayout.LayoutParams(c.dp(30), c.dp(30)))
+            row.addView(c.ptext(wx.text, 14f, t.textDim).apply { setPadding(c.dp(12), 0, 0, 0) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            row.addView(c.ptext("${wx.temp}°", 16f, t.text, bold = true))
+            body.addView(row)
+        }
+        return h.nav.page(Apps.WEATHER.name, Apps.WEATHER.color, W.scroll(c, body))
+    }
+}
+
+/** A drawn weather symbol: sun, cloud with sun, or rain cloud; optionally animated. */
+class WeatherIcon(context: android.content.Context, private val kind: String, private val animated: Boolean = false) : View(context) {
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    override fun onDraw(cv: Canvas) {
+        val w = width.toFloat(); val s = w / 48f
+        val tt = if (animated) android.os.SystemClock.uptimeMillis() / 1000f else 0f
+        cv.save(); cv.scale(s, s)
+        if (kind != "hujan") {
+            p.color = 0xFFFFC94A.toInt()
+            val sx = if (kind == "cerah") 24f else 18f; val sy = if (kind == "cerah") 24f else 18f
+            for (i in 0 until 8) {
+                val a = i * Math.PI / 4 + tt * 0.4
+                p.strokeWidth = 2.5f
+                cv.drawLine(sx + (11 * Math.cos(a)).toFloat(), sy + (11 * Math.sin(a)).toFloat(), sx + (15 * Math.cos(a)).toFloat(), sy + (15 * Math.sin(a)).toFloat(), p)
+            }
+            cv.drawCircle(sx, sy, 8f, p)
+        }
+        if (kind != "cerah") {
+            val dx = if (animated) (Math.sin(tt.toDouble()) * 1.5).toFloat() else 0f
+            p.color = if (kind == "hujan") 0xFF8A97B0.toInt() else 0xFFE8EEF6.toInt()
+            cv.drawCircle(20f + dx, 27f, 8f, p); cv.drawCircle(29f + dx, 23f, 10f, p)
+            cv.drawRoundRect(12f + dx, 26f, 40f + dx, 36f, 5f, 5f, p)
+            if (kind == "hujan") {
+                p.color = 0xFF5A96E6.toInt(); p.strokeWidth = 2.5f
+                for (i in 0 until 4) {
+                    val off = if (animated) ((tt * 20 + i * 5) % 10) else 3f
+                    cv.drawLine(16f + i * 6, 38f + off, 14f + i * 6, 42f + off, p)
+                }
+            }
+        }
+        cv.restore()
+        if (animated) postInvalidateOnAnimation()
+    }
+}

@@ -36,6 +36,26 @@ class GameSettings(context: Context) {
         get() = p.getBoolean("bgMotion", true)
         set(v) = p.edit().putBoolean("bgMotion", v).apply()
 
+    /** Phone theme index (see phone.Themes). */
+    var theme: Int
+        get() = p.getInt("theme", 0)
+        set(v) = p.edit().putInt("theme", v).apply()
+
+    /** 0 small, 1 medium, 2 large. */
+    var iconSize: Int
+        get() = p.getInt("iconSize", 1)
+        set(v) = p.edit().putInt("iconSize", v).apply()
+
+    /** 0 small, 1 normal, 2 large. */
+    var textScale: Int
+        get() = p.getInt("textScale", 1)
+        set(v) = p.edit().putInt("textScale", v).apply()
+
+    /** -1 follows the theme, otherwise an IconShape index. */
+    var iconShape: Int
+        get() = p.getInt("iconShape", -1)
+        set(v) = p.edit().putInt("iconShape", v).apply()
+
     fun reset() = p.edit().clear().apply()
 
     companion object {

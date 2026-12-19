@@ -15,7 +15,8 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.rudi.game.data.GameSettings
-import com.rudi.game.data.GameState
+import com.rudi.game.data.GameStore
+import com.rudi.game.audio.Audio
 import com.rudi.game.screens.SaveLoadPanel
 import com.rudi.game.screens.SettingsPanel
 import com.rudi.game.ui.Fonts
@@ -101,9 +102,10 @@ class MainActivity : Activity() {
                 }
             }
             "phone" -> {
-                if (!GameState(this).started) GameState(this).newGame()
+                if (!GameStore.started(this)) GameStore.newGame(this)
                 startActivity(Intent(this, PhoneActivity::class.java)
-                    .putExtra(DebugShots.EXTRA, parts.drop(1).joinToString(":")))
+                    .putExtra(DebugShots.EXTRA, parts.drop(1).joinToString(":"))
+                    .putExtra("theme", intent.getIntExtra("theme", -1)))
             }
         }
     }
@@ -142,7 +144,7 @@ class MainActivity : Activity() {
         continueButton = add("Lanjutkan") { startPhone() }
         add("Muat") {
             SaveLoadPanel.open(host, this, saving = false) { slot ->
-                host.pop(); GameState(this).restore(slot.data); startPhone()
+                host.pop(); GameStore.restore(this, slot.data); startPhone()
             }
         }
         add("Pengaturan") { SettingsPanel.open(host, this) { on -> sky.motion = on; ornament.animating = on; ornament.invalidate() } }
@@ -221,12 +223,12 @@ class MainActivity : Activity() {
     }
 
     private fun newGame() {
-        if (GameState(this).started) {
+        if (GameStore.started(this)) {
             host.confirm("Mulai cerita dari awal?\nSimpanan lama tetap ada di menu Muat.", "Mulai") {
-                GameState(this).newGame(); startPhone()
+                GameStore.newGame(this); startPhone()
             }
         } else {
-            GameState(this).newGame(); startPhone()
+            GameStore.newGame(this); startPhone()
         }
     }
 
@@ -245,17 +247,21 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        Audio.init(this)
+        Audio.play("senja")
+        Audio.resume()
         sky.running = true
         val motion = GameSettings(this).backgroundMotion
         sky.motion = motion
         ornament.animating = motion
         ornament.invalidate()
-        continueButton.isEnabled = GameState(this).started
+        continueButton.isEnabled = GameStore.started(this)
         if (state == State.MENU) fade.animate().alpha(0f).setStartDelay(150).setDuration(500).start()
     }
 
     override fun onPause() {
         sky.running = false
+        if (!isChangingConfigurations) Audio.pause()
         super.onPause()
     }
 

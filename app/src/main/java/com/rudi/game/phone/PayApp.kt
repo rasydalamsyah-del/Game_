@@ -1,0 +1,126 @@
+package com.rudi.game.phone
+
+import android.graphics.drawable.GradientDrawable
+import android.text.InputType
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.EditText
+import android.widget.LinearLayout
+import com.rudi.game.data.SaveStore
+import com.rudi.game.story.Content
+import com.rudi.game.story.World
+import com.rudi.game.ui.dp
+import com.rudi.game.ui.dpf
+import com.rudi.game.ui.roundRect
+import com.rudi.game.ui.shake
+
+/** Pay: the in-game wallet. Balance, sending money to contacts, and every transaction. */
+class PayApp(private val h: PhoneHost) {
+    private val c = h.ctx
+    private val t get() = Themes.cur.t
+    private val e get() = h.engine
+
+    fun build(): View {
+        e.markSeen("pay")
+        val body = W.col(c)
+        val card = LinearLayout(c).apply {
+            orientation = LinearLayout.VERTICAL
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(0xFF2E9E6E.toInt(), 0xFF1F6F7A.toInt())).apply { cornerRadius = c.dpf(22) }
+            setPadding(c.dp(22), c.dp(20), c.dp(22), c.dp(20))
+            elevation = c.dpf(4)
+        }
+        card.addView(c.ptext("Saldo Pay", 14f, 0xCCFFFFFF.toInt()))
+        card.addView(c.ptext(SaveStore.money(e.w.money), 32f, 0xFFFFFFFF.toInt(), bold = true))
+        card.addView(c.ptext("Hari ${e.w.day} · ${e.w.clock}", 12f, 0x99FFFFFF.toInt()), W.lp().apply { topMargin = c.dp(6) })
+        body.addView(card)
+
+        val actions = W.row(c).apply { setPadding(0, c.dp(14), 0, c.dp(4)) }
+        actions.addView(W.button(c, "Kirim uang", color = Apps.PAY.color) { sendPage() }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = c.dp(6) })
+        actions.addView(W.button(c, "Cara dapat uang", filled = false, color = Apps.PAY.color) {
+            h.overlay.confirm("Uang didapat dari aplikasi Kerja. Selesaikan pekerjaan untuk menerima gaji di Pay.", "Buka Kerja") { h.openApp("work") }
+        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = c.dp(6) })
+        body.addView(actions)
+
+        body.addView(W.header(c, "Riwayat transaksi"))
+        val list = e.w.txns.asReversed()
+        if (list.isEmpty()) body.addView(W.empty(c, "Belum ada transaksi."))
+        for (tx in list) {
+            val row = W.row(c).apply { setPadding(c.dp(4), c.dp(10), c.dp(4), c.dp(10)) }
+            val mid = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
+            mid.addView(c.ptext(tx.label, 15f, t.text))
+            mid.addView(c.ptext("Hari ${tx.day} · ${World.clockText(tx.minutes)}", 12f, t.textDim))
+            row.addView(mid, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            val plus = tx.amount > 0
+            row.addView(c.ptext((if (plus) "+" else "−") + SaveStore.money(kotlin.math.abs(tx.amount)), 15f,
+                if (plus) 0xFF2E9E6E.toInt() else 0xFFE5484D.toInt(), bold = true))
+            body.addView(row)
+            body.addView(W.divider(c), W.lp(h = c.dp(1)))
+        }
+        return h.nav.page(Apps.PAY.name, Apps.PAY.color, W.scroll(c, body))
+    }
+
+    private fun sendPage() {
+        val body = W.col(c)
+        var to = Content.contacts.first().id
+        body.addView(W.header(c, "Kirim ke"))
+        val people = W.row(c)
+        val chips = ArrayList<android.widget.TextView>()
+        fun paint() = chips.forEachIndexed { i, chip ->
+            val on = Content.contacts[i].id == to
+            chip.background = roundRect(if (on) Apps.PAY.color else t.surface, c.dpf(18))
+            chip.setTextColor(if (on) 0xFFFFFFFF.toInt() else t.text)
+        }
+        val scrollRow = android.widget.HorizontalScrollView(c).apply { isHorizontalScrollBarEnabled = false; addView(people) }
+        for (ct in Content.contacts) {
+            val chip = c.ptext(ct.name, 14f, t.text, bold = true, gravity = Gravity.CENTER).apply {
+                setPadding(c.dp(16), c.dp(9), c.dp(16), c.dp(9))
+                setOnClickListener { to = ct.id; paint() }
+            }
+            chips += chip
+            people.addView(chip, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = c.dp(8) })
+        }
+        paint()
+        body.addView(scrollRow)
+        body.addView(W.header(c, "Jumlah"))
+        val amount = EditText(c).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER
+            hint = "Contoh: 15000"
+            setTextColor(t.text); setHintTextColor(t.textDim); textSize = 22f * Themes.cur.textScale
+            background = roundRect(t.surface, c.dpf(14)); setPadding(c.dp(16), c.dp(12), c.dp(16), c.dp(12))
+        }
+        body.addView(amount, W.lp())
+        val quick = W.row(c).apply { setPadding(0, c.dp(8), 0, 0) }
+        for (v in listOf(15_000L, 25_000L, 50_000L)) {
+            quick.addView(W.pill(c, SaveStore.money(v), Apps.PAY.color).apply { setOnClickListener { amount.setText(v.toString()) } },
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = c.dp(8) })
+        }
+        body.addView(quick)
+        body.addView(W.header(c, "Catatan"))
+        val note = EditText(c).apply {
+            hint = "Opsional"; setTextColor(t.text); setHintTextColor(t.textDim)
+            background = roundRect(t.surface, c.dpf(14)); setPadding(c.dp(16), c.dp(12), c.dp(16), c.dp(12))
+        }
+        body.addView(note, W.lp())
+        body.addView(c.ptext("Saldo: " + SaveStore.money(e.w.money), 13f, t.textDim), W.lp().apply { topMargin = c.dp(10) })
+        val send = W.button(c, "Kirim", color = Apps.PAY.color) {}
+        send.setOnClickListener {
+            val v = amount.text.toString().toLongOrNull() ?: 0L
+            when {
+                v <= 0 -> { amount.shake(); h.toast("Masukkan jumlah uang") }
+                v > e.w.money -> { amount.shake(); h.sfx(Sfx.ERROR); h.toast("Saldo tidak cukup") }
+                else -> {
+                    val name = Content.contact(to)?.name ?: to
+                    h.overlay.confirm("Kirim ${SaveStore.money(v)} ke $name?", "Kirim") {
+                        if (e.send(to, v, note.text.toString())) {
+                            h.sfx(Sfx.COIN); h.changed(); h.nav.back(); h.nav.back(); h.openApp("pay")
+                            h.toast("Terkirim ke $name")
+                        }
+                    }
+                }
+            }
+        }
+        body.addView(send, W.lp().apply { topMargin = c.dp(18) })
+        h.nav.openPage(h.nav.page("Kirim uang", Apps.PAY.color, W.scroll(c, body)))
+    }
+}

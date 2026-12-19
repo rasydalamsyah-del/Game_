@@ -1,0 +1,187 @@
+package com.rudi.game.phone
+
+import android.os.SystemClock
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
+import com.rudi.game.data.SaveStore
+import com.rudi.game.story.Job
+import com.rudi.game.story.JobGame
+import com.rudi.game.ui.dp
+import com.rudi.game.ui.dpf
+import com.rudi.game.ui.haptic
+import com.rudi.game.ui.roundRect
+import com.rudi.game.ui.shake
+import kotlin.random.Random
+
+/**
+ * Kerja: today's jobs at the office. Each job is a short mini-game; the
+ * score sets the pay (50% to 100%) and the job takes in-game time.
+ */
+class WorkApp(private val h: PhoneHost) {
+    private val c = h.ctx
+    private val t get() = Themes.cur.t
+    private val e get() = h.engine
+
+    fun build(): View {
+        e.markSeen("work")
+        val body = W.col(c)
+        body.addView(c.ptext("Hari ${e.w.day} · ${e.w.slot.label} ${e.w.clock}", 14f, t.textDim))
+        body.addView(c.ptext("Pekerjaan memakan waktu. Gaji masuk ke Pay sesuai nilai kerjamu.", 13f, t.textDim).apply { setPadding(0, c.dp(4), 0, c.dp(6)) })
+        val jobs = e.jobsToday()
+        if (jobs.isEmpty()) body.addView(W.empty(c, "Belum ada pekerjaan hari ini. Pekerjaan kantor mulai besok pagi."))
+        for (j in jobs) body.addView(jobCard(j), W.lp().apply { bottomMargin = c.dp(10) })
+        return h.nav.page(Apps.WORK.name, Apps.WORK.color, W.scroll(c, body))
+    }
+
+    private fun jobCard(j: Job): View {
+        val card = W.card(c)
+        val top = W.row(c)
+        top.addView(c.ptext(j.title, 16f, t.text, bold = true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        top.addView(c.ptext(SaveStore.money(j.pay), 14f, Apps.PAY.color, bold = true))
+        card.addView(top)
+        card.addView(c.ptext(j.desc, 13.5f, t.textDim).apply { setPadding(0, c.dp(4), 0, c.dp(8)) })
+        val slots = j.cond.slots.joinToString(", ") { it.label }.ifEmpty { "Kapan saja" }
+        val info = W.row(c)
+        info.addView(W.pill(c, slots, Apps.WORK.color), LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = c.dp(6) })
+        info.addView(W.pill(c, "${j.minutes / 60} jam${if (j.minutes % 60 > 0) " ${j.minutes % 60} mnt" else ""}", t.textDim))
+        if (j.id == "laporan") info.addView(W.pill(c, "Penting", 0xFFE5484D.toInt()), LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = c.dp(6) })
+        card.addView(info)
+        val done = e.w.jobsDone[e.jobKey(j)]
+        val action: View = when {
+            done != null -> c.ptext("Selesai · nilai $done", 14f, Apps.PAY.color, bold = true)
+            e.canWork(j) -> W.button(c, "Mulai kerja", color = Apps.WORK.color) { start(j) }
+            else -> c.ptext("Bisa dikerjakan saat: $slots", 13f, t.textDim)
+        }
+        card.addView(action, W.lp().apply { topMargin = c.dp(10) })
+        return card
+    }
+
+    private fun start(j: Job) {
+        val game: MiniGame = when (j.game) { JobGame.SORT -> SortGame(j.level); JobGame.MATCH -> MatchGame(j.level) }
+        val body = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; setPadding(c.dp(16), c.dp(14), c.dp(16), c.dp(24)) }
+        val status = c.ptext(game.hint, 15f, t.text, bold = true, gravity = Gravity.CENTER)
+        body.addView(status, W.lp().apply { bottomMargin = c.dp(12) })
+        val area = FrameLayout(c)
+        body.addView(area, W.lp())
+        game.build(area, status) { score ->
+            val earned = e.finishJob(j, score)
+            h.sfx(Sfx.SUCCESS)
+            h.changed()
+            h.overlay.confirm("Pekerjaan selesai!\nNilai $score · Gaji ${SaveStore.money(earned)}\nSekarang ${e.w.slot.label} ${e.w.clock}.", "Oke", "Tutup") {}
+            h.nav.back(); h.nav.back(); h.openApp("work")
+        }
+        h.nav.openPage(h.nav.page(j.title, Apps.WORK.color, body))
+    }
+
+    private interface MiniGame {
+        val hint: String
+        fun build(area: FrameLayout, status: TextView, done: (Int) -> Unit)
+    }
+
+    /** Tap the numbers from smallest to largest. Fewer mistakes and more speed = better score. */
+    private inner class SortGame(level: Int) : MiniGame {
+        private val n = if (level >= 2) 12 else 9
+        override val hint = "Ketuk angka dari yang terkecil"
+        override fun build(area: FrameLayout, status: TextView, done: (Int) -> Unit) {
+            val rnd = Random(SystemClock.uptimeMillis())
+            val values = (1..n).map { rnd.nextInt(10, 999) }.distinct().let { if (it.size < n) (1..n).map { k -> k * 37 % 997 + k } else it }
+            val sorted = values.sorted()
+            var next = 0; var mistakes = 0
+            val start = SystemClock.uptimeMillis()
+            val grid = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
+            val cols = 3
+            values.chunked(cols).forEach { chunk ->
+                val row = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL }
+                chunk.forEach { v ->
+                    val cell = c.ptext(v.toString(), 22f, t.text, bold = true, gravity = Gravity.CENTER).apply {
+                        background = roundRect(t.surface, c.dpf(16), Apps.WORK.color, c.dp(1.5f))
+                    }
+                    cell.setOnClickListener {
+                        if (cell.alpha < 1f) return@setOnClickListener
+                        if (v == sorted[next]) {
+                            cell.haptic(); h.sfx(Sfx.TAP)
+                            cell.animate().alpha(0.25f).scaleX(0.9f).scaleY(0.9f).setDuration(150).start()
+                            next++
+                            status.text = "$next / ${values.size}"
+                            if (next == values.size) {
+                                val secs = (SystemClock.uptimeMillis() - start) / 1000f
+                                val score = (100 - mistakes * 12 - ((secs - values.size * 1.2f).coerceAtLeast(0f) * 2).toInt()).coerceIn(10, 100)
+                                done(score)
+                            }
+                        } else {
+                            mistakes++; cell.shake(); h.sfx(Sfx.ERROR)
+                            status.text = "Salah urutan · kesalahan $mistakes"
+                        }
+                    }
+                    row.addView(cell, LinearLayout.LayoutParams(0, c.dp(84), 1f).apply { setMargins(c.dp(5), c.dp(5), c.dp(5), c.dp(5)) })
+                }
+                grid.addView(row)
+            }
+            area.addView(grid)
+        }
+    }
+
+    /** Memory: flip two cards at a time to find matching documents. Fewer flips = better score. */
+    private inner class MatchGame(level: Int) : MiniGame {
+        private val pairs = if (level >= 2) 8 else 6
+        override val hint = "Temukan pasangan dokumen yang sama"
+        override fun build(area: FrameLayout, status: TextView, done: (Int) -> Unit) {
+            val codes = listOf("A-17", "B-04", "C-22", "D-09", "E-31", "F-12", "G-28", "H-05").take(pairs)
+            val colors = intArrayOf(0xFFEC628C.toInt(), 0xFF5A96E6.toInt(), 0xFF46B482.toInt(), 0xFFF0AA3C.toInt(), 0xFFA06EDC.toInt(), 0xFF3CB4A0.toInt(), 0xFFDC6450.toInt(), 0xFF787896.toInt())
+            val deck = (codes + codes).shuffled(Random(SystemClock.uptimeMillis()))
+            var open: TextView? = null; var openCode = ""
+            var found = 0; var flips = 0; var busy = false
+            val grid = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
+            deck.chunked(4).forEach { chunk ->
+                val row = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL }
+                chunk.forEach { code ->
+                    val col = colors[codes.indexOf(code)]
+                    val cell = c.ptext("?", 18f, t.textDim, bold = true, gravity = Gravity.CENTER).apply {
+                        background = roundRect(t.surface, c.dpf(12), Apps.WORK.color, c.dp(1.5f))
+                    }
+                    fun show(on: Boolean) {
+                        cell.animate().scaleX(0f).setDuration(110).withEndAction {
+                            cell.text = if (on) code else "?"
+                            cell.setTextColor(if (on) 0xFFFFFFFF.toInt() else t.textDim)
+                            cell.background = roundRect(if (on) col else t.surface, c.dpf(12), Apps.WORK.color, c.dp(1.5f))
+                            cell.animate().scaleX(1f).setDuration(110).start()
+                        }.start()
+                    }
+                    cell.setOnClickListener {
+                        if (busy || cell.tag == "done" || cell === open) return@setOnClickListener
+                        h.sfx(Sfx.TAP); show(true)
+                        val first = open
+                        if (first == null) { open = cell; openCode = code; return@setOnClickListener }
+                        flips++
+                        if (openCode == code) {
+                            cell.tag = "done"; first.tag = "done"; open = null; found++
+                            status.text = "Cocok! $found / $pairs"
+                            if (found == pairs) {
+                                val score = (100 - (flips - pairs) * 6).coerceIn(10, 100)
+                                cell.postDelayed({ done(score) }, 500)
+                            }
+                        } else {
+                            busy = true
+                            status.text = "Belum cocok"
+                            cell.postDelayed({
+                                show(false); first.let { f -> f.animate().scaleX(0f).setDuration(110).withEndAction {
+                                    f.text = "?"; f.setTextColor(t.textDim); f.background = roundRect(t.surface, c.dpf(12), Apps.WORK.color, c.dp(1.5f))
+                                    f.animate().scaleX(1f).setDuration(110).start()
+                                }.start() }
+                                open = null; busy = false
+                            }, 700)
+                        }
+                    }
+                    row.addView(cell, LinearLayout.LayoutParams(0, c.dp(76), 1f).apply { setMargins(c.dp(4), c.dp(4), c.dp(4), c.dp(4)) })
+                }
+                grid.addView(row)
+            }
+            area.addView(grid)
+        }
+    }
+
+}

@@ -12,6 +12,7 @@ import android.widget.TextView
 import com.rudi.game.ui.Fonts
 import com.rudi.game.ui.bounceOnPress
 import com.rudi.game.ui.dp
+import com.rudi.game.ui.dpf
 import com.rudi.game.ui.haptic
 import com.rudi.game.ui.label
 
@@ -25,6 +26,9 @@ class PhoneNav(private val layer: FrameLayout, private val onHomeShown: () -> Un
     private val ctx: Context get() = layer.context
 
     val isHome: Boolean get() = stack.isEmpty()
+
+    /** The layer apps are drawn in (also used for call screens). */
+    val layerView: FrameLayout get() = layer
 
     /** Open an app from its icon at screen position ([px], [py]). */
     fun openApp(view: View, px: Float, py: Float, onReturn: () -> Unit = {}) = push(Entry(view, true, px, py, onReturn))
@@ -63,29 +67,38 @@ class PhoneNav(private val layer: FrameLayout, private val onHomeShown: () -> Un
 
     fun home() { while (back()) Unit }
 
-    /** A full-screen app page: coloured top bar (status bar space, back arrow, title) and a body. */
+    /** A full-screen app page in the current theme: top bar (status bar space, back arrow, title) and a body. */
     fun page(title: String, accent: Int, body: View, actions: View? = null): LinearLayout {
         val c = ctx
+        val t = Themes.cur.t
         val page = LinearLayout(c).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(PAGE_BG)
+            setBackgroundColor(t.bg)
             isClickable = true
         }
-        val bar = LinearLayout(c).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setBackgroundColor(blendDark(accent))
-            setPadding(c.dp(8), c.dp(34), c.dp(14), c.dp(10))
-        }
-        bar.addView(backArrow(c))
-        bar.addView(c.label(title, 21f, 0xFFFFFFFF.toInt(), Fonts.medium), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        if (actions != null) bar.addView(actions)
-        page.addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        page.addView(bar(c, accent, title, actions), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         page.addView(body, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         return page
     }
 
-    fun backArrow(c: Context): TextView = c.label("←", 24f, 0xFFFFFFFF.toInt(), Fonts.medium, Gravity.CENTER).apply {
+    /** The top bar used by every app page. */
+    fun bar(c: Context, accent: Int, title: String, actions: View? = null, lead: View? = null): LinearLayout {
+        val t = Themes.cur.t
+        val bar = LinearLayout(c).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setBackgroundColor(barColor(accent))
+            setPadding(c.dp(8), c.dp(34), c.dp(14), c.dp(10))
+            elevation = c.dpf(2)
+        }
+        bar.addView(backArrow(c))
+        if (lead != null) bar.addView(lead)
+        bar.addView(c.ptext(title, 20f, barTextColor(), bold = true).apply { maxLines = 1 }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        if (actions != null) bar.addView(actions)
+        return bar
+    }
+
+    fun backArrow(c: Context): TextView = c.label("←", 24f, barTextColor(), Fonts.medium, Gravity.CENTER).apply {
         setPadding(c.dp(10), c.dp(4), c.dp(14), c.dp(4))
         contentDescription = "Kembali"
         isClickable = true
@@ -94,10 +107,12 @@ class PhoneNav(private val layer: FrameLayout, private val onHomeShown: () -> Un
     }
 
     companion object {
-        val PAGE_BG = 0xFF15112A.toInt()
-        val CARD = 0xFF221C3E.toInt()
+        /** Top bar colour: tinted with the app's colour in themes that do that. */
+        fun barColor(accent: Int): Int {
+            val t = Themes.cur.t
+            return if (t.tintBars) com.rudi.game.ui.MenuButton.blend(accent, t.bar, 0.72f) else t.bar
+        }
 
-        /** A darker, muted version of an app's colour for its top bar. */
-        fun blendDark(color: Int): Int = com.rudi.game.ui.MenuButton.blend(color, 0xFF1E1640.toInt(), 0.72f)
+        fun barTextColor(): Int = Themes.cur.t.barText
     }
 }

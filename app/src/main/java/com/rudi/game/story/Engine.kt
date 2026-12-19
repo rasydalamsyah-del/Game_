@@ -6,13 +6,28 @@ package com.rudi.game.story
  */
 class Engine(val w: World) {
 
-    /** Things the UI should tell the player about after an action. */
-    data class Notice(val kind: String, val title: String, val text: String, val ref: String = "")
-
-    private val pendingNotices = ArrayList<Notice>()
+    private val pendingNotices = ArrayList<Note>()
     val newCgs = ArrayList<Int>()
 
-    fun takeNotices(): List<Notice> = pendingNotices.toList().also { pendingNotices.clear() }
+    /** Notifications raised since the last call, newest last (the UI shows them as banners). */
+    fun takeNotices(): List<Note> = pendingNotices.toList().also { pendingNotices.clear() }
+
+    fun notify(app: String, title: String, text: String, ref: String = "") {
+        val n = Note(w.nextId++, app, title, text, ref, w.day, w.minutes)
+        w.notes.add(0, n)
+        while (w.notes.size > 40) w.notes.removeAt(w.notes.lastIndex)
+        pendingNotices += n
+    }
+
+    /** Unseen notifications for an app (chat and mail count their own unread items instead). */
+    fun badge(app: String): Int = when (app) {
+        "chat" -> totalUnread()
+        "mail" -> unreadMail()
+        "news" -> newsFeed().count { it.id !in w.readNews }
+        else -> w.notes.count { it.app == app && !it.seen }
+    }
+
+    fun markSeen(app: String) { w.notes.filter { it.app == app }.forEach { it.seen = true } }
 
     // --------------------------------------------------------------- effects
 
@@ -30,6 +45,7 @@ class Engine(val w: World) {
     fun pay(amount: Long, label: String) {
         w.money += amount
         w.txns += Txn(w.day, w.minutes, amount, label)
+        if (amount > 0) notify("pay", "Uang masuk", "+Rp ${"%,d".format(amount).replace(',', '.')} · $label")
     }
 
     // ------------------------------------------------------------------ time
@@ -70,8 +86,22 @@ class Engine(val w: World) {
             w.delivered[b.id] = w.clock
             apply(b.effects)
             val c = Content.contact(b.thread)
-            pendingNotices += Notice("chat", c?.name ?: b.thread, b.msgs.lastOrNull { !it.fromMe }?.text ?: "", b.thread)
+            val last = b.msgs.lastOrNull { !it.fromMe }
+            if (last != null) notify("chat", c?.name ?: b.thread, if (last.photo >= 0) "Mengirim foto" else last.text, b.thread)
         }
+        for (m in Content.mails) announce("mail:" + m.id, m.cond.ok(w)) { notify("mail", m.from, m.subject, m.id) }
+        for (n in Content.news) announce("news:" + n.id, n.cond.ok(w)) { notify("news", "Berita · " + n.category, n.title, n.id) }
+        for (j in Content.jobs) announce("job:" + j.id + "@" + w.day, j.cond.copy(slots = emptySet()).ok(w)) {
+            notify("work", "Pekerjaan hari ini", j.title + " · " + j.place, j.id)
+        }
+        for (e in Content.calendar) announce("cal:" + e.day + e.title, e.day == w.day && e.cond.ok(w)) {
+            notify("calendar", "Hari ini " + e.time, e.title, e.day.toString())
+        }
+        announce("weather:" + w.day, true) { notify("weather", "Cuaca hari ke-" + w.day, weather.text + ", " + weather.temp + "°C") }
+    }
+
+    private inline fun announce(key: String, ready: Boolean, raise: () -> Unit) {
+        if (ready && key !in w.announced) { w.announced += key; raise() }
     }
 
     // ----------------------------------------------------------------- chats
@@ -145,7 +175,10 @@ class Engine(val w: World) {
     fun answerCall(c: Call, answered: Boolean) {
         w.doneEvents += c.id
         w.calls += CallRecord(w.day, w.minutes, c.contact, incoming = true, answered = answered)
-        if (answered) apply(c.effects) else w.vars[c.contact] = w.v(c.contact) - 1
+        if (answered) apply(c.effects) else {
+            w.vars[c.contact] = w.v(c.contact) - 1
+            notify("phone", "Panggilan tak terjawab", Content.contact(c.contact)?.name ?: c.contact, c.contact)
+        }
         refresh()
     }
 
