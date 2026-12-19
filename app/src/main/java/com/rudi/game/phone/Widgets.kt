@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import com.rudi.game.ui.Contrast
 import com.rudi.game.ui.MenuButton
 import com.rudi.game.ui.bounceOnPress
 import com.rudi.game.ui.dp
@@ -50,18 +51,34 @@ object W {
         v.setOnClickListener { v.haptic(); onClick() }
     }
 
-    fun button(c: Context, text: String, filled: Boolean = true, color: Int = t.accent, onClick: () -> Unit): TextView =
-        c.ptext(text, 15f, if (filled) t.onAccent else color, bold = true, gravity = Gravity.CENTER).apply {
-            background = roundRect(if (filled) color else 0x00000000, c.dpf(24), color, c.dp(1.5f))
+    fun button(c: Context, text: String, filled: Boolean = true, color: Int = t.accent, onClick: () -> Unit): TextView {
+        // Filled: darken the fill until its label reaches 4.5:1. Outline: keep the label readable on the page.
+        val white = 0xFFFFFFFF.toInt()
+        val label = if (filled) (if (color == t.accent) t.onAccent else white) else ink(color, t.bg)
+        val fill = if (!filled) 0x00000000 else if (label == white) darkenFor(color) else color
+        return c.ptext(text, 15f, label, bold = true, gravity = Gravity.CENTER).apply {
+            background = roundRect(fill, c.dpf(24), if (filled) fill else label, c.dp(1.5f))
             setPadding(c.dp(20), c.dp(12), c.dp(20), c.dp(12))
+            minHeight = c.dp(46)
             isClickable = true
             bounceOnPress()
             setOnClickListener { haptic(); onClick() }
         }
+    }
+
+    /** Darken a colour until white text on it reaches 4.5:1. */
+    fun darkenFor(color: Int): Int {
+        var c = color or 0xFF000000.toInt(); var k = 0
+        while (Contrast.ratio(0xFFFFFFFF.toInt(), c) < 4.5 && k < 20) { c = MenuButton.blend(c, 0xFF000000.toInt(), 0.06f); k++ }
+        return c
+    }
+
+    /** A colour adjusted to be readable as text on [bg] (default: the card colour). */
+    fun ink(color: Int, bg: Int = t.surface): Int = Contrast.ensure(color, bg, 4.5)
 
     fun disable(v: View, off: Boolean) { v.isEnabled = !off; v.alpha = if (off) 0.4f else 1f }
 
-    fun header(c: Context, text: String): TextView = c.ptext(text.uppercase(), 12f, t.accent, bold = true).apply {
+    fun header(c: Context, text: String): TextView = c.ptext(text.uppercase(), 12f, ink(t.accent, t.bg), bold = true).apply {
         letterSpacing = 0.12f
         setPadding(c.dp(4), c.dp(14), 0, c.dp(8))
     }
@@ -70,7 +87,7 @@ object W {
         setPadding(c.dp(24), c.dp(40), c.dp(24), c.dp(40))
     }
 
-    fun pill(c: Context, text: String, color: Int): TextView = c.ptext(text, 12f, color, bold = true).apply {
+    fun pill(c: Context, text: String, color: Int): TextView = c.ptext(text, 12f, ink(color), bold = true).apply {
         background = roundRect((color and 0x00FFFFFF) or 0x26000000, c.dpf(12))
         setPadding(c.dp(10), c.dp(3), c.dp(10), c.dp(3))
     }

@@ -41,7 +41,7 @@ class WorkApp(private val h: PhoneHost) {
         val card = W.card(c)
         val top = W.row(c)
         top.addView(c.ptext(j.title, 16f, t.text, bold = true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        top.addView(c.ptext(SaveStore.money(j.pay), 14f, Apps.PAY.color, bold = true))
+        top.addView(c.ptext(SaveStore.money(j.pay), 14f, W.ink(Apps.PAY.color), bold = true))
         card.addView(top)
         card.addView(c.ptext(j.desc, 13.5f, t.textDim).apply { setPadding(0, c.dp(4), 0, c.dp(8)) })
         val slots = j.cond.slots.joinToString(", ") { it.label }.ifEmpty { "Kapan saja" }
@@ -52,7 +52,7 @@ class WorkApp(private val h: PhoneHost) {
         card.addView(info)
         val done = e.w.jobsDone[e.jobKey(j)]
         val action: View = when {
-            done != null -> c.ptext("Selesai · nilai $done", 14f, Apps.PAY.color, bold = true)
+            done != null -> c.ptext("Selesai · nilai $done", 14f, W.ink(Apps.PAY.color), bold = true)
             e.canWork(j) -> W.button(c, "Mulai kerja", color = Apps.WORK.color) { start(j) }
             else -> c.ptext("Bisa dikerjakan saat: $slots", 13f, t.textDim)
         }

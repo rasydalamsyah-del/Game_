@@ -26,13 +26,14 @@ class ToggleView(
 
     init {
         isClickable = true
-        contentDescription = name
+        contentDescription = "$name: ${if (initial) "aktif" else "mati"}"
         setOnClickListener { haptic(); set(!checked, notify = true) }
     }
 
     fun set(on: Boolean, notify: Boolean = false) {
         if (on == checked) return
         checked = on
+        contentDescription = "$name: ${if (on) "aktif" else "mati"}"
         ValueAnimator.ofFloat(pos, if (on) 1f else 0f).apply {
             duration = 200
             addUpdateListener { pos = it.animatedValue as Float; invalidate() }

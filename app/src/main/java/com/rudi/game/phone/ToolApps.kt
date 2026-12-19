@@ -44,7 +44,7 @@ class MemoApp(private val h: PhoneHost) {
         if (e.w.memos.isEmpty()) list.addView(W.empty(c, "Belum ada catatan. Ketuk \"+ Baru\" untuk menulis."))
         for (m in e.w.memos) {
             val card = W.card(c)
-            card.addView(c.ptext(m.title.ifBlank { "Tanpa judul" }, 16f, Apps.MEMO.color, bold = true))
+            card.addView(c.ptext(m.title.ifBlank { "Tanpa judul" }, 16f, W.ink(Apps.MEMO.color), bold = true))
             card.addView(c.ptext(m.text, 14.5f, t.text).apply { maxLines = 4; setLineSpacing(0f, 1.2f) }, W.lp().apply { topMargin = c.dp(6) })
             card.addView(c.ptext("Hari ${m.day}", 11f, t.textDim), W.lp().apply { topMargin = c.dp(6) })
             W.tappable(card) { edit(m) }
@@ -146,7 +146,7 @@ class WebApp(private val h: PhoneHost) {
             }
             sb.append(para.substring(last))
             content.addView(c.ptext("", 16f, t.text).apply {
-                text = sb; movementMethod = LinkMovementMethod.getInstance(); setLinkTextColor(Apps.WEB.color); setLineSpacing(0f, 1.35f)
+                text = sb; movementMethod = LinkMovementMethod.getInstance(); setLinkTextColor(W.ink(Apps.WEB.color, t.bg)); setLineSpacing(0f, 1.35f)
             }, W.lp().apply { bottomMargin = c.dp(12) })
         }
     }
@@ -188,7 +188,7 @@ class MusicApp(private val h: PhoneHost) {
             val open = e.trackUnlocked(tr)
             val row = W.row(c).apply { setPadding(c.dp(12), c.dp(12), c.dp(12), c.dp(12)) }
             val playingThis = tr.id == Audio.current
-            row.addView(c.ptext(if (playingThis && Audio.playing) "♪" else if (open) "▶" else "🔒", 18f, if (open) Apps.MUSIC.color else t.textDim, gravity = Gravity.CENTER), LinearLayout.LayoutParams(c.dp(36), ViewGroup.LayoutParams.WRAP_CONTENT))
+            row.addView(c.ptext(if (playingThis && Audio.playing) "♪" else if (open) "▶" else "🔒", 18f, if (open) W.ink(Apps.MUSIC.color, t.bg) else t.textDim, gravity = Gravity.CENTER), LinearLayout.LayoutParams(c.dp(36), ViewGroup.LayoutParams.WRAP_CONTENT))
             val mid = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
             mid.addView(c.ptext(tr.title, 16f, if (open) t.text else t.textDim, bold = playingThis))
             mid.addView(c.ptext(if (open) "${tr.mood} · ${tr.bpm} bpm" else "Terbuka lewat cerita", 12f, t.textDim))

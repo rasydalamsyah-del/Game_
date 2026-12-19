@@ -32,7 +32,7 @@ class SliderView(
     private val track = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND; strokeWidth = context.dpf(5) }
     private val knob = Paint(Paint.ANTI_ALIAS_FLAG)
 
-    init { contentDescription = name }
+    init { contentDescription = "$name: ${format(value)}" }
 
     fun setValue(v: Int) { value = v.coerceIn(min, max); invalidate() }
 
@@ -80,6 +80,7 @@ class SliderView(
         val v = min + Math.round(frac * (max - min))
         if (v != value) {
             value = v
+            contentDescription = "$name: ${format(v)}"
             invalidate()
             onChange(v)
         }

@@ -96,7 +96,7 @@ class ChatApp(private val h: PhoneHost) {
             if (unread > 0 || waiting) t.text else t.textDim).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
         row.addView(mid, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         val right = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.END }
-        right.addView(c.ptext(last?.time ?: "", 12f, if (unread > 0) t.accent else t.textDim).apply { maxLines = 1 },
+        right.addView(c.ptext(last?.time ?: "", 12f, if (unread > 0) W.ink(t.accent, t.bg) else t.textDim).apply { maxLines = 1 },
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         if (unread > 0) {
             right.addView(c.ptext(unread.toString(), 11f, t.onAccent, bold = true, gravity = Gravity.CENTER).apply {
@@ -199,7 +199,7 @@ class ChatApp(private val h: PhoneHost) {
             }
             val beat = e.pendingReply(ct.id)
             if (beat != null) {
-                box.addView(c.ptext("Pilih balasan", 12f, t.accent, bold = true), W.lp(ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = c.dp(8) })
+                box.addView(c.ptext("Pilih balasan", 12f, W.ink(t.accent), bold = true), W.lp(ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = c.dp(8) })
                 beat.replies.forEachIndexed { i, r ->
                     val b = c.ptext(r.text, 15f, t.text, bold = true, gravity = Gravity.CENTER).apply {
                         background = roundRect((t.accent and 0x00FFFFFF) or 0x22000000, c.dpf(24), t.accent, c.dp(1.5f))

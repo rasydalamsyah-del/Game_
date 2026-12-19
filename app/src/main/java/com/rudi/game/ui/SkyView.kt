@@ -171,6 +171,21 @@ class SkyView(context: Context) : View(context) {
             canvas.drawCircle(s.x, s.y, s.r, paint)
         }
 
+        // A shooting star every few seconds.
+        if (animating || t > 0f) {
+            val cycle = 7f
+            val k = (t % cycle) / 0.9f
+            if (k < 1f) {
+                val seed = (t / cycle).toInt()
+                val sx = w * (0.15f + (seed * 37 % 50) / 100f); val sy = h * (0.05f + (seed * 13 % 20) / 100f)
+                val len = w * 0.22f
+                val hx = sx + len * k; val hy = sy + len * 0.45f * k
+                paint.strokeWidth = 2.2f * unit / 2f
+                paint.color = Color.argb((255 * (1 - k)).toInt(), 255, 250, 235)
+                canvas.drawLine(hx - len * 0.25f, hy - len * 0.11f, hx, hy, paint)
+            }
+        }
+
         // Moon glow breathes slowly.
         val pulse = 1f + 0.06f * sin(t * 0.7f)
         drawGlow(canvas, moonGlow, moonX, moonY, moonR * 3.4f * pulse, moonR * 3.4f * pulse)

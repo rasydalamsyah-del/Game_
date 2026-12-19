@@ -50,7 +50,7 @@ class CalendarApp(private val h: PhoneHost) {
             for (ev in events) {
                 val card = W.card(c)
                 val row = W.row(c)
-                row.addView(c.ptext(ev.time, 15f, Apps.CALENDAR.color, bold = true), LinearLayout.LayoutParams(c.dp(64), ViewGroup.LayoutParams.WRAP_CONTENT))
+                row.addView(c.ptext(ev.time, 15f, W.ink(Apps.CALENDAR.color), bold = true), LinearLayout.LayoutParams(c.dp(64), ViewGroup.LayoutParams.WRAP_CONTENT))
                 row.addView(c.ptext(ev.title, 15f, t.text), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                 card.addView(row)
                 body.addView(card, W.lp().apply { bottomMargin = c.dp(8) })
@@ -119,7 +119,7 @@ class MailApp(private val h: PhoneHost) {
         body.addView(c.ptext(m.body, 15.5f, t.text).apply { setLineSpacing(0f, 1.3f) })
         if (m.actions.isNotEmpty()) {
             body.addView(W.header(c, "Balas"))
-            if (e.mailDone(m)) body.addView(c.ptext("Kamu sudah membalas surel ini.", 14f, Apps.MAIL.color, bold = true))
+            if (e.mailDone(m)) body.addView(c.ptext("Kamu sudah membalas surel ini.", 14f, W.ink(Apps.MAIL.color, t.bg), bold = true))
             else for (a in m.actions) {
                 body.addView(W.button(c, a.label, color = Apps.MAIL.color) {
                     h.overlay.confirm("Kirim balasan ini?\n\n\"${a.reply}\"", "Kirim") {
@@ -197,7 +197,7 @@ class WeatherApp(private val h: PhoneHost) {
         hero.addView(c.ptext(now.text, 17f, t.text, gravity = Gravity.CENTER))
         hero.addView(c.ptext("Kota Senja · Hari ${e.w.day} · ${e.w.slot.label}", 13f, t.textDim, gravity = Gravity.CENTER), W.lp().apply { topMargin = c.dp(6) })
         body.addView(hero)
-        if (now.kind == "hujan") body.addView(c.ptext("Jalan ke Bukit Senja ditutup karena licin.", 14f, 0xFFE5484D.toInt(), gravity = Gravity.CENTER), W.lp().apply { topMargin = c.dp(10) })
+        if (now.kind == "hujan") body.addView(c.ptext("Jalan ke Bukit Senja ditutup karena licin.", 14f, W.ink(0xFFE5484D.toInt(), t.bg), gravity = Gravity.CENTER), W.lp().apply { topMargin = c.dp(10) })
         body.addView(W.header(c, "Prakiraan"))
         for (wx in Content.weather.filter { it.day >= e.w.day }) {
             val row = W.row(c).apply { setPadding(c.dp(4), c.dp(8), c.dp(4), c.dp(8)) }

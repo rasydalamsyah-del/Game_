@@ -119,10 +119,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
         }
-        val title = label(getString(R.string.game_title), 44f, Palette.TEXT, Fonts.title, Gravity.CENTER).apply {
-            setShadowLayer(dpf(16), 0f, 0f, 0xD2FFAA78.toInt())
-            maxLines = 1
-        }
+        val title = ShimmerTitle(this, getString(R.string.game_title))
         block.addView(title)
         ornament = Ornament(this)
         block.addView(ornament, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(4) })

@@ -53,7 +53,7 @@ class PayApp(private val h: PhoneHost) {
             row.addView(mid, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             val plus = tx.amount > 0
             row.addView(c.ptext((if (plus) "+" else "−") + SaveStore.money(kotlin.math.abs(tx.amount)), 15f,
-                if (plus) 0xFF2E9E6E.toInt() else 0xFFE5484D.toInt(), bold = true))
+                W.ink(if (plus) 0xFF2E9E6E.toInt() else 0xFFE5484D.toInt(), t.bg), bold = true))
             body.addView(row)
             body.addView(W.divider(c), W.lp(h = c.dp(1)))
         }
