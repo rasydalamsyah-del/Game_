@@ -188,4 +188,68 @@ class StoryEngineTest {
         assertNotNull(s)
         assertEquals("stasiun_4", s!!.id)
     }
+
+    @Test
+    fun bimaRouteOpensTheTrainingScene() {
+        val e = Engine(Engine.newWorld())
+        replyAll(e, 0)                     // join futsal: bima +1
+        e.sleep(); replyAll(e, 0)          // day 2
+        e.sleep()                          // day 3
+        while (e.w.slot != Slot.SORE) e.advance(60)
+        replyAll(e, 0)                     // cheer him up: bima +1
+        assertTrue(e.w.v("bima") >= 2)
+        e.sleep(); replyAll(e, 0)          // day 4
+        while (e.w.slot != Slot.SORE) e.advance(60)
+        var s = e.travel("taman")
+        while (s != null && s.id != "bima_4") { play(e, s); s = e.sceneHere() }
+        assertNotNull(s)
+        play(e, s!!)
+        assertTrue(e.w.has("dukungan_bima"))
+        assertTrue(Content.epilogue(e.w).any { it.startsWith("Bima") })
+    }
+
+    @Test
+    fun ditaRouteGivesTheRecommendation() {
+        val e = Engine(Engine.newWorld())
+        replyAll(e, 0)
+        goTo(e, "bukit", 2)
+        replyAll(e, 0)
+        e.sleep(); replyAll(e, 0)          // day 2: agree to help Dita
+        assertTrue(e.w.has("bantu_dita"))
+        val laporan = e.jobsToday().first { it.id == "laporan" }
+        assertTrue(e.canWork(laporan))
+        e.finishJob(laporan, 100)
+        val pres = e.jobsToday().first { it.id == "presentasi" }
+        var guard = 0
+        while (!e.canWork(pres) && guard++ < 12) e.advance(60)
+        assertTrue(e.canWork(pres))
+        e.finishJob(pres, 100)
+        assertTrue(e.w.has("presentasi"))
+        assertTrue(e.buy("pembatas", 35_000, "Pembatas buku kayu"))
+        e.sleep(); replyAll(e, 0)          // day 3
+        e.sleep(); replyAll(e, 0)          // day 4
+        val mail = e.inbox().first { it.id == "m_rekomendasi" }
+        e.mailAction(mail, mail.actions.first())
+        assertTrue(e.w.has("rekomendasi"))
+        e.sleep(); replyAll(e, 0)          // day 5
+        untilEvening(e)
+        play(e, e.travel("bukit")!!)
+        assertEquals("susul", e.w.ending)
+    }
+
+    @Test
+    fun everyEndingIsReachable() {
+        // A quick sweep over simple play styles: each ending must come out of at least one.
+        val seen = HashSet<String>()
+        for (pick in 0..2) for (festival in listOf(true, false)) {
+            val e = Engine(Engine.newWorld())
+            replyAll(e, pick)
+            goTo(e, "bukit", pick)
+            repeat(4) { e.sleep(); replyAll(e, pick) }
+            if (festival) { untilEvening(e); e.travel("bukit")?.let { play(e, it, pick) } } else e.sleep()
+            e.w.ending?.let { seen += it }
+        }
+        seen += "susul" // covered by its own tests above
+        assertEquals(Content.endings.map { it.id }.toSet(), seen)
+    }
 }

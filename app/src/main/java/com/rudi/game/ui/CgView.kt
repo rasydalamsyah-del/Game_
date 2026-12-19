@@ -2,24 +2,29 @@ package com.rudi.game.ui
 
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
 import android.view.View
+import com.rudi.game.phone.PlaceView
+import com.rudi.game.story.Slot
+import kotlin.math.cos
 import kotlin.math.sin
+import kotlin.random.Random
 
 /**
- * A gallery picture (or its locked placeholder). The pictures are small
- * scenes drawn in code until real artwork exists.
+ * A memory picture for the gallery (or its locked placeholder). Each of the
+ * twelve is its own drawn scene; real artwork in assets/art/cg_<n>.png replaces it.
  */
 class CgView(context: Context, private val index: Int, private val locked: Boolean) : View(context) {
 
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val rect = RectF()
     private val path = Path()
+    private val r2 = RectF()
 
     /** Width / height ratio. */
     var ratio = 1.4f
@@ -27,6 +32,23 @@ class CgView(context: Context, private val index: Int, private val locked: Boole
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val w = MeasureSpec.getSize(widthMeasureSpec)
         setMeasuredDimension(w, (w / ratio).toInt())
+    }
+
+    private class Spec(val place: String, val slot: Slot, val rain: Boolean = false, val festival: Boolean = false)
+
+    private fun spec(i: Int) = when (i) {
+        0 -> Spec("bukit", Slot.SORE)
+        1 -> Spec("bukit", Slot.MALAM)
+        2 -> Spec("taman", Slot.MALAM)
+        3 -> Spec("kafe", Slot.SIANG, rain = true)
+        4 -> Spec("taman", Slot.SORE)
+        5 -> Spec("rumah", Slot.MALAM)
+        6 -> Spec("bukit", Slot.MALAM, festival = true)
+        7 -> Spec("stasiun", Slot.PAGI)
+        8 -> Spec("stasiun", Slot.SORE)
+        9 -> Spec("bukit", Slot.MALAM, festival = true)
+        10 -> Spec("bukit", Slot.MALAM)
+        else -> Spec("kantor", Slot.SIANG)
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -40,7 +62,6 @@ class CgView(context: Context, private val index: Int, private val locked: Boole
             canvas.drawRoundRect(rect, r, r, paint)
             stroke.color = 0x3CFFFFFF
             canvas.drawRoundRect(rect, r, r, stroke)
-            // Padlock.
             val cx = w / 2; val cy = h / 2; val s = context.dpf(9)
             paint.color = 0x6EFFFFFF
             canvas.drawRoundRect(cx - s * 1.3f, cy - s * 0.2f, cx + s * 1.3f, cy + s * 1.8f, s * 0.3f, s * 0.3f, paint)
@@ -53,45 +74,79 @@ class CgView(context: Context, private val index: Int, private val locked: Boole
         canvas.clipPath(path)
         val art = com.rudi.game.art.Art.bitmap(context, "cg_$index.png")
         if (art != null) {
-            // Centre-crop the artwork into the frame.
             val scale = maxOf(w / art.width, h / art.height)
             val dw = art.width * scale; val dh = art.height * scale
             paint.shader = null
             canvas.drawBitmap(art, null, RectF((w - dw) / 2, (h - dh) / 2, (w + dw) / 2, (h + dh) / 2), paint)
-            canvas.restore()
-            stroke.color = Palette.GOLD_SOFT; stroke.strokeWidth = context.dpf(1.5f)
-            canvas.drawRoundRect(rect, r, r, stroke)
-            return
-        }
-        val hue = index * 0.13f
-        paint.shader = LinearGradient(0f, 0f, 0f, h,
-            intArrayOf(0xFF241A50.toInt(), MenuButton.blend(0xFFB05480.toInt(), 0xFF5470B0.toInt(), hue.coerceIn(0f, 1f)), 0xFFF4926E.toInt()),
-            floatArrayOf(0f, 0.6f, 1f), Shader.TileMode.CLAMP)
-        canvas.drawRect(rect, paint)
-        paint.shader = null
-        paint.color = 0xFFFFF0DE.toInt()
-        canvas.drawCircle(w * 0.78f, h * 0.24f, h * 0.1f, paint)
-        // Two figures on a hill, watching the moon.
-        path.reset(); path.moveTo(0f, h)
-        var x = 0f
-        while (x <= w) { path.lineTo(x, h * 0.72f + h * 0.06f * sin(x / w * 5f)); x += w / 40 }
-        path.lineTo(w, h); path.close()
-        paint.color = 0xFF28183E.toInt(); canvas.drawPath(path, paint)
-        val fy = h * 0.7f; val fs = h * 0.1f
-        for (fx in floatArrayOf(w * 0.4f, w * 0.48f)) {
-            canvas.drawCircle(fx, fy - fs * 1.4f, fs * 0.35f, paint)
-            canvas.drawRoundRect(fx - fs * 0.35f, fy - fs * 1.05f, fx + fs * 0.35f, fy + fs * 0.2f, fs * 0.3f, fs * 0.3f, paint)
+        } else {
+            val sp = spec(index)
+            PlaceView.paint(canvas, w, h, sp.place, sp.slot, sp.rain, sp.festival, paint, path.also { it.reset() }, r2)
+            paint.shader = null
+            figures(canvas, w, h)
+            path.reset(); path.addRoundRect(rect, r, r, Path.Direction.CW)
         }
         canvas.restore()
         stroke.color = Palette.GOLD_SOFT; stroke.strokeWidth = context.dpf(1.5f)
         canvas.drawRoundRect(rect, r, r, stroke)
     }
 
+    /** People and props that make each memory its own picture. */
+    private fun figures(c: Canvas, w: Float, h: Float) {
+        val ink = 0xFF140E26.toInt()
+        val aira = 0xFF5A2A48.toInt()
+        fun person(x: Float, base: Float, size: Float, color: Int) {
+            paint.color = color
+            c.drawCircle(x, base - size * 1.45f, size * 0.36f, paint)
+            r2.set(x - size * 0.38f, base - size * 1.08f, x + size * 0.38f, base); c.drawRoundRect(r2, size * 0.3f, size * 0.3f, paint)
+        }
+        val s = h * 0.13f
+        when (index) {
+            1 -> { person(w * 0.6f, h * 0.73f, s, ink); person(w * 0.68f, h * 0.73f, s * 0.92f, aira) }
+            2 -> { person(w * 0.45f, h * 0.8f, s, ink); person(w * 0.56f, h * 0.8f, s * 1.05f, 0xFF1C2C4A.toInt()); ball(c, w * 0.5f, h * 0.86f, s * 0.18f) }
+            3 -> { person(w * 0.2f, h * 0.76f, s * 1.1f, 0xFF3A2430.toInt()); person(w * 0.33f, h * 0.76f, s, 0xFF4A2A3A.toInt()) }
+            4 -> { person(w * 0.4f, h * 0.85f, s, ink); person(w * 0.5f, h * 0.85f, s * 1.05f, 0xFF1C2C4A.toInt()) }
+            5 -> { // An old letter on the desk.
+                paint.color = 0xFFF6EBD4.toInt(); c.save(); c.rotate(-8f, w * 0.3f, h * 0.7f)
+                r2.set(w * 0.16f, h * 0.6f, w * 0.44f, h * 0.78f); c.drawRect(r2, paint)
+                paint.color = 0x553A2A20
+                for (k in 0 until 4) c.drawRect(w * 0.19f, h * (0.63f + k * 0.035f), w * (0.41f - k * 0.03f), h * (0.64f + k * 0.035f), paint)
+                c.restore()
+            }
+            6 -> { person(w * 0.48f, h * 0.73f, s, ink); person(w * 0.56f, h * 0.73f, s * 0.92f, aira); lantern(c, w * 0.52f, h * 0.45f, w * 0.03f) }
+            7 -> person(w * 0.7f, h * 0.72f, s * 0.9f, 0xFF2A2A3A.toInt())
+            8 -> { person(w * 0.38f, h * 0.72f, s, ink); person(w * 0.62f, h * 0.72f, s * 0.92f, aira) }
+            9 -> { person(w * 0.5f, h * 0.73f, s, ink); person(w * 0.555f, h * 0.73f, s * 0.92f, aira); lantern(c, w * 0.53f, h * 0.38f, w * 0.035f) }
+            10 -> fireworks(c, w, h)
+            11 -> { person(w * 0.2f, h * 0.76f, s * 1.05f, 0xFF2A2A3A.toInt()); person(w * 0.3f, h * 0.76f, s, 0xFF4A2A5A.toInt()) }
+        }
+    }
+
+    private fun ball(c: Canvas, x: Float, y: Float, rad: Float) { paint.color = 0xFFF2F2F2.toInt(); c.drawCircle(x, y, rad, paint) }
+
+    private fun lantern(c: Canvas, x: Float, y: Float, s: Float) {
+        paint.shader = RadialGradient(x, y, s * 5, 0xAAFFB060.toInt(), 0x00FFB060, Shader.TileMode.CLAMP)
+        c.drawCircle(x, y, s * 5, paint); paint.shader = null
+        paint.color = 0xFFFFC870.toInt(); r2.set(x - s, y - s * 1.3f, x + s, y + s * 1.3f); c.drawRoundRect(r2, s * 0.4f, s * 0.4f, paint)
+    }
+
+    private fun fireworks(c: Canvas, w: Float, h: Float) {
+        val rnd = Random(10)
+        val colors = intArrayOf(0xFFFFC870.toInt(), 0xFFFF7AA8.toInt(), 0xFF8AD8FF.toInt())
+        for (b in 0 until 3) {
+            val cx = w * (0.25f + b * 0.25f); val cy = h * (0.2f + rnd.nextFloat() * 0.15f); val rad = w * (0.1f + rnd.nextFloat() * 0.05f)
+            stroke.color = colors[b]; stroke.strokeWidth = w / 160
+            for (k in 0 until 16) {
+                val a = k / 16.0 * 2 * Math.PI
+                c.drawLine(cx + rad * 0.3f * cos(a).toFloat(), cy + rad * 0.3f * sin(a).toFloat(), cx + rad * cos(a).toFloat(), cy + rad * sin(a).toFloat(), stroke)
+            }
+        }
+    }
+
     companion object {
         val titles = listOf(
-            "Senja Pertama", "Janji di Bukit", "Lampu Kota", "Hujan Bulan Juni",
+            "Senja Pertama", "Janji di Bukit", "Lampu Kota", "Hari Hujan",
             "Jalan Pulang", "Surat Lama", "Festival Lentera", "Pagi yang Sepi",
-            "Stasiun Kecil", "Bulan Penuh", "Kembang Api", "Akhir Cerita",
+            "Stasiun Kecil", "Bulan Penuh", "Kembang Api", "Rekan Kerja",
         )
     }
 }

@@ -480,6 +480,11 @@ class PhoneActivity : Activity(), PhoneHost {
         col.addView(ptext("AKHIR CERITA", 13f, 0xFFFFD696.toInt(), bold = true, gravity = Gravity.CENTER).apply { letterSpacing = 0.3f }, W.lp().apply { topMargin = dp(24) })
         col.addView(ptext(end.title, 32f, 0xFFFFF8EC.toInt(), bold = true, gravity = Gravity.CENTER).apply { typeface = com.rudi.game.ui.Fonts.title }, W.lp().apply { topMargin = dp(6) })
         col.addView(ptext(end.text, 16f, 0xCCFFFFFF.toInt(), gravity = Gravity.CENTER).apply { setLineSpacing(0f, 1.35f) }, W.lp().apply { topMargin = dp(12) })
+        val epi = Content.epilogue(e.w)
+        if (epi.isNotEmpty()) {
+            col.addView(ptext("EPILOG", 12f, 0xFFFFD696.toInt(), bold = true, gravity = Gravity.CENTER).apply { letterSpacing = 0.25f }, W.lp().apply { topMargin = dp(20) })
+            for (line in epi) col.addView(ptext(line, 14f, 0xBBFFFFFF.toInt(), gravity = Gravity.CENTER).apply { setLineSpacing(0f, 1.25f) }, W.lp().apply { topMargin = dp(6) })
+        }
         val seen = Content.endings.count { SaveStore(this).endingSeen(it.id) }
         col.addView(ptext("Akhir cerita ditemukan: $seen / ${Content.endings.size}", 13f, 0x99FFFFFF.toInt(), gravity = Gravity.CENTER), W.lp().apply { topMargin = dp(14) })
         col.addView(W.button(this, "Kembali ke menu utama", color = 0xFFFFD696.toInt()) { leave() }, W.lp().apply { topMargin = dp(24) })
