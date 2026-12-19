@@ -390,7 +390,7 @@ object Content {
     // ----------------------------------------------------------------- endings
 
     val endings = listOf(
-        Ending("susul", "Menyusul", "Kamu mengirim lamaran dan berjanji menyusul. Di bawah bulan purnama, Aira menangis sambil tertawa.", 9),
+        Ending("susul", "Menyusul", "Kamu memilih bekerja di Kota Pelabuhan dan berjanji menyusul. Di bawah bulan purnama, Aira menangis sambil tertawa.", 9),
         Ending("janji", "Janji di Bawah Bulan", "Kalian menerbangkan lentera bersama dan berjanji bertemu lagi di bulan purnama berikutnya.", 6),
         Ending("pisah", "Perpisahan", "Kalian melihat lentera dalam diam. Esok paginya, Aira berangkat dari stasiun kecil.", 8),
         Ending("terlambat", "Terlambat", "Kamu tidak datang ke festival. Pagi itu hanya ada satu pesan dari Aira: \"Aku berangkat ya.\"", 7),
