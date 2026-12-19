@@ -19,12 +19,13 @@ import com.rudi.game.ui.pillButton
 import com.rudi.game.ui.roundRect
 
 /**
- * Text speed (with a live preview), auto-play delay, music and sound volume,
- * skip-read, vibration and background motion. Saved as soon as they change.
+ * Text speed (with a live preview; it also sets how fast chat replies arrive),
+ * music and sound volume, vibration and background motion, plus Credits.
+ * Saved as soon as they change.
  */
 object SettingsPanel {
 
-    private const val SAMPLE = "Beginilah kecepatan teks saat cerita berjalan."
+    private const val SAMPLE = "Beginilah kecepatan teks dan balasan chat di dalam cerita."
 
     fun open(host: OverlayHost, c: Context, onMotionChanged: (Boolean) -> Unit) {
         val s = GameSettings(c)
@@ -42,31 +43,27 @@ object SettingsPanel {
         val textSpeed = SliderView(c, "Kecepatan teks", 0, 100, s.textSpeed, { GameSettings.speedName(it) }) {
             s.textSpeed = it; replay()
         }
-        val auto = SliderView(c, "Jeda mode auto", 1, 10, s.autoDelay, { "$it detik" }) { s.autoDelay = it }
         val music = SliderView(c, "Volume musik", 0, 100, s.musicVolume, { "$it%" }) { s.musicVolume = it }
         val sfx = SliderView(c, "Volume efek suara", 0, 100, s.sfxVolume, { "$it%" }) { s.sfxVolume = it }
-        val skip = ToggleView(c, "Lewati teks yang sudah dibaca", s.skipRead) { s.skipRead = it }
         val vibrate = ToggleView(c, "Getar saat ketuk", s.vibrate) { s.vibrate = it }
         val motion = ToggleView(c, "Gerakan latar", s.backgroundMotion) { s.backgroundMotion = it; onMotionChanged(it) }
 
         body.addView(section(c, "Teks"))
         body.addView(textSpeed, full)
         body.addView(preview, LinearLayout.LayoutParams(full).apply { bottomMargin = c.dp(10) })
-        body.addView(auto, full)
         body.addView(section(c, "Suara"))
         body.addView(music, full)
         body.addView(sfx, full)
         body.addView(section(c, "Lainnya"))
-        body.addView(skip, full)
         body.addView(vibrate, full)
         body.addView(motion, full)
 
         val reset = c.pillButton("Kembalikan bawaan") {
             host.confirm("Kembalikan semua pengaturan ke bawaan?", "Ya") {
                 s.reset()
-                textSpeed.setValue(s.textSpeed); auto.setValue(s.autoDelay)
+                textSpeed.setValue(s.textSpeed)
                 music.setValue(s.musicVolume); sfx.setValue(s.sfxVolume)
-                skip.set(s.skipRead); vibrate.set(s.vibrate); motion.set(s.backgroundMotion)
+                vibrate.set(s.vibrate); motion.set(s.backgroundMotion)
                 onMotionChanged(s.backgroundMotion)
                 replay()
                 host.toast("Pengaturan dikembalikan")
@@ -75,6 +72,10 @@ object SettingsPanel {
         body.addView(reset, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
             gravity = Gravity.CENTER_HORIZONTAL; topMargin = c.dp(18); bottomMargin = c.dp(6)
         })
+        body.addView(c.pillButton("Kredit") { CreditsPanel.open(host, c) },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                gravity = Gravity.CENTER_HORIZONTAL; bottomMargin = c.dp(14)
+            })
         body.addView(c.label("Musik dan efek suara belum ada. Pengaturannya sudah disimpan untuk nanti.",
             12f, Palette.TEXT_FAINT, Fonts.body, Gravity.CENTER), full)
 

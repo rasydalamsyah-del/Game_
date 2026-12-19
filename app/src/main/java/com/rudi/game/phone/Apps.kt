@@ -1,0 +1,31 @@
+package com.rudi.game.phone
+
+/** The apps on the in-game phone. Names and icons are original to this game. */
+enum class Glyph { CHAT, GALLERY, PAY, MEMO, WORK, CALENDAR, WEATHER, MUSIC, MAP, PHONE, CAMERA, MAIL, NEWS, SETTINGS, WEB }
+
+data class AppInfo(val id: String, val name: String, val color: Int, val glyph: Glyph, val blurb: String)
+
+object Apps {
+    val CHAT = AppInfo("chat", "ChatApp", 0xFF8C6CF0.toInt(), Glyph.CHAT, "")
+    val GALLERY = AppInfo("gallery", "Galeri", 0xFFEC628C.toInt(), Glyph.GALLERY, "")
+    val PAY = AppInfo("pay", "Pay", 0xFF3CAA78.toInt(), Glyph.PAY, "Dompet digital untuk bayar dan kirim uang di dalam cerita.")
+    val MEMO = AppInfo("memo", "Memo", 0xFFF0AA3C.toInt(), Glyph.MEMO, "")
+    val WORK = AppInfo("work", "Kerja", 0xFF5A78C8.toInt(), Glyph.WORK, "Tugas dan pesan dari kantor akan muncul di sini.")
+    val CALENDAR = AppInfo("calendar", "Kalender", 0xFF468CE6.toInt(), Glyph.CALENDAR, "Janji dan acara penting di dalam cerita.")
+    val WEATHER = AppInfo("weather", "Cuaca", 0xFF5AAAE6.toInt(), Glyph.WEATHER, "Cerah berawan, 24°C. Cocok untuk melihat senja.")
+    val MUSIC = AppInfo("music", "Musik", 0xFFE65A6E.toInt(), Glyph.MUSIC, "Lagu-lagu game akan bisa diputar di sini.")
+    val MAP = AppInfo("map", "Peta", 0xFF3CB4A0.toInt(), Glyph.MAP, "Tempat-tempat di kota akan terbuka seiring cerita.")
+    val PHONE = AppInfo("phone", "Telepon", 0xFF46BE6E.toInt(), Glyph.PHONE, "Panggilan suara dari para tokoh.")
+    val CAMERA = AppInfo("camera", "Kamera", 0xFF505064.toInt(), Glyph.CAMERA, "Foto yang kamu ambil akan masuk ke Galeri.")
+    val MAIL = AppInfo("mail", "Surel", 0xFFDC6450.toInt(), Glyph.MAIL, "Surat elektronik dari kantor dan teman lama.")
+    val NEWS = AppInfo("news", "Berita", 0xFFC8783C.toInt(), Glyph.NEWS, "Kabar terbaru dari kota kecil ini.")
+    val SETTINGS = AppInfo("settings", "Pengaturan", 0xFF787896.toInt(), Glyph.SETTINGS, "")
+    val WEB = AppInfo("web", "Jelajah", 0xFF4696DC.toInt(), Glyph.WEB, "Peramban internet di dalam cerita.")
+
+    /** Beside the clock widget (2 x 2). */
+    val besideClock = listOf(CALENDAR, WEATHER, MUSIC, MAP)
+    /** The two rows of the grid. */
+    val grid = listOf(listOf(MEMO, WORK, PAY, NEWS), listOf(CAMERA, MAIL, GALLERY, SETTINGS))
+    /** The dock at the bottom. */
+    val dock = listOf(PHONE, CHAT, WEB)
+}

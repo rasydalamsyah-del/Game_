@@ -15,9 +15,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.rudi.game.data.GameSettings
-import com.rudi.game.data.SaveStore
-import com.rudi.game.screens.CreditsPanel
-import com.rudi.game.screens.GalleryPanel
+import com.rudi.game.data.GameState
 import com.rudi.game.screens.SaveLoadPanel
 import com.rudi.game.screens.SettingsPanel
 import com.rudi.game.ui.Fonts
@@ -121,11 +119,13 @@ class MainActivity : Activity() {
             return b
         }
         add("Mulai Baru") { newGame() }
-        continueButton = add("Lanjutkan") { SaveStore(this).latest()?.let { startStory(it.line) } }
-        add("Muat") { SaveLoadPanel.open(host, this, saving = false) { slot -> host.pop(); startStory(slot.line) } }
-        add("Galeri") { GalleryPanel.open(host, this) }
+        continueButton = add("Lanjutkan") { startPhone() }
+        add("Muat") {
+            SaveLoadPanel.open(host, this, saving = false) { slot ->
+                host.pop(); GameState(this).restore(slot.data); startPhone()
+            }
+        }
         add("Pengaturan") { SettingsPanel.open(host, this) { on -> sky.motion = on; ornament.animating = on; ornament.invalidate() } }
-        add("Kredit") { CreditsPanel.open(host, this) }
         add("Keluar") { askExit() }
         return menu
     }
@@ -201,14 +201,19 @@ class MainActivity : Activity() {
     }
 
     private fun newGame() {
-        if (SaveStore(this).latest() != null) {
-            host.confirm("Mulai cerita dari awal?\nSimpanan lama tetap ada di menu Muat.", "Mulai") { startStory(0) }
-        } else startStory(0)
+        if (GameState(this).started) {
+            host.confirm("Mulai cerita dari awal?\nSimpanan lama tetap ada di menu Muat.", "Mulai") {
+                GameState(this).newGame(); startPhone()
+            }
+        } else {
+            GameState(this).newGame(); startPhone()
+        }
     }
 
-    private fun startStory(line: Int) {
+    /** Mulai Baru, Lanjutkan and Muat all lead to the in-game phone. */
+    private fun startPhone() {
         fade.animate().alpha(1f).setStartDelay(0).setDuration(450).withEndAction {
-            startActivity(Intent(this, StoryActivity::class.java).putExtra(StoryActivity.EXTRA_LINE, line))
+            startActivity(Intent(this, PhoneActivity::class.java))
             @Suppress("DEPRECATION")
             overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
         }.start()
@@ -225,7 +230,7 @@ class MainActivity : Activity() {
         sky.motion = motion
         ornament.animating = motion
         ornament.invalidate()
-        continueButton.isEnabled = SaveStore(this).latest() != null
+        continueButton.isEnabled = GameState(this).started
         if (state == State.MENU) fade.animate().alpha(0f).setStartDelay(150).setDuration(500).start()
     }
 
