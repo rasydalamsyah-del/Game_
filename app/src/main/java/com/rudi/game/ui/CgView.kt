@@ -51,6 +51,18 @@ class CgView(context: Context, private val index: Int, private val locked: Boole
         canvas.save()
         path.reset(); path.addRoundRect(rect, r, r, Path.Direction.CW)
         canvas.clipPath(path)
+        val art = com.rudi.game.art.Art.bitmap(context, "cg_$index.png")
+        if (art != null) {
+            // Centre-crop the artwork into the frame.
+            val scale = maxOf(w / art.width, h / art.height)
+            val dw = art.width * scale; val dh = art.height * scale
+            paint.shader = null
+            canvas.drawBitmap(art, null, RectF((w - dw) / 2, (h - dh) / 2, (w + dw) / 2, (h + dh) / 2), paint)
+            canvas.restore()
+            stroke.color = Palette.GOLD_SOFT; stroke.strokeWidth = context.dpf(1.5f)
+            canvas.drawRoundRect(rect, r, r, stroke)
+            return
+        }
         val hue = index * 0.13f
         paint.shader = LinearGradient(0f, 0f, 0f, h,
             intArrayOf(0xFF241A50.toInt(), MenuButton.blend(0xFFB05480.toInt(), 0xFF5470B0.toInt(), hue.coerceIn(0f, 1f)), 0xFFF4926E.toInt()),

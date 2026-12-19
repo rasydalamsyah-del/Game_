@@ -30,11 +30,18 @@ import com.rudi.game.ui.label
 import com.rudi.game.ui.roundRect
 
 /** A stylised bust of a character, coloured per character, standing in for character art. */
-class Portrait(context: Context, private val color: Int) : View(context) {
-    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+class Portrait(context: Context, private val color: Int, private val art: android.graphics.Bitmap? = null) : View(context) {
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val path = Path()
     override fun onDraw(c: Canvas) {
         val w = width.toFloat(); val h = height.toFloat()
+        if (art != null) {
+            // Fit the artwork to the bottom of the view, keeping its proportions.
+            val scale = minOf(w / art.width, h / art.height)
+            val dw = art.width * scale; val dh = art.height * scale
+            c.drawBitmap(art, null, android.graphics.RectF((w - dw) / 2, h - dh, (w + dw) / 2, h), p)
+            return
+        }
         val skin = 0xFFF2D2BE.toInt()
         val hair = com.rudi.game.ui.MenuButton.blend(color, 0xFF1A1020.toInt(), 0.55f)
         // Shoulders.
@@ -145,7 +152,7 @@ class SceneView(
         val old = if (portraitHolder.childCount > 0) portraitHolder.getChildAt(0) else null
         old?.animate()?.alpha(0f)?.setDuration(200)?.withEndAction { portraitHolder.removeView(old) }?.start()
         val contact = Content.contacts.firstOrNull { it.name == who } ?: return
-        val pv = Portrait(context, contact.color).apply { alpha = 0f; translationY = context.dpf(20) }
+        val pv = Portrait(context, contact.color, com.rudi.game.art.Art.bitmap(context, "portrait_${contact.id}.png")).apply { alpha = 0f; translationY = context.dpf(20) }
         portraitHolder.addView(pv, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         pv.animate().alpha(1f).translationY(0f).setDuration(350).setInterpolator(DecelerateInterpolator()).start()
     }

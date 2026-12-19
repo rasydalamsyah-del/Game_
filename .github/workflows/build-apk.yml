@@ -80,7 +80,7 @@ jobs:
           profile: pixel_6
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash tools/screenshots.sh apk/app-debug.apk screenshots
+          script: bash tools/screenshots.sh apk/app-debug.apk screenshots || touch screenshots/FAILED
 
       - name: Upload screenshots
         if: always()
@@ -91,14 +91,18 @@ jobs:
           if-no-files-found: warn
 
       - name: Commit screenshots to the branch
-        if: success()
         run: |
           mkdir -p docs/screenshots
           rm -f docs/screenshots/*.png
           cp screenshots/*.png docs/screenshots/
+          cp screenshots/crashes.txt docs/screenshots/ 2>/dev/null || true
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/screenshots
           git commit -m "Update emulator screenshots [skip ci]" || exit 0
           git pull --rebase origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - name: Fail if the app crashed
+        run: |
+          if [ -f screenshots/FAILED ]; then cat screenshots/crashes.txt || true; exit 1; fi

@@ -16,9 +16,15 @@ import kotlin.random.Random
 
 /** Builds the home-screen wallpaper for a theme. */
 object Wallpapers {
-    fun create(c: Context, w: Wallpaper): View = when (w) {
-        Wallpaper.SENJA -> SkyView(c).apply { dim = 50 }
-        else -> WallpaperView(c, w)
+    fun create(c: Context, w: Wallpaper): View {
+        val art = com.rudi.game.art.Art.bitmap(c, "wall_${w.name.lowercase()}.png")
+        if (art != null) return android.widget.ImageView(c).apply {
+            setImageBitmap(art); scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+        }
+        return when (w) {
+            Wallpaper.SENJA -> SkyView(c).apply { dim = 50 }
+            else -> WallpaperView(c, w)
+        }
     }
 }
 
@@ -104,7 +110,7 @@ class WallpaperView(context: Context, private val kind: Wallpaper) : View(contex
             c.drawRect(x, ground - bh, x + bw, ground - bh + 3, p)
             var wy = ground - bh + 18
             while (wy < ground - 10) {
-                if (dots[((wy + x).toInt()) % 240] > 0.55f) {
+                if (dots[Math.floorMod((wy + x).toInt(), 240)] > 0.55f) {
                     val on = sin(t * 0.8f + wy * 0.01f + x) > -0.6f
                     p.color = if (on) (if (i % 2 == 0) 0xCC2EF2D0.toInt() else 0xCCFF4FD8.toInt()) else 0x33FFFFFF
                     c.drawRect(x + 10, wy, x + bw - 10, wy + 4, p)
