@@ -86,6 +86,26 @@ class MainActivity : Activity() {
         root.setOnClickListener { if (state == State.SPLASH) enterMenu() }
         setContentView(root)
         root.post { startIntro() }
+        intent.getStringExtra(DebugShots.EXTRA)?.let { if (DebugShots.allowed(this)) runShot(it) }
+    }
+
+    /** Debug builds only: jump straight to a screen so CI can photograph it. */
+    private fun runShot(shot: String) {
+        val parts = shot.split(":")
+        when (parts[0]) {
+            "menu" -> {
+                root.postDelayed({ enterMenu() }, 400)
+                when (parts.getOrNull(1)) {
+                    "settings" -> root.postDelayed({ SettingsPanel.open(host, this) { } }, 1800)
+                    "load" -> root.postDelayed({ SaveLoadPanel.open(host, this, saving = false) }, 1800)
+                }
+            }
+            "phone" -> {
+                if (!GameState(this).started) GameState(this).newGame()
+                startActivity(Intent(this, PhoneActivity::class.java)
+                    .putExtra(DebugShots.EXTRA, parts.drop(1).joinToString(":")))
+            }
+        }
     }
 
     private fun matchParent() = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)

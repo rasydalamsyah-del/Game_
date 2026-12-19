@@ -37,19 +37,27 @@ class GameState(context: Context) {
         return t.history + Chats.Msg(true, pick.text, pick.time) + pick.replies
     }
 
-    fun serialize(): String = Chats.threads.joinToString(",") {
-        val id = it.contact.id
-        "$id:${choice(id)}:${if (isRead(id)) 1 else 0}"
-    }
+    fun serialize(): String = encode(Chats.threads.map { ThreadProgress(it.contact.id, choice(it.contact.id), isRead(it.contact.id)) })
 
     fun restore(data: String) {
         val e = p.edit().clear().putBoolean("started", true)
-        for (part in data.split(",")) {
-            val f = part.split(":")
-            if (f.size != 3) continue
-            e.putInt("choice_${f[0]}", f[1].toIntOrNull() ?: -1)
-            e.putBoolean("read_${f[0]}", f[2] == "1")
+        for (t in decode(data)) {
+            e.putInt("choice_${t.id}", t.choice)
+            e.putBoolean("read_${t.id}", t.read)
         }
         e.apply()
+    }
+
+    data class ThreadProgress(val id: String, val choice: Int, val read: Boolean)
+
+    companion object {
+        fun encode(list: List<ThreadProgress>): String =
+            list.joinToString(",") { "${it.id}:${it.choice}:${if (it.read) 1 else 0}" }
+
+        fun decode(data: String): List<ThreadProgress> = data.split(",").mapNotNull { part ->
+            val f = part.split(":")
+            if (f.size != 3 || f[0].isEmpty()) null
+            else ThreadProgress(f[0], f[1].toIntOrNull() ?: -1, f[2] == "1")
+        }
     }
 }

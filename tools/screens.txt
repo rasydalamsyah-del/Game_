@@ -1,0 +1,11 @@
+# file-name  shot-value  [extra am arguments]
+01-splash         splash
+02-menu           menu
+03-menu-settings  menu:settings
+04-menu-load      menu:load
+10-phone-home     phone
+11-chat-list      phone:chat
+12-chat-aira      phone:chat:aira
+13-gallery        phone:gallery
+14-memo           phone:memo
+15-phone-settings phone:settings

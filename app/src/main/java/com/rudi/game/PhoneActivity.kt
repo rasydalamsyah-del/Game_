@@ -55,6 +55,7 @@ class PhoneActivity : Activity() {
     private lateinit var state: GameState
     private val icons = ArrayList<AppIcon>()
     private var banner: View? = null
+    private var chatApp: ChatApp? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -86,6 +87,20 @@ class PhoneActivity : Activity() {
 
         updateBadges()
         root.post { intro() }
+        intent.getStringExtra(DebugShots.EXTRA)?.let { if (DebugShots.allowed(this)) runShot(it) }
+    }
+
+    /** Debug builds only: open an app (and optionally a page in it) so CI can photograph it. */
+    private fun runShot(shot: String) {
+        val parts = shot.split(":").filter { it.isNotEmpty() }
+        val app = parts.firstOrNull() ?: return
+        val info = (Apps.besideClock + Apps.grid.flatten() + Apps.dock).firstOrNull { it.id == app } ?: return
+        root.postDelayed({
+            val icon = icons.first { it.app == info }
+            open(info, icon)
+            val page = parts.getOrNull(1)
+            if (page != null) root.postDelayed({ chatApp?.openThread(page) }, 700)
+        }, 1200)
     }
 
     private fun full() = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
@@ -162,7 +177,7 @@ class PhoneActivity : Activity() {
         val px = loc[0] - rootLoc[0] + from.width / 2f
         val py = loc[1] - rootLoc[1] + if (from is AppIcon) from.iconCenterY else from.height / 2f
         val view = when (app) {
-            Apps.CHAT -> ChatApp(this, nav, host) { updateBadges() }.build()
+            Apps.CHAT -> ChatApp(this, nav, host) { updateBadges() }.also { chatApp = it }.build()
             Apps.GALLERY -> OtherApps.gallery(this, nav, host)
             Apps.MEMO -> OtherApps.memo(this, nav)
             Apps.SETTINGS -> OtherApps.settings(this, nav, host, { on -> setMotion(on) }) { leave() }

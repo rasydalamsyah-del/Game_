@@ -120,6 +120,9 @@ class ChatApp(
 
     // ---------------------------------------------------------------- chat page
 
+    /** Open a conversation by contact id (used by notifications and tests). */
+    fun openThread(id: String) { Chats.thread(id)?.let { openChat(it) } }
+
     private fun openChat(t: Chats.Thread) {
         state.markRead(t.contact.id)
         onChanged()
