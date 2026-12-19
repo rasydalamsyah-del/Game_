@@ -43,6 +43,8 @@ object SettingsPanel {
         val textSpeed = SliderView(c, "Kecepatan teks", 0, 100, s.textSpeed, { GameSettings.speedName(it) }) {
             s.textSpeed = it; replay()
         }
+        val auto = SliderView(c, "Jeda mode Auto", 1, 10, s.autoDelay, { "$it detik" }) { s.autoDelay = it }
+        val skip = ToggleView(c, "Lewati hanya teks yang sudah dibaca", s.skipRead) { s.skipRead = it }
         val music = SliderView(c, "Volume musik", 0, 100, s.musicVolume, { "$it%" }) { s.musicVolume = it; com.rudi.game.audio.Audio.refreshVolume() }
         val sfx = SliderView(c, "Volume efek suara", 0, 100, s.sfxVolume, { "$it%" }) { s.sfxVolume = it; com.rudi.game.audio.Audio.sfx(com.rudi.game.phone.Sfx.TAP) }
         val vibrate = ToggleView(c, "Getar saat ketuk", s.vibrate) { s.vibrate = it }
@@ -51,6 +53,8 @@ object SettingsPanel {
         body.addView(section(c, "Teks"))
         body.addView(textSpeed, full)
         body.addView(preview, LinearLayout.LayoutParams(full).apply { bottomMargin = c.dp(10) })
+        body.addView(auto, full)
+        body.addView(skip, full)
         body.addView(section(c, "Suara"))
         body.addView(music, full)
         body.addView(sfx, full)
@@ -61,7 +65,7 @@ object SettingsPanel {
         val reset = c.pillButton("Kembalikan bawaan") {
             host.confirm("Kembalikan semua pengaturan ke bawaan?", "Ya") {
                 s.reset()
-                textSpeed.setValue(s.textSpeed)
+                textSpeed.setValue(s.textSpeed); auto.setValue(s.autoDelay); skip.set(s.skipRead)
                 music.setValue(s.musicVolume); sfx.setValue(s.sfxVolume)
                 vibrate.set(s.vibrate); motion.set(s.backgroundMotion)
                 onMotionChanged(s.backgroundMotion)

@@ -29,6 +29,12 @@ import com.rudi.game.ui.haptic
 import com.rudi.game.ui.label
 import com.rudi.game.ui.roundRect
 
+/** If a choice changes how a character feels, returns their name (for "... akan mengingat ini"). */
+fun remembers(effects: List<Effect>): String? {
+    val v = effects.filterIsInstance<Effect.Var>().firstOrNull { it.add != 0 } ?: return null
+    return Content.contact(v.name)?.name
+}
+
 /** A stylised bust of a character, coloured per character, standing in for character art. */
 class Portrait(context: Context, private val color: Int, private val art: android.graphics.Bitmap? = null) : View(context) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
@@ -86,6 +92,15 @@ class SceneView(
     private var portraitFor = ""
     private var waitingChoice = false
     private var finished = false
+    private val arrow: TextView
+    private val log = ArrayList<Pair<String, String>>()
+    private var auto = false
+    private var skip = false
+    private lateinit var autoBtn: TextView
+    private lateinit var skipBtn: TextView
+    private val settings = GameSettings(context)
+    private val seen = context.getSharedPreferences("seen_lines", Context.MODE_PRIVATE)
+    private val advance = Runnable { if (!waitingChoice && !finished) next() }
 
     init {
         isClickable = true
@@ -99,6 +114,19 @@ class SceneView(
             background = roundRect(0x99140C28.toInt(), context.dpf(16)); setPadding(context.dp(14), context.dp(6), context.dp(14), context.dp(6))
         }
         addView(chip, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.START).apply { setMargins(context.dp(16), context.dp(44), 0, 0) })
+        // Log, Auto and Skip, the usual visual-novel controls.
+        val tools = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+        fun tool(text: String, onClick: () -> Unit): TextView = context.label(text, 13f, Palette.TEXT, Fonts.medium, Gravity.CENTER).apply {
+            background = roundRect(0x99140C28.toInt(), context.dpf(16), Palette.GOLD_SOFT, context.dp(1))
+            setPadding(context.dp(14), context.dp(8), context.dp(14), context.dp(8)); minHeight = context.dp(36)
+            isClickable = true; bounceOnPress(); setOnClickListener { haptic(); onClick() }
+        }
+        tools.addView(tool("Log") { showLog() })
+        autoBtn = tool("Auto") { setAuto(!auto) }
+        skipBtn = tool("Lewati") { setSkip(!skip) }
+        tools.addView(autoBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = context.dp(6) })
+        tools.addView(skipBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = context.dp(6) })
+        addView(tools, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).apply { setMargins(0, context.dp(40), context.dp(14), 0) })
 
         val box = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         nameTag = context.label("", 15f, 0xFF1E1230.toInt(), Fonts.medium).apply {
@@ -112,6 +140,8 @@ class SceneView(
         }
         body = context.label("", 17f, Palette.TEXT, Fonts.body).apply { setLineSpacing(0f, 1.3f) }
         panel.addView(body)
+        arrow = context.label("▼", 13f, Palette.GOLD).apply { alpha = 0f; contentDescription = "Ketuk untuk lanjut" }
+        panel.addView(arrow, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, -context.dp(6), -context.dp(10)) })
         box.addView(panel, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         choices = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         box.addView(choices, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = context.dp(8) })
@@ -125,7 +155,45 @@ class SceneView(
 
     private fun tap() {
         if (waitingChoice || finished) return
+        if (skip) { setSkip(false); return }
+        removeCallbacks(advance)
         if (typer.isTyping) typer.finish() else next()
+    }
+
+    private fun mark(btn: TextView, on: Boolean) {
+        btn.background = roundRect(if (on) Palette.GOLD else 0x99140C28.toInt(), context.dpf(16), Palette.GOLD_SOFT, context.dp(1))
+        btn.setTextColor(if (on) 0xFF1E1230.toInt() else Palette.TEXT)
+    }
+
+    private fun setAuto(on: Boolean) {
+        auto = on; if (on) skip = false
+        mark(autoBtn, auto); mark(skipBtn, skip)
+        if (auto && !typer.isTyping && !waitingChoice) postDelayed(advance, settings.autoDelay * 1000L)
+    }
+
+    private fun setSkip(on: Boolean) {
+        skip = on; if (on) auto = false
+        mark(autoBtn, auto); mark(skipBtn, skip)
+        if (skip && !waitingChoice) { removeCallbacks(advance); if (typer.isTyping) typer.finish() else post(advance) }
+    }
+
+    private fun showLog() {
+        val box = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; setPadding(context.dp(20), context.dp(70), context.dp(20), context.dp(30)) }
+        box.addView(context.label("Riwayat dialog", 20f, Palette.GOLD, Fonts.title))
+        if (log.isEmpty()) box.addView(context.label("Belum ada dialog.", 14f, Palette.TEXT_DIM))
+        for ((who, text) in log) {
+            if (who.isNotEmpty()) box.addView(context.label(who, 13f, Palette.GOLD, Fonts.medium), LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = context.dp(12) })
+            box.addView(context.label(text, 15f, Palette.TEXT, Fonts.body).apply { setLineSpacing(0f, 1.25f); if (who.isEmpty()) setPadding(0, context.dp(12), 0, 0) })
+        }
+        val wrap = FrameLayout(context).apply { setBackgroundColor(0xEE0A0618.toInt()); isClickable = true }
+        val scroll = android.widget.ScrollView(context).apply { addView(box) }
+        wrap.addView(scroll)
+        wrap.addView(context.label("Tutup", 15f, Palette.TEXT, Fonts.medium, Gravity.CENTER).apply {
+            background = roundRect(0x99140C28.toInt(), context.dpf(18), Palette.GOLD, context.dp(1)); setPadding(context.dp(20), context.dp(10), context.dp(20), context.dp(10))
+            isClickable = true; setOnClickListener { removeView(wrap) }
+        }, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).apply { setMargins(0, context.dp(40), context.dp(14), 0) })
+        addView(wrap, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        post { scroll.fullScroll(View.FOCUS_DOWN) }
     }
 
     private fun next() {
@@ -143,7 +211,25 @@ class SceneView(
         nameTag.visibility = if (l.who.isEmpty()) View.INVISIBLE else View.VISIBLE
         nameTag.text = l.who
         showPortrait(l.who)
-        typer.type(l.text, GameSettings.charsPerSecond(GameSettings(context).textSpeed))
+        log += l.who to l.text
+        val key = "l" + (l.who + l.text).hashCode()
+        val wasSeen = seen.getBoolean(key, false)
+        seen.edit().putBoolean(key, true).apply()
+        // "Lewati teks yang sudah dibaca": skipping stops at a line the player has never read.
+        if (skip && settings.skipRead && !wasSeen) setSkip(false)
+        arrow.animate().cancel(); arrow.alpha = 0f
+        val cps = if (skip) Float.POSITIVE_INFINITY else GameSettings.charsPerSecond(settings.textSpeed)
+        typer.type(l.text, cps) { lineDone() }
+    }
+
+    private fun lineDone() {
+        arrow.alpha = 1f
+        arrow.animate().alpha(0.2f).setDuration(600).withEndAction { if (!typer.isTyping && !finished) arrow.animate().alpha(1f).setDuration(600).start() }.start()
+        removeCallbacks(advance)
+        when {
+            skip -> postDelayed(advance, 120)
+            auto -> postDelayed(advance, settings.autoDelay * 1000L)
+        }
     }
 
     private fun showPortrait(who: String) {
@@ -159,6 +245,8 @@ class SceneView(
 
     private fun choose(l: Line.Choose) {
         waitingChoice = true
+        if (skip) setSkip(false)
+        arrow.alpha = 0f
         l.options.forEachIndexed { i, o ->
             val b = context.label(o.text, 15f, Palette.TEXT, Fonts.medium, Gravity.CENTER).apply {
                 background = roundRect(0xE6281A40.toInt(), context.dpf(22), Palette.GOLD, context.dp(1.5f))
@@ -170,6 +258,7 @@ class SceneView(
                     choices.removeAllViews()
                     waitingChoice = false
                     onEffects(o.effects)
+                    remembers(o.effects)?.let { who -> body.text = ""; showNote("$who akan mengingat ini") }
                     o.then.asReversed().forEach { queue.addFirst(it) }
                     next()
                 }
@@ -180,7 +269,16 @@ class SceneView(
         }
     }
 
+    private fun showNote(text: String) {
+        val n = context.label(text, 13f, Palette.GOLD, Fonts.medium, Gravity.CENTER).apply {
+            background = roundRect(0xCC140C28.toInt(), context.dpf(14)); setPadding(context.dp(14), context.dp(6), context.dp(14), context.dp(6)); alpha = 0f
+        }
+        addView(n, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = context.dp(96) })
+        n.animate().alpha(1f).setDuration(250).withEndAction { n.animate().alpha(0f).setStartDelay(1600).setDuration(400).withEndAction { removeView(n) }.start() }.start()
+    }
+
     private fun end() {
+        removeCallbacks(advance)
         if (finished) return
         finished = true
         typer.stop()
