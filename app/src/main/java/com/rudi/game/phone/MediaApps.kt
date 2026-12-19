@@ -31,8 +31,8 @@ class CameraApp(private val h: PhoneHost) {
         }
         root.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT).apply { setMargins(0, c.dp(80), 0, c.dp(170)) })
         root.addView(GridOverlay(c), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT).apply { setMargins(0, c.dp(80), 0, c.dp(170)) })
-        val place = Content.place(e.w.location)
-        root.addView(c.ptext("${place.name} · ${e.w.slot.label} ${e.w.clock}", 13f, 0xDDFFFFFF.toInt(), gravity = Gravity.CENTER).apply {
+        val here = Content.place(e.w.location)
+        root.addView(c.ptext("${here.name} · ${e.w.slot.label} ${e.w.clock}", 13f, 0xDDFFFFFF.toInt(), gravity = Gravity.CENTER).apply {
             background = roundRect(0x66000000, c.dpf(14)); setPadding(c.dp(12), c.dp(5), c.dp(12), c.dp(5))
         }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = c.dp(92) })
         val flash = View(c).apply { setBackgroundColor(0xFFFFFFFF.toInt()); alpha = 0f }

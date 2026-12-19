@@ -214,7 +214,7 @@ class PhoneActivity : Activity(), PhoneHost {
         hint.addView(top)
         val (text, app) = suggestion()
         hint.addView(ptext(text, 15f, fg, bold = true), W.lp().apply { topMargin = dp(4) })
-        hint.setOnClickListener { haptic(); if (app != null) openApp(app) }
+        hint.setOnClickListener { hint.haptic(); if (app != null) openApp(app) }
         hint.isClickable = app != null
         // Rain over the wallpaper on rainy days.
         val raining = e.w.has("hujan")
@@ -391,7 +391,7 @@ class PhoneActivity : Activity(), PhoneHost {
                 root.removeView(card); bannerShowing = false; after(); showNextBanner()
             }.start()
         }
-        card.setOnClickListener { haptic(); n.seen = true; hide { openApp(n.app, n.ref) } }
+        card.setOnClickListener { card.haptic(); n.seen = true; hide { openApp(n.app, n.ref) } }
         card.translationY = -dpf(160)
         card.animate().translationY(0f).setDuration(380).setInterpolator(DecelerateInterpolator(2f)).start()
         card.postDelayed({ hide() }, 3200)
