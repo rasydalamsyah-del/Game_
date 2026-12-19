@@ -60,6 +60,7 @@ import com.rudi.game.ui.OverlayHost
 import com.rudi.game.ui.SkyView
 import com.rudi.game.ui.bounceOnPress
 import com.rudi.game.ui.dp
+import com.rudi.game.ui.pillButton
 import com.rudi.game.ui.dpf
 import com.rudi.game.ui.goImmersive
 import com.rudi.game.ui.haptic
@@ -278,6 +279,11 @@ class PhoneActivity : Activity(), PhoneHost {
         changed()
     }
 
+    /** The choice map; going back to a day start re-opens the phone in that day. */
+    fun openChoiceMap() {
+        nav.openPage(com.rudi.game.phone.ChoiceMapPage(this) { relook() }.build())
+    }
+
     /** Re-create the screen after a theme or size change. */
     private fun relook() {
         GameStore.commit(this)
@@ -356,6 +362,7 @@ class PhoneActivity : Activity(), PhoneHost {
             onDone()
             changed()
         }
+        view.onPick = { e.w.picked += it }
         root.addView(view, root.indexOfChild(fade), full())
     }
 
@@ -488,6 +495,9 @@ class PhoneActivity : Activity(), PhoneHost {
         val seen = Content.endings.count { SaveStore(this).endingSeen(it.id) }
         col.addView(ptext("Akhir cerita ditemukan: $seen / ${Content.endings.size}", 13f, 0x99FFFFFF.toInt(), gravity = Gravity.CENTER), W.lp().apply { topMargin = dp(14) })
         col.addView(W.button(this, "Kembali ke menu utama", color = 0xFFFFD696.toInt()) { leave() }, W.lp().apply { topMargin = dp(24) })
+        col.addView(pillButton("Lihat Peta Pilihan") {
+            view.animate().alpha(0f).setDuration(300).withEndAction { root.removeView(view); busy = false; openChoiceMap() }.start()
+        }, W.lp().apply { topMargin = dp(10) })
         view.addView(W.scroll(this, col))
         root.addView(view, root.indexOfChild(fade), full())
         view.animate().alpha(1f).setDuration(1200).start()
@@ -623,6 +633,24 @@ class PhoneActivity : Activity(), PhoneHost {
                 "call" -> Content.calls.firstOrNull { it.contact == parts.getOrNull(1) }?.let { CallFlow(this).incoming(it, root) }
                 "search" -> openSearch()
                 "tips" -> showTips()
+                "cgs" -> {
+                    val store = SaveStore(this)
+                    for (i in 0 until SaveStore.GALLERY_SIZE) store.unlock(i)
+                    openApp("gallery")
+                }
+                "choices" -> {
+                    // Pretend an earlier game found the first branch of every decision.
+                    val store = SaveStore(this)
+                    store.recordEnding("janji")
+                    store.markFound(com.rudi.game.story.ChoiceMap.forks.map { it.branches.first().key })
+                    openChoiceMap()
+                }
+                "ending" -> {
+                    val w = engine.w
+                    w.vars["bima"] = 3; w.vars["dita"] = 2; w.flags += "laporan"; w.vars["ibu"] = 1
+                    w.ending = parts.getOrNull(1) ?: "susul"
+                    showEnding()
+                }
                 else -> openApp(parts[0], parts.getOrNull(1) ?: "")
             }
         }, 1600)

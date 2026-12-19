@@ -28,22 +28,49 @@ object GameStore {
 
     fun newGame(c: Context) {
         engine = Engine(Engine.newWorld())
+        clearDayStarts(c, 0)
         commit(c)
     }
 
-    fun restore(c: Context, json: String) {
+    /** Load a saved game. Day-start points after [keepDaysUpTo] belong to another game and are dropped. */
+    fun restore(c: Context, json: String, keepDaysUpTo: Int = 0) {
         engine = Engine(World.fromJson(json)).also { it.refresh(); it.takeNotices() }
+        clearDayStarts(c, keepDaysUpTo)
         commit(c)
+    }
+
+    /** The game as it was when [day] began, if this game passed through it. */
+    fun dayStart(c: Context, day: Int): String? = prefs(c).getString("start_$day", null)
+
+    /** Go back to the start of [day] in this game. */
+    fun jumpTo(c: Context, day: Int): Boolean {
+        val json = dayStart(c, day) ?: return false
+        restore(c, json, keepDaysUpTo = day)
+        return true
+    }
+
+    /** The first moment of a day: day 1 at the opening, later days on waking up. */
+    private fun atDayStart(w: World) =
+        if (w.day == 1) w.minutes == World.START_MINUTES else w.minutes == 7 * 60 && w.location == "rumah"
+
+    private fun clearDayStarts(c: Context, keepDaysUpTo: Int) {
+        val ed = prefs(c).edit()
+        for (d in keepDaysUpTo + 1..World.LAST_DAY) ed.remove("start_$d")
+        ed.commit()
     }
 
     /** Save now. Returns gallery pictures that were unlocked for the first time. */
     fun commit(c: Context): List<Int> {
         val e = engine(c)
-        prefs(c).edit().putString("world", e.w.toJson()).apply()
+        val json = e.w.toJson()
+        val ed = prefs(c).edit().putString("world", json)
+        if (e.w.ending == null && atDayStart(e.w) && !prefs(c).contains("start_${e.w.day}")) ed.putString("start_${e.w.day}", json)
+        ed.apply()
         val store = SaveStore(c)
         val fresh = e.newCgs.filter { store.unlock(it) }
         e.newCgs.clear()
         e.w.ending?.let { store.recordEnding(it) }
+        store.markFound(com.rudi.game.story.ChoiceMap.keysTaken(e.w))
         return fresh
     }
 }

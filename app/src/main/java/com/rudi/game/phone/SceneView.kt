@@ -83,6 +83,9 @@ class SceneView(
     private val onDone: () -> Unit,
 ) : FrameLayout(context) {
 
+    /** Told the text of each option the player picks. */
+    var onPick: ((String) -> Unit)? = null
+
     private val queue = ArrayDeque(lines)
     private val nameTag: TextView
     private val body: TextView
@@ -262,6 +265,7 @@ class SceneView(
                     haptic()
                     choices.removeAllViews()
                     waitingChoice = false
+                    onPick?.invoke(o.text)
                     onEffects(o.effects)
                     remembers(o.effects)?.let { who -> body.text = ""; showNote("$who akan mengingat ini") }
                     o.then.asReversed().forEach { queue.addFirst(it) }

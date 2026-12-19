@@ -1,0 +1,68 @@
+package com.rudi.game.story
+
+/**
+ * "Peta Pilihan": every decision of the week, day by day, built from the story
+ * content itself so new beats and scenes show up without extra work.
+ *
+ * A branch [key] is stable across games, so the app can remember which branches
+ * the player has found in any playthrough.
+ */
+object ChoiceMap {
+
+    class Branch(val key: String, val label: String, val taken: (World) -> Boolean)
+    class Fork(val id: String, val day: Int, val who: String, val title: String, val branches: List<Branch>)
+
+    private fun short(t: String, n: Int = 70) = if (t.length <= n) t else t.take(n - 1).trimEnd() + "…"
+
+    private fun optionForks(id: String, day: Int, who: String, title: String, lines: List<Line>): List<Fork> {
+        val out = ArrayList<Fork>()
+        var n = 0
+        fun walk(ls: List<Line>) {
+            for (l in ls) if (l is Line.Choose) {
+                val k = n++
+                out += Fork("$id#$k", day, who, title, l.options.map { o ->
+                    Branch("s:$id:${o.text.hashCode()}", o.text.trim('"'), { w -> o.text in w.picked })
+                })
+                l.options.forEach { walk(it.then) }
+            }
+        }
+        walk(lines)
+        return out
+    }
+
+    val forks: List<Fork> by lazy {
+        val out = ArrayList<Fork>()
+        for (b in Content.beats) if (b.replies.size >= 2) {
+            val name = Content.contact(b.thread)?.name ?: b.thread
+            out += Fork("c:" + b.id, b.cond.dayFrom, name, short(b.msgs.last().text),
+                b.replies.mapIndexed { i, r -> Branch("c:${b.id}:$i", r.text, { w -> w.choices[b.id] == i }) })
+        }
+        for (s in Content.scenes + Content.moreScenes) {
+            out += Fork("v:" + s.id, s.cond.dayFrom, s.title, "Datang ke ${s.title}", listOf(
+                Branch("v:${s.id}", "Datang", { w -> s.id in w.doneEvents })))
+            out += optionForks(s.id, s.cond.dayFrom, s.title, short((s.lines.firstOrNull { it is Line.Say && it.who.isNotEmpty() } as? Line.Say)?.text ?: s.title), s.lines)
+        }
+        for (c in Content.calls) {
+            val name = Content.contact(c.contact)?.name ?: c.contact
+            out += optionForks(c.id, c.cond.dayFrom, "Telepon $name", short((c.lines.firstOrNull { it is Line.Say } as? Line.Say)?.text ?: name), c.lines)
+        }
+        for (m in Content.mails) for ((i, a) in m.actions.withIndex()) {
+            out += Fork("m:${m.id}:$i", m.cond.dayFrom, "Surel ${m.from}", m.subject,
+                listOf(Branch("m:${m.id}:$i", a.label, { w -> "mail:" + m.id in w.doneEvents })))
+        }
+        for (j in Content.jobs) if (j.effects.any { it is Effect.Flag }) {
+            out += Fork("j:" + j.id, j.cond.dayFrom, "Kerja", j.title,
+                listOf(Branch("j:" + j.id, "Selesaikan", { w -> w.jobsDone.keys.any { it.startsWith(j.id + "@") } })))
+        }
+        out += Fork("festival", World.LAST_DAY, "Bukit Senja", "Festival Lentera di malam purnama", listOf(
+            Branch("festival", "Datang ke festival", { w -> "festival" in w.doneEvents })))
+        out.sortedBy { it.day }
+    }
+
+    /** Index of the branch taken in this game, or null. */
+    fun taken(f: Fork, w: World): Int? = f.branches.indexOfFirst { it.taken(w) }.takeIf { it >= 0 }
+
+    fun keysTaken(w: World): List<String> = forks.flatMap { f -> f.branches.filter { it.taken(w) }.map { it.key } }
+
+    fun total(): Int = forks.sumOf { it.branches.size }
+}

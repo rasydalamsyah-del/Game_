@@ -43,6 +43,17 @@ class SaveStore(context: Context) {
 
     fun recordEnding(id: String) = p.edit().putBoolean("end_$id", true).apply()
     fun endingSeen(id: String): Boolean = p.getBoolean("end_$id", false)
+    fun anyEndingSeen(): Boolean = p.all.keys.any { it.startsWith("end_") }
+
+    /** Choice-map branches found in any game. */
+    fun found(key: String): Boolean = p.getBoolean("found_$key", false)
+    fun markFound(keys: List<String>) {
+        val fresh = keys.filter { !found(it) }
+        if (fresh.isEmpty()) return
+        val ed = p.edit()
+        for (k in fresh) ed.putBoolean("found_$k", true)
+        ed.apply()
+    }
 
     companion object {
         const val AUTOSAVE = 0

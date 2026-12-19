@@ -283,6 +283,9 @@ class SettingsApp(private val h: PhoneHost, private val onLook: () -> Unit, priv
         }
         item("Pengaturan game", "Kecepatan teks, musik, suara, getar, gerakan latar") { SettingsPanel.open(h.overlay, c) { _ -> onLook() } }
         item("Simpan permainan", "Simpan progres ke salah satu dari 5 slot") { SaveLoadPanel.open(h.overlay, c, saving = true) }
+        item("Peta Pilihan", if (store.anyEndingSeen()) "Semua keputusan minggu ini, dan ulangi dari awal hari mana pun" else "Lihat keputusan minggu ini. Mengulang hari terbuka setelah satu akhir cerita") {
+            (h as? com.rudi.game.PhoneActivity)?.openChoiceMap()
+        }
         item("Lihat panduan", "Tiga tips singkat cara bermain") { (h as? com.rudi.game.PhoneActivity)?.showTips() }
         item("Kredit", "Siapa saja yang membuat game ini") { CreditsPanel.open(h.overlay, c) }
         item("Kembali ke menu utama", "Progres disimpan otomatis") {

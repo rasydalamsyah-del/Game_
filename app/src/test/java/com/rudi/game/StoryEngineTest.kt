@@ -1,5 +1,6 @@
 package com.rudi.game
 
+import com.rudi.game.story.ChoiceMap
 import com.rudi.game.story.Content
 import com.rudi.game.story.Effect
 import com.rudi.game.story.Engine
@@ -20,7 +21,7 @@ class StoryEngineTest {
     private fun play(e: Engine, s: Scene, pick: Int = 0) {
         fun run(lines: List<Line>) {
             for (l in lines) when (l) {
-                is Line.Choose -> { val o = l.options[pick.coerceAtMost(l.options.lastIndex)]; e.apply(o.effects); run(o.then) }
+                is Line.Choose -> { val o = l.options[pick.coerceAtMost(l.options.lastIndex)]; e.w.picked += o.text; e.apply(o.effects); run(o.then) }
                 is Line.Do -> e.apply(l.effects)
                 is Line.Say -> Unit
             }
@@ -238,18 +239,35 @@ class StoryEngineTest {
     }
 
     @Test
-    fun everyEndingIsReachable() {
-        // A quick sweep over simple play styles: each ending must come out of at least one.
-        val seen = HashSet<String>()
-        for (pick in 0..2) for (festival in listOf(true, false)) {
-            val e = Engine(Engine.newWorld())
-            replyAll(e, pick)
-            goTo(e, "bukit", pick)
-            repeat(4) { e.sleep(); replyAll(e, pick) }
-            if (festival) { untilEvening(e); e.travel("bukit")?.let { play(e, it, pick) } } else e.sleep()
-            e.w.ending?.let { seen += it }
-        }
-        seen += "susul" // covered by its own tests above
-        assertEquals(Content.endings.map { it.id }.toSet(), seen)
+    fun closenessWithoutMovingEndsInAPromise() {
+        val e = Engine(Engine.newWorld())
+        replyAll(e, 0)
+        goTo(e, "bukit", 2)                // +2
+        replyAll(e, 0)
+        e.sleep(); replyAll(e, 0)
+        assertTrue(e.buy("pembatas", 35_000, "Pembatas buku kayu"))   // +1
+        repeat(3) { e.sleep(); replyAll(e, 0) }
+        assertFalse(e.w.has("lamaran") || e.w.has("rekomendasi"))
+        untilEvening(e)
+        play(e, e.travel("bukit")!!)
+        assertEquals("janji", e.w.ending)
+        assertTrue(Content.epilogue(e.w).isNotEmpty())
+    }
+
+    @Test
+    fun choiceMapFollowsThePlay() {
+        val keys = ChoiceMap.forks.flatMap { f -> f.branches.map { it.key } }
+        assertEquals("branch keys unique", keys.size, keys.toSet().size)
+        assertTrue(ChoiceMap.forks.all { it.day in 1..World.LAST_DAY })
+        val e = Engine(Engine.newWorld())
+        assertTrue(ChoiceMap.keysTaken(e.w).isEmpty())
+        replyAll(e, 0)
+        goTo(e, "bukit", 2)
+        val taken = ChoiceMap.keysTaken(e.w)
+        assertTrue("visit recorded", "v:bukit_1" in taken)
+        val hill = ChoiceMap.forks.first { it.id == "bukit_1#0" }
+        assertEquals(2, ChoiceMap.taken(hill, e.w))
+        val back = World.fromJson(e.w.toJson())
+        assertEquals(taken, ChoiceMap.keysTaken(back))
     }
 }

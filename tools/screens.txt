@@ -33,3 +33,6 @@
 51-map-neon        phone:map             --ei theme 2
 52-pay-kertas      phone:pay             --ei theme 3
 53-settings-fajar  phone:settings        --ei theme 1
+60-choice-map      phone:choices         --ei theme 0
+61-ending-susul    phone:ending:susul    --ei theme 0
+62-gallery-cgs     phone:cgs             --ei theme 0

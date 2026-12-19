@@ -48,6 +48,8 @@ class World {
     val notes = ArrayList<Note>()
     /** Mail, news, jobs and reminders already announced with a notification. */
     val announced = LinkedHashSet<String>()
+    /** Texts of the scene and call options the player picked (for the choice map). */
+    val picked = LinkedHashSet<String>()
 
     val slot: Slot get() = Slot.of(minutes)
     val clock: String get() = clockText(minutes)
@@ -69,6 +71,7 @@ class World {
         "memos" to memos.map { listOf(it.id, it.title, it.text, it.day) },
         "notes" to notes.map { listOf(it.id, it.app, it.title, it.text, it.ref, it.day, it.minutes, it.seen) },
         "announced" to announced.toList(),
+        "picked" to picked.toList(),
     ))
 
     companion object {
@@ -94,6 +97,7 @@ class World {
             m["readMail"].asList().forEach { w.readMail += it.asStr() }
             m["deletedMail"].asList().forEach { w.deletedMail += it.asStr() }
             m["readNews"].asList().forEach { w.readNews += it.asStr() }
+            m["picked"].asList().forEach { w.picked += it.asStr() }
             m["jobsDone"].asMap().forEach { (k, x) -> w.jobsDone[k] = x.asInt() }
             m["txns"].asList().forEach { val l = it.asList(); w.txns += Txn(l[0].asInt(), l[1].asInt(), l[2].asLong(), l[3].asStr()) }
             m["calls"].asList().forEach { val l = it.asList(); w.calls += CallRecord(l[0].asInt(), l[1].asInt(), l[2].asStr(), l[3].asBool(), l[4].asBool()) }
