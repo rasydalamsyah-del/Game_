@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App icon: a crescent moon over hills on a dusk circle. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path android:fillColor="#3A2468" android:pathData="M24,2a22,22 0,1 1,0 44a22,22 0,1 1,0 -44z" />
+    <path android:fillColor="#B05480" android:pathData="M4.5,30 Q24,22 43.5,30 A22,22 0,0 1,4.5 30z" />
+    <path android:fillColor="#28183E" android:pathData="M6,34 Q16,28 24,33 Q33,38 42,32 A22,22 0,0 1,6 34z" />
+    <path android:fillColor="#FFF0DE" android:pathData="M27,9a9,9 0,1 0,6 15.5a7.5,7.5 0,1 1,-6 -15.5z" />
+    <path android:fillColor="#FFD696" android:pathData="M14,14l1,2l2,1l-2,1l-1,2l-1,-2l-2,-1l2,-1z" />
+</vector>

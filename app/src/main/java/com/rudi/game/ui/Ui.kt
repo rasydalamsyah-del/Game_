@@ -1,0 +1,124 @@
+package com.rudi.game.ui
+
+import android.animation.ObjectAnimator
+import android.app.Activity
+import android.annotation.SuppressLint
+import android.content.Context
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.HapticFeedbackConstants
+import android.view.MotionEvent
+import android.view.View
+import android.widget.TextView
+import com.rudi.game.data.GameSettings
+
+/** Colours shared by every screen. */
+object Palette {
+    val GOLD = 0xFFFFD696.toInt()
+    val GOLD_SOFT = 0xB4FFD696.toInt()
+    val GOLD_FAINT = 0x50FFD696.toInt()
+    val TEXT = 0xFFFFF8EC.toInt()
+    val TEXT_DIM = 0x99FFFFFF.toInt()
+    val TEXT_FAINT = 0x66FFFFFF.toInt()
+    val PANEL = 0xEB181030.toInt()
+    val CARD = 0x1EFFFFFF.toInt()
+    val CARD_EMPTY = 0x0EFFFFFF.toInt()
+    val BUTTON_FILL = 0x96140C28.toInt()
+    val BUTTON_PRESSED = 0x6EFFBE78.toInt()
+    val SCRIM = 0x8C0A0618.toInt()
+    val ACCENT = 0xFFFFAA6E.toInt()
+    val TRACK = 0x3CFFFFFF.toInt()
+}
+
+object Fonts {
+    val title: Typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
+    val body: Typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+    val medium: Typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+}
+
+fun Context.dp(v: Number): Int = (v.toFloat() * resources.displayMetrics.density + 0.5f).toInt()
+fun Context.dpf(v: Number): Float = v.toFloat() * resources.displayMetrics.density
+fun Context.spf(v: Number): Float =
+    TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, v.toFloat(), resources.displayMetrics)
+
+fun Context.label(
+    str: String,
+    sizeSp: Float,
+    color: Int = Palette.TEXT,
+    typeface: Typeface = Fonts.body,
+    gravity: Int = Gravity.START,
+): TextView = TextView(this).apply {
+    text = str
+    setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
+    setTextColor(color)
+    this.typeface = typeface
+    this.gravity = gravity
+}
+
+fun roundRect(fill: Int, radius: Float, stroke: Int = 0, strokePx: Int = 0): GradientDrawable =
+    GradientDrawable().apply {
+        setColor(fill)
+        cornerRadius = radius
+        if (strokePx > 0) setStroke(strokePx, stroke)
+    }
+
+/** Shrinks a view slightly while it is held down: the press feedback used everywhere. */
+@SuppressLint("ClickableViewAccessibility")
+fun View.bounceOnPress() {
+    setOnTouchListener { v, e ->
+        when (e.actionMasked) {
+            MotionEvent.ACTION_DOWN ->
+                v.animate().scaleX(0.95f).scaleY(0.95f).setDuration(90).start()
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL ->
+                v.animate().scaleX(1f).scaleY(1f).setDuration(180).start()
+        }
+        false
+    }
+}
+
+/** A short vibration on tap, if the player left "Getar saat ketuk" on. */
+fun View.haptic() {
+    if (GameSettings(context).vibrate) {
+        performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+    }
+}
+
+/** Side-to-side wiggle, used for "not available" taps. */
+fun View.shake() {
+    val d = context.dpf(10)
+    ObjectAnimator.ofFloat(this, "translationX", 0f, -d, d, -d * 0.7f, d * 0.7f, -d * 0.3f, d * 0.3f, 0f)
+        .setDuration(380)
+        .start()
+}
+
+/** A small outlined pill button used in dialogs and panels. */
+fun Context.pillButton(text: String, filled: Boolean = false, onClick: () -> Unit): TextView =
+    label(text, 16f, if (filled) 0xFF1E1230.toInt() else Palette.TEXT, Fonts.medium, Gravity.CENTER).apply {
+        background = roundRect(
+            if (filled) Palette.GOLD else 0x22FFFFFF,
+            dpf(24), Palette.GOLD_SOFT, dp(1.5f),
+        )
+        setPadding(dp(22), dp(12), dp(22), dp(12))
+        isClickable = true
+        bounceOnPress()
+        setOnClickListener { haptic(); onClick() }
+    }
+
+/** Hide the status and navigation bars for a full-screen game look. */
+@Suppress("DEPRECATION")
+fun Activity.goImmersive() {
+    window.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+        or View.SYSTEM_UI_FLAG_FULLSCREEN
+        or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+        or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+        or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+        or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION)
+}
+
+/** Switches a pill button between its outlined and filled look. */
+fun TextView.setActivePill(active: Boolean) {
+    background = roundRect(if (active) Palette.GOLD else 0x22FFFFFF, context.dpf(24), Palette.GOLD_SOFT, context.dp(1.5f))
+    setTextColor(if (active) 0xFF1E1230.toInt() else Palette.TEXT)
+}

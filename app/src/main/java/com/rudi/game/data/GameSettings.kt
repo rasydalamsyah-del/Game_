@@ -1,0 +1,54 @@
+package com.rudi.game.data
+
+import android.content.Context
+
+/** Player preferences, kept on the phone between sessions. */
+class GameSettings(context: Context) {
+    private val p = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
+
+    /** 0 = slowest, 100 = instant. */
+    var textSpeed: Int
+        get() = p.getInt("textSpeed", 60)
+        set(v) = p.edit().putInt("textSpeed", v).apply()
+
+    /** Seconds to wait on a finished line in Auto mode (1..10). */
+    var autoDelay: Int
+        get() = p.getInt("autoDelay", 3)
+        set(v) = p.edit().putInt("autoDelay", v).apply()
+
+    var musicVolume: Int
+        get() = p.getInt("musicVolume", 70)
+        set(v) = p.edit().putInt("musicVolume", v).apply()
+
+    var sfxVolume: Int
+        get() = p.getInt("sfxVolume", 80)
+        set(v) = p.edit().putInt("sfxVolume", v).apply()
+
+    var skipRead: Boolean
+        get() = p.getBoolean("skipRead", false)
+        set(v) = p.edit().putBoolean("skipRead", v).apply()
+
+    var vibrate: Boolean
+        get() = p.getBoolean("vibrate", true)
+        set(v) = p.edit().putBoolean("vibrate", v).apply()
+
+    var backgroundMotion: Boolean
+        get() = p.getBoolean("bgMotion", true)
+        set(v) = p.edit().putBoolean("bgMotion", v).apply()
+
+    fun reset() = p.edit().clear().apply()
+
+    companion object {
+        /** Characters per second for a text-speed value; infinity means show at once. */
+        fun charsPerSecond(speed: Int): Float =
+            if (speed >= 100) Float.POSITIVE_INFINITY else 8f + speed * 0.9f
+
+        fun speedName(speed: Int): String = when {
+            speed >= 100 -> "Instan"
+            speed >= 75 -> "Cepat"
+            speed >= 40 -> "Sedang"
+            speed >= 15 -> "Lambat"
+            else -> "Sangat lambat"
+        }
+    }
+}

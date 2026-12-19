@@ -1,31 +1,251 @@
 package com.rudi.game
 
+import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
+import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.Intent
 import android.os.Bundle
-import com.rudi.game.engine.GameView
-import com.rudi.game.games.OrbCatcherGame
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.view.animation.AccelerateDecelerateInterpolator
+import android.view.animation.DecelerateInterpolator
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
+import com.rudi.game.data.GameSettings
+import com.rudi.game.data.SaveStore
+import com.rudi.game.screens.CreditsPanel
+import com.rudi.game.screens.GalleryPanel
+import com.rudi.game.screens.SaveLoadPanel
+import com.rudi.game.screens.SettingsPanel
+import com.rudi.game.ui.Fonts
+import com.rudi.game.ui.MenuButton
+import com.rudi.game.ui.Ornament
+import com.rudi.game.ui.OverlayHost
+import com.rudi.game.ui.Palette
+import com.rudi.game.ui.SkyView
+import com.rudi.game.ui.dp
+import com.rudi.game.ui.dpf
+import com.rudi.game.ui.goImmersive
+import com.rudi.game.ui.label
 
 /**
- * Entry point. To swap in a different game, replace OrbCatcherGame()
- * with any class that implements [com.rudi.game.engine.Game].
+ * The title screen. It opens on a splash ("tap to start"); a tap slides the
+ * title up and brings in the main menu buttons one by one.
  */
 class MainActivity : Activity() {
 
-    private lateinit var gameView: GameView
+    private enum class State { SPLASH, MENU }
+
+    private var state = State.SPLASH
+    private lateinit var root: FrameLayout
+    private lateinit var sky: SkyView
+    private lateinit var titleBlock: LinearLayout
+    private lateinit var ornament: Ornament
+    private lateinit var subtitle: TextView
+    private lateinit var prompt: TextView
+    private lateinit var footer: FrameLayout
+    private lateinit var fade: View
+    private lateinit var host: OverlayHost
+    private lateinit var continueButton: MenuButton
+    private val buttons = ArrayList<MenuButton>()
+    private var promptPulse: ObjectAnimator? = null
+    private var titleFloat: ObjectAnimator? = null
+    private var introStarted = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        gameView = GameView(this, OrbCatcherGame())
-        setContentView(gameView)
+        root = FrameLayout(this)
+        host = OverlayHost(root)
+        sky = SkyView(this).apply { motion = GameSettings(this@MainActivity).backgroundMotion }
+        root.addView(sky, matchParent())
+
+        val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(30), 0, dp(30), 0)
+        }
+        column.addView(View(this), LinearLayout.LayoutParams(1, 0, 0.55f))
+        titleBlock = buildTitle()
+        column.addView(titleBlock, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        column.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
+        column.addView(buildMenu(), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        footer = buildFooter()
+        column.addView(footer, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)))
+        root.addView(column, matchParent())
+
+        prompt = label("Ketuk layar untuk mulai", 17f, Palette.TEXT, Fonts.medium, Gravity.CENTER).apply {
+            setShadowLayer(dpf(8), 0f, 0f, 0xCCFFC896.toInt())
+            alpha = 0f
+        }
+        root.addView(prompt, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+            Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(170) })
+
+        fade = View(this).apply { setBackgroundColor(0xFF000000.toInt()) }
+        root.addView(fade, matchParent())
+
+        root.setOnClickListener { if (state == State.SPLASH) enterMenu() }
+        setContentView(root)
+        root.post { startIntro() }
+    }
+
+    private fun matchParent() = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+
+    private fun buildTitle(): LinearLayout {
+        val block = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+        }
+        val title = label(getString(R.string.game_title), 44f, Palette.TEXT, Fonts.title, Gravity.CENTER).apply {
+            setShadowLayer(dpf(16), 0f, 0f, 0xD2FFAA78.toInt())
+            maxLines = 1
+        }
+        block.addView(title)
+        ornament = Ornament(this)
+        block.addView(ornament, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(4) })
+        subtitle = label("SEBUAH VISUAL NOVEL", 13f, 0xDCFFECDC.toInt(), Fonts.medium, Gravity.CENTER).apply { letterSpacing = 0.25f }
+        block.addView(subtitle, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(10) })
+        return block
+    }
+
+    private fun buildMenu(): LinearLayout {
+        val menu = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        fun add(text: String, action: () -> Unit): MenuButton {
+            val b = MenuButton(this, text)
+            b.setOnClickListener { if (state == State.MENU && host.isEmpty) action() }
+            b.alpha = 0f
+            b.visibility = View.INVISIBLE // so splash taps reach the screen behind
+            menu.addView(b, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(9) })
+            buttons += b
+            return b
+        }
+        add("Mulai Baru") { newGame() }
+        continueButton = add("Lanjutkan") { SaveStore(this).latest()?.let { startStory(it.line) } }
+        add("Muat") { SaveLoadPanel.open(host, this, saving = false) { slot -> host.pop(); startStory(slot.line) } }
+        add("Galeri") { GalleryPanel.open(host, this) }
+        add("Pengaturan") { SettingsPanel.open(host, this) { on -> sky.motion = on; ornament.animating = on; ornament.invalidate() } }
+        add("Kredit") { CreditsPanel.open(host, this) }
+        add("Keluar") { askExit() }
+        return menu
+    }
+
+    private fun buildFooter(): FrameLayout {
+        val f = FrameLayout(this).apply { alpha = 0f }
+        f.addView(label("© 2026 Rudi", 12f, Palette.TEXT_DIM), FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.START or Gravity.CENTER_VERTICAL))
+        f.addView(label(getString(R.string.version_label), 12f, Palette.TEXT_DIM), FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.END or Gravity.CENTER_VERTICAL))
+        return f
+    }
+
+    /** Splash: fade in from black, title rises into place, then "tap to start" pulses. */
+    private fun startIntro() {
+        if (introStarted) return
+        introStarted = true
+        // Centre the title block on screen for the splash.
+        val target = root.height * 0.40f
+        titleBlock.translationY = target - (titleBlock.top + titleBlock.height / 2f)
+
+        fade.animate().alpha(0f).setDuration(1000).start()
+        titleBlock.alpha = 0f; titleBlock.scaleX = 0.88f; titleBlock.scaleY = 0.88f
+        titleBlock.animate().alpha(1f).scaleX(1f).scaleY(1f).setStartDelay(300).setDuration(1400)
+            .setInterpolator(DecelerateInterpolator(2f)).start()
+        ornament.scaleX = 0f
+        ornament.animate().scaleX(1f).setStartDelay(900).setDuration(700).setInterpolator(DecelerateInterpolator()).start()
+        subtitle.alpha = 0f
+        subtitle.animate().alpha(1f).setStartDelay(1200).setDuration(800).start()
+        prompt.animate().alpha(1f).setStartDelay(1700).setDuration(600).withEndAction {
+            if (state == State.SPLASH) {
+                promptPulse = ObjectAnimator.ofFloat(prompt, "alpha", 1f, 0.3f).apply {
+                    duration = 1100
+                    repeatMode = ValueAnimator.REVERSE
+                    repeatCount = ValueAnimator.INFINITE
+                    interpolator = AccelerateDecelerateInterpolator()
+                    start()
+                }
+            }
+        }.start()
+    }
+
+    /** Tap on the splash: title slides up, buttons slide in one after another. */
+    private fun enterMenu() {
+        state = State.MENU
+        root.isClickable = false
+        promptPulse?.cancel()
+        prompt.animate().cancel()
+        prompt.animate().alpha(0f).setStartDelay(0).setDuration(250).start()
+        fade.animate().alpha(0f).setStartDelay(0).setDuration(200).start()
+        titleBlock.animate().cancel()
+        titleBlock.animate().alpha(1f).scaleX(1f).scaleY(1f).translationY(0f).setStartDelay(0).setDuration(750)
+            .setInterpolator(DecelerateInterpolator(2f)).withEndAction { startTitleFloat() }.start()
+        subtitle.animate().alpha(1f).setStartDelay(0).setDuration(200).start()
+        ornament.animate().scaleX(1f).setStartDelay(0).setDuration(200).start()
+        buttons.forEachIndexed { i, b ->
+            b.translationX = -dpf(70)
+            b.visibility = View.VISIBLE
+            b.animate().alpha(1f).translationX(0f).setStartDelay(250L + i * 70L).setDuration(480)
+                .setInterpolator(DecelerateInterpolator(2f)).start()
+        }
+        footer.animate().alpha(1f).setStartDelay(800).setDuration(500).start()
+    }
+
+    /** The title bobs gently while the menu is open. */
+    private fun startTitleFloat() {
+        titleFloat?.cancel()
+        titleFloat = ObjectAnimator.ofFloat(titleBlock, "translationY", 0f, -dpf(6)).apply {
+            duration = 2600
+            repeatMode = ValueAnimator.REVERSE
+            repeatCount = ValueAnimator.INFINITE
+            interpolator = AccelerateDecelerateInterpolator()
+            start()
+        }
+    }
+
+    private fun newGame() {
+        if (SaveStore(this).latest() != null) {
+            host.confirm("Mulai cerita dari awal?\nSimpanan lama tetap ada di menu Muat.", "Mulai") { startStory(0) }
+        } else startStory(0)
+    }
+
+    private fun startStory(line: Int) {
+        fade.animate().alpha(1f).setStartDelay(0).setDuration(450).withEndAction {
+            startActivity(Intent(this, StoryActivity::class.java).putExtra(StoryActivity.EXTRA_LINE, line))
+            @Suppress("DEPRECATION")
+            overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
+        }.start()
+    }
+
+    private fun askExit() {
+        host.confirm("Keluar dari game?", "Keluar") { finishAffinity() }
     }
 
     override fun onResume() {
         super.onResume()
-        gameView.resume()
+        sky.running = true
+        val motion = GameSettings(this).backgroundMotion
+        sky.motion = motion
+        ornament.animating = motion
+        ornament.invalidate()
+        continueButton.isEnabled = SaveStore(this).latest() != null
+        if (state == State.MENU) fade.animate().alpha(0f).setStartDelay(150).setDuration(500).start()
     }
 
     override fun onPause() {
-        gameView.pause()
+        sky.running = false
         super.onPause()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) goImmersive()
+    }
+
+    @SuppressLint("GestureBackNavigation")
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        when {
+            host.pop() -> Unit
+            state == State.SPLASH -> finish()
+            else -> askExit()
+        }
     }
 }
