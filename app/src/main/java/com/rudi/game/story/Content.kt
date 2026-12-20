@@ -300,10 +300,27 @@ object Content {
             Msg(false, "Yang penting dari hati"),
         )),
 
+        // Day 12.
+        Beat("bima_12", "bima", Cond(dayFrom = Days.TICKET, dayTo = Days.TICKET, slots = setOf(Slot.MALAM), all = setOf("stasiun_4")), listOf(
+            Msg(false, "Gimana tadi di stasiun? Aira nangis nggak?"),
+            Msg(false, "Kalau kamu yang nangis, rahasiamu aman sama aku"),
+        )),
+        Beat("ibu_12", "ibu", Cond(dayFrom = Days.TICKET, dayTo = Days.TICKET, slots = setOf(Slot.PAGI, Slot.SIANG)), listOf(
+            Msg(false, "Nak, Ibu sudah bungkus kue nastar buat Aira. Nanti Ibu titip ke tetangga yang ke kotamu"),
+            Msg(false, "Bilang ke Aira, Ibu doakan dia betah di sana"),
+        )),
+
         // Day 13, the eve.
         Beat("aira_13", "aira", Cond(dayFrom = Days.EVE, dayTo = Days.EVE, slots = setOf(Slot.PAGI, Slot.SIANG, Slot.SORE)), listOf(
             Msg(false, "Kardus terakhir sudah diangkut truk tadi pagi"),
             Msg(false, "Tinggal satu koper. Dan satu malam lagi"),
+        )),
+        Beat("aira_buku", "aira", Cond(dayFrom = Days.EVE, dayTo = Days.EVE, slots = setOf(Slot.SORE, Slot.MALAM)), listOf(
+            Msg(false, "Aku punya buku kenangan. Teman-teman sudah menulis di situ"),
+            Msg(false, "Kamu mau tulis apa? Satu kalimat aja, nanti aku salin"),
+        ), listOf(
+            Reply("Terima kasih sudah jadi bagian terbaik masa kecilku.", listOf(love(1), flag("pesan_buku")), listOf(Msg(false, "...Curang. Aku jadi nangis beneran"))),
+            Reply("Jaga dirimu di sana ya.", emptyList(), listOf(Msg(false, "Iya. Kamu juga"))),
         )),
         Beat("dita_13", "dita", Cond(dayFrom = Days.EVE, dayTo = Days.EVE, slots = setOf(Slot.SORE, Slot.MALAM)), listOf(
             Msg(false, "Besok festival ya. Apa pun yang mau kamu bilang ke Aira, bilang"),
@@ -834,6 +851,7 @@ object Content {
         if (w.has("jujur_pantai")) lines += listOf(
             Say("Aira", "Waktu di pantai, aku menulis sesuatu di pasir. Kamu mau tahu apa?"),
             Say("Aira", "\"Semoga dia ikut.\" Itu tulisanku. Bodoh ya.", Mood.SEDIH))
+        if (w.has("pesan_buku")) lines += Say("Aira", "Kalimatmu sudah aku salin di halaman pertama buku kenanganku.", Mood.SENYUM)
         if (w.has("pamit_11")) lines += Say("", "Bima dan Dita melambai dari kejauhan, lalu sengaja menjauh supaya kalian berdua saja.")
         val close = closeness(w)
         val ending = mutableListOf<Option>()

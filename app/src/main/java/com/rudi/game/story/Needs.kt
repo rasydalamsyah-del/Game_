@@ -39,6 +39,9 @@ object Needs {
      * Wear from [minutes] that just passed; call after the clock moved (w.minutes is
      * the end of the span). [atHome] is resting in your room, [working] is doing a job.
      */
+    /** How calm rest and sleep alone can make you. */
+    const val CALM = 70
+
     fun decay(w: World, minutes: Int, atHome: Boolean, working: Boolean) {
         if (minutes <= 0) return
         val end = w.minutes
@@ -49,7 +52,8 @@ object Needs {
         if (atHome) {
             // Resting in your room: tiredness and stress ease off, but rest is not sleep.
             if (get(w, ENERGI) < 60) add(w, ENERGI, ticks(30))
-            add(w, WARAS, ticks(60))
+            // Rest calms you only so far; above that it takes friends, fun or a nice place.
+            if (get(w, WARAS) < CALM) add(w, WARAS, minOf(ticks(60), CALM - get(w, WARAS)))
         } else {
             add(w, ENERGI, -ticks(30))
             if (working) add(w, WARAS, -ticks(60))
@@ -65,7 +69,7 @@ object Needs {
         val fed = get(w, MAKAN) >= 20 && get(w, MINUM) >= 20
         add(w, MAKAN, -8)
         add(w, MINUM, -10)
-        add(w, WARAS, 8)
+        if (get(w, WARAS) < CALM) add(w, WARAS, minOf(6, CALM - get(w, WARAS)))
         add(w, SEHAT, if (fed) 5 else -3)
     }
 
@@ -124,7 +128,7 @@ object Needs {
         MAKAN to "Beli makanan, atau masak di rumah.",
         MINUM to "Beli minuman, atau minum air putih di rumah.",
         ENERGI to "Tidur memulihkan energi. Istirahat di rumah juga membantu sedikit.",
-        WARAS to "Istirahat di rumah, tidur, hiburan, dan waktu bersama teman.",
+        WARAS to "Istirahat dan tidur (sampai 70). Lebih dari itu: hiburan, konsol game, dan waktu bersama teman.",
     )
 
     /** Simple things you can do in your room, so food and water never run out for good. */
