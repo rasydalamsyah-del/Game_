@@ -51,3 +51,7 @@
 77-home-town      phone:town:home       --ei theme 0
 78-rute           phone:route           --ei theme 0
 79-start-home     phone:fresh           --ei theme 0
+80-scene-sekolah  phone:scene:sekolah_4 --ei theme 0
+81-scene-pantai   phone:scene:pantai_6  --ei theme 0
+82-scene-pamit    phone:scene:kafe_pamit --ei theme 0
+83-scene-gym      phone:scene:gym_3     --ei theme 0
