@@ -67,6 +67,7 @@ class Engine(val w: World) {
 
     /** Go to the next morning. Missing the festival on the last night ends the story. */
     fun sleep() {
+        if (w.ending != null) return          // the story is over; there is no next morning
         if (w.day >= World.LAST_DAY && w.ending == null) {
             w.ending = "terlambat"
             newCgs += Content.endings.first { it.id == "terlambat" }.cg

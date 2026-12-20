@@ -108,8 +108,15 @@ class PlaceView(context: Context) : View(context) {
                 p.color = 0xCCFFFFF0.toInt()
                 repeat(50) { c.drawCircle(rnd.nextFloat() * w, rnd.nextFloat() * h * 0.5f, w / 400 + rnd.nextFloat() * w / 300, p) }
                 val full = festival
-                p.color = 0xFFFFF0DE.toInt(); c.drawCircle(w * 0.75f, h * 0.18f, w * 0.07f, p)
-                if (!full) { p.color = sky[0]; c.drawCircle(w * 0.78f, h * 0.165f, w * 0.065f, p) }
+                p.color = 0xFFFFF0DE.toInt()
+                if (full) c.drawCircle(w * 0.75f, h * 0.18f, w * 0.07f, p)
+                else {
+                    // A crescent cut out of the disc, so the sky behind shows through.
+                    path.reset(); path.addCircle(w * 0.75f, h * 0.18f, w * 0.07f, Path.Direction.CW)
+                    val bite = Path().apply { addCircle(w * 0.78f, h * 0.165f, w * 0.065f, Path.Direction.CW) }
+                    path.op(bite, Path.Op.DIFFERENCE)
+                    c.drawPath(path, p)
+                }
             } else if (slot == Slot.SORE && !rain) {
                 p.shader = RadialGradient(w * 0.3f, h * 0.6f, w * 0.5f, 0xAAFFC08A.toInt(), 0x00FFC08A, Shader.TileMode.CLAMP)
                 c.drawCircle(w * 0.3f, h * 0.6f, w * 0.5f, p); p.shader = null

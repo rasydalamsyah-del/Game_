@@ -722,6 +722,10 @@ class PhoneActivity : Activity(), PhoneHost {
                 "shade" -> openShade()
                 "scene" -> {
                     val s = (Content.scenes + Content.moreScenes).first { it.id == parts.getOrNull(1) }
+                    // A fresh game moved to the scene's own day and time, so the label reads true.
+                    GameStore.newGame(this)
+                    engine.w.day = s.cond.dayFrom
+                    s.cond.slots.minByOrNull { it.ordinal }?.let { engine.w.minutes = it.start + 30 }
                     engine.w.location = s.cond.at ?: "rumah"
                     playScene(s.title, engine.w.location, s.lines) {}
                 }
@@ -736,6 +740,7 @@ class PhoneActivity : Activity(), PhoneHost {
                 }
                 "daysum" -> {
                     // Day 2 played the Dita way, then the summary before sleeping.
+                    GameStore.newGame(this)
                     val e = engine
                     e.sleep()
                     e.w.choices["dita_2f"] = 0; e.w.flags += setOf("bantu_dita", "batal_futsal", "presentasi")
@@ -746,6 +751,7 @@ class PhoneActivity : Activity(), PhoneHost {
                 }
                 "recap" -> {
                     // A sample game on day 3 for the screenshot.
+                    GameStore.newGame(this)
                     val e = engine
                     e.w.choices["aira_1"] = 0
                     e.w.picked += "Diam dan menggenggam tangannya"
