@@ -82,4 +82,4 @@
 108-at-minimarket phone:at:minimarket:13 --ei theme 0
 109-at-tokobunga phone:at:toko_bunga:16 --ei theme 0
 110-at-mall     phone:at:mall:15      --ei theme 0
-111-at-kafe-hujan phone:at:kafe:13:hujan--ei theme 0
+111-at-kafe-hujan phone:at:kafe:13:hujan --ei theme 0
