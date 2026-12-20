@@ -87,15 +87,17 @@ class MapApp(private val h: PhoneHost, private val focus: String = "") {
         })
 
         // "Keterangan": what the pin colours and marks mean. Opens a small card; a tap anywhere closes it.
-        val legendBtn = c.ptext("Keterangan", 12.5f, W.ink(Apps.MAP.color), bold = true, gravity = Gravity.CENTER).apply {
-            background = roundRect(t.surface, c.dpf(16), if (t.dark) 0x30FFFFFF else 0x22000000, c.dp(1))
-            setPadding(c.dp(12), c.dp(6), c.dp(12), c.dp(6))
+        // A round "i" the size of the locate button, so it hides as little of the map as it can.
+        val legendBtn = c.ptext("i", 20f, W.ink(Apps.MAP.color), bold = true, gravity = Gravity.CENTER).apply {
+            typeface = android.graphics.Typeface.create(android.graphics.Typeface.SERIF, android.graphics.Typeface.BOLD_ITALIC)
+            background = roundRect(t.surface, c.dpf(22), if (t.dark) 0x30FFFFFF else 0x22000000, c.dp(1))
+            contentDescription = "Keterangan peta"
             elevation = c.dpf(4)
             isClickable = true
             bounceOnPress()
             setOnClickListener { haptic(); h.sfx(Sfx.TAP); legend.visibility = if (legend.visibility == View.VISIBLE) View.GONE else View.VISIBLE }
         }
-        root.addView(legendBtn, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).apply {
+        root.addView(legendBtn, FrameLayout.LayoutParams(c.dp(44), c.dp(44), Gravity.TOP or Gravity.END).apply {
             setMargins(0, c.dp(112), c.dp(12), 0)
         })
         legend = android.widget.ScrollView(c).apply {

@@ -73,13 +73,15 @@ tap_row() {
   if [ -n "$xy" ]; then adb shell input tap $xy </dev/null; echo "ketuk $2 di baris \"$1\" di $xy" >> "$LOG"; sleep "${3:-2}"; return 0; fi
   echo "GAGAL: tidak menemukan $2 di baris \"$1\"" >> "$LOG"; return 1
 }
-# Back to the home screen: press Back until its menu button shows (never into the "leave game" question).
+# Back to the home screen: press Back until no page is open (never into the "leave game" question).
 home() {
   local i
   for i in 1 2 3 4 5; do
     [ -n "$(center_of 'Kembali ke menu utama')" ] && { tap "Batal" 2; return 0; }
-    [ -n "$(center_of 'Kondisi tubuh')" ] && return 0
-    adb shell input keyevent KEYCODE_BACK </dev/null; sleep 1
+    # Every app page has a back arrow labelled "Kembali"; the home screen has none.
+    # (The home screen's own buttons stay in the view tree under a page, so they can't tell.)
+    [ -z "$(center_of 'Kembali|')" ] && return 0
+    adb shell input keyevent KEYCODE_BACK </dev/null; sleep 1.5
   done
 }
 snap() { adb exec-out screencap -p </dev/null > "$OUT/$1.png"; echo "foto $1" >> "$LOG"; }
@@ -166,6 +168,8 @@ tap_row "Minum air putih" "Lakukan" 3 && snap 98-tap-rumah-done
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
 # Shopping in person: walk to Warung Bu Sri on the map, buy keripik, then give it to Aira from the bag.
 tap 'Peta|' 3
+tap "Keterangan peta" 2 && snap 99a-tap-peta-keterangan
+tap "Keterangan peta" 1
 tap "Pin Warung Bu Sri" 2 && snap 99-tap-peta-warung
 tap "Pergi ke sini" 4
 [ -n "$(center_of 'Tetap lanjut')" ] && tap "Tetap lanjut" 4
