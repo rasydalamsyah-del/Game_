@@ -991,8 +991,12 @@ class PhoneActivity : Activity(), PhoneHost {
                     else {
                         com.rudi.game.story.AutoPlay.run(e, "janji", day - 1)
                         e.sleep()
-                        com.rudi.game.story.AutoPlay.passTo(e, (hourText.toIntOrNull() ?: 12) * 60 + 5)
+                        // Up to just before the hour, then the last minutes untouched: a call the story
+                        // waits for at that hour is still waiting (the lit phone, the Saran card).
+                        com.rudi.game.story.AutoPlay.passTo(e, (hourText.toIntOrNull() ?: 12) * 60 - 10)
+                        e.advance(15)
                     }
+                    for (t in Content.threads) e.markRead(t.id)   // the chats show whole, not bubble by bubble
                     e.takeNotices()
                     refreshHome()
                     parts.getOrNull(2)?.let { openApp(it, parts.getOrNull(3) ?: "") }

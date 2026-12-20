@@ -121,11 +121,13 @@ tap "\"Ayo kita nikmati" 3 && snap 88-tap-second-choice
 next_lines 5
 # The scene ends on the Peta page: one Back goes home (a second would ask to leave the game).
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
-# Photograph the hill, then wait an hour: Aira writes again at 20.30.
+# Photograph the hill, then wait two hours: Aira writes again at 20.30.
 tap "Kamera" 3
 tap "Ambil foto" 3
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
 tap "Kalender" 3
+adb shell input swipe 540 1900 540 500 400 </dev/null; sleep 1
+tap "Tunggu 1 jam" 3
 adb shell input swipe 540 1900 540 500 400 </dev/null; sleep 1
 tap "Tunggu 1 jam" 3
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
@@ -138,15 +140,13 @@ tap "Foto Bukit Senja" 6 && snap 88c-tap-photo-sent
 # The same place can't be sent twice: with no other new photo the Foto button is gone.
 if [ -n "$(center_of 'Kirim foto dari Galeri')" ]; then echo "GAGAL: tombol Foto masih muncul setelah foto bukit terkirim" >> "$LOG"; else echo "tombol Foto hilang setelah terkirim" >> "$LOG"; fi
 tap "Info kontak Aira" 3 && snap 88d-tap-profile
-adb shell input keyevent KEYCODE_BACK </dev/null; sleep 1
-adb shell input keyevent KEYCODE_BACK </dev/null; sleep 1
+home; sleep 1
 # Calling Aira now: nobody is waiting for a call, so she doesn't pick up and nothing happens.
 tap "Telepon|" 3
 tap_row "Aira" "Panggil" 4
 sleep 2 && snap 88e-tap-tidak-diangkat
 tap "Tutup" 2
-adb shell input keyevent KEYCODE_BACK </dev/null; sleep 1
-adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
+home; sleep 1
 # 21.30: Ibu calls. Wait on the Kalender until the phone rings, and pick up.
 tap "Kalender" 3
 adb shell input swipe 540 1900 540 500 400 </dev/null; sleep 1
