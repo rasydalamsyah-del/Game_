@@ -1,54 +1,54 @@
 ketuk "Mulai Baru" di 540 1521
 foto 79-tap-create
 ketuk "Mulai|" di 539 1685
-ketuk "Lewati" di 322 1514
+ketuk "Lewati" di 322 1451
 foto 80-tap-home
-ketuk "ChatApp" di 754 2247
+ketuk "ChatApp" di 754 2121
 foto 81-tap-chat
 ketuk "Aira" di 529 461
 lanjut obrolan Aira
 foto 82-tap-aira
-ketuk "Sebentar lagi! Tunggu aku ya." di 540 2008
+ketuk "Sebentar lagi! Tunggu aku ya." di 540 1882
 foto 83-tap-reply
 ketuk "Bima" di 529 461
 lanjut obrolan Bima
-ketuk "Ikut! Jam berapa?" di 540 2008
+ketuk "Ikut! Jam berapa?" di 540 1882
 ketuk "Ibu" di 529 461
 lanjut obrolan Ibu
-ketuk "Iya Bu, nanti aku makan." di 540 2008
+ketuk "Iya Bu, nanti aku makan." di 540 1882
 ketuk "Kalender" di 665 560
 foto 84-tap-calendar
 ketuk "19.00 Ketemu Aira" di 540 991
 foto 85-tap-map
-ketuk "Pergi ke sini" di 540 2223
+ketuk "Pergi ke sini" di 540 2097
 foto 86-tap-scene
 foto 87-tap-choice
-ketuk "Diam dan menggenggam tangannya" di 540 2225
-ketuk ""Ayo kita nikmati" di 540 2225
+ketuk "Diam dan menggenggam tangannya" di 540 2099
+ketuk ""Ayo kita nikmati" di 540 2099
 foto 88-tap-second-choice
 ketuk "Kamera" di 413 1060
-ketuk "Ambil foto" di 540 2163
-ketuk "ChatApp" di 754 2247
+ketuk "Ambil foto" di 540 2037
+ketuk "ChatApp" di 754 2121
 ketuk "Aira" di 529 461
 lanjut obrolan Aira
-ketuk "Aku senang kamu cerita." di 540 2008
-ketuk "Kirim foto dari Galeri" di 528 2260
+ketuk "Aku senang kamu cerita." di 540 1882
+ketuk "Kirim foto dari Galeri" di 528 2134
 foto 88b-tap-photo-picker
-ketuk "Foto Bukit Senja" di 244 1260
+ketuk "Foto Bukit Senja" di 244 1197
 foto 88c-tap-photo-sent
 ketuk "Info kontak Aira" di 540 118
 foto 88d-tap-profile
 ketuk "Kalender" di 665 560
-ketuk "Tunggu 1 jam" di 540 1933
-ketuk "Tidur sampai besok pagi" di 540 2134
+ketuk "Tunggu 1 jam" di 540 1807
+ketuk "Tidur sampai besok pagi" di 540 2008
 foto 89-tap-day-summary
-ketuk "Tidur|" di 757 1509
+ketuk "Tidur|" di 757 1446
 foto 90-tap-day2
-ketuk "ChatApp" di 754 2247
+ketuk "ChatApp" di 754 2121
 ketuk "Dita" di 529 461
 lanjut obrolan Dita
 foto 91-tap-dita-fork
-ketuk "Maaf, aku sudah janji sama Bima." di 540 2146
+ketuk "Maaf, aku sudah janji sama Bima." di 540 2020
 foto 92-tap-fork-note
 ketuk "Belanja" di 162 1556
 foto 93-tap-belanja
@@ -65,19 +65,24 @@ foto 97-tap-rumah
 ketuk Lakukan di baris "Minum air putih" di 540 762
 foto 98-tap-rumah-done
 ketuk "Peta|" di 917 694
-ketuk "Pin Warung Bu Sri" di 464 482
+ketuk "Keterangan peta" di 990 574
+foto 99a-tap-peta-keterangan
+ketuk "Keterangan peta" di 717 669
+ketuk "Pin Warung Bu Sri" di 464 419
 foto 99-tap-peta-warung
-ketuk "Pergi ke sini" di 301 2223
+ketuk "Pergi ke sini" di 301 2097
 foto 100-tap-tiba-warung
-ketuk "Lihat toko" di 778 2223
+ketuk "Lihat toko" di 778 2097
 foto 101-tap-warung-toko
 ketuk Beli di baris "Keripik singkong" di 921 1676
-ketuk "Beli|" di 768 1299
+ketuk "Beli|" di 768 1236
 foto 102-tap-beli-keripik
-GAGAL: tidak menemukan "Tas|"
+ketuk "Tas|" di 413 1690
+foto 103-tap-tas
 GAGAL: tidak menemukan Beri di baris "Keripik singkong"
 GAGAL: tidak menemukan "Aira|"
-ketuk "ChatApp" di 754 2247
-GAGAL: tidak menemukan "Aira"
+ketuk "ChatApp" di 754 2121
+ketuk "Aira" di 529 461
+lanjut obrolan Aira
 foto 106-tap-hadiah-chat
 selesai
