@@ -76,3 +76,9 @@
 102-at-taman-pagi phone:at:taman:9    --ei theme 0
 103-at-kafe-malam phone:at:kafe:21    --ei theme 0
 104-at-bioskop  phone:at:bioskop:17   --ei theme 0
+105-at-rumah-malam phone:at:rumah:20  --ei theme 0
+106-at-kantor   phone:at:kantor:10    --ei theme 0
+107-at-warung-pagi phone:at:warung:8  --ei theme 0
+108-at-minimarket phone:at:minimarket:13 --ei theme 0
+109-at-tokobunga phone:at:toko_bunga:16 --ei theme 0
+110-at-mall     phone:at:mall:15      --ei theme 0
