@@ -45,7 +45,12 @@ fun flag(n: String) = Effect.Flag(n)
 fun love(n: Int) = Effect.Var("aira", n)
 fun friend(who: String, n: Int) = Effect.Var(who, n)
 
-data class Contact(val id: String, val name: String, val color: Int, val status: String, val phone: String)
+/**
+ * Someone in the phone. [gender] is "L" (laki-laki) or "P" (perempuan), [age] in years.
+ * Who can be romanced is decided from these (adults only, never family), see story/Romance.
+ */
+data class Contact(val id: String, val name: String, val color: Int, val status: String, val phone: String,
+                   val gender: String = "P", val age: Int = 25, val family: Boolean = false)
 
 /** [photo] is a memory picture (gallery index); [snap] is one of the player's own photos (its id). */
 /** [day] is the day the message arrived (0 when not known, e.g. a message still in the script). */

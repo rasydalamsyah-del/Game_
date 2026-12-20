@@ -31,11 +31,11 @@ object Content {
     // ------------------------------------------------------------------ people
 
     val contacts = listOf(
-        Contact("aira", "Aira", 0xFFEC628C.toInt(), "online", "0812-3305-1717"),
-        Contact("bima", "Bima", 0xFF5A96E6.toInt(), "sibuk main futsal", "0813-4420-9001"),
-        Contact("harun", "Pak Harun", 0xFFC88C46.toInt(), "Kepala bagian", "0811-2000-4567"),
-        Contact("ibu", "Ibu", 0xFF46B482.toInt(), "Rumah", "0812-7788-2020"),
-        Contact("dita", "Dita", 0xFFA06EDC.toInt(), "rekan kerja", "0857-1212-3434"),
+        Contact("aira", "Aira", 0xFFEC628C.toInt(), "online", "0812-3305-1717", gender = "P", age = 24),
+        Contact("bima", "Bima", 0xFF5A96E6.toInt(), "sibuk main futsal", "0813-4420-9001", gender = "L", age = 25),
+        Contact("harun", "Pak Harun", 0xFFC88C46.toInt(), "Kepala bagian", "0811-2000-4567", gender = "L", age = 48),
+        Contact("ibu", "Ibu", 0xFF46B482.toInt(), "Rumah", "0812-7788-2020", gender = "P", age = 52, family = true),
+        Contact("dita", "Dita", 0xFFA06EDC.toInt(), "rekan kerja", "0857-1212-3434", gender = "P", age = 26),
     )
 
     fun contact(id: String): Contact? = contacts.firstOrNull { it.id == id }

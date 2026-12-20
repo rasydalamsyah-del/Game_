@@ -35,6 +35,9 @@ class World {
     var location = "rumah"
     var ending: String? = null
     var nextId = 1
+    /** The player, chosen on Mulai Baru: a name and "L" (laki-laki) or "P" (perempuan). */
+    var playerName = "Raka"
+    var playerGender = "L"
 
     val flags = LinkedHashSet<String>()
     val vars = LinkedHashMap<String, Int>()
@@ -106,6 +109,7 @@ class World {
         "notes" to notes.map { listOf(it.id, it.app, it.title, it.text, it.ref, it.day, it.minutes, it.seen) },
         "announced" to announced.toList(),
         "picked" to picked.toList(),
+        "playerName" to playerName, "playerGender" to playerGender,
         "startMoney" to startMoney, "startVars" to startVars, "startFlags" to startFlags.toList(), "startEvents" to startEvents.toList(),
     ))
 
@@ -134,6 +138,8 @@ class World {
             m["deletedMail"].asList().forEach { w.deletedMail += it.asStr() }
             m["readNews"].asList().forEach { w.readNews += it.asStr() }
             m["picked"].asList().forEach { w.picked += it.asStr() }
+            (m["playerName"] as? String)?.let { w.playerName = it }
+            (m["playerGender"] as? String)?.let { w.playerGender = it }
             w.startMoney = m["startMoney"].asLong(w.money)
             m["startVars"].asMap().forEach { (k, x) -> w.startVars[k] = x.asInt() }
             m["startFlags"].asList().forEach { w.startFlags += it.asStr() }
