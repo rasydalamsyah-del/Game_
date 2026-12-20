@@ -20,6 +20,7 @@ import com.rudi.game.data.SaveStore
 import com.rudi.game.phone.AppIcon
 import com.rudi.game.phone.AppInfo
 import com.rudi.game.phone.Apps
+import com.rudi.game.phone.swipeUpToDismiss
 import com.rudi.game.phone.CalendarApp
 import com.rudi.game.phone.CallFlow
 import com.rudi.game.phone.CameraApp
@@ -107,6 +108,8 @@ class PhoneActivity : Activity(), PhoneHost {
     private var chatApp: ChatApp? = null
     private val bannerQueue = ArrayDeque<Note>()
     private var bannerShowing = false
+    private var bannerHide: (() -> Unit)? = null   // puts away the banner on screen
+    private var bannerInChat: String? = null       // the slim in-chat banner's thread; null for a full banner
     private var busy = false          // a scene, call or ending is on screen
     private var holdBanners = false   // a card (end of day, recap) is open: banners wait until it closes
     private var endingShown = false
@@ -538,10 +541,13 @@ class PhoneActivity : Activity(), PhoneHost {
     // ------------------------------------------------------------ notifications
 
     private fun showNextBanner() {
-        if (bannerShowing || busy || holdBanners) return
+        val open = chatApp?.openThread?.takeIf { appLayer.childCount > 0 }
+        // A full banner still up when a chat opens would cover the chat's name: put it away (it stays
+        // in the shade). So does a slim one about the chat now open, whose message is on screen.
+        if (bannerShowing) { if (open != null && (bannerInChat == null || bannerInChat == open)) bannerHide?.invoke(); return }
+        if (busy || holdBanners) return
         // Inside a conversation: its own messages show in the chat, not as banners, and other
         // apps' notices wait until you leave it. Messages from other people still come through.
-        val open = chatApp?.openThread?.takeIf { appLayer.childCount > 0 }
         if (open != null) bannerQueue.removeAll { it.app == "chat" && it.ref == open }
         val idx = if (open == null) 0 else bannerQueue.indexOfFirst { it.app == "chat" }
         if (idx < 0 || idx >= bannerQueue.size) return
@@ -549,6 +555,9 @@ class PhoneActivity : Activity(), PhoneHost {
         bannerShowing = true
         sfx(Sfx.NOTIFY)
         val t = Themes.cur.t
+        // In a chat, someone else's message drops in as a slim pill under the chat's top bar.
+        if (open != null) { showChatPill(n); return }
+        bannerInChat = null
         val app = noteApp(n)
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
@@ -566,16 +575,52 @@ class PhoneActivity : Activity(), PhoneHost {
         root.addView(card, root.indexOfChild(fade), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP).apply {
             setMargins(dp(10), dp(36), dp(10), 0)
         })
-        fun hide(after: () -> Unit = {}) {
-            if (card.parent == null) return
-            card.animate().translationY(-dpf(160)).alpha(0f).setDuration(260).withEndAction {
-                root.removeView(card); bannerShowing = false; after(); showNextBanner()
-            }.start()
+        card.tag = n
+        animateBanner(card, 2600, -dpf(160)) { if (n.app == "summary") openShade() else openApp(n.app, n.ref) }
+    }
+
+    /** A slim banner shown inside a conversation, below its top bar so the name stays readable. */
+    private fun showChatPill(n: Note) {
+        val t = Themes.cur.t
+        bannerInChat = n.ref
+        val ct = Content.contact(n.ref)
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            background = roundRect(if (t.dark) 0xF2241C44.toInt() else 0xF8FFFFFF.toInt(), dpf(18), (t.accent and 0x00FFFFFF) or 0x55000000, dp(1))
+            setPadding(dp(8), dp(6), dp(14), dp(6))
+            elevation = dpf(8)
+            isClickable = true
+            contentDescription = "Pesan dari ${n.title}"
         }
-        card.setOnClickListener { card.haptic(); n.seen = true; hide { if (n.app == "summary") openShade() else openApp(n.app, n.ref) } }
-        card.translationY = -dpf(160)
-        card.animate().translationY(0f).setDuration(380).setInterpolator(DecelerateInterpolator(2f)).start()
-        card.postDelayed({ hide() }, 2600)
+        card.addView(com.rudi.game.phone.Avatar(this, ct?.name ?: n.title, ct?.color ?: t.accent), LinearLayout.LayoutParams(dp(28), dp(28)))
+        card.addView(ptext(n.title + ": " + n.text, 13.5f, t.text).apply {
+            maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; setPadding(dp(8), 0, 0, 0)
+        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val top = (chatApp?.headerBottom(root) ?: dp(84)) + dp(6)
+        root.addView(card, root.indexOfChild(fade), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP).apply {
+            setMargins(dp(24), top, dp(24), 0)
+        })
+        card.tag = n
+        // Fades in close to its place, rather than sliding down over the chat's top bar.
+        animateBanner(card, 2000, -dpf(16)) { openApp("chat", n.ref) }
+    }
+
+    /** Slides a banner in from [from] px, hides it after [ms]; a tap runs [onTap], a flick upwards puts it away. */
+    private fun animateBanner(card: View, ms: Long, from: Float, onTap: () -> Unit) {
+        var gone = false
+        fun hide(after: () -> Unit = {}) {
+            if (gone || card.parent == null) return
+            gone = true
+            card.animate().translationY(minOf(card.translationY, from)).alpha(0f).setDuration(220).start()
+            // Removed on a timer, not at the animation's end: a drag can cancel the animation.
+            root.postDelayed({ root.removeView(card); bannerShowing = false; bannerHide = null; bannerInChat = null; after(); showNextBanner() }, 230)
+        }
+        bannerHide = { hide() }
+        card.setOnClickListener { if (!gone) { card.haptic(); (card.tag as? Note)?.seen = true; hide(onTap) } }
+        card.swipeUpToDismiss { hide() }
+        card.translationY = from; card.alpha = 0f
+        card.animate().translationY(0f).alpha(1f).setDuration(380).setInterpolator(DecelerateInterpolator(2f)).start()
+        card.postDelayed({ hide() }, ms)
     }
 
     /** The app whose icon a notice shows; a "Terbuka" notice shows what it opened. */

@@ -47,11 +47,12 @@ object Content {
     val beats = listOf(
         // Day 1 (the game starts here, early evening).
         Beat("aira_1", "aira", Cond.ALWAYS, listOf(
-            Msg(false, "Langitnya cantik banget sore ini", "18.05"),
-            Msg(false, "Aku sudah di bukit, tempat biasa", "18.06"),
-            Msg(true, "Wah, aku masih di jalan", "18.09"),
-            Msg(false, "Lihat deh", "18.11", photo = 0),
-            Msg(false, "{nama}, kamu sudah sampai?", "18.12"),
+            // Sent before the game opens at 18.10 (World.START_MINUTES): no stamp may be later than now.
+            Msg(false, "Langitnya cantik banget sore ini", "18.02"),
+            Msg(false, "Aku sudah di bukit, tempat biasa", "18.03"),
+            Msg(true, "Wah, aku masih di jalan", "18.05"),
+            Msg(false, "Lihat deh", "18.07", photo = 0),
+            Msg(false, "{nama}, kamu sudah sampai?", "18.08"),
         ), listOf(
             Reply("Sebentar lagi! Tunggu aku ya.", listOf(love(1)), listOf(
                 Msg(false, "Oke! Aku tunggu di bangku dekat pohon."),

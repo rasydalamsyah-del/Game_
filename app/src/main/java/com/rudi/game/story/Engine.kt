@@ -158,13 +158,17 @@ class Engine(val w: World) {
         for ((i, b) in beats(thread).withIndex()) {
             val t = w.delivered[b.id] ?: ""
             val d = w.deliveredDay[b.id] ?: 0
-            out += b.msgs.map { (if (it.time.isEmpty()) it.copy(time = t) else it).copy(day = d) }
+            // A written-in time stands for a message sent before it arrived; it can never be later than the arrival.
+            out += b.msgs.map { it.copy(time = if (it.time.isEmpty() || laterThan(it.time, t)) t else it.time, day = d) }
             val pick = w.choices[b.id]
             if (pick != null && pick in b.replies.indices) { out += Msg(true, b.replies[pick].text, t, day = d); out += b.replies[pick].answer.map { it.copy(time = t, day = d) } }
             sentAfter(i + 1)
         }
         return out
     }
+
+    /** True when clock text [a] ("HH.MM") is later than [b] on the same day. */
+    private fun laterThan(a: String, b: String) = a.length == 5 && b.length == 5 && a > b
 
     /**
      * Send one of your photos in a chat. The person answers about the place in it;
