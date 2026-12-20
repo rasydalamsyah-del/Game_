@@ -418,8 +418,9 @@ class StoryEngineTest {
         assertTrue(i >= 0 && msgs[i].fromMe)
         assertEquals("Bukit kita!", msgs[i + 1].text)
         assertEquals(before + 1, e.w.v("aira"))
-        assertTrue(e.sendPhoto("aira", ph.id))
-        assertEquals("only the first photo of a place counts", before + 1, e.w.v("aira"))
+        assertFalse("the same place can't be sent twice", e.sendPhoto("aira", ph.id))
+        assertEquals(before + 1, e.w.v("aira"))
+        assertTrue(e.sendablePhotos("aira").none { it.location == "bukit" })
         assertEquals(e.w.toJson(), World.fromJson(e.w.toJson()).toJson())
     }
 
@@ -429,5 +430,40 @@ class StoryEngineTest {
         assertFalse(Content.sceneTrack("kafe", Slot.SIANG, rain = false).contains(Content.RAIN_LAYER))
         // The base track exists, so the music app can show what is playing.
         assertTrue(Content.tracks.any { it.id == Content.sceneTrack("taman", Slot.SORE, rain = true).substringBefore('+') })
+    }
+
+    @Test
+    fun photosOnlyForPlacesTheyCareAbout() {
+        val e = Engine(Engine.newWorld())
+        replyAll(e, 0)
+        e.w.location = "masjid"
+        val ph = e.takePhoto()
+        assertTrue("Bima has nothing to say about the mosque", e.sendablePhotos("bima").isEmpty())
+        assertFalse(e.sendPhoto("bima", ph.id))
+        assertTrue("Ibu likes any photo", e.sendablePhotos("ibu").any { it.id == ph.id })
+        assertTrue("nothing for the boss", e.sendablePhotos("harun").isEmpty())
+    }
+
+    @Test
+    fun idleCallsCantBeSpammed() {
+        val e = Engine(Engine.newWorld())
+        e.sleep()                                   // day 2, 07.00
+        replyAll(e, 0)
+        // Use up any call the story has waiting for Bima, so the next ones are plain chats.
+        while (Content.calls.any { !it.incoming && it.contact == "bima" && it.id !in e.w.doneEvents && it.cond.ok(e.w) }) e.outgoingCall("bima")
+        val t0 = e.w.minutes
+        val first = e.outgoingCall("bima")
+        assertEquals("a chat takes a few minutes", t0 + Engine.IDLE_CALL, e.w.minutes)
+        assertTrue(first.isNotEmpty())
+        val again = e.outgoingCall("bima")
+        assertEquals("no time for an unanswered call", t0 + Engine.IDLE_CALL, e.w.minutes)
+        assertTrue((again.first() as Line.Say).text.contains("tidak mengangkat"))
+        assertFalse(e.w.calls.last().answered)
+        // Later in the day they pick up again.
+        e.advance(5 * 60)
+        assertNull(e.idleCallBlocked("bima"))
+        // Late at night nobody answers a call with nothing to say.
+        e.w.minutes = 22 * 60 + 30
+        assertNotNull(e.idleCallBlocked("bima"))
     }
 }

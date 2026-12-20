@@ -192,7 +192,7 @@ object Profiles {
             f(H, "Menonton sinetron sore sambil melipat baju.", talk(2)),
             f(X, "Kamu telat makan.", ALWAYS),
             f(X, "Rumah yang terlalu sepi.", near(2)),
-            f(X, "Telepon yang tidak diangkat.", Gate("Dekati lagi") { w, id -> w.calls.any { it.contact == id && !it.answered } || close(w, id) >= 3 }),
+            f(X, "Telepon yang tidak diangkat.", Gate("Dekati lagi") { w, id -> w.calls.any { it.contact == id && it.incoming && !it.answered } || close(w, id) >= 3 }),
             dislikes("pizza", "Makanan cepat saji. Lebih baik masak sendiri, katanya.", 4),
             f(L, "Membesarkanmu sambil berjualan kue di depan rumah.", near(1)),
             f(L, "Resep opornya warisan nenekmu. Rahasianya santan yang dimasak pelan-pelan.", together("ibu_call_3") or talk(3)),

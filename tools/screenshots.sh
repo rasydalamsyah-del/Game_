@@ -139,6 +139,8 @@ cont "Aira"
 tap "Aku senang kamu cerita." 5
 tap "Kirim foto dari Galeri" 3 && snap 88b-tap-photo-picker
 tap "Foto Bukit Senja" 6 && snap 88c-tap-photo-sent
+# The same place can't be sent twice: with no other new photo the Foto button is gone.
+if [ -n "$(center_of 'Kirim foto dari Galeri')" ]; then echo "GAGAL: tombol Foto masih muncul setelah foto bukit terkirim" >> "$LOG"; else echo "tombol Foto hilang setelah terkirim" >> "$LOG"; fi
 tap "Info kontak Aira" 3 && snap 88d-tap-profile
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 1
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 1

@@ -812,6 +812,19 @@ object Content {
     )
 
     /** How someone answers a photo of [ph], and what the first such photo does. */
+    /**
+     * Places each person has something to say about in a photo. A photo of anywhere else gets no
+     * Foto button: there is nothing for them to answer. Ibu likes any photo of where you are.
+     */
+    val photoTopics: Map<String, Set<String>> = mapOf(
+        "aira" to setOf("bukit", "stasiun", "taman", "kafe", "pasar", "kantor", "sekolah", "pantai", "rumah"),
+        "bima" to setOf("taman", "lapangan", "gym"),
+        "dita" to setOf("kafe", "bioskop", "kantor"),
+    )
+
+    /** Whether [who] would answer a photo of [place] with something of their own. */
+    fun photoTopic(who: String, place: String): Boolean = if (who == "ibu") true else place in photoTopics[who].orEmpty()
+
     fun photoReply(who: String, ph: Photo, w: World): Pair<List<String>, List<Effect>> {
         val night = Slot.of(ph.minutes) == Slot.MALAM
         val festival = ph.location == "bukit" && night && ph.day == World.LAST_DAY
