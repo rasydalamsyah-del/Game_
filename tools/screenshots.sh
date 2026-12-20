@@ -59,6 +59,8 @@ snap 80-tap-home
 tap "ChatApp" 3 && snap 81-tap-chat
 tap "Aira" 4 && snap 82-tap-aira
 tap "Sebentar lagi! Tunggu aku ya." 4 && snap 83-tap-reply
+tap "Info kontak Aira" 3 && snap 83b-tap-profile
+adb shell input keyevent KEYCODE_BACK </dev/null; sleep 1
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
 tap "Bima" 3
 tap "Ikut! Jam berapa?" 3

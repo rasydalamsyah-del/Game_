@@ -54,7 +54,7 @@ object Content {
             Msg(false, "Selamat sore. Laporan mingguan sudah sampai mana?", "14.50"),
             Msg(true, "Sore, Pak. Masih saya kerjakan.", "14.58"),
             Msg(false, "Baik. Saya tunggu paling lambat hari ke-4. Bisa dikerjakan lewat aplikasi Kerja.", "15.03"),
-        )),
+        ), effects = listOf(Effect.Note("Deadline: laporan mingguan", "Dari Pak Harun: laporan mingguan paling lambat hari ke-4 pukul 23.59.\nDikerjakan lewat aplikasi Kerja (tugas Laporan mingguan, pagi atau siang, hari 2 sampai 4)."))),
         Beat("ibu_1", "ibu", Cond.ALWAYS, listOf(
             Msg(false, "Nak, sudah makan?", "12.15"),
             Msg(false, "Jangan lupa makan malam ya.", "12.20"),
@@ -161,7 +161,7 @@ object Content {
         )),
         Beat("harun_4", "harun", Cond(dayFrom = 4, dayTo = 4, none = setOf("laporan")), listOf(
             Msg(false, "Hari ini batas laporan mingguan. Saya tunggu sebelum malam."),
-        )),
+        ), effects = listOf(Effect.Note("Deadline HARI INI: laporan mingguan", "Pak Harun menunggu laporan sebelum malam ini (hari ke-4).\nKerja > Laporan mingguan, bisa pagi atau siang."))),
         Beat("harun_4ok", "harun", Cond(dayFrom = 2, all = setOf("laporan")), listOf(
             Msg(false, "Laporan sudah saya terima. Rapi, terima kasih."),
         ), effects = listOf(friend("harun", 1))),
@@ -174,7 +174,26 @@ object Content {
             Msg(false, "Aku doakan lolos. Aira pasti senang dengar ini"),
         )),
 
+        // Day 2 evening, a small question from Dita whose answer comes back later.
+        Beat("dita_2q", "dita", Cond(dayFrom = 2, dayTo = 2, slots = setOf(Slot.SORE, Slot.MALAM)), listOf(
+            Msg(false, "Pertanyaan random sebelum tidur"),
+            Msg(false, "Kalau libur, kamu lebih suka laut atau hutan?"),
+        ), listOf(
+            Reply("Laut. Suara ombaknya bikin tenang.", listOf(flag("suka_laut"), friend("dita", 1)), listOf(
+                Msg(false, "Sama! Kota Pelabuhan itu persis di pinggir laut lho"),
+                Msg(false, "Aira beruntung. Eh, siapa tahu kamu juga, hehe"))),
+            Reply("Hutan. Sejuk dan sepi.", listOf(flag("suka_hutan"), friend("dita", 1)), listOf(
+                Msg(false, "Wah, tipe pendaki ya"),
+                Msg(false, "Di atas Kota Pelabuhan ada hutan pinus. Katanya kantor cabang sering bikin acara ke sana"))),
+        )),
+
         // Callbacks: earlier choices come back in later chats.
+        Beat("dita_4l", "dita", Cond(dayFrom = 4, dayTo = 4, slots = setOf(Slot.SIANG, Slot.SORE, Slot.MALAM), all = setOf("suka_laut")), listOf(
+            Msg(false, "Tadi lewat toko oleh-oleh, ada gantungan kerang. Langsung ingat jawabanmu soal laut"),
+        )),
+        Beat("dita_4h", "dita", Cond(dayFrom = 4, dayTo = 4, slots = setOf(Slot.SIANG, Slot.SORE, Slot.MALAM), all = setOf("suka_hutan")), listOf(
+            Msg(false, "Aku cek, hutan pinus di atas Kota Pelabuhan itu bisa didaki sejam dari kota. Kapan-kapan ke sana!"),
+        )),
         Beat("aira_3t", "aira", Cond(dayFrom = 3, dayTo = 3, slots = setOf(Slot.SORE, Slot.MALAM), all = setOf("tekad")), listOf(
             Msg(false, "Kamu masih serius soal cari cara supaya kita tetap dekat?"),
         ), listOf(
@@ -479,6 +498,8 @@ object Content {
         "rekomendasi" to "Pak Harun merekomendasikanmu ke kantor cabang",
         "final_susul" to "Kamu memilih menyusul Aira",
         "final_janji" to "Kamu memilih janji di bawah bulan",
+        "suka_laut" to "Dita mengingat kamu suka laut",
+        "suka_hutan" to "Dita mengingat kamu suka hutan",
     )
 
     fun flagNote(name: String): String? = flagNotes[name]
@@ -551,6 +572,8 @@ object Content {
         if (w.has("tiket_peron") && w.ending != "terlambat") out += "Pagi itu kamu mengantar Aira di peron, tepat jam 7."
         if (w.has("gantungan_bulan")) out += "Aira mengirim foto tasnya di kereta. Gantungan bulan itu ikut pergi."
         if (w.has("alamat_aira") && w.ending == "susul") out += "Alamat di Memo itu akhirnya kamu datangi sebulan kemudian."
+        if (w.ending == "susul" && w.has("suka_laut")) out += "Akhir pekan pertama di Kota Pelabuhan, kamu dan Aira duduk di dermaga mendengar ombak."
+        if (w.ending == "susul" && w.has("suka_hutan")) out += "Akhir pekan pertama di Kota Pelabuhan, kamu dan Aira mendaki hutan pinus di atas kota."
         return out
     }
 

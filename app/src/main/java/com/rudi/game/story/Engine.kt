@@ -86,6 +86,9 @@ class Engine(val w: World) {
         for (b in Content.beats) {
             if (b.id in w.delivered) continue
             if (!b.cond.ok(w)) continue
+            // One conversation at a time: a question from someone else waits until the
+            // open one is answered, so chats never pile up or jump between people.
+            if (b.replies.isNotEmpty() && Content.contacts.any { it.id != b.thread && pendingReply(it.id) != null }) continue
             w.delivered[b.id] = w.clock
             apply(b.effects)
             val c = Content.contact(b.thread)

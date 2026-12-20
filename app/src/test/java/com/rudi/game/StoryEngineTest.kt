@@ -35,10 +35,13 @@ class StoryEngineTest {
     }
 
     private fun replyAll(e: Engine, pick: Int) {
-        for (c in Content.contacts) {
-            while (true) {
-                val b = e.pendingReply(c.id) ?: break
-                e.reply(b, pick.coerceAtMost(b.replies.lastIndex))
+        // Answering one person can release the next person's question, so loop until none waits.
+        var again = true
+        while (again) {
+            again = false
+            for (c in Content.contacts) {
+                val b = e.pendingReply(c.id) ?: continue
+                e.reply(b, pick.coerceAtMost(b.replies.lastIndex)); again = true
             }
         }
     }
@@ -332,7 +335,7 @@ class StoryEngineTest {
             AutoPlay.run(e, st.id)
             found += ChoiceMap.keysTaken(e.w)
         }
-        val forks = listOf("bukit_1#1", "c:dita_2f", "pasar_2#0", "c:aira_4", "festival#final")
+        val forks = listOf("bukit_1#1", "c:dita_2f", "pasar_2#0", "c:aira_4", "c:dita_2q", "festival#final")
         for (id in forks) {
             val f = ChoiceMap.forks.first { it.id == id }
             for (b in f.branches) assertTrue("$id: ${b.label}", b.key in found)
@@ -356,5 +359,15 @@ class StoryEngineTest {
         assertTrue(lines.toString(), lines.any { it.contains("Bima kecewa") || it.contains("Dita terbantu") })
         val back = World.fromJson(e.w.toJson())
         assertEquals(e.w.startMoney, back.startMoney)
+    }
+
+    @Test
+    fun oneQuestionAtATime() {
+        val e = Engine(Engine.newWorld())
+        val waiting = Content.contacts.filter { e.pendingReply(it.id) != null }
+        assertEquals(listOf("aira"), waiting.map { it.id })
+        e.reply(e.pendingReply("aira")!!, 0)
+        assertNotNull("the next question comes after the answer", e.pendingReply("bima") ?: e.pendingReply("ibu"))
+        assertTrue(e.w.memos.any { it.title.startsWith("Deadline") })
     }
 }

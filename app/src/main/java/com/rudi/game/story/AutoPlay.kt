@@ -28,7 +28,7 @@ object AutoPlay {
             mapOf(1 to listOf("go:bukit@SORE"), 2 to listOf("work:laporan", "work:presentasi", "buy:pembatas:35000"), 3 to listOf("go:rumah@SIANG"), 4 to listOf("mail:m_rekomendasi"))),
         Style("bima", "susul", 0,
             setOf("Diam dan menggenggam tangannya", "Ayo kita nikmati minggu terakhir ini.", "Maaf, aku sudah janji sama Bima.", "Lompat menyelamatkan bola",
-                "Aira mau pindah kota.", "Maaf, aku harus kerja.", "Serius? Makasih, Bim.", "Aku akan menyusulmu ke Kota Pelabuhan."),
+                "Aira mau pindah kota.", "Maaf, aku harus kerja.", "Serius? Makasih, Bim.", "Hutan. Sejuk dan sepi.", "Aku akan menyusulmu ke Kota Pelabuhan."),
             mapOf(1 to listOf("go:bukit@SORE"), 2 to listOf("go:taman@SORE", "go:pasar@MALAM", "buy:pembatas:35000"), 3 to listOf("go:rumah@SIANG"), 4 to listOf("go:taman@SORE"))),
         Style("janji", "janji", 0,
             setOf("Diam dan menggenggam tangannya", "Ayo kita nikmati minggu terakhir ini.", "Membelikan dua gulali (Rp 10.000)", "Purnama berikutnya, kita lihat bulan lagi."),
