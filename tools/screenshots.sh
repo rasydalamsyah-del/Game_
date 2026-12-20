@@ -63,6 +63,16 @@ tap "19.00 Ketemu Aira" 4 && snap 85-tap-map
 tap "Pergi ke sini" 6 && snap 86-tap-scene
 for _ in 1 2 3 4 5 6; do adb shell input tap 540 1500 </dev/null; sleep 2; done
 snap 87-tap-choice
+# Finish the scene, then sleep through Kalender to see the day summary and day 2.
+for _ in 1 2 3 4 5 6 7 8; do adb shell input tap 540 1500 </dev/null; sleep 2; done
+adb shell input keyevent KEYCODE_BACK </dev/null; sleep 1
+adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
+tap "Kalender" 3
+adb shell input swipe 540 1900 540 500 400 </dev/null; sleep 1
+tap "Tunggu 1 jam" 2
+adb shell input swipe 540 1900 540 500 400 </dev/null; sleep 1
+tap "Tidur sampai besok pagi" 3 && snap 88-tap-day-summary
+tap 'Tidur"' 6 && snap 89-tap-day2
 echo "selesai" >> "$LOG"
 
 adb logcat -d > "$OUT/logcat.txt"

@@ -45,6 +45,10 @@ class Portrait(context: Context, private val color: Int, private val art: androi
     var mood: Mood = Mood.BIASA
         set(v) { if (field != v) { field = v; invalidate() } }
 
+    /** A colour wash for the time of day (night blue, evening warm); 0 for none. */
+    var tint = 0
+        set(v) { field = v; invalidate() }
+
     /** 0 = fully lit, 1 = darkened (the character is listening, not speaking). The figure stays solid. */
     var dim = 0f
         set(v) { field = v; invalidate() }
@@ -62,6 +66,7 @@ class Portrait(context: Context, private val color: Int, private val art: androi
             fade.shader = LinearGradient(0f, h * 0.8f, 0f, h, 0xFF000000.toInt(), 0x00000000, Shader.TileMode.CLAMP)
             c.drawRect(0f, h * 0.8f, w, h, fade)
         } else bust(c, w, h)
+        if (tint != 0) { shade.color = tint; c.drawRect(0f, 0f, w, h, shade) }
         if (dim > 0f) {
             shade.color = ((dim * 0.42f * 255).toInt() shl 24) or 0x0A0618
             c.drawRect(0f, 0f, w, h, shade)
@@ -152,6 +157,7 @@ class SceneView(
     /** Called once when the scene closes, before [onDone]. */
     var onEnd: (() -> Unit)? = null
 
+    private val sceneSlot = slot
     private val queue = ArrayDeque(lines)
     private val nameTag: TextView
     private val body: TextView
@@ -325,7 +331,10 @@ class SceneView(
         val old = if (portraitHolder.childCount > 0) portraitHolder.getChildAt(0) else null
         old?.animate()?.alpha(0f)?.setDuration(200)?.withEndAction { portraitHolder.removeView(old) }?.start()
         val contact = Content.contacts.firstOrNull { it.name == who } ?: return
-        val pv = Portrait(context, contact.color, com.rudi.game.art.Art.bitmap(context, "portrait_${contact.id}.png")).apply { alpha = 0f; translationY = context.dpf(20) }
+        val pv = Portrait(context, contact.color, com.rudi.game.art.Art.bitmap(context, "portrait_${contact.id}.png")).apply {
+            alpha = 0f; translationY = context.dpf(20)
+            tint = when (sceneSlot) { Slot.MALAM -> 0x40141E58; Slot.SORE -> 0x1AFF7A3A; else -> 0 }
+        }
         portraitHolder.addView(pv, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         pv.animate().alpha(1f).translationY(0f).setDuration(350).setInterpolator(DecelerateInterpolator()).start()
     }
