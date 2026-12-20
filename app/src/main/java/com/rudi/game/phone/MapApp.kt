@@ -51,6 +51,7 @@ class MapApp(private val h: PhoneHost, private val focus: String = "") {
     private lateinit var sheet: LinearLayout
     private lateinit var chips: LinearLayout
     private lateinit var map: TownMap
+    private lateinit var legend: View
 
     fun build(): View {
         val root = FrameLayout(c)
@@ -85,6 +86,31 @@ class MapApp(private val h: PhoneHost, private val focus: String = "") {
             setMargins(0, c.dp(60), c.dp(12), 0)
         })
 
+        // "Keterangan": what the pin colours and marks mean. Opens a small card; a tap anywhere closes it.
+        val legendBtn = c.ptext("Keterangan", 12.5f, W.ink(Apps.MAP.color), bold = true, gravity = Gravity.CENTER).apply {
+            background = roundRect(t.surface, c.dpf(16), if (t.dark) 0x30FFFFFF else 0x22000000, c.dp(1))
+            setPadding(c.dp(12), c.dp(6), c.dp(12), c.dp(6))
+            elevation = c.dpf(4)
+            isClickable = true
+            bounceOnPress()
+            setOnClickListener { haptic(); h.sfx(Sfx.TAP); legend.visibility = if (legend.visibility == View.VISIBLE) View.GONE else View.VISIBLE }
+        }
+        root.addView(legendBtn, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).apply {
+            setMargins(0, c.dp(112), c.dp(12), 0)
+        })
+        legend = android.widget.ScrollView(c).apply {
+            isVerticalScrollBarEnabled = false
+            overScrollMode = View.OVER_SCROLL_NEVER
+            visibility = View.GONE
+            background = roundRect(t.surface, c.dpf(18))   // gives the shadow its shape
+            clipToOutline = true
+            elevation = c.dpf(10)
+            addView(buildLegend())
+        }
+        root.addView(legend, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).apply {
+            setMargins(c.dp(12), c.dp(148), c.dp(12), c.dp(24))
+        })
+
         sheet = W.card(c, 22f).apply { elevation = c.dpf(8) }
         root.addView(sheet, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM).apply {
             setMargins(c.dp(12), 0, c.dp(12), c.dp(30))
@@ -98,6 +124,7 @@ class MapApp(private val h: PhoneHost, private val focus: String = "") {
     }
 
     private fun pick(p: Place) {
+        legend.visibility = View.GONE
         selected = p
         showSheet()
         map.reveal(p)
@@ -116,6 +143,68 @@ class MapApp(private val h: PhoneHost, private val focus: String = "") {
             cv.drawLine(cx - b, cy, cx - a, cy, mp); cv.drawLine(cx + a, cy, cx + b, cy, mp)
             mp.style = Paint.Style.FILL; cv.drawCircle(cx, cy, c.dpf(3), mp)
         }
+    }
+
+    // ------------------------------------------------------------------ legend
+
+    /** A small drawn sample beside a legend line: a pin colour, a badge, the route or the "you" dot. */
+    @SuppressLint("ViewConstructor")
+    private inner class Swatch(context: Context, val paint: (Canvas, Float, Float, Paint) -> Unit) : View(context) {
+        private val sp = Paint(Paint.ANTI_ALIAS_FLAG)
+        override fun onDraw(cv: Canvas) { sp.reset(); sp.isAntiAlias = true; paint(cv, width / 2f, height / 2f, sp) }
+    }
+
+    /** The legend card: one line per pin colour the town really uses, then the states and marks. */
+    private fun buildLegend(): View {
+        val card = W.card(c, 18f).apply { setPadding(c.dp(14), c.dp(12), c.dp(16), c.dp(12)) }
+        card.addView(c.ptext("Keterangan peta", 14.5f, t.text, bold = true))
+        fun line(label: String, draw: (Canvas, Float, Float, Paint) -> Unit) {
+            val r = W.row(c)
+            r.addView(Swatch(c, draw), LinearLayout.LayoutParams(c.dp(38), c.dp(22)))
+            r.addView(c.ptext(label, 13f, t.text), LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { leftMargin = c.dp(6) })
+            card.addView(r, W.lp().apply { topMargin = c.dp(4) })
+        }
+        fun sub(text: String) = card.addView(c.ptext(text.uppercase(), 11f, t.textDim, bold = true).apply { letterSpacing = 0.1f }, W.lp().apply { topMargin = c.dp(10) })
+        fun dot(color: Int) = { cv: Canvas, x: Float, y: Float, p: Paint -> p.color = color; cv.drawCircle(x, y, c.dpf(7), p) }
+
+        sub("Warna pin")
+        val kinds = Content.places.map { it.kind }.distinct()
+        for (k in KIND_ORDER.filter { it in kinds } + kinds.filter { it !in KIND_ORDER }) line(KIND_LABELS[k] ?: "Lainnya", dot(kindColor(k)))
+        sub("Keadaan")
+        line("Tutup sekarang", dot(CLOSED))
+        line(UNKNOWN) { cv, x, y, p ->
+            p.color = if (t.dark) LOCKED_DARK else LOCKED_LIGHT; cv.drawCircle(x, y, c.dpf(7), p)
+            p.color = 0xFFE8E4F2.toInt(); p.textSize = c.dpf(10); p.typeface = Typeface.DEFAULT_BOLD; p.textAlign = Paint.Align.CENTER
+            cv.drawText("?", x, y + c.dpf(3.6f), p)
+        }
+        sub("Tanda")
+        line(HERE) { cv, x, y, p -> hereDot(cv, x, y, p, 1f) }
+        line("Rute dari tempatmu") { cv, x, y, p ->
+            p.style = Paint.Style.STROKE; p.strokeWidth = c.dpf(3); p.strokeCap = Paint.Cap.ROUND; p.color = Apps.MAP.color
+            p.pathEffect = android.graphics.DashPathEffect(floatArrayOf(c.dpf(5), c.dpf(4)), 0f)
+            cv.drawLine(x - c.dpf(15), y, x + c.dpf(15), y, p)
+        }
+        line("Ada kejadian di sana sekarang") { cv, x, y, p -> badge(cv, x, y, p, "★", 0xFFE8A33D.toInt(), 0xFF1E1230.toInt()) }
+        line("Jam acara hari ini") { cv, x, y, p -> badge(cv, x, y, p, "19.00", Apps.CALENDAR.color, 0xFFFFFFFF.toInt()) }
+
+        card.isClickable = true
+        card.setOnClickListener { legend.visibility = View.GONE }
+        return card
+    }
+
+    private fun badge(cv: Canvas, x: Float, y: Float, p: Paint, text: String, fill: Int, ink: Int) {
+        p.color = fill
+        cv.drawRoundRect(RectF(x - c.dpf(17), y - c.dpf(8), x + c.dpf(17), y + c.dpf(8)), c.dpf(8), c.dpf(8), p)
+        p.color = ink; p.textSize = c.dpf(9.5f); p.typeface = Typeface.DEFAULT_BOLD; p.textAlign = Paint.Align.CENTER
+        cv.drawText(text, x, y + c.dpf(3.6f), p)
+    }
+
+    /** The "you are here" dot: a white ring around the map colour, scaled by [k]. */
+    private fun hereDot(cv: Canvas, x: Float, y: Float, p: Paint, k: Float) {
+        p.style = Paint.Style.FILL
+        p.color = (Apps.MAP.color and 0x00FFFFFF) or 0x44000000; cv.drawCircle(x, y, c.dpf(10f * k), p)
+        p.color = 0xFFFFFFFF.toInt(); cv.drawCircle(x, y, c.dpf(6.5f * k), p)
+        p.color = Apps.MAP.color; cv.drawCircle(x, y, c.dpf(4.5f * k), p)
     }
 
     // ------------------------------------------------------------------ filters
@@ -201,7 +290,7 @@ class MapApp(private val h: PhoneHost, private val focus: String = "") {
         top.addView(c.ptext(if (isKnown) p.name else UNKNOWN, 19f, t.text, bold = true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         top.addView(when {
             !isKnown -> W.pill(c, "Terkunci", 0xFF6E6A80.toInt())
-            here -> W.pill(c, "Kamu di sini", Apps.MAP.color)
+            here -> W.pill(c, HERE, Apps.MAP.color)
             open -> W.pill(c, "Buka", green)
             else -> W.pill(c, "Tutup", red)
         })
@@ -224,7 +313,9 @@ class MapApp(private val h: PhoneHost, private val focus: String = "") {
             here -> "Sekarang ${e.w.slot.label} ${e.w.clock}"
             else -> {
                 val arrive = e.w.minutes + e.travelCost(p)
-                "Perjalanan ${e.travelCost(p)} menit · tiba ${clock(arrive)}" + if (!openAt(p, arrive)) " (sudah tutup)" else ""
+                val from = Content.places.firstOrNull { it.id == e.w.location }?.name
+                (if (from != null) "Dari $from: " else "Perjalanan ") +
+                    "${e.travelCost(p)} menit · tiba ${clock(arrive)}" + if (!openAt(p, arrive)) " (sudah tutup)" else ""
             }
         }
         sheet.addView(c.ptext(info, 13f, if (open) t.textDim else W.ink(red), bold = !open), W.lp().apply { topMargin = c.dp(2) })
@@ -412,6 +503,11 @@ class MapApp(private val h: PhoneHost, private val focus: String = "") {
         /** Where the trip is at [k], in map fractions: a quadratic curve bowed a little to one side. */
         private fun tripPoint(k: Float): Pair<Float, Float> {
             val a = tripFrom ?: return 0f to 0f; val b = tripTo ?: return 0f to 0f
+            return curvePoint(a, b, k)
+        }
+
+        /** A point [k] (0..1) along the gentle curve from [a] to [b], in map fractions; trips and the route preview share it. */
+        private fun curvePoint(a: Place, b: Place, k: Float): Pair<Float, Float> {
             val mx = (a.x + b.x) / 2 - (b.y - a.y) * 0.18f
             val my = (a.y + b.y) / 2 + (b.x - a.x) * 0.18f * (MAP_W / MAP_H)
             val u = 1 - k
@@ -508,6 +604,7 @@ class MapApp(private val h: PhoneHost, private val focus: String = "") {
             when (ev.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     tripEnd?.let { it(); return true }   // a tap during a trip arrives at once
+                    legend.visibility = View.GONE
                     scroller.forceFinished(true); panAnim?.cancel()
                     downX = ev.x; downY = ev.y; lastX = ev.x; lastY = ev.y
                     dragging = false; multi = false
@@ -547,7 +644,7 @@ class MapApp(private val h: PhoneHost, private val focus: String = "") {
             var best: Place? = null
             var bestD = c.dpf(34)
             for (pl in Content.places) {
-                if (!matches(pl) && pl.id != selected?.id) continue
+                if (!matches(pl) && pl.id != selected?.id && pl.id != e.w.location) continue
                 val dd = hypot(sx(pl.x) - x, sy(pl.y) - c.dpf(14) - y)
                 if (dd < bestD) { bestD = dd; best = pl }
             }
@@ -757,11 +854,6 @@ class MapApp(private val h: PhoneHost, private val focus: String = "") {
 
         // ------------------------------------------------------------- drawing
 
-        private fun kindColor(kind: String): Int = when (kind) {
-            "rumah" -> 0xFFEC628C; "kerja" -> 0xFF5A78C8; "belanja" -> 0xFFE09A2E; "hiburan" -> 0xFF9B6BD6
-            "ibadah" -> 0xFF2F9E66; "kesehatan" -> 0xFFE5484D; "alam" -> 0xFF2FA58F; else -> 0xFF7A8699
-        }.toInt()
-
         private fun free(rect: RectF, taken: List<RectF>) = taken.none { RectF.intersects(it, rect) }
 
         override fun onDraw(cv: Canvas) {
@@ -773,7 +865,10 @@ class MapApp(private val h: PhoneHost, private val focus: String = "") {
             val sel = selected
             val ts = Themes.cur.textScale
             val dayEvents = e.calendarFor(e.w.day)
-            val shown = Content.places.filter { matches(it) || it.id == sel?.id }
+            // Your own place always shows, whatever the filter.
+            val shown = Content.places.filter { matches(it) || it.id == sel?.id || it.id == e.w.location }
+            val herePl = if (tripFrom == null) shown.firstOrNull { it.id == e.w.location } else null
+            val route = if (herePl != null && sel != null && sel.id != herePl.id && known(sel)) sel else null
 
             // 1. Lay out pins, badges and labels first, so no label covers a pin, a badge or another label.
             val taken = ArrayList<RectF>()
@@ -781,8 +876,25 @@ class MapApp(private val h: PhoneHost, private val focus: String = "") {
                 val x = sx(pl.x); val y = sy(pl.y); val rad = c.dpf(if (pl.id == sel?.id) 15 else 12)
                 taken += RectF(x - rad - c.dpf(3), y - c.dpf(18) - rad - c.dpf(3), x + rad + c.dpf(3), y + c.dpf(3))
             }
-            val badges = HashMap<Place, Badge>()
             tp.textSize = c.dpf(11 * ts); tp.typeface = Typeface.DEFAULT_BOLD; tp.letterSpacing = 0f
+            // "Kamu di sini" sits right under your pin, before anything else claims the spot.
+            var herePill: RectF? = null
+            if (herePl != null) {
+                val x = sx(herePl.x); val y = sy(herePl.y); val hw = tp.measureText(HERE) / 2 + c.dpf(8)
+                herePill = RectF(x - hw, y + c.dpf(10), x + hw, y + c.dpf(30)).also { taken += it }
+            }
+            // The trip time, on the route line where it covers nothing.
+            var routeTag: Pair<String, RectF>? = null
+            if (route != null && herePl != null && e.placeOpen(route)) {
+                val text = "${e.travelCost(route)} menit"
+                val rw = tp.measureText(text) / 2 + c.dpf(8)
+                for (k in floatArrayOf(0.5f, 0.4f, 0.6f, 0.3f, 0.7f)) {
+                    val (nx, ny) = curvePoint(herePl, route, k)
+                    val rect = RectF(sx(nx) - rw, sy(ny) - c.dpf(10), sx(nx) + rw, sy(ny) + c.dpf(10))
+                    if (free(rect, taken)) { routeTag = text to rect; taken += rect; break }
+                }
+            }
+            val badges = HashMap<Place, Badge>()
             for (pl in shown) {
                 if (!known(pl)) continue
                 val ev = dayEvents.firstOrNull { it.place == pl.id && it.minutes >= e.w.minutes - 120 }
@@ -806,6 +918,7 @@ class MapApp(private val h: PhoneHost, private val focus: String = "") {
                     RectF(x + c.dpf(18), headY - lh / 2, x + c.dpf(18) + lw, headY + lh / 2),
                     RectF(x - c.dpf(18) - lw, headY - lh / 2, x - c.dpf(18), headY + lh / 2),
                     RectF(x - lw / 2, headY - c.dpf(19) - lh, x + lw / 2, headY - c.dpf(19)),
+                    RectF(x - lw / 2, y + c.dpf(32), x + lw / 2, y + c.dpf(32) + lh),   // under "Kamu di sini"
                 )
                 val spot = spots.firstOrNull { free(it, taken) } ?: continue
                 labels[pl] = spot; taken += spot
@@ -832,7 +945,9 @@ class MapApp(private val h: PhoneHost, private val focus: String = "") {
                 // Filtered out: a faint dot, so the town still reads.
                 p.color = col(0x55807A70, 0x55A0A8C0); cv.drawCircle(sx(pl.x), sy(pl.y) - c.dpf(6), c.dpf(4), p)
             }
+            if (route != null && herePl != null) drawRoute(cv, herePl, route)
             for (pl in shown) drawPin(cv, pl, pl.id == sel?.id)
+            if (herePl != null) hereDot(cv, sx(herePl.x), sy(herePl.y), p, 1.15f)
             drawTrip(cv)
 
             tp.textSize = c.dpf(12.5f * ts); tp.typeface = t.titleFont; tp.textAlign = Paint.Align.CENTER
@@ -851,18 +966,48 @@ class MapApp(private val h: PhoneHost, private val focus: String = "") {
                 tp.color = if (b.waiting) 0xFF1E1230.toInt() else 0xFFFFFFFF.toInt()
                 cv.drawText(b.text, b.rect.left + c.dpf(6), b.rect.top + c.dpf(14), tp)
             }
+
+            tp.textAlign = Paint.Align.CENTER
+            herePill?.let { rect ->
+                p.color = W.darkenFor(Apps.MAP.color); cv.drawRoundRect(rect, rect.height() / 2, rect.height() / 2, p)
+                tp.color = 0xFFFFFFFF.toInt(); cv.drawText(HERE, rect.centerX(), rect.centerY() + tp.textSize * 0.35f, tp)
+            }
+            routeTag?.let { (text, rect) ->
+                p.color = (t.surface and 0x00FFFFFF) or 0xF2000000.toInt(); cv.drawRoundRect(rect, rect.height() / 2, rect.height() / 2, p)
+                p.style = Paint.Style.STROKE; p.strokeWidth = c.dpf(1.5f); p.color = Apps.MAP.color
+                cv.drawRoundRect(rect, rect.height() / 2, rect.height() / 2, p); p.style = Paint.Style.FILL
+                tp.color = W.ink(Apps.MAP.color); cv.drawText(text, rect.centerX(), rect.centerY() + tp.textSize * 0.35f, tp)
+            }
+            tp.textAlign = Paint.Align.LEFT
+        }
+
+        /** The way from where you are to the picked place: a dashed line that drifts toward it. */
+        private fun drawRoute(cv: Canvas, from: Place, to: Place) {
+            val line = Path()
+            val steps = 40
+            for (i in 0..steps) {
+                val (nx, ny) = curvePoint(from, to, i / steps.toFloat())
+                if (i == 0) line.moveTo(sx(nx), sy(ny)) else line.lineTo(sx(nx), sy(ny))
+            }
+            val open = e.placeOpen(to)
+            p.style = Paint.Style.STROKE; p.strokeCap = Paint.Cap.ROUND
+            p.strokeWidth = c.dpf(7); p.color = (t.surface and 0x00FFFFFF) or 0x99000000.toInt(); cv.drawPath(line, p)
+            p.strokeWidth = c.dpf(4); p.color = if (open) Apps.MAP.color else CLOSED
+            p.pathEffect = android.graphics.DashPathEffect(floatArrayOf(c.dpf(9), c.dpf(7)), -pulse * c.dpf(16))
+            cv.drawPath(line, p)
+            p.pathEffect = null; p.style = Paint.Style.FILL
         }
 
         /** Open: the kind's colour. Closed: grey. Locked: a dark silhouette with "?". */
         private fun drawPin(cv: Canvas, pl: Place, sel: Boolean) {
             val x = sx(pl.x); val y = sy(pl.y)
             val isKnown = known(pl); val open = isKnown && e.placeOpen(pl)
-            val here = pl.id == e.w.location
+            val here = pl.id == e.w.location && tripFrom == null
             val rad = c.dpf(if (sel) 15f else 12f); val hy = y - c.dpf(18)
             p.style = Paint.Style.FILL
             if (here) { p.color = (Apps.MAP.color and 0x00FFFFFF) or (((1 - pulse) * 120).toInt() shl 24); cv.drawCircle(x, y, c.dpf(14 + 22 * pulse), p) }
             p.color = 0x33000000; cv.drawOval(x - c.dpf(6), y - c.dpf(2), x + c.dpf(6), y + c.dpf(2), p)
-            val body = when { !isKnown -> col(0xFF2E2A3C, 0xFF0E0C16); !open -> 0xFF8A8A9A.toInt(); else -> kindColor(pl.kind) }
+            val body = when { !isKnown -> if (t.dark) LOCKED_DARK else LOCKED_LIGHT; !open -> CLOSED; else -> kindColor(pl.kind) }
             if (sel) { p.color = 0xFFFFFFFF.toInt(); cv.drawCircle(x, hy, rad + c.dpf(3), p) }
             p.color = body
             cv.drawCircle(x, hy, rad, p)
@@ -925,6 +1070,23 @@ class MapApp(private val h: PhoneHost, private val focus: String = "") {
         const val MAP_W = 820f
         const val MAP_H = 1180f
         const val UNKNOWN = "Belum diketahui"
+        const val HERE = "Kamu di sini"
+
+        /** A pin's colour by the kind of place (the legend lists the same colours). */
+        fun kindColor(kind: String): Int = when (kind) {
+            "rumah" -> 0xFFEC628C; "kerja" -> 0xFF5A78C8; "belanja" -> 0xFFE09A2E; "hiburan" -> 0xFF9B6BD6
+            "ibadah" -> 0xFF2F9E66; "kesehatan" -> 0xFFE5484D; "alam" -> 0xFF2FA58F; else -> 0xFF7A8699
+        }.toInt()
+        private val CLOSED = 0xFF8A8A9A.toInt()
+        private val LOCKED_LIGHT = 0xFF2E2A3C.toInt()
+        private val LOCKED_DARK = 0xFF0E0C16.toInt()
+
+        /** Legend order and names for the place kinds; "belanja" also covers the cafe, the warung and the night market. */
+        private val KIND_ORDER = listOf("rumah", "kerja", "belanja", "hiburan", "ibadah", "kesehatan", "alam", "umum")
+        private val KIND_LABELS = mapOf(
+            "rumah" to "Rumah", "kerja" to "Tempat kerja", "belanja" to "Makan, minum, belanja", "hiburan" to "Hiburan",
+            "ibadah" to "Ibadah", "kesehatan" to "Kesehatan", "alam" to "Alam dan taman", "umum" to "Tempat umum",
+        )
 
         /** District names, each with spots to try in map fractions. */
         private val DISTRICTS = listOf(
