@@ -24,9 +24,11 @@ ketuk "Kamera" di 413 1060
 ketuk "Ambil foto" di 540 2163
 ketuk "Kalender" di 665 560
 ketuk "Tunggu 1 jam" di 540 1933
+ketuk "Tunggu 1 jam" di 540 1992
 ketuk "ChatApp" di 540 2247
 ketuk "Aira" di 529 461
-GAGAL: tidak menemukan "Aku senang kamu cerita."
+lanjut obrolan Aira
+ketuk "Aku senang kamu cerita." di 540 2008
 ketuk "Kirim foto dari Galeri" di 283 2260
 foto 88b-tap-photo-picker
 ketuk "Foto Bukit Senja" di 244 1281
@@ -35,9 +37,9 @@ tombol Foto hilang setelah terkirim
 ketuk "Info kontak Aira" di 540 118
 foto 88d-tap-profile
 ketuk "Telepon|" di 826 2247
-GAGAL: tidak menemukan Panggil di baris "Aira"
+ketuk Panggil di baris "Aira" di 932 451
 foto 88e-tap-tidak-diangkat
-GAGAL: tidak menemukan "Tutup"
+ketuk "Tutup" di 539 2140
 ketuk "Kalender" di 665 602
 GAGAL: tidak menemukan "Tunggu 1 jam"
 GAGAL: telepon Ibu tidak berdering jam 21.30
@@ -45,7 +47,7 @@ ketuk "Kalender" di 665 602
 GAGAL: tidak menemukan "Tidur sampai besok pagi"
 GAGAL: tidak menemukan "Tidur|"
 ketuk "Kalender" di 665 602
-ketuk "Tunggu 1 jam" di 540 1992
+GAGAL: tidak menemukan "Tunggu 1 jam"
 ketuk "ChatApp" di 540 2247
 foto 91-tap-chat-day2
 GAGAL: tidak menemukan "Ibu"
@@ -59,12 +61,10 @@ ketuk "Rute" di 917 1102
 foto 96-tap-route
 ketuk "Rumah|" di 162 1102
 foto 97-tap-rumah
-ketuk Lakukan di baris "Minum air putih" di 540 859
-foto 98-tap-rumah-done
+GAGAL: tidak menemukan Lakukan di baris "Minum air putih"
 ketuk "Peta|" di 917 602
-ketuk "Keterangan peta" di 990 574
-foto 99a-tap-peta-keterangan
-ketuk "Keterangan peta" di 717 669
+GAGAL: tidak menemukan "Keterangan peta"
+GAGAL: tidak menemukan "Keterangan peta"
 GAGAL: tidak menemukan "Pin Warung Bu Sri"
 GAGAL: tidak menemukan "Pergi ke sini"
 foto 100-tap-tiba-warung
@@ -73,9 +73,9 @@ GAGAL: tidak menemukan Beli di baris "Keripik singkong"
 GAGAL: tidak menemukan "Beli|"
 GAGAL: tidak menemukan "Tas|"
 GAGAL: tidak menemukan Beri di baris "Keripik singkong"
-GAGAL: tidak menemukan "Aira|"
+ketuk "Aira|" di 540 888
+foto 105-tap-hadiah-terkirim
 ketuk "ChatApp" di 540 2247
-ketuk "Aira" di 529 461
-lanjut obrolan Aira
+ketuk "Aira" di 540 1118
 foto 106-tap-hadiah-chat
 selesai
