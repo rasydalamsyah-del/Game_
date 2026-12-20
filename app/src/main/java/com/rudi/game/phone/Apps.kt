@@ -35,6 +35,12 @@ object Apps {
     /** The dock at the bottom. */
     val dock = listOf(PHONE, CHAT, WEB)
 
+    /**
+     * The home screen in reading order: the first four sit beside the clock, the rest
+     * fill rows of four. Only opened apps are shown, packed with no gaps (see PhoneActivity).
+     */
+    val home = listOf(CALENDAR, MAP, MEMO, WORK, CAMERA, GALLERY, SETTINGS, PAY, NEWS, WEATHER, MUSIC, MAIL, ROUTE, BELANJA, BAG)
+
     /** Every app, in home-screen order. */
-    val all: List<AppInfo> get() = besideClock + grid.flatten() + dock
+    val all: List<AppInfo> get() = home + dock
 }

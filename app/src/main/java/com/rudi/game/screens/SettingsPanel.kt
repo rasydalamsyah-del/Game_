@@ -5,6 +5,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
+import android.widget.TextView
 import com.rudi.game.data.GameSettings
 import com.rudi.game.ui.Fonts
 import com.rudi.game.ui.OverlayHost
@@ -57,6 +58,33 @@ object SettingsPanel {
         body.addView(auto, full)
         body.addView(skip, full)
         body.addView(box, full)
+        // How a chat's new messages appear once it is opened.
+        body.addView(section(c, "Obrolan"))
+        val modes = listOf(
+            "Otomatis" to "Semua pesan muncul sendiri sampai pilihan balasanmu.",
+            "Ketuk tiap pesan" to "Setiap pesan, dari mereka atau darimu, muncul saat kamu ketuk.",
+            "Ketuk sampai pesanku" to "Sekali ketuk, pesan mengalir sampai pesanmu; ketuk lagi untuk mengirimnya.",
+            "Ketuk sampai pilihan" to "Sekali ketuk, pesan mengalir sampai pilihan balasanmu.",
+        )
+        val modeRows = ArrayList<TextView>()
+        fun paintModes() = modeRows.forEachIndexed { i, v ->
+            val on = i == s.chatMode
+            v.background = roundRect(if (on) 0x33FFD696 else 0x14FFFFFF, c.dpf(14), if (on) Palette.GOLD else Palette.GOLD_FAINT, c.dp(if (on) 2 else 1))
+        }
+        modes.forEachIndexed { i, (name, desc) ->
+            val v = c.label("", 14f, Palette.TEXT, Fonts.body).apply {
+                text = android.text.SpannableStringBuilder().apply {
+                    append(name, android.text.style.StyleSpan(android.graphics.Typeface.BOLD), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    append("\n"); append(desc)
+                }
+                setPadding(c.dp(14), c.dp(10), c.dp(14), c.dp(10))
+                isClickable = true
+                setOnClickListener { s.chatMode = i; paintModes(); com.rudi.game.audio.Audio.sfx(com.rudi.game.phone.Sfx.TAP) }
+            }
+            modeRows += v
+            body.addView(v, LinearLayout.LayoutParams(full).apply { bottomMargin = c.dp(6) })
+        }
+        paintModes()
         body.addView(section(c, "Suara"))
         body.addView(music, full)
         body.addView(sfx, full)
@@ -67,6 +95,7 @@ object SettingsPanel {
         val reset = c.pillButton("Kembalikan bawaan") {
             host.confirm("Kembalikan semua pengaturan ke bawaan?", "Ya") {
                 s.reset()
+                paintModes()
                 textSpeed.setValue(s.textSpeed); auto.setValue(s.autoDelay); skip.set(s.skipRead); box.setValue(s.boxOpacity)
                 music.setValue(s.musicVolume); sfx.setValue(s.sfxVolume)
                 vibrate.set(s.vibrate); motion.set(s.backgroundMotion)

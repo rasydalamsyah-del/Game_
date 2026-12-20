@@ -126,8 +126,9 @@ class Engine(val w: World) {
             w.deliveredDay[b.id] = w.day
             apply(b.effects)
             val c = Content.contact(b.thread)
-            val last = b.msgs.lastOrNull { !it.fromMe }
-            if (last != null) notify("chat", c?.name ?: b.thread, if (last.photo >= 0) "Mengirim foto" else last.text, b.thread)
+            // The notification shows the first bubble; the rest wait on the chat page.
+            val first = b.msgs.firstOrNull { !it.fromMe }
+            if (first != null) notify("chat", c?.name ?: b.thread, if (first.photo >= 0) "Mengirim foto" else first.text, b.thread)
         }
     }
 
@@ -182,11 +183,37 @@ class Engine(val w: World) {
 
     fun pendingReply(thread: String): Beat? = beats(thread).firstOrNull { it.replies.isNotEmpty() && it.id !in w.choices }
 
-    fun unread(thread: String): Int = beats(thread).filter { it.id !in w.readBeats }.sumOf { b -> b.msgs.count { !it.fromMe } }
+    /**
+     * How many of [thread]'s messages the player has seen on its chat page. Before the
+     * page is opened only the next one shows (in the list and as a notification); the
+     * rest are played on the page itself, at the pace chosen in the settings.
+     */
+    fun seen(thread: String): Int {
+        val all = messages(thread)
+        val n = w.seen[thread] ?: run {
+            // Saves from before this was kept: everything in a read beat counts as seen.
+            val unreadIn = beats(thread).filter { it.id !in w.readBeats }.sumOf { b -> b.msgs.size + (if (b.id in w.choices) 1 + b.replies[w.choices[b.id]!!].answer.size else 0) }
+            all.size - unreadIn
+        }
+        return n.coerceIn(0, all.size)
+    }
+
+    /** The next message the player hasn't seen yet in [thread], if it's from them. */
+    fun firstUnseen(thread: String): Msg? = messages(thread).drop(seen(thread)).firstOrNull { !it.fromMe }
+
+    /** Unread conversations count once each: one new bubble shows until the chat is opened. */
+    fun unread(thread: String): Int = if (messages(thread).drop(seen(thread)).any { !it.fromMe }) 1 else 0
 
     fun totalUnread(): Int = Content.contacts.sumOf { unread(it.id) }
 
-    fun markRead(thread: String) { beats(thread).forEach { w.readBeats += it.id } }
+    /** Mark the first [n] messages of [thread] as seen (never fewer than before). */
+    fun markSeen(thread: String, n: Int) {
+        val size = messages(thread).size
+        w.seen[thread] = maxOf(w.seen[thread] ?: 0, n.coerceAtMost(size))
+        if (n >= size) beats(thread).forEach { w.readBeats += it.id }
+    }
+
+    fun markRead(thread: String) { beats(thread).forEach { w.readBeats += it.id }; w.seen[thread] = messages(thread).size }
 
     fun reply(beat: Beat, index: Int) {
         if (beat.id in w.choices || index !in beat.replies.indices) return

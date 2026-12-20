@@ -47,6 +47,11 @@ tap() {
   # shellcheck disable=SC2086
   adb shell input tap $xy </dev/null; echo "ketuk \"$1\" di $xy" >> "$LOG"; sleep "${2:-3}"
 }
+# A chat waits for a tap before it plays its new messages (Pengaturan > Obrolan); tap it if it does.
+cont() {
+  local xy; xy=$(center_of "$1 sedang mengetik")
+  if [ -n "$xy" ]; then adb shell input tap $xy </dev/null; echo "lanjut obrolan $1" >> "$LOG"; sleep "${2:-10}"; fi
+}
 snap() { adb exec-out screencap -p </dev/null > "$OUT/$1.png"; echo "foto $1" >> "$LOG"; }
 adb shell am force-stop com.rudi.game </dev/null
 adb shell pm clear com.rudi.game </dev/null >/dev/null
@@ -59,14 +64,18 @@ tap "Mulai|" 6
 tap "Lewati" 2
 snap 80-tap-home
 tap "ChatApp" 3 && snap 81-tap-chat
-tap "Aira" 4 && snap 82-tap-aira
+tap "Aira" 4
+cont "Aira"
+snap 82-tap-aira
 tap "Sebentar lagi! Tunggu aku ya." 4 && snap 83-tap-reply
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
 tap "Bima" 3
+cont "Bima"
 tap "Ikut! Jam berapa?" 3
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 1
 # Answer Ibu too: one question at a time, so Aira's message after the hill waits for it.
 tap "Ibu" 3
+cont "Ibu"
 tap "Iya Bu, nanti aku makan." 3
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 1
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
@@ -89,6 +98,7 @@ tap "Ambil foto" 3
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
 tap "ChatApp" 3
 tap "Aira" 3
+cont "Aira"
 tap "Aku senang kamu cerita." 5
 tap "Kirim foto dari Galeri" 3 && snap 88b-tap-photo-picker
 tap "Foto Bukit Senja" 6 && snap 88c-tap-photo-sent
@@ -104,7 +114,9 @@ tap "Tidur sampai besok pagi" 3 && snap 89-tap-day-summary
 tap 'Tidur|' 6 && snap 90-tap-day2
 # Day 2: Dita asks for help at 16.00, the same hour as Bima's futsal. Pick futsal.
 tap "ChatApp" 3
-tap "Dita" 3 && snap 91-tap-dita-fork
+tap "Dita" 3
+cont "Dita"
+snap 91-tap-dita-fork
 tap "Maaf, aku sudah janji sama Bima." 3 && snap 92-tap-fork-note
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 1
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
@@ -113,7 +125,8 @@ tap "Belanja" 3 && snap 93-tap-belanja
 tap "SenjaMart" 3 && snap 94-tap-senjamart
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 1
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
-tap "Kondisi" 3 && snap 95-tap-needs
+tap "Kondisi tubuh" 2 && snap 95-tap-needs-open
+tap "Kondisi:" 3 && snap 95b-tap-needs
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
 tap "Rute" 3 && snap 96-tap-route
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2

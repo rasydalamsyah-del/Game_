@@ -29,6 +29,15 @@ class GameSettings(context: Context) {
         get() = p.getInt("boxOpacity", 92)
         set(v) = p.edit().putInt("boxOpacity", v.coerceIn(50, 100)).apply()
 
+    /**
+     * How chat messages appear once a chat is opened: 0 all play by themselves, 1 a tap
+     * for each bubble, 2 one tap plays on until your own message (a tap sends it),
+     * 3 one tap plays on until your choice.
+     */
+    var chatMode: Int
+        get() = p.getInt("chatMode", 3)
+        set(v) = p.edit().putInt("chatMode", v.coerceIn(0, 3)).apply()
+
     var skipRead: Boolean
         get() = p.getBoolean("skipRead", false)
         set(v) = p.edit().putBoolean("skipRead", v).apply()

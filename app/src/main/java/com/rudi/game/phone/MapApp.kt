@@ -259,6 +259,21 @@ class MapApp(private val h: PhoneHost, private val focus: String = "") {
         else listOf(W.button(c, "Lihat toko", filled = false, color = Apps.BELANJA.color) { openShopAt(h, p.id) })
 
     private fun go(p: Place) {
+        val from = Content.places.firstOrNull { it.id == e.w.location }
+        if (from != null && p.id != e.w.location && e.placeOpen(p) && e.travelBlocked(p.id) == null) {
+            // Show the trip first: your marker moves across the town, then you arrive.
+            sheet.animate().alpha(0f).setDuration(150).withEndAction { sheet.visibility = View.INVISIBLE }.start()
+            h.toast("Menuju ${p.name}... (ketuk peta untuk langsung tiba)")
+            map.animateTrip(from, p, e.travelCost(p)) {
+                sheet.visibility = View.VISIBLE; sheet.alpha = 0f; sheet.animate().alpha(1f).setDuration(200).start()
+                arrive(p)
+            }
+            return
+        }
+        arrive(p)
+    }
+
+    private fun arrive(p: Place) {
         val scene = if (p.id == e.w.location) e.sceneHere() else e.travel(p.id)
         h.changed()
         if (scene != null) {
@@ -321,7 +336,7 @@ class MapApp(private val h: PhoneHost, private val focus: String = "") {
         private val labels = HashMap<Place, RectF>()
 
         override fun onAttachedToWindow() { super.onAttachedToWindow(); anim.start() }
-        override fun onDetachedFromWindow() { anim.cancel(); panAnim?.cancel(); super.onDetachedFromWindow() }
+        override fun onDetachedFromWindow() { anim.cancel(); panAnim?.cancel(); tripEnd?.invoke(); super.onDetachedFromWindow() }
 
         // ------------------------------------------------------------ geometry
 
@@ -352,6 +367,75 @@ class MapApp(private val h: PhoneHost, private val focus: String = "") {
         }
 
         /** Keep [pl] centred until the player moves the map or picks a pin. */
+        // A trip in progress: from, to and how far along (0..1); a tap skips to the end.
+        private var tripFrom: Place? = null
+        private var tripTo: Place? = null
+        private var tripT = 0f
+        private var tripAnim: ValueAnimator? = null
+        private var tripEnd: (() -> Unit)? = null
+
+        /** Move your marker from [from] to [to] along a gentle curve, longer for longer trips; then [done]. */
+        fun animateTrip(from: Place, to: Place, minutes: Int, done: () -> Unit) {
+            tripAnim?.cancel()
+            tripFrom = from; tripTo = to; tripT = 0f
+            var finished = false
+            val end = { if (!finished) { finished = true; tripAnim?.cancel(); tripFrom = null; tripTo = null; tripEnd = null; invalidate(); done() } }
+            tripEnd = end
+            tripAnim = ValueAnimator.ofFloat(0f, 1f).apply {
+                duration = (900L + minutes * 30L).coerceAtMost(2800L)
+                interpolator = android.view.animation.AccelerateDecelerateInterpolator()
+                addUpdateListener {
+                    tripT = it.animatedValue as Float
+                    val (nx, ny) = tripPoint(tripT)
+                    ox = clampX(nx * MAP_W * unit - width / 2f)
+                    oy = clampY(ny * MAP_H * unit - (padTop + height - padBottom) / 2f)
+                    invalidate()
+                }
+                addListener(object : android.animation.AnimatorListenerAdapter() {
+                    override fun onAnimationEnd(a: android.animation.Animator) { if (tripFrom != null) end() }
+                })
+                start()
+            }
+        }
+
+        /** Where the trip is at [k], in map fractions: a quadratic curve bowed a little to one side. */
+        private fun tripPoint(k: Float): Pair<Float, Float> {
+            val a = tripFrom ?: return 0f to 0f; val b = tripTo ?: return 0f to 0f
+            val mx = (a.x + b.x) / 2 - (b.y - a.y) * 0.18f
+            val my = (a.y + b.y) / 2 + (b.x - a.x) * 0.18f * (MAP_W / MAP_H)
+            val u = 1 - k
+            return (u * u * a.x + 2 * u * k * mx + k * k * b.x) to (u * u * a.y + 2 * u * k * my + k * k * b.y)
+        }
+
+        private fun drawTrip(cv: Canvas) {
+            if (tripFrom == null) return
+            val path = Path(); val done = Path()
+            val steps = 40
+            for (i in 0..steps) {
+                val (nx, ny) = tripPoint(i / steps.toFloat())
+                if (i == 0) path.moveTo(sx(nx), sy(ny)) else path.lineTo(sx(nx), sy(ny))
+                if (i / steps.toFloat() <= tripT) { if (i == 0) done.moveTo(sx(nx), sy(ny)) else done.lineTo(sx(nx), sy(ny)) }
+            }
+            p.style = Paint.Style.STROKE; p.strokeCap = Paint.Cap.ROUND
+            p.strokeWidth = c.dpf(4); p.color = (Apps.MAP.color and 0x00FFFFFF) or 0x55000000
+            p.pathEffect = android.graphics.DashPathEffect(floatArrayOf(c.dpf(2), c.dpf(9)), 0f); cv.drawPath(path, p)
+            p.pathEffect = null; p.color = Apps.MAP.color; p.strokeWidth = c.dpf(5); cv.drawPath(done, p)
+            p.style = Paint.Style.FILL
+            val (nx, ny) = tripPoint(tripT)
+            val x = sx(nx); val y = sy(ny)
+            p.color = 0x44000000; cv.drawCircle(x, y + c.dpf(3), c.dpf(13), p)
+            p.color = 0xFFFFFFFF.toInt(); cv.drawCircle(x, y, c.dpf(13), p)
+            p.color = Apps.MAP.color; cv.drawCircle(x, y, c.dpf(10), p)
+            // A tiny walking figure inside the marker.
+            p.color = 0xFFFFFFFF.toInt(); cv.drawCircle(x, y - c.dpf(4.5f), c.dpf(2.4f), p)
+            p.style = Paint.Style.STROKE; p.strokeWidth = c.dpf(2f)
+            val swing = kotlin.math.sin(tripT * 40f) * c.dpf(2.5f)
+            cv.drawLine(x, y - c.dpf(2f), x, y + c.dpf(2.5f), p)
+            cv.drawLine(x, y + c.dpf(2.5f), x - c.dpf(2f) + swing, y + c.dpf(6.5f), p)
+            cv.drawLine(x, y + c.dpf(2.5f), x + c.dpf(2f) - swing, y + c.dpf(6.5f), p)
+            p.style = Paint.Style.FILL
+        }
+
         fun follow(pl: Place) { followPlace = pl; if (width > 0) centerOn(pl, animate = false, keepFollow = true) }
 
         /** Bring [pl] into the part of the map the sheet and chips don't cover, if it isn't already. */
@@ -412,6 +496,7 @@ class MapApp(private val h: PhoneHost, private val focus: String = "") {
             vt.addMovement(ev)
             when (ev.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
+                    tripEnd?.let { it(); return true }   // a tap during a trip arrives at once
                     scroller.forceFinished(true); panAnim?.cancel()
                     downX = ev.x; downY = ev.y; lastX = ev.x; lastY = ev.y
                     dragging = false; multi = false
@@ -737,6 +822,7 @@ class MapApp(private val h: PhoneHost, private val focus: String = "") {
                 p.color = col(0x55807A70, 0x55A0A8C0); cv.drawCircle(sx(pl.x), sy(pl.y) - c.dpf(6), c.dpf(4), p)
             }
             for (pl in shown) drawPin(cv, pl, pl.id == sel?.id)
+            drawTrip(cv)
 
             tp.textSize = c.dpf(12.5f * ts); tp.typeface = t.titleFont; tp.textAlign = Paint.Align.CENTER
             for ((pl, rect) in labels) {

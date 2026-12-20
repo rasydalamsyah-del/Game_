@@ -43,6 +43,7 @@ import com.rudi.game.phone.SceneView
 import com.rudi.game.phone.SettingsApp
 import com.rudi.game.phone.ShopApp
 import com.rudi.game.phone.BagPage
+import com.rudi.game.phone.MenuDots
 import com.rudi.game.phone.Sfx
 import com.rudi.game.phone.StatusBar
 import com.rudi.game.phone.Themes
@@ -154,21 +155,51 @@ class PhoneActivity : Activity(), PhoneHost {
 
     private fun buildHome(): LinearLayout {
         val t = Themes.cur.t
-        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(46), dp(14), dp(30)) }
-        glance = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(10), 0, dp(10), 0) }
-        col.addView(glance)
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(40), dp(14), dp(24)) }
 
-        val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        // Top: a menu button that drops down the need bars, and the search field beside it.
+        val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        menuButton = MenuDots(this).apply {
+            background = roundRect(if (t.dark) 0xEEFFF8F0.toInt() else 0xFFFFFFFF.toInt(), dpf(25), 0x14000000, dp(1))
+            contentDescription = "Kondisi tubuh: tampilkan atau sembunyikan bar"
+            isClickable = true
+            bounceOnPress()
+            setOnClickListener { haptic(); sfx(Sfx.TAP); toggleNeeds() }
+        }
+        bar.addView(menuButton, LinearLayout.LayoutParams(dp(50), dp(50)))
+        val search = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            background = roundRect(if (t.dark) 0xEEFFF8F0.toInt() else 0xFFFFFFFF.toInt(), dpf(25), 0x14000000, dp(1))
+            setPadding(dp(18), 0, dp(16), 0)
+            isClickable = true
+            bounceOnPress()
+            setOnClickListener { haptic(); openSearch() }
+        }
+        search.addView(ptext("Cari aplikasi, kontak, catatan", 15f, 0xFF6E5A82.toInt()).apply { maxLines = 1 }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        search.addView(ptext("⌕", 22f, Apps.CHAT.color, bold = true))
+        bar.addView(search, LinearLayout.LayoutParams(0, dp(50), 1f).apply { marginStart = dp(8) })
+        col.addView(bar, W.lp().apply { setMargins(dp(6), 0, dp(6), 0) })
+
+        // Need bars (health, food, drink, energy, sanity): hidden until the menu button opens them.
+        needsBar = NeedsView(this, { engine.w }, if (t.dark) 0xFFFFFFFF.toInt() else t.text, if (t.dark) 0xFF231C3A.toInt() else 0xFFF7F4EF.toInt()).apply {
+            background = roundRect(if (t.dark) 0xE6231C3A.toInt() else 0xF2FFFFFF.toInt(), dpf(16), if (t.dark) 0x22FFFFFF else 0x22000000, dp(1))
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+            isClickable = true
+            bounceOnPress()
+            setOnClickListener { haptic(); if (!busy) NeedsCard.open(this@PhoneActivity) }
+            visibility = if (needsOpen) View.VISIBLE else View.GONE
+        }
+        col.addView(needsBar, W.lp().apply { setMargins(dp(6), dp(8), dp(6), 0) })
+
+        glance = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(10), 0, dp(10), 0) }
+        col.addView(glance, W.lp().apply { topMargin = dp(12) })
+
         clock = ClockWidget(this) { engine.w.minutes to "Hari ${engine.w.day}" }
         W.tappable(clock) { openApp("calendar") }
         clock.background = null
-        top.addView(clock, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        val block = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        block.addView(iconRow(Apps.besideClock.subList(0, 2)))
-        block.addView(iconRow(Apps.besideClock.subList(2, 4)))
-        top.addView(block, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        col.addView(top, W.lp().apply { topMargin = dp(10) })
-        for (r in Apps.grid) col.addView(iconRow(r, slots = 4), W.lp().apply { topMargin = dp(4) })
+        appBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        shownApps = emptyList()
+        col.addView(appBox, W.lp().apply { topMargin = dp(6) })
 
         // "What now?" card: a gentle hint about what can be done next, plus money and place.
         hint = LinearLayout(this).apply {
@@ -176,41 +207,73 @@ class PhoneActivity : Activity(), PhoneHost {
             background = roundRect(if (t.dark) 0x33000000 else 0x99FFFFFF.toInt(), dpf(20), if (t.dark) 0x22FFFFFF else 0x22000000, dp(1))
             setPadding(dp(16), dp(12), dp(16), dp(12))
         }
-        // Need bars (health, food, drink, energy, sanity): a slim strip; tap for the details.
-        needsBar = NeedsView(this, { engine.w }, if (t.dark) 0xFFFFFFFF.toInt() else t.text, if (t.dark) 0xFF231C3A.toInt() else 0xFFF7F4EF.toInt()).apply {
-            background = roundRect(if (t.dark) 0x55000000 else 0xB3FFFFFF.toInt(), dpf(16), if (t.dark) 0x22FFFFFF else 0x22000000, dp(1))
-            setPadding(dp(12), dp(8), dp(12), dp(8))
-            isClickable = true
-            bounceOnPress()
-            setOnClickListener { haptic(); if (!busy) NeedsCard.open(this@PhoneActivity) }
-        }
-        col.addView(needsBar, W.lp().apply { setMargins(dp(6), dp(10), dp(6), 0) })
-        col.addView(hint, W.lp().apply { setMargins(dp(6), dp(8), dp(6), 0) })
+        col.addView(hint, W.lp().apply { setMargins(dp(6), dp(10), dp(6), 0) })
         col.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
         val dock = iconRow(Apps.dock, labels = false).apply { background = roundRect(t.dock, dpf(30)); setPadding(dp(8), dp(4), dp(8), 0) }
         dockRow = dock
-        col.addView(dock, W.lp().apply { setMargins(dp(20), 0, dp(20), dp(10)) })
-
-        val search = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = roundRect(if (t.dark) 0xEEFFF8F0.toInt() else 0xFFFFFFFF.toInt(), dpf(26), 0x14000000, dp(1))
-            setPadding(dp(22), 0, dp(18), 0)
-            isClickable = true
-            bounceOnPress()
-            setOnClickListener { haptic(); openSearch() }
-        }
-        search.addView(ptext("Cari aplikasi, kontak, catatan", 15f, 0xFF6E5A82.toInt()), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        search.addView(ptext("⌕", 22f, Apps.CHAT.color, bold = true))
-        col.addView(search, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(50)).apply { setMargins(dp(10), dp(2), dp(10), 0) })
+        col.addView(dock, W.lp().apply { setMargins(dp(20), 0, dp(20), 0) })
+        layoutIcons()
         return col
     }
 
-    private fun iconRow(apps: List<AppInfo>, labels: Boolean = true, slots: Int = apps.size): LinearLayout {
+    private var needsOpen = false
+    private lateinit var menuButton: MenuDots
+    private lateinit var appBox: LinearLayout
+    private var shownApps: List<AppInfo> = emptyList()
+    private val homeIcons = ArrayList<AppIcon>()
+
+    private fun toggleNeeds() {
+        needsOpen = !needsOpen
+        if (needsOpen) {
+            needsBar.refresh()
+            needsBar.visibility = View.VISIBLE
+            needsBar.alpha = 0f; needsBar.translationY = -dpf(12)
+            needsBar.animate().alpha(1f).translationY(0f).setDuration(220).start()
+        } else {
+            needsBar.animate().alpha(0f).translationY(-dpf(12)).setDuration(160).withEndAction { needsBar.visibility = View.GONE }.start()
+        }
+        menuButton.open = needsOpen
+    }
+
+    /**
+     * The opened apps, packed in reading order with no gaps: four beside the clock (two
+     * rows of two), then rows of four. Rebuilt only when the set of opened apps changes;
+     * an app that just opened pops in.
+     */
+    private fun layoutIcons() {
+        val w = engine.w
+        val open = Apps.home.filter { Unlocks.appOpen(w, it.id) }
+        if (open == shownApps) return
+        val fresh = if (shownApps.isEmpty()) emptySet() else open.toSet() - shownApps.toSet()
+        shownApps = open
+        icons.removeAll(homeIcons.toSet()); homeIcons.clear()
+        (clock.parent as? ViewGroup)?.removeView(clock)
+        appBox.removeAllViews()
+        val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        top.addView(clock, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val block = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val beside = open.take(4)
+        block.addView(iconRow(beside.take(2), slots = 2, home = true))
+        block.addView(iconRow(beside.drop(2).take(2), slots = 2, home = true))
+        top.addView(block, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        appBox.addView(top)
+        for (row in open.drop(4).chunked(4)) appBox.addView(iconRow(row, slots = 4, home = true), W.lp().apply { topMargin = dp(4) })
+        for (i in homeIcons) {
+            i.badge = engine.badge(i.app.id)
+            if (i.app in fresh) {
+                i.alpha = 0f; i.scaleX = 0.2f; i.scaleY = 0.2f
+                i.animate().alpha(1f).scaleX(1f).scaleY(1f).setStartDelay(250).setDuration(460).setInterpolator(OvershootInterpolator(2.2f)).start()
+            }
+        }
+    }
+
+    private fun iconRow(apps: List<AppInfo>, labels: Boolean = true, slots: Int = apps.size, home: Boolean = false): LinearLayout {
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         for (a in apps) {
             val icon = AppIcon(this, a, showLabel = labels)
             icon.setOnClickListener { icon.haptic(); sfx(Sfx.TAP); openApp(a.id) }
             icons += icon
+            if (home) homeIcons += icon
             row.addView(icon, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         }
         // A short row keeps its empty slots, so icons line up with the rows above.
@@ -223,10 +286,12 @@ class PhoneActivity : Activity(), PhoneHost {
      * slot empty (in the dock it steps aside); when it opens, its icon pops in.
      */
     private fun syncIcons() {
+        layoutIcons()
         val w = engine.w
         for ((k, i) in icons.withIndex()) {
+            if (i.parent !== dockRow) continue
             val open = Unlocks.appOpen(w, i.app.id)
-            if (!open) { i.visibility = if (i.parent === dockRow) View.GONE else View.INVISIBLE; continue }
+            if (!open) { i.visibility = View.GONE; continue }
             if (i.visibility == View.VISIBLE) continue
             i.visibility = View.VISIBLE
             i.alpha = 0f; i.scaleX = 0.2f; i.scaleY = 0.2f
@@ -254,6 +319,7 @@ class PhoneActivity : Activity(), PhoneHost {
         for (i in icons) i.badge = e.badge(i.app.id)
         syncIcons()
         needsBar.refresh()
+        menuButton.alert = com.rudi.game.story.Needs.ALL.any { com.rudi.game.story.Needs.get(e.w, it) < com.rudi.game.story.Needs.LOW }
         // Hint card.
         hint.removeAllViews()
         val fg = if (t.dark) 0xFFFFFFFF.toInt() else t.text
@@ -552,7 +618,7 @@ class PhoneActivity : Activity(), PhoneHost {
         val notes = engine.w.notes
         if (notes.isEmpty()) list.addView(W.empty(this, "Tidak ada notifikasi."))
         for (n in notes.take(25)) {
-            val app = (Apps.besideClock + Apps.grid.flatten() + Apps.dock).firstOrNull { it.id == n.app }
+            val app = Apps.all.firstOrNull { it.id == n.app }
             val row = W.card(this, 16f)
             val top = W.row(this)
             top.addView(ptext(noteTitle(app?.name, n.title), 12.5f, if (n.seen) t.textDim else t.accent, bold = true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))

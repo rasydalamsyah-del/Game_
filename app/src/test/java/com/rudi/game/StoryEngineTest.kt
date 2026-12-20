@@ -70,6 +70,25 @@ class StoryEngineTest {
     }
 
     @Test
+    fun aChatShowsOneBubbleUntilItIsOpened() {
+        val e = Engine(Engine.newWorld())
+        val all = e.messages("aira")
+        assertTrue(all.size >= 3)
+        assertEquals(0, e.seen("aira"))
+        assertEquals("one unread conversation, not one per bubble", 1, e.unread("aira"))
+        assertEquals(all.first { !it.fromMe }.text, e.firstUnseen("aira")!!.text)
+        assertEquals("the notification shows the first bubble", all.first { !it.fromMe }.text,
+            e.w.notes.last { it.app == "chat" && it.ref == "aira" }.text)
+        e.markSeen("aira", 2)
+        assertEquals(2, e.seen("aira"))
+        assertEquals(1, e.unread("aira"))
+        e.markRead("aira")
+        assertEquals(all.size, e.seen("aira"))
+        assertEquals(0, e.unread("aira"))
+        assertEquals(e.seen("aira"), Engine(World.fromJson(e.w.toJson())).seen("aira"))
+    }
+
+    @Test
     fun jsonRoundTrip() {
         val v = mapOf("a" to listOf(1L, 2L, "x\"y\n"), "b" to true, "c" to null, "d" to mapOf("e" to 1.5))
         assertEquals(v, Json.parse(Json.write(v)))

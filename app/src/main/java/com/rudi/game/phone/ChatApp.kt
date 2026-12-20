@@ -84,8 +84,9 @@ class ChatApp(private val h: PhoneHost) {
 
     private fun contactRow(ct: Contact): View {
         val msgs = e.messages(ct.id)
-        val last = msgs.lastOrNull()
         val unread = e.unread(ct.id)
+        // Before the chat is opened only the next new bubble shows.
+        val last = (if (unread > 0) e.firstUnseen(ct.id) else null) ?: msgs.take(e.seen(ct.id)).lastOrNull() ?: msgs.lastOrNull()
         val waiting = e.pendingReply(ct.id) != null
         val row = W.row(c).apply { setPadding(c.dp(16), 0, c.dp(16), 0) }
         W.tappable(row) { open(ct.id) }
@@ -120,7 +121,6 @@ class ChatApp(private val h: PhoneHost) {
     fun open(id: String) {
         val ct = Content.contact(id) ?: return
         if (!com.rudi.game.story.Unlocks.contactOpen(e.w, id)) return
-        e.markRead(id)
         openThread = id
         h.changed()
         h.nav.openPage(ChatPage(ct).view) { openThread = null; refresh(false); h.changed() }
@@ -132,6 +132,9 @@ class ChatApp(private val h: PhoneHost) {
         private val bottom = FrameLayout(c)
         val view: View
         private var lastDay = ""
+        private val queue = ArrayDeque<Msg>()
+        private var running = false
+        private val mode get() = GameSettings(c).chatMode
 
         init {
             val page = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(t.bg); isClickable = true }
@@ -148,9 +151,84 @@ class ChatApp(private val h: PhoneHost) {
             page.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
             page.addView(bottom, W.lp())
             view = page
-            for (m in e.messages(ct.id)) addBubble(m, animate = false)
-            showBottom()
+            val all = e.messages(ct.id)
+            val seenN = e.seen(ct.id)
+            for (m in all.take(seenN)) addBubble(m, animate = false)
+            queue.addAll(all.drop(seenN))
+            bubbles.isClickable = true
+            bubbles.setOnClickListener { if (queue.isNotEmpty() && !running) onTap() }
+            if (queue.isEmpty()) showBottom()
+            else {
+                // The bubble that already arrived shows at once; the rest follow at the chosen pace.
+                if (!queue.first().fromMe) revealNext(animate = false)
+                when {
+                    queue.isEmpty() -> finishQueue()
+                    mode == 0 -> runAuto(stopAtMine = false, firstDelay = 500L)
+                    else -> showContinueHint()
+                }
+            }
             scrollToEnd(false)
+        }
+
+        // ---- pacing of new messages on the page (see GameSettings.chatMode)
+
+        private fun revealNext(animate: Boolean = true) {
+            val m = queue.removeFirstOrNull() ?: return
+            addBubble(m, animate)
+            if (!m.fromMe && animate) h.sfx(Sfx.POP)
+            e.markSeen(ct.id, e.seen(ct.id) + 1)
+            scrollToEnd(true)
+        }
+
+        private fun finishQueue() {
+            running = false
+            e.markRead(ct.id)
+            h.changed()
+            showBottom()
+        }
+
+        /** Play on by itself; with [stopAtMine] it waits before your own message for a tap. */
+        private fun runAuto(stopAtMine: Boolean, firstDelay: Long = 0L) {
+            running = true
+            val next = queue.firstOrNull() ?: return finishQueue()
+            if (next.fromMe && stopAtMine) { running = false; showContinueHint(); return }
+            if (next.fromMe) { bubbles.postDelayed({ revealNext(); runAuto(stopAtMine) }, firstDelay + 400); return }
+            val typing = (2200 - GameSettings(c).textSpeed * 16).toLong().coerceAtLeast(300)
+            bubbles.postDelayed({
+                showTypingDots(typing)
+                bubbles.postDelayed({ revealNext(); runAuto(stopAtMine) }, typing)
+            }, firstDelay)
+        }
+
+        private fun onTap() {
+            bottom.removeAllViews()
+            when (mode) {
+                1 -> { revealNext(); if (queue.isEmpty()) finishQueue() else showContinueHint() }
+                2 -> { if (queue.first().fromMe) revealNext(); runAuto(stopAtMine = true, firstDelay = 300L) }
+                else -> runAuto(stopAtMine = false)
+            }
+        }
+
+        /** While messages wait: a bar that says what a tap does (also anywhere on the chat). */
+        private fun showContinueHint() {
+            bottom.removeAllViews()
+            val next = queue.firstOrNull() ?: return showBottom()
+            val box = LinearLayout(c).apply {
+                orientation = LinearLayout.VERTICAL
+                setBackgroundColor(t.surface)
+                setPadding(c.dp(14), c.dp(10), c.dp(14), c.dp(30))
+            }
+            val text = if (next.fromMe) "Ketuk untuk mengirim: \"${next.text}\"" else "${ct.name} sedang mengetik... Ketuk untuk melanjutkan"
+            val b = c.ptext(text, 15f, t.text, bold = true, gravity = Gravity.CENTER).apply {
+                background = roundRect((t.accent and 0x00FFFFFF) or 0x22000000, c.dpf(24), t.accent, c.dp(1.5f))
+                setPadding(c.dp(16), c.dp(12), c.dp(16), c.dp(12))
+                maxLines = 2
+                isClickable = true
+                bounceOnPress()
+                setOnClickListener { haptic(); if (!running) onTap() }
+            }
+            box.addView(b, W.lp())
+            bottom.addView(box)
         }
 
         private fun dayChip(text: String): View {

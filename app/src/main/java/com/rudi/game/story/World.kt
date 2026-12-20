@@ -48,6 +48,8 @@ class World {
     /** The day each beat arrived, so an old unanswered question stops holding back new ones. */
     val deliveredDay = LinkedHashMap<String, Int>()
     val readBeats = LinkedHashSet<String>()
+    /** How many messages of each chat the player has seen on the chat page (the rest wait there). */
+    val seen = LinkedHashMap<String, Int>()
     val doneEvents = LinkedHashSet<String>()   // scenes, calls, one-off events
     val readMail = LinkedHashSet<String>()
     val deletedMail = LinkedHashSet<String>()
@@ -115,7 +117,7 @@ class World {
         "notes" to notes.map { listOf(it.id, it.app, it.title, it.text, it.ref, it.day, it.minutes, it.seen) },
         "announced" to announced.toList(),
         "picked" to picked.toList(),
-        "playerName" to playerName, "playerGender" to playerGender,
+        "playerName" to playerName, "playerGender" to playerGender, "seen" to seen,
         "lastTouch" to lastTouch, "romance" to romance, "romanceLog" to romanceLog,
         "startMoney" to startMoney, "startVars" to startVars, "startFlags" to startFlags.toList(), "startEvents" to startEvents.toList(),
     ))
@@ -146,6 +148,7 @@ class World {
             m["readNews"].asList().forEach { w.readNews += it.asStr() }
             m["picked"].asList().forEach { w.picked += it.asStr() }
             (m["playerName"] as? String)?.let { w.playerName = it }
+            m["seen"].asMap().forEach { (k, x) -> w.seen[k] = x.asInt() }
             (m["playerGender"] as? String)?.let { w.playerGender = it }
             m["lastTouch"].asMap().forEach { (k, x) -> w.lastTouch[k] = x.asInt() }
             m["romance"].asMap().forEach { (k, x) -> w.romance[k] = x.asStr() }
