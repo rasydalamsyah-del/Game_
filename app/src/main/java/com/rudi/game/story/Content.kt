@@ -179,7 +179,7 @@ object Content {
     val places = listOf(
         Place("rumah", "Rumah", "Kamar kecilmu dengan jendela menghadap barat.", 0.22f, 0.72f, 0, Slot.values().toSet()),
         Place("kantor", "Kantor", "Kantor tempatmu bekerja di bagian administrasi.", 0.62f, 0.62f, 30, setOf(Slot.PAGI, Slot.SIANG, Slot.SORE)),
-        Place("kafe", "Kafe Lentera", "Kafe hangat dengan lampu gantung kuning.", 0.48f, 0.42f, 20, setOf(Slot.PAGI, Slot.SIANG, Slot.SORE, Slot.MALAM)),
+        Place("kafe", "Kafe Lentera", "Kafe hangat dengan lampu gantung kuning.", 0.57f, 0.36f, 20, setOf(Slot.PAGI, Slot.SIANG, Slot.SORE, Slot.MALAM)),
         Place("taman", "Taman Kota", "Lapangan futsal dan pohon-pohon tua.", 0.30f, 0.40f, 20, setOf(Slot.PAGI, Slot.SIANG, Slot.SORE, Slot.MALAM)),
         Place("bukit", "Bukit Senja", "Tempat terbaik melihat matahari terbenam dan bulan.", 0.76f, 0.20f, 40, setOf(Slot.SORE, Slot.MALAM),
             closedWhen = setOf("hujan"), closedText = "Jalan ke bukit licin karena hujan."),
@@ -378,13 +378,13 @@ object Content {
     // ---------------------------------------------------------------- calendar
 
     val calendar = listOf(
-        CalEvent(1, "19.00", "Ketemu Aira di Bukit Senja"),
-        CalEvent(2, "16.00", "Futsal di Taman Kota", Cond(all = setOf("futsal_ya"))),
-        CalEvent(4, "16.00", "Temani Aira beli tiket di Stasiun", Cond(all = setOf("temani"))),
-        CalEvent(2, "16.00", "Susun presentasi bersama Dita (Kerja)", Cond(all = setOf("bantu_dita"))),
-        CalEvent(4, "16.00", "Bima latihan di Taman Kota", Cond(minVar = "bima" to 2)),
-        CalEvent(4, "23.59", "Batas laporan mingguan Pak Harun"),
-        CalEvent(5, "19.00", "Festival Lentera di Bukit Senja (bulan purnama)"),
+        CalEvent(1, "19.00", "Ketemu Aira di Bukit Senja", open = "map:bukit"),
+        CalEvent(2, "16.00", "Futsal di Taman Kota", Cond(all = setOf("futsal_ya")), open = "map:taman"),
+        CalEvent(4, "16.00", "Temani Aira beli tiket di Stasiun", Cond(all = setOf("temani")), open = "map:stasiun"),
+        CalEvent(2, "16.00", "Susun presentasi bersama Dita (Kerja)", Cond(all = setOf("bantu_dita")), open = "work"),
+        CalEvent(4, "16.00", "Bima latihan di Taman Kota", Cond(minVar = "bima" to 2), open = "map:taman"),
+        CalEvent(4, "23.59", "Batas laporan mingguan Pak Harun", open = "work", waitable = false),
+        CalEvent(5, "19.00", "Festival Lentera di Bukit Senja (bulan purnama)", open = "map:bukit"),
     )
 
     // ----------------------------------------------------------------- endings

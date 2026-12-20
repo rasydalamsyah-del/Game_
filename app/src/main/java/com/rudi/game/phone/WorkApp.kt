@@ -32,8 +32,38 @@ class WorkApp(private val h: PhoneHost) {
         body.addView(c.ptext("Hari ${e.w.day} · ${e.w.slot.label} ${e.w.clock}", 14f, t.textDim))
         body.addView(c.ptext("Pekerjaan memakan waktu. Gaji masuk ke Pay sesuai nilai kerjamu.", 13f, t.textDim).apply { setPadding(0, c.dp(4), 0, c.dp(6)) })
         val jobs = e.jobsToday()
-        if (jobs.isEmpty()) body.addView(W.empty(c, "Belum ada pekerjaan hari ini. Pekerjaan kantor mulai besok pagi."))
+        if (jobs.isEmpty()) body.addView(W.empty(c, "Belum ada pekerjaan hari ini."))
         for (j in jobs) body.addView(jobCard(j), W.lp().apply { bottomMargin = c.dp(10) })
+        // What else is on today, so a free evening doesn't feel empty.
+        val later = e.calendarFor(e.w.day).filter { it.minutes >= e.w.minutes && it.open != "work" }
+        if (later.isNotEmpty()) {
+            body.addView(W.header(c, "Acara hari ini"))
+            for (ev in later) {
+                val card = W.card(c)
+                card.addView(c.ptext("${ev.time}  ${ev.title}", 15f, t.text))
+                card.addView(c.ptext("Ketuk untuk membuka di Kalender", 12.5f, t.textDim))
+                W.tappable(card) { h.nav.back(); h.openApp("calendar") }
+                body.addView(card, W.lp().apply { bottomMargin = c.dp(8) })
+            }
+        }
+        // A look at tomorrow's work: title, time and pay.
+        if (e.w.day < com.rudi.game.story.World.LAST_DAY) {
+            val next = e.jobsOn(e.w.day + 1)
+            if (next.isNotEmpty()) {
+                body.addView(W.header(c, "Besok (hari ${e.w.day + 1})"))
+                for (j in next) {
+                    val card = W.card(c)
+                    val top = W.row(c)
+                    top.addView(c.ptext(j.title, 15f, t.text, bold = true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                    top.addView(c.ptext("s.d. " + SaveStore.money(j.pay), 13.5f, W.ink(Apps.PAY.color), bold = true))
+                    card.addView(top)
+                    val slots = j.cond.slots.joinToString(", ") { it.label }.ifEmpty { "Kapan saja" }
+                    card.addView(c.ptext("${slots} · ${j.minutes / 60} jam${if (j.minutes % 60 > 0) " ${j.minutes % 60} mnt" else ""}", 13f, t.textDim))
+                    card.alpha = 0.85f
+                    body.addView(card, W.lp().apply { bottomMargin = c.dp(8) })
+                }
+            }
+        }
         return h.nav.page(Apps.WORK.name, Apps.WORK.color, W.scroll(c, body))
     }
 

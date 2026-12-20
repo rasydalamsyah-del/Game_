@@ -19,7 +19,7 @@ import kotlin.math.hypot
 import kotlin.math.sin
 
 /** Peta: a drawn map of the town. Pick a place to see if it's open and how long it takes; go there to trigger scenes. */
-class MapApp(private val h: PhoneHost) {
+class MapApp(private val h: PhoneHost, private val focus: String = "") {
     private val c = h.ctx
     private val t get() = Themes.cur.t
     private val e get() = h.engine
@@ -35,7 +35,7 @@ class MapApp(private val h: PhoneHost) {
         root.addView(sheet, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.BOTTOM).apply {
             setMargins(c.dp(12), 0, c.dp(12), c.dp(30))
         })
-        selected = Content.place(e.w.location)
+        selected = Content.places.firstOrNull { it.id == focus } ?: Content.place(e.w.location)
         showSheet()
         return h.nav.page(Apps.MAP.name, Apps.MAP.color, root)
     }
@@ -54,6 +54,8 @@ class MapApp(private val h: PhoneHost) {
         val info = if (!open) (if (p.closedWhen.any { e.w.has(it) }) p.closedText else "Buka: " + p.open.joinToString(", ") { it.label })
             else if (here) "Sekarang ${e.w.slot.label} ${e.w.clock}" else "Perjalanan ${e.travelCost(p)} menit · sekarang ${e.w.clock}"
         sheet.addView(c.ptext(info, 13f, t.textDim), W.lp().apply { topMargin = c.dp(4) })
+        val events = e.calendarFor(e.w.day).filter { it.place == p.id }
+        for (ev in events) sheet.addView(c.ptext("Hari ini ${ev.time}: ${ev.title}", 13.5f, W.ink(Apps.CALENDAR.color), bold = true), W.lp().apply { topMargin = c.dp(4) })
         val hasScene = if (here) e.sceneHere() != null else false
         val go = W.button(c, if (here) (if (hasScene) "Lihat yang terjadi" else "Kamu sudah di sini") else "Pergi ke sini", color = Apps.MAP.color) { go(p) }
         W.disable(go, !open || (here && !hasScene))
@@ -120,6 +122,20 @@ class MapApp(private val h: PhoneHost) {
                 p.color = 0xFFFFFFFF.toInt(); cv.drawCircle(x, y - c.dpf(18), c.dpf(5), p)
                 p.color = t.text; p.textSize = c.dpf(13 * Themes.cur.textScale); p.textAlign = Paint.Align.CENTER; p.typeface = t.titleFont
                 cv.drawText(pl.name, x, y + c.dpf(16) + sin(0f), p)
+                // Today's event time, or a star where something is waiting right now.
+                val ev = e.calendarFor(e.w.day).firstOrNull { it.place == pl.id && it.minutes >= e.w.minutes - 120 }
+                val waiting = open && e.sceneAt(pl.id) != null
+                if (ev != null || waiting) {
+                    val label = if (waiting) "★ Sekarang" else ev!!.time
+                    p.textSize = c.dpf(11 * Themes.cur.textScale); p.typeface = android.graphics.Typeface.DEFAULT_BOLD
+                    val tw = p.measureText(label) + c.dpf(12)
+                    val bx = x + c.dpf(12); val by = y - c.dpf(40)
+                    p.color = if (waiting) 0xFFE8A33D.toInt() else Apps.CALENDAR.color
+                    cv.drawRoundRect(bx, by, bx + tw, by + c.dpf(20), c.dpf(10), c.dpf(10), p)
+                    p.color = 0xFF1E1230.toInt().takeIf { waiting } ?: 0xFFFFFFFF.toInt()
+                    p.textAlign = Paint.Align.LEFT
+                    cv.drawText(label, bx + c.dpf(6), by + c.dpf(14), p)
+                }
             }
         }
 

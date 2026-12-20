@@ -89,7 +89,14 @@ data class Track(val id: String, val title: String, val mood: String, val seed: 
 
 data class WebPage(val url: String, val title: String, val body: String, val cond: Cond = Cond.ALWAYS)
 
-data class CalEvent(val day: Int, val time: String, val title: String, val cond: Cond = Cond.ALWAYS)
+/**
+ * A calendar entry. [open] is what tapping it opens: "map:<place>" or an app id.
+ * [waitable] events can be waited for with "Tunggu sampai acara".
+ */
+data class CalEvent(val day: Int, val time: String, val title: String, val cond: Cond = Cond.ALWAYS, val open: String = "", val waitable: Boolean = true) {
+    val minutes: Int get() = time.split(".").let { it[0].toInt() * 60 + it[1].toInt() }
+    val place: String? get() = if (open.startsWith("map:")) open.removePrefix("map:") else null
+}
 
 /** [hint] is a soft clue shown while the ending is still undiscovered. */
 data class Ending(val id: String, val title: String, val text: String, val cg: Int, val hint: String = "")

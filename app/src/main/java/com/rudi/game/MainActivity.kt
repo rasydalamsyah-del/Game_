@@ -129,7 +129,15 @@ class MainActivity : Activity() {
     }
 
     private fun buildMenu(): LinearLayout {
-        val menu = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        // A soft dark panel behind the buttons keeps them clear of the city skyline.
+        val menu = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(0x00100A1E, 0x8C100A1E.toInt(), 0xB3100A1E.toInt()),
+            ).apply { cornerRadius = dpf(28) }
+            setPadding(dp(10), dp(14), dp(10), dp(6))
+        }
         fun add(text: String, action: () -> Unit): MenuButton {
             val b = MenuButton(this, text)
             b.setOnClickListener { if (state == State.MENU && host.isEmpty) action() }
@@ -140,10 +148,10 @@ class MainActivity : Activity() {
             return b
         }
         add("Mulai Baru") { newGame() }
-        continueButton = add("Lanjutkan") { startPhone() }
+        continueButton = add("Lanjutkan") { startPhone(recap = true) }
         add("Muat") {
             SaveLoadPanel.open(host, this, saving = false) { slot ->
-                host.pop(); GameStore.restore(this, slot.data); startPhone()
+                host.pop(); GameStore.restore(this, slot.data); startPhone(recap = true)
             }
         }
         add("Pengaturan") { SettingsPanel.open(host, this) { on -> sky.motion = on; ornament.animating = on; ornament.invalidate() } }
@@ -232,9 +240,9 @@ class MainActivity : Activity() {
     }
 
     /** Mulai Baru, Lanjutkan and Muat all lead to the in-game phone. */
-    private fun startPhone() {
+    private fun startPhone(recap: Boolean = false) {
         fade.animate().alpha(1f).setStartDelay(0).setDuration(450).withEndAction {
-            startActivity(Intent(this, PhoneActivity::class.java))
+            startActivity(Intent(this, PhoneActivity::class.java).putExtra(PhoneActivity.EXTRA_RECAP, recap))
             @Suppress("DEPRECATION")
             overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
         }.start()
@@ -255,6 +263,7 @@ class MainActivity : Activity() {
         ornament.animating = motion
         ornament.invalidate()
         continueButton.isEnabled = GameStore.started(this)
+        continueButton.disabledNote = "Belum ada simpanan"
         if (state == State.MENU) fade.animate().alpha(0f).setStartDelay(150).setDuration(500).start()
     }
 

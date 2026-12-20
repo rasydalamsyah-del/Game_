@@ -39,7 +39,8 @@ class CalendarApp(private val h: PhoneHost) {
             cell.addView(c.ptext("Hari", 11f, fg, gravity = Gravity.CENTER))
             cell.addView(c.ptext("$d", 22f, fg, bold = true, gravity = Gravity.CENTER))
             cell.addView(WeatherIcon(c, wx.kind).apply { layoutParams = LinearLayout.LayoutParams(c.dp(26), c.dp(26)) })
-            if (d == World.LAST_DAY) cell.addView(c.ptext("Purnama", 10f, fg, gravity = Gravity.CENTER))
+            // Every day keeps the same height; only the last one shows the word.
+            cell.addView(c.ptext("Purnama", 10f, fg, gravity = Gravity.CENTER).apply { if (d != World.LAST_DAY) visibility = View.INVISIBLE })
             strip.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(c.dp(3), 0, c.dp(3), 0) })
         }
         body.addView(strip)
@@ -52,11 +53,26 @@ class CalendarApp(private val h: PhoneHost) {
                 val row = W.row(c)
                 row.addView(c.ptext(ev.time, 15f, W.ink(Apps.CALENDAR.color), bold = true), LinearLayout.LayoutParams(c.dp(64), ViewGroup.LayoutParams.WRAP_CONTENT))
                 row.addView(c.ptext(ev.title, 15f, t.text), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                if (ev.open.isNotEmpty() && d == e.w.day) {
+                    // Today's events open where they happen: the place on the map, or the Kerja app.
+                    row.addView(c.ptext("›", 22f, t.textDim))
+                    val (app, ref) = if (ev.place != null) "map" to ev.place!! else ev.open to ""
+                    card.contentDescription = ev.time + " " + ev.title + ", ketuk untuk membuka"
+                    W.tappable(card) { h.nav.back(); h.openApp(app, ref) }
+                }
                 card.addView(row)
                 body.addView(card, W.lp().apply { bottomMargin = c.dp(8) })
             }
         }
         body.addView(W.header(c, "Waktu"))
+        e.nextEvent()?.let { ev ->
+            val until = W.button(c, "Tunggu sampai ${ev.time} (${ev.title.substringBefore(" (")})", color = Apps.CALENDAR.color) {
+                h.overlay.confirm("Tunggu sampai pukul ${World.clockText(ev.minutes - 10)}, 10 menit sebelum acara?", "Tunggu") {
+                    e.waitFor(ev); h.changed(); refresh()
+                }
+            }
+            body.addView(until, W.lp().apply { bottomMargin = c.dp(8) })
+        }
         val wait = W.button(c, "Tunggu 1 jam", filled = false, color = Apps.CALENDAR.color) {
             e.advance(60); h.changed(); refresh()
         }

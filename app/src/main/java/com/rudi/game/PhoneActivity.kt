@@ -72,6 +72,12 @@ import com.rudi.game.ui.roundRect
  */
 class PhoneActivity : Activity(), PhoneHost {
 
+    companion object {
+        /** Intent extra: show "Sebelumnya di Langit Senja" on opening (Lanjutkan, Muat). */
+        const val EXTRA_RECAP = "recap"
+    }
+
+
     override val ctx get() = this
     override lateinit var nav: PhoneNav
     override lateinit var overlay: OverlayHost
@@ -265,7 +271,7 @@ class PhoneActivity : Activity(), PhoneHost {
             "mail" -> MailApp(this).also { m -> if (ref.isNotEmpty()) appLayer.post { m.openById(ref) } }.build()
             "news" -> NewsApp(this).also { n -> if (ref.isNotEmpty()) appLayer.post { n.openById(ref) } }.build()
             "weather" -> WeatherApp(this).build()
-            "map" -> MapApp(this).build()
+            "map" -> MapApp(this, ref).build()
             "camera" -> CameraApp(this).build()
             "gallery" -> GalleryApp(this).build()
             "memo" -> MemoApp(this).build()
@@ -576,8 +582,28 @@ class PhoneActivity : Activity(), PhoneHost {
         show()
     }
 
+    /** "Sebelumnya di Langit Senja": a short reminder when coming back to a saved game. */
+    fun showRecap() {
+        val t = Themes.cur.t
+        val lines = com.rudi.game.story.Recap.lines(engine)
+        val wrap = FrameLayout(this).apply { setBackgroundColor(0xAA05030C.toInt()); isClickable = true; alpha = 0f }
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = roundRect(t.surface, dpf(24)); setPadding(dp(22), dp(22), dp(22), dp(18)); elevation = dpf(12)
+        }
+        card.addView(ptext("SEBELUMNYA DI LANGIT SENJA", 12f, W.ink(t.accent), bold = true).apply { letterSpacing = 0.15f })
+        for ((i, l) in lines.withIndex()) card.addView(ptext(l, if (i == 0) 17f else 15f, t.text, bold = i == 0).apply { setLineSpacing(0f, 1.25f) }, W.lp().apply { topMargin = dp(if (i == 0) 8 else 10) })
+        fun close() { wrap.animate().alpha(0f).setDuration(200).withEndAction { root.removeView(wrap) }.start() }
+        card.addView(W.button(this, "Lanjutkan cerita") { close() }, W.lp().apply { topMargin = dp(18) })
+        wrap.addView(card, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER).apply { setMargins(dp(24), 0, dp(24), 0) })
+        wrap.setOnClickListener { close() }
+        root.addView(wrap, root.indexOfChild(fade), full())
+        wrap.animate().alpha(1f).setDuration(250).start()
+    }
+
     private fun intro() {
         if (!GameSettings(this).tipsShown && intent.getStringExtra(DebugShots.EXTRA).isNullOrEmpty()) root.postDelayed({ showTips() }, 900)
+        else if (intent.getBooleanExtra(EXTRA_RECAP, false) && engine.w.ending == null) root.postDelayed({ showRecap() }, 700)
         fade.animate().alpha(0f).setDuration(600).start()
         clock.scaleX = 0.6f; clock.scaleY = 0.6f; clock.alpha = 0f
         clock.animate().scaleX(1f).scaleY(1f).alpha(1f).setStartDelay(150).setDuration(500).setInterpolator(OvershootInterpolator(1.4f)).start()
@@ -663,6 +689,16 @@ class PhoneActivity : Activity(), PhoneHost {
                 "call" -> Content.calls.firstOrNull { it.contact == parts.getOrNull(1) }?.let { CallFlow(this).incoming(it, root) }
                 "search" -> openSearch()
                 "tips" -> showTips()
+                "recap" -> {
+                    // A sample game on day 3 for the screenshot.
+                    val e = engine
+                    e.w.choices["aira_1"] = 0
+                    e.w.picked += "Diam dan menggenggam tangannya"
+                    e.w.doneEvents += "bukit_1"
+                    repeat(2) { e.sleep() }
+                    e.advance(7 * 60)
+                    showRecap()
+                }
                 "cgs" -> {
                     val store = SaveStore(this)
                     for (i in 0 until SaveStore.GALLERY_SIZE) store.unlock(i)

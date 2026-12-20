@@ -7,6 +7,7 @@ import com.rudi.game.story.Engine
 import com.rudi.game.story.Json
 import com.rudi.game.story.Line
 import com.rudi.game.story.Mood
+import com.rudi.game.story.Recap
 import com.rudi.game.story.Scene
 import com.rudi.game.story.Slot
 import com.rudi.game.story.World
@@ -280,5 +281,30 @@ class StoryEngineTest {
         assertEquals(Mood.BIASA, Mood.of(Line.Say("Aira", "Lihat, lampu-lampu kota mulai menyala.")))
         assertEquals(Mood.SEDIH, Mood.of(Line.Say("Aira", "Hehe", Mood.SEDIH)))
         assertTrue(Content.endings.all { it.hint.isNotBlank() })
+    }
+
+    @Test
+    fun calendarHelpsThePlayerWait() {
+        val e = Engine(Engine.newWorld())
+        val ev = e.nextEvent()
+        assertNotNull(ev)
+        assertEquals("bukit", ev!!.place)
+        e.waitFor(ev)
+        assertEquals(ev.minutes - 10, e.w.minutes)
+        assertNotNull(e.sceneAt("bukit"))
+        assertEquals("rumah", e.w.location)
+        assertTrue(e.jobsOn(2).any { it.id == "laporan" })
+    }
+
+    @Test
+    fun recapSaysWhereYouAreAndWhatIsNext() {
+        val e = Engine(Engine.newWorld())
+        replyAll(e, 0)
+        goTo(e, "bukit", 2)
+        e.sleep()
+        val lines = Recap.lines(e)
+        assertTrue(lines[0].startsWith("Hari 2"))
+        assertTrue(lines.any { it.startsWith("Pilihan terakhirmu") })
+        assertTrue(lines.last().startsWith("Berikutnya"))
     }
 }

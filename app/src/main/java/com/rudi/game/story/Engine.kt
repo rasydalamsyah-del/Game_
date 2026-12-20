@@ -211,6 +211,10 @@ class Engine(val w: World) {
     fun jobKey(j: Job) = j.id + "@" + w.day
     /** Jobs offered today, whatever the time; [canWork] says which can be done right now. */
     fun jobsToday(): List<Job> = Content.jobs.filter { it.cond.copy(slots = emptySet()).ok(w) || jobKey(it) in w.jobsDone }
+    /** Jobs that will be offered on a later [day], as far as can be told now. */
+    fun jobsOn(day: Int): List<Job> = Content.jobs.filter { j ->
+        day in j.cond.dayFrom..j.cond.dayTo && j.cond.all.all { w.has(it) } && j.cond.none.none { w.has(it) }
+    }
     fun canWork(j: Job): Boolean = j.cond.ok(w) && jobKey(j) !in w.jobsDone && w.location != "bukit"
 
     /** Finish a job with a score 0..100. Pay scales from 50% to 100%. */
@@ -272,7 +276,22 @@ class Engine(val w: World) {
 
     // ------------------------------------------------------------- calendar
 
-    fun calendarFor(day: Int): List<CalEvent> = Content.calendar.filter { it.day == day && it.cond.ok(w) }
+    fun calendarFor(day: Int): List<CalEvent> = Content.calendar.filter { it.day == day && it.cond.ok(w) }.sortedBy { it.minutes }
+
+    /** The next event today worth waiting for, at least [lead] minutes away. */
+    fun nextEvent(lead: Int = 10): CalEvent? = calendarFor(w.day).firstOrNull { it.waitable && it.minutes - lead > w.minutes }
+
+    /** Pass the time until [lead] minutes before [ev]. */
+    fun waitFor(ev: CalEvent, lead: Int = 10) { if (ev.minutes - lead > w.minutes) advance(ev.minutes - lead - w.minutes) }
+
+    /** The scene that would play at [placeId] right now, without going there. */
+    fun sceneAt(placeId: String): Scene? {
+        val old = w.location
+        w.location = placeId
+        val s = sceneHere()
+        w.location = old
+        return s
+    }
 
     companion object {
         /** A new game: starter memos and the first deliveries. */

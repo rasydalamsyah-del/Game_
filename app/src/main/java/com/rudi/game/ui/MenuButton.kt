@@ -43,17 +43,24 @@ class MenuButton(context: Context, private val text: String) : View(context) {
         setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), context.dp(52))
     }
 
+    /** A short line shown on the right while the button is disabled, e.g. "Belum ada simpanan". */
+    var disabledNote: String = ""
+        set(v) { field = v; invalidate() }
+    private val notePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.RIGHT; color = 0xCCFFECDC.toInt() }
+
     override fun setEnabled(enabled: Boolean) {
         super.setEnabled(enabled)
         invalidate()
     }
 
     override fun onDraw(canvas: Canvas) {
-        // Disabled buttons (e.g. Continue with no save yet) are drawn faded.
-        val layer = if (!isEnabled) canvas.saveLayerAlpha(0f, 0f, width.toFloat(), height.toFloat(), 105) else -1
+        // Disabled buttons (e.g. Continue with no save yet) sit on a solid dark base, so the
+        // city behind never shows through, and their content is drawn faded.
         val sw = stroke.strokeWidth
         rect.set(sw, sw, width - sw, height - sw)
         val r = rect.height() / 2f
+        if (!isEnabled) { fill.color = 0xF0140C24.toInt(); canvas.drawRoundRect(rect, r, r, fill) }
+        val layer = if (!isEnabled) canvas.saveLayerAlpha(0f, 0f, width.toFloat(), height.toFloat(), 105) else -1
         fill.color = blend(Palette.BUTTON_FILL, Palette.BUTTON_PRESSED, press)
         canvas.drawRoundRect(rect, r, r, fill)
         stroke.color = blend(Palette.GOLD_SOFT, Palette.GOLD, press)
@@ -73,6 +80,10 @@ class MenuButton(context: Context, private val text: String) : View(context) {
         canvas.drawLine(cx - s / 2, cy - s, cx + s / 2, cy, chevron)
         canvas.drawLine(cx + s / 2, cy, cx - s / 2, cy + s, chevron)
         if (layer >= 0) canvas.restoreToCount(layer)
+        if (!isEnabled && disabledNote.isNotEmpty()) {
+            notePaint.textSize = textPaint.textSize * 0.62f
+            canvas.drawText(disabledNote, width - context.dpf(44), baseline, notePaint)
+        }
     }
 
     @SuppressLint("ClickableViewAccessibility")
