@@ -1,0 +1,21 @@
+ketuk "Mulai Baru" di 540 1521
+ketuk "Lewati" di 322 1484
+foto 80-tap-home
+ketuk "ChatApp" di 540 2069
+foto 81-tap-chat
+ketuk "Aira" di 529 461
+foto 82-tap-aira
+ketuk "Sebentar lagi! Tunggu aku ya." di 540 2103
+foto 83-tap-reply
+ketuk "Kalender" di 665 423
+foto 84-tap-calendar
+ketuk "19.00 Ketemu Aira" di 540 865
+foto 85-tap-map
+ketuk "Pergi ke sini" di 540 2223
+foto 86-tap-scene
+foto 87-tap-choice
+ketuk "Kalender" di 665 423
+GAGAL: tidak menemukan "Tunggu 1 jam"
+GAGAL: tidak menemukan "Tidur sampai besok pagi"
+GAGAL: tidak menemukan "Tidur|"
+selesai
