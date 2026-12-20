@@ -39,7 +39,8 @@ class PlaceView(context: Context) : View(context) {
     override fun onDraw(c: Canvas) {
         val w = width.toFloat(); val h = height.toFloat()
         // Painted artwork for this place and time of day, when the game ships one.
-        val found = if (!rain) com.rudi.game.art.Art.place(context, place, slot.name.lowercase()) else null
+        // On a rainy day the painting is still used, greyed and with rain over it (a dry sunset would contradict the story).
+        val found = com.rudi.game.art.Art.place(context, place, slot.name.lowercase())
         val art = found?.first
         if (art != null) {
             val scale = maxOf(w / art.width, h / art.height)
@@ -47,7 +48,8 @@ class PlaceView(context: Context) : View(context) {
             p.shader = null; p.alpha = 255
             r.set((w - dw) / 2, h - dh, (w + dw) / 2, h)
             c.drawBitmap(art, null, r, p)
-            if (found.second) com.rudi.game.art.Art.placeTint(slot.name.lowercase()).let { if (it != 0) c.drawColor(it) }
+            if (rain) { c.drawColor(0x8C2C3446.toInt()); rainOver(c, w, h, p) }
+            else if (found.second) com.rudi.game.art.Art.placeTint(slot.name.lowercase()).let { if (it != 0) c.drawColor(it) }
             if (festival) lanterns(c, w, h, p, RectF(), r.left + dw * 0.73f, r.top + dh * 0.74f)
             return
         }
@@ -94,13 +96,16 @@ class PlaceView(context: Context) : View(context) {
             val indoor = place in setOf("rumah", "kantor", "kafe")
             if (indoor) interior(c, w, h, place, slot, rain, sky, p, r)
             else exterior(c, w, h, place, slot, rain, festival, sky, p, path, r)
-            if (rain) {
-                p.shader = null; p.color = 0x55C8DCFF; p.strokeWidth = w / 300
-                val rnd = Random(3)
-                repeat(70) {
-                    val x = rnd.nextFloat() * w; val y = rnd.nextFloat() * h
-                    c.drawLine(x, y, x - w * 0.01f, y + h * 0.04f, p)
-                }
+            if (rain) rainOver(c, w, h, p)
+        }
+
+        /** Slanted rain streaks over the whole picture. */
+        fun rainOver(c: Canvas, w: Float, h: Float, p: Paint) {
+            p.shader = null; p.color = 0x55C8DCFF; p.strokeWidth = w / 300
+            val rnd = Random(3)
+            repeat(70) {
+                val x = rnd.nextFloat() * w; val y = rnd.nextFloat() * h
+                c.drawLine(x, y, x - w * 0.01f, y + h * 0.04f, p)
             }
         }
 

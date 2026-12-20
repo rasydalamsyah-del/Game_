@@ -83,7 +83,7 @@ class CgView(context: Context, private val index: Int, private val locked: Boole
         } else {
             val sp = spec(index)
             // Painted place artwork when the game has it, else the drawn place.
-            val found = if (!sp.rain) com.rudi.game.art.Art.place(context, sp.place, sp.slot.name.lowercase()) else null
+            val found = com.rudi.game.art.Art.place(context, sp.place, sp.slot.name.lowercase())
             val place = found?.first
             if (place != null) {
                 val sc = maxOf(w / place.width, h / place.height)
@@ -92,7 +92,8 @@ class CgView(context: Context, private val index: Int, private val locked: Boole
                 r2.set((w - dw) / 2, h - dh + dh * 0.12f, (w + dw) / 2, h + dh * 0.12f)
                 paint.shader = null
                 canvas.drawBitmap(place, null, r2, paint)
-                if (found.second) com.rudi.game.art.Art.placeTint(sp.slot.name.lowercase()).let { if (it != 0) canvas.drawColor(it) }
+                if (sp.rain) { canvas.drawColor(0x8C2C3446.toInt()); PlaceView.rainOver(canvas, w, h, paint) }
+                else if (found.second) com.rudi.game.art.Art.placeTint(sp.slot.name.lowercase()).let { if (it != 0) canvas.drawColor(it) }
                 if (sp.festival) PlaceView.lanterns(canvas, w, h, paint, RectF(), r2.left + dw * 0.73f, r2.top + dh * 0.74f)
             } else PlaceView.paint(canvas, w, h, sp.place, sp.slot, sp.rain, sp.festival, paint, path.also { it.reset() }, r2)
             paint.shader = null

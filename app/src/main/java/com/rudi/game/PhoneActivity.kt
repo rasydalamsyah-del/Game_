@@ -982,6 +982,7 @@ class PhoneActivity : Activity(), PhoneHost {
                     GameStore.newGame(this)
                     engine.w.location = parts.getOrNull(1) ?: "rumah"
                     engine.w.minutes = (parts.getOrNull(2)?.toIntOrNull() ?: 17) * 60
+                    if (parts.getOrNull(3) == "hujan") engine.w.flags += "hujan"   // a rainy day
                     refreshHome()
                     openApp("camera", "")
                 }
