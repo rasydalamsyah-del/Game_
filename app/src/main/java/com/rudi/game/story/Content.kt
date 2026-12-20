@@ -710,7 +710,7 @@ object Content {
     // -------------------------------------------------------------------- news
 
     val news = listOf(
-        News("n_cerah", "Cuaca", "Senja paling cerah bulan ini", "Warga memadati Bukit Senja untuk menikmati matahari terbenam yang jingga keunguan.", Cond(dayTo = 2), 1),
+        News("n_cerah", "Cuaca", "Senja paling cerah bulan ini", "Warga memadati Bukit Senja untuk menikmati matahari terbenam yang jingga keunguan.", Cond(dayTo = 2), 0),   // the hill at dusk, nobody in it
         News("n_festival", "Kota", "Festival Lentera digelar malam bulan purnama", "Panitia memastikan Festival Lentera tahun ini digelar di Bukit Senja pada malam bulan purnama, hari ke-14, mulai pukul 19.00.", Cond(dayFrom = 2), 6),
         News("n_bioskop", "Hiburan", "Bioskop Lentera putar film kota pelabuhan", "Film tentang penjaga mercusuar di kota pelabuhan diputar setiap malam pukul 19.00 sepanjang minggu ini.", Cond(dayFrom = Days.SCHOOL, dayTo = Days.BEACH), 4),
         News("n_pantai", "Cuaca", "Akhir pekan cerah, Pantai Senja ramai", "Ombak tenang dan langit cerah diperkirakan sepanjang akhir pekan. Pedagang jagung bakar kembali buka.", Cond(dayFrom = Days.CINEMA, dayTo = Days.BEACH), 5),

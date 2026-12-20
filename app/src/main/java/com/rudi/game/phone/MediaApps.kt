@@ -29,18 +29,30 @@ class CameraApp(private val h: PhoneHost) {
             place = e.w.location; slot = e.w.slot; rain = e.w.has("hujan")
             festival = e.w.day == World.LAST_DAY && e.w.slot == Slot.MALAM && e.w.location == "bukit"
         }
-        root.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT).apply { setMargins(0, c.dp(80), 0, c.dp(170)) })
-        root.addView(GridOverlay(c), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT).apply { setMargins(0, c.dp(80), 0, c.dp(170)) })
+        // The viewfinder fills the screen, like a phone camera; the controls sit on a soft shade at the bottom.
+        root.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        root.addView(GridOverlay(c), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        root.addView(View(c).apply {
+            background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.BOTTOM_TOP, intArrayOf(0xB3000000.toInt(), 0x00000000))
+        }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, c.dp(190), Gravity.BOTTOM))
         val here = Content.place(e.w.location)
         root.addView(c.ptext("${here.name} · ${e.w.slot.label} ${e.w.clock}", 13f, 0xDDFFFFFF.toInt(), gravity = Gravity.CENTER).apply {
             background = roundRect(0x66000000, c.dpf(14)); setPadding(c.dp(12), c.dp(5), c.dp(12), c.dp(5))
-        }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = c.dp(92) })
+        }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = c.dp(14) })
         val flash = View(c).apply { setBackgroundColor(0xFFFFFFFF.toInt()); alpha = 0f }
         root.addView(flash, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        val last = FrameLayout(c).apply { background = roundRect(0xFF222222.toInt(), c.dpf(12), 0xFFFFFFFF.toInt(), c.dp(2)) }
+        val last = FrameLayout(c).apply { background = roundRect(0x66000000, c.dpf(12), 0xFFFFFFFF.toInt(), c.dp(2)) }
         fun showLast() {
             last.removeAllViews()
-            val ph = e.w.photos.lastOrNull() ?: return
+            val ph = e.w.photos.lastOrNull()
+            if (ph == null) {
+                // No photo yet: say what the square is for instead of an empty box.
+                last.addView(c.ptext("Galeri", 11f, 0xCCFFFFFF.toInt(), bold = true, gravity = Gravity.CENTER),
+                    FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+                last.contentDescription = "Belum ada foto"
+                return
+            }
+            last.contentDescription = "Buka Galeri"
             last.addView(PlaceView(c).apply { place = ph.location; slot = Slot.of(ph.minutes) }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
             last.clipToOutline = true
         }

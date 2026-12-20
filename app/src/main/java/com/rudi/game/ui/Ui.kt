@@ -22,7 +22,7 @@ object Palette {
     val TEXT = 0xFFFFF8EC.toInt()
     val TEXT_DIM = 0x99FFFFFF.toInt()
     val TEXT_FAINT = 0x66FFFFFF.toInt()
-    val PANEL = 0xFA181030.toInt()
+    val PANEL = 0xFF181030.toInt()   // solid: the menu behind must not show through
     val CARD = 0x1EFFFFFF.toInt()
     val CARD_EMPTY = 0x0EFFFFFF.toInt()
     val BUTTON_FILL = 0x96140C28.toInt()

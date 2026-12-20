@@ -37,7 +37,7 @@ object SaveLoadPanel {
             val first = if (saving) 1 else SaveStore.AUTOSAVE
             for (i in first..SaveStore.SLOT_COUNT) {
                 val slot = store.get(i)
-                val row = slotRow(context, i, slot)
+                val row = slotRow(context, i, slot, saving)
                 row.setOnClickListener {
                     if (saving) {
                         if (slot == null) {
@@ -62,7 +62,7 @@ object SaveLoadPanel {
         host.push(host.panel(if (saving) "Simpan" else "Muat", list))
     }
 
-    private fun slotRow(c: Context, index: Int, slot: SaveSlot?): LinearLayout {
+    private fun slotRow(c: Context, index: Int, slot: SaveSlot?, saving: Boolean): LinearLayout {
         val row = LinearLayout(c).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -74,7 +74,8 @@ object SaveLoadPanel {
             isClickable = true
             bounceOnPress()
         }
-        val thumb = CgView(c, 0, locked = slot == null).apply { ratio = 1.5f }
+        // An empty slot is a dashed frame (with + when saving), not the gallery's padlock: nothing is locked.
+        val thumb = if (slot != null) CgView(c, 0, locked = false).apply { ratio = 1.5f } else EmptyThumb(c, saving)
         row.addView(thumb, LinearLayout.LayoutParams(c.dp(96), ViewGroup.LayoutParams.WRAP_CONTENT))
         val texts = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; setPadding(c.dp(14), 0, 0, 0) }
         val name = if (index == SaveStore.AUTOSAVE) "Simpan otomatis" else "Slot $index"
@@ -83,11 +84,32 @@ object SaveLoadPanel {
             texts.addView(c.label(slot.label, 14f, Palette.GOLD))
             texts.addView(c.label(dateFormat.format(Date(slot.time)), 12f, Palette.TEXT_DIM))
         } else {
-            texts.addView(c.label("Kosong", 14f, Palette.TEXT_FAINT))
+            texts.addView(c.label(if (saving) "Kosong · ketuk untuk menyimpan di sini" else "Kosong", 14f, Palette.TEXT_FAINT))
         }
         row.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         return row
     }
 
     private val dateFormat = SimpleDateFormat("d MMM yyyy, HH:mm", Locale("id", "ID"))
+}
+
+/** The picture of an empty save slot: a dashed frame, with a plus when you can save into it. */
+private class EmptyThumb(context: Context, private val plus: Boolean) : android.view.View(context) {
+    private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    private val r = android.graphics.RectF()
+    override fun onMeasure(wSpec: Int, hSpec: Int) {
+        val w = MeasureSpec.getSize(wSpec); setMeasuredDimension(w, (w / 1.5f).toInt())
+    }
+    override fun onDraw(c: android.graphics.Canvas) {
+        val w = width.toFloat(); val h = height.toFloat(); val d = resources.displayMetrics.density
+        p.style = android.graphics.Paint.Style.STROKE; p.strokeWidth = 1.5f * d; p.color = Palette.GOLD_FAINT
+        p.pathEffect = android.graphics.DashPathEffect(floatArrayOf(6 * d, 5 * d), 0f)
+        r.set(p.strokeWidth, p.strokeWidth, w - p.strokeWidth, h - p.strokeWidth); c.drawRoundRect(r, 10 * d, 10 * d, p)
+        p.pathEffect = null
+        if (plus) {
+            p.color = Palette.GOLD_SOFT; p.strokeWidth = 2.5f * d; p.strokeCap = android.graphics.Paint.Cap.ROUND
+            val s = h * 0.18f
+            c.drawLine(w / 2 - s, h / 2, w / 2 + s, h / 2, p); c.drawLine(w / 2, h / 2 - s, w / 2, h / 2 + s, p)
+        }
+    }
 }
