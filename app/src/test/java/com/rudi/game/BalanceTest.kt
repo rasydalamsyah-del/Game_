@@ -145,4 +145,22 @@ class BalanceTest {
             assertTrue("${st.id} day $days health ${n(e, Needs.SEHAT)}", n(e, Needs.SEHAT) > 50)
         }
     }
+
+    @Test
+    fun wornOutBodyAndMindWearHealthAndSleepHealsSlowly() {
+        // Worn out in mind: one point of health every two hours.
+        val e = dayOf(2)
+        e.travel("taman")
+        Needs.set(e.w, Needs.SEHAT, 80); Needs.set(e.w, Needs.WARAS, 10)
+        val from = e.w.minutes
+        e.advance(240)
+        assertEquals(80 - ((from + 240) / 120 - from / 120), n(e, Needs.SEHAT))
+        // Rested and calm: health stays.
+        val ok = dayOf(2); ok.travel("taman"); Needs.set(ok.w, Needs.SEHAT, 80); ok.advance(240)
+        assertEquals(80, n(ok, Needs.SEHAT))
+        // A fed night heals three points, so a sick body takes a few nights to recover.
+        val s = dayOf(2); Needs.set(s.w, Needs.SEHAT, 60); Needs.set(s.w, Needs.MAKAN, 60); Needs.set(s.w, Needs.MINUM, 60)
+        Needs.sleep(s.w)
+        assertEquals(63, n(s, Needs.SEHAT))
+    }
 }

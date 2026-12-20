@@ -88,6 +88,8 @@ object Needs {
         // An empty stomach or no water wears the body down.
         val empty = (if (get(w, MAKAN) == 0) 1 else 0) + (if (get(w, MINUM) == 0) 1 else 0)
         if (empty > 0) add(w, SEHAT, -empty * ticks(30))
+        // Running on empty, or worn out in mind, wears the body down too, slowly.
+        if (get(w, ENERGI) < TIRED || get(w, WARAS) < LOW) add(w, SEHAT, -ticks(120))
     }
 
     /** A night's sleep: energy back, a little hungrier and thirstier, calmer; a fed body heals. */
@@ -99,7 +101,7 @@ object Needs {
         // A night's sleep settles the mind toward calm, from either side.
         if (get(w, WARAS) < CALM) add(w, WARAS, minOf(6, CALM - get(w, WARAS)))
         else add(w, WARAS, -minOf(6, get(w, WARAS) - CALM))
-        add(w, SEHAT, if (fed) 5 else -3)
+        add(w, SEHAT, if (fed) 3 else -3)
     }
 
     /** The extra cost of a job of [minutes] (on top of the time passing). */
@@ -152,7 +154,7 @@ object Needs {
 
     /** What lowers a bar. */
     val LOWERS = mapOf(
-        SEHAT to "Turun kalau makan atau minum habis, dan saat tidur dengan perut kosong.",
+        SEHAT to "Turun kalau makan atau minum habis, saat energi hampir habis atau pikiran penat, dan saat tidur dengan perut kosong.",
         MAKAN to "Turun 1 tiap 30 menit, dan sedikit saat tidur.",
         MINUM to "Turun 1 tiap 40 menit, dan sedikit saat tidur.",
         ENERGI to "Turun pelan saat di luar rumah, lebih banyak saat bekerja, bepergian jauh, latihan di gym, atau bersih-bersih kamar.",

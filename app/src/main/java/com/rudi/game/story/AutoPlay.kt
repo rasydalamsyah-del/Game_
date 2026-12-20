@@ -113,7 +113,7 @@ object AutoPlay {
     private fun evening(e: Engine, st: Style) {
         if (e.w.location != "rumah") e.travel("rumah")?.let { playScene(e, it, st) }
         // Supper at home, as long as the money for the week's plans stays.
-        for (a in Needs.HOME_ACTIONS) if (Needs.canDo(e.w, a) && (a.price == 0L || e.w.money - a.price >= 60_000)) e.apply(a.effects)
+        for (a in Needs.HOME_ACTIONS) if (Needs.canDo(e.w, a) && (a.price == 0L || e.w.money - a.price >= 20_000)) e.apply(a.effects)
         var g = 0
         while (e.w.minutes < 22 * 60 + 30 && g++ < 60) { e.advance(30); replyAll(e, st) }
     }
