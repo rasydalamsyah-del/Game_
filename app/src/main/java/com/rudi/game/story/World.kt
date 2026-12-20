@@ -12,6 +12,8 @@ enum class Slot(val label: String, val start: Int) {
 data class Txn(val day: Int, val minutes: Int, val amount: Long, val label: String)
 data class CallRecord(val day: Int, val minutes: Int, val contact: String, val incoming: Boolean, val answered: Boolean)
 data class Photo(val id: Int, val day: Int, val minutes: Int, val location: String)
+/** A photo the player sent in a chat, placed after the first [after] delivered beats of that chat. */
+data class SentPhoto(val thread: String, val photo: Int, val after: Int, val time: String, val reply: List<String>)
 data class Memo(val id: Int, var title: String, var text: String, var day: Int)
 
 /** An in-game phone notification. [app] is the app id to open, [ref] what to show in it. */
@@ -44,6 +46,7 @@ class World {
     val txns = ArrayList<Txn>()
     val calls = ArrayList<CallRecord>()
     val photos = ArrayList<Photo>()
+    val sent = ArrayList<SentPhoto>()
     val memos = ArrayList<Memo>()
     val notes = ArrayList<Note>()
     /** Mail, news, jobs and reminders already announced with a notification. */
@@ -81,6 +84,7 @@ class World {
         "txns" to txns.map { listOf(it.day, it.minutes, it.amount, it.label) },
         "calls" to calls.map { listOf(it.day, it.minutes, it.contact, it.incoming, it.answered) },
         "photos" to photos.map { listOf(it.id, it.day, it.minutes, it.location) },
+        "sent" to sent.map { listOf(it.thread, it.photo, it.after, it.time, it.reply) },
         "memos" to memos.map { listOf(it.id, it.title, it.text, it.day) },
         "notes" to notes.map { listOf(it.id, it.app, it.title, it.text, it.ref, it.day, it.minutes, it.seen) },
         "announced" to announced.toList(),
@@ -120,6 +124,7 @@ class World {
             m["txns"].asList().forEach { val l = it.asList(); w.txns += Txn(l[0].asInt(), l[1].asInt(), l[2].asLong(), l[3].asStr()) }
             m["calls"].asList().forEach { val l = it.asList(); w.calls += CallRecord(l[0].asInt(), l[1].asInt(), l[2].asStr(), l[3].asBool(), l[4].asBool()) }
             m["photos"].asList().forEach { val l = it.asList(); w.photos += Photo(l[0].asInt(), l[1].asInt(), l[2].asInt(), l[3].asStr()) }
+            m["sent"].asList().forEach { val l = it.asList(); w.sent += SentPhoto(l[0].asStr(), l[1].asInt(), l[2].asInt(), l[3].asStr(), l[4].asList().map { x -> x.asStr() }) }
             m["memos"].asList().forEach { val l = it.asList(); w.memos += Memo(l[0].asInt(), l[1].asStr(), l[2].asStr(), l[3].asInt()) }
             m["notes"].asList().forEach { val l = it.asList(); w.notes += Note(l[0].asInt(), l[1].asStr(), l[2].asStr(), l[3].asStr(), l[4].asStr(), l[5].asInt(), l[6].asInt(), l[7].asBool()) }
             m["announced"].asList().forEach { w.announced += it.asStr() }

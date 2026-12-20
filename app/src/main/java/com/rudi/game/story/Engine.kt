@@ -115,12 +115,38 @@ class Engine(val w: World) {
     fun beats(thread: String): List<Beat> = Content.beats.filter { it.thread == thread && it.id in w.delivered }
 
     /** Messages as shown in a conversation, with arrival times filled in. */
-    fun messages(thread: String): List<Msg> = beats(thread).flatMap { b ->
-        val t = w.delivered[b.id] ?: ""
-        val base = b.msgs.map { if (it.time.isEmpty()) it.copy(time = t) else it }
-        val pick = w.choices[b.id]
-        if (pick == null || pick !in b.replies.indices) base
-        else base + Msg(true, b.replies[pick].text, t) + b.replies[pick].answer.map { it.copy(time = t) }
+    fun messages(thread: String): List<Msg> {
+        val out = ArrayList<Msg>()
+        fun sentAfter(k: Int) {
+            for (s in w.sent) if (s.thread == thread && s.after == k) {
+                out += Msg(true, "", s.time, snap = s.photo)
+                out += s.reply.map { Msg(false, it, s.time) }
+            }
+        }
+        sentAfter(0)
+        for ((i, b) in beats(thread).withIndex()) {
+            val t = w.delivered[b.id] ?: ""
+            out += b.msgs.map { if (it.time.isEmpty()) it.copy(time = t) else it }
+            val pick = w.choices[b.id]
+            if (pick != null && pick in b.replies.indices) { out += Msg(true, b.replies[pick].text, t); out += b.replies[pick].answer.map { it.copy(time = t) } }
+            sentAfter(i + 1)
+        }
+        return out
+    }
+
+    /**
+     * Send one of your photos in a chat. The person answers about the place in it;
+     * the first photo of a place that matters to them brings you closer.
+     */
+    fun sendPhoto(thread: String, photoId: Int): Boolean {
+        val ph = w.photos.firstOrNull { it.id == photoId } ?: return false
+        if (pendingReply(thread) != null) return false
+        val (lines, fx) = Content.photoReply(thread, ph, w)
+        val key = "foto_${thread}_${ph.location}"
+        if (key !in w.flags) { w.flags += key; apply(fx) }
+        w.sent += SentPhoto(thread, ph.id, beats(thread).size, w.clock, lines)
+        refresh()
+        return true
     }
 
     fun pendingReply(thread: String): Beat? = beats(thread).firstOrNull { it.replies.isNotEmpty() && it.id !in w.choices }

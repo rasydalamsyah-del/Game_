@@ -89,7 +89,7 @@ class ChatApp(private val h: PhoneHost) {
         mid.addView(c.ptext(ct.name, 16f, t.text, bold = true))
         val preview = when {
             last == null -> ""
-            last.photo >= 0 -> (if (last.fromMe) "Kamu: " else "") + "Foto"
+            last.photo >= 0 || last.snap >= 0 -> (if (last.fromMe) "Kamu: " else "") + "Foto"
             else -> (if (last.fromMe) "Kamu: " else "") + last.text
         }
         mid.addView(c.ptext(if (waiting && unread == 0) "Menunggu balasanmu" else preview, 14f,
@@ -171,7 +171,12 @@ class ChatApp(private val h: PhoneHost) {
                 setPadding(c.dp(14), c.dp(9), c.dp(12), c.dp(7))
             }
             val fg = if (m.fromMe) t.bubbleMeText else t.bubbleThemText
-            if (m.photo >= 0) {
+            val snap = if (m.snap >= 0) e.w.photos.firstOrNull { it.id == m.snap } else null
+            if (snap != null) {
+                bubble.setPadding(c.dp(6), c.dp(6), c.dp(6), c.dp(7))
+                bubble.addView(PlaceView(c).apply { place = snap.location; slot = com.rudi.game.story.Slot.of(snap.minutes); ratio = 1.25f },
+                    LinearLayout.LayoutParams(c.dp(200), ViewGroup.LayoutParams.WRAP_CONTENT))
+            } else if (m.photo >= 0) {
                 bubble.setPadding(c.dp(6), c.dp(6), c.dp(6), c.dp(7))
                 bubble.addView(CgView(c, m.photo, locked = false).apply { ratio = 1.25f }, LinearLayout.LayoutParams(c.dp(200), ViewGroup.LayoutParams.WRAP_CONTENT))
                 e.newCgs += m.photo
@@ -227,9 +232,62 @@ class ChatApp(private val h: PhoneHost) {
                     isClickable = true
                     setOnClickListener { shake(); h.toast("Kamu bisa membalas saat ada pilihan balasan") }
                 }
-                box.addView(input, W.lp())
+                val row = W.row(c)
+                row.addView(input, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                // Send one of your own photos; the person answers about the place in it.
+                val photo = W.button(c, "Foto") { pickPhoto() }.apply { contentDescription = "Kirim foto dari Galeri" }
+                row.addView(photo, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = c.dp(8) })
+                box.addView(row, W.lp())
             }
             bottom.addView(box)
+        }
+
+        private fun pickPhoto() {
+            val photos = e.w.photos.asReversed()
+            if (photos.isEmpty()) { h.toast("Belum ada foto. Potret tempat lewat Kamera dulu"); return }
+            val panel = LinearLayout(c).apply {
+                orientation = LinearLayout.VERTICAL
+                background = roundRect(t.surface, c.dpf(22)); setPadding(c.dp(16), c.dp(18), c.dp(16), c.dp(16))
+            }
+            panel.addView(c.ptext("Kirim foto ke ${ct.name}", 18f, t.text, bold = true))
+            panel.addView(c.ptext("Dari Galeri. ${ct.name} akan menanggapi tempat di fotomu.", 13.5f, t.textDim), W.lp().apply { bottomMargin = c.dp(10) })
+            val grid = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
+            var line: LinearLayout? = null
+            photos.take(9).forEachIndexed { i, ph ->
+                if (i % 3 == 0) { line = W.row(c); grid.addView(line, W.lp().apply { bottomMargin = c.dp(8) }) }
+                val cell = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
+                cell.addView(PlaceView(c).apply { place = ph.location; slot = com.rudi.game.story.Slot.of(ph.minutes); ratio = 0.8f })
+                cell.addView(c.ptext("${com.rudi.game.story.Content.place(ph.location).name} · H${ph.day}", 11.5f, t.textDim, gravity = Gravity.CENTER))
+                cell.contentDescription = "Foto ${com.rudi.game.story.Content.place(ph.location).name} hari ${ph.day}"
+                W.tappable(cell) { h.overlay.pop(); sendPhoto(ph.id) }
+                line!!.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(c.dp(3), 0, c.dp(3), 0) })
+            }
+            if (photos.size % 3 != 0) repeat(3 - photos.size % 3) { line?.addView(View(c), LinearLayout.LayoutParams(0, 1, 1f)) }
+            panel.addView(grid)
+            h.overlay.push(panel, fullHeight = false)
+        }
+
+        private fun sendPhoto(id: Int) {
+            val before = e.messages(ct.id).size
+            if (!e.sendPhoto(ct.id, id)) return
+            h.sfx(Sfx.POP)
+            bottom.removeAllViews()
+            playFresh(e.messages(ct.id).drop(before), first = 0L)
+        }
+
+        /** Shows new messages one by one: yours at once, theirs after a typing indicator. */
+        private fun playFresh(fresh: List<Msg>, first: Long) {
+            val speed = GameSettings(c).textSpeed
+            val typing = (2200 - speed * 16).toLong().coerceAtLeast(300)
+            var delay = first
+            for (m in fresh) {
+                if (m.fromMe) { bubbles.postDelayed({ addBubble(m, true); scrollToEnd(true) }, delay); delay += 400; continue }
+                bubbles.postDelayed({ showTypingDots(typing) }, delay)
+                delay += typing
+                bubbles.postDelayed({ addBubble(m, animate = true); h.sfx(Sfx.POP); scrollToEnd(true) }, delay)
+                delay += 350
+            }
+            bubbles.postDelayed({ e.markRead(ct.id); h.changed(); showBottom() }, delay + 200)
         }
 
         private fun pick(beat: Beat, i: Int) {

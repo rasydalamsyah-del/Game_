@@ -370,4 +370,23 @@ class StoryEngineTest {
         assertNotNull("the next question comes after the answer", e.pendingReply("bima") ?: e.pendingReply("ibu"))
         assertTrue(e.w.memos.any { it.title.startsWith("Deadline") })
     }
+
+    @Test
+    fun sendingAPhotoGetsAnAnswerAboutThePlace() {
+        val e = Engine(Engine.newWorld())
+        replyAll(e, 0)
+        e.travel("bukit")?.let { play(e, it) }
+        val ph = e.takePhoto()
+        replyAll(e, 0)
+        val before = e.w.v("aira")
+        assertTrue(e.sendPhoto("aira", ph.id))
+        val msgs = e.messages("aira")
+        val i = msgs.indexOfFirst { it.snap == ph.id }
+        assertTrue(i >= 0 && msgs[i].fromMe)
+        assertEquals("Bukit kita!", msgs[i + 1].text)
+        assertEquals(before + 1, e.w.v("aira"))
+        assertTrue(e.sendPhoto("aira", ph.id))
+        assertEquals("only the first photo of a place counts", before + 1, e.w.v("aira"))
+        assertEquals(e.w.toJson(), World.fromJson(e.w.toJson()).toJson())
+    }
 }

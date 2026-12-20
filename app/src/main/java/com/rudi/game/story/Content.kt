@@ -482,6 +482,33 @@ object Content {
         Ending("terlambat", "Terlambat", "Kamu tidak datang ke festival. Pagi itu hanya ada satu pesan dari Aira: \"Aku berangkat ya.\"", 7, "Bagaimana kalau kamu tidak datang ke festival?"),
     )
 
+    /** How someone answers a photo of [ph], and what the first such photo does. */
+    fun photoReply(who: String, ph: Photo, w: World): Pair<List<String>, List<Effect>> {
+        val night = Slot.of(ph.minutes) == Slot.MALAM
+        val festival = ph.location == "bukit" && night && ph.day == World.LAST_DAY
+        return when (who) {
+            "aira" -> when (ph.location) {
+                "bukit" -> (if (festival) listOf("Lenteranya cantik banget", "Aku simpan foto ini ya") else listOf("Bukit kita!", "Aku bakal kangen bangku itu")) to listOf(love(1))
+                "stasiun" -> listOf("Stasiun...", "Jangan bikin aku sedih dong, hehe") to emptyList()
+                "taman" -> listOf("Taman kota! Dulu kita sering main ayunan di situ") to listOf(love(1))
+                "kafe" -> listOf("Kafe Lentera! Kopi susunya juara") to emptyList()
+                "pasar" -> listOf("Pasar malam! Seru banget kemarin") to listOf(love(1))
+                "kantor" -> listOf("Semangat kerjanya!") to emptyList()
+                else -> listOf("Kamarmu kelihatan rapi, tumben, hehe") to emptyList()
+            }
+            "bima" -> if (ph.location == "taman") listOf("Lapangan kita!", "Sore ini main lagi?") to listOf(friend("bima", 1))
+                else listOf("Mantap fotonya, bro") to emptyList()
+            "dita" -> when (ph.location) {
+                "kafe" -> listOf("Itu meja favoritku!") to listOf(friend("dita", 1))
+                "kantor" -> listOf("Kantor jam segini? Kamu lembur ya") to emptyList()
+                else -> listOf("Bagus! Kamu ada bakat motret") to emptyList()
+            }
+            "harun" -> listOf("Terima kasih. Tolong tetap fokus pada pekerjaan.") to emptyList()
+            "ibu" -> listOf("Fotonya bagus, Nak.", "Jaga kesehatan ya.") to listOf(friend("ibu", 1))
+            else -> listOf("Bagus!") to emptyList()
+        }
+    }
+
     /** What a choice opens up, told to the player right after they make it. */
     private val flagNotes = mapOf(
         "tekad" to "Rencana baru di Memo. Info lowongan bisa datang lebih cepat",

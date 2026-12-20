@@ -746,6 +746,21 @@ class PhoneActivity : Activity(), PhoneHost {
                     com.rudi.game.story.AutoPlay.run(engine, parts.getOrNull(1) ?: "susul")
                     changed()
                 }
+                "chatphoto" -> {
+                    // A photo of the hill sent to Aira, and her answer.
+                    GameStore.newGame(this)
+                    val e = engine
+                    e.reply(e.pendingReply("aira")!!, 0)
+                    e.w.location = "bukit"
+                    val ph = e.takePhoto()
+                    e.sendPhoto("aira", ph.id)
+                    openApp("chat", "aira")
+                }
+                "profile" -> {
+                    GameStore.newGame(this)
+                    openApp("chat", "aira")
+                    root.postDelayed({ nav.openPage(com.rudi.game.phone.ProfilePage(this, Content.contact("aira")!!).build()) }, 900)
+                }
                 "daysum" -> {
                     // Day 2 played the Dita way, then the summary before sleeping.
                     GameStore.newGame(this)

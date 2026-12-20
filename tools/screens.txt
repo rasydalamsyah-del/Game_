@@ -41,3 +41,5 @@
 67-day-summary    phone:daysum          --ei theme 0
 68-scene-futsal   phone:scene:taman_futsal --ei theme 0
 69-scene-pasar    phone:scene:pasar_2   --ei theme 0
+70-chat-photo     phone:chatphoto       --ei theme 0
+71-profile-aira   phone:profile         --ei theme 0
