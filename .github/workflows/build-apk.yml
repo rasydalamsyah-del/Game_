@@ -96,17 +96,8 @@ jobs:
           if-no-files-found: warn
 
       - name: Commit screenshots to the branch
-        run: |
-          mkdir -p docs/screenshots
-          rm -f docs/screenshots/*.png
-          cp screenshots/*.png docs/screenshots/
-          cp screenshots/crashes.txt screenshots/taptest.txt docs/screenshots/ 2>/dev/null || true
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/screenshots
-          git commit -m "Update emulator screenshots [skip ci]" || exit 0
-          git pull --rebase -X theirs origin "${GITHUB_REF_NAME}"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+        if: success() || failure()
+        run: bash tools/commit_pics.sh screenshots docs/screenshots "Update emulator screenshots [skip ci]" crashes.txt taptest.txt
 
       - name: Fail if the app crashed
         run: |
@@ -149,17 +140,9 @@ jobs:
           script: bash tools/smoke.sh apk/app-debug.apk smoke || touch smoke/FAILED
 
       - name: Commit pictures to the branch
-        if: always()
-        run: |
-          mkdir -p docs/screenshots/android15
-          rm -f docs/screenshots/android15/*.png
-          cp smoke/*.png docs/screenshots/android15/ 2>/dev/null || true
-          cp smoke/crashes.txt docs/screenshots/android15/ 2>/dev/null || true
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/screenshots/android15
-          git commit -m "Update Android 15 pictures [skip ci]" || exit 0
-          for i in 1 2 3; do git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep 10; done
+        # Not on a cancelled run: its pictures stop partway.
+        if: success() || failure()
+        run: bash tools/commit_pics.sh smoke docs/screenshots/android15 "Update Android 15 pictures [skip ci]" crashes.txt
 
       - name: Fail if the app crashed
         run: |
