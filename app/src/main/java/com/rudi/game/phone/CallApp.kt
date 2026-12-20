@@ -49,7 +49,11 @@ class CallFlow(private val h: PhoneHost) {
             contentDescription = label
         }
         b.addView(circle, LinearLayout.LayoutParams(c.dp(72), c.dp(72)))
-        b.addView(c.ptext(label, 13f, 0xDDFFFFFF.toInt(), gravity = Gravity.CENTER), W.lp(ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = c.dp(8) })
+        // The word under the circle works too: people tap the label as often as the button.
+        b.addView(c.ptext(label, 13f, 0xDDFFFFFF.toInt(), gravity = Gravity.CENTER).apply {
+            isClickable = true; setOnClickListener { haptic(); onClick() }
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, W.lp(ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = c.dp(8) })
         return b
     }
 
