@@ -31,7 +31,15 @@ sealed class Effect {
     data class Time(val minutes: Int) : Effect()
     /** A note that appears in Memo, e.g. a plan or something a character told you. */
     data class Note(val title: String, val text: String) : Effect()
+    /** Opens something that was locked: "app:<id>", "contact:<id>", "place:<id>", "job:<id>", "shop:<id>". */
+    data class Unlock(val key: String) : Effect()
+    /** Changes a need bar (see Needs): name in Needs.ALL, by [add] points. */
+    data class Need(val name: String, val add: Int) : Effect()
+    /** Gives (or takes, if negative) [count] of an item into the bag. */
+    data class Item(val id: String, val count: Int = 1) : Effect()
 }
+
+fun unlock(key: String) = Effect.Unlock(key)
 
 fun flag(n: String) = Effect.Flag(n)
 fun love(n: Int) = Effect.Var("aira", n)
@@ -80,10 +88,37 @@ data class Job(
     val effects: List<Effect> = emptyList(),
 )
 
+/**
+ * A place on the town map. [travel] is minutes from home. [hours], when set, are
+ * opening hours in minutes of the day (e.g. 8 * 60 until 21 * 60) and are checked
+ * on top of [open]. [kind] groups places (home, work, shop, fun, worship, health,
+ * nature, sport, school, transport). [locked] places stay dark on the map until
+ * "place:<id>" is unlocked.
+ */
 data class Place(
     val id: String, val name: String, val desc: String,
     val x: Float, val y: Float, val travel: Int, val open: Set<Slot>,
     val closedWhen: Set<String> = emptySet(), val closedText: String = "",
+    val hours: IntRange? = null, val kind: String = "", val locked: Boolean = false,
+)
+
+/**
+ * Something you can buy. [needs] are need-bar changes when used (eaten, drunk,
+ * played); [gift] items can be given to a contact.
+ */
+data class Item(
+    val id: String, val name: String, val price: Long, val kind: String, val desc: String,
+    val needs: Map<String, Int> = emptyMap(), val gift: Boolean = false,
+)
+
+/**
+ * A shop. [place] null means online only (the Belanja app): orders arrive after
+ * [delivery] minutes and earn [pointsPer10k] points per Rp 10.000. A shop in a
+ * place sells only while the place is open, with no wait.
+ */
+data class Shop(
+    val id: String, val name: String, val place: String?, val items: List<String>,
+    val delivery: Int = 0, val pointsPer10k: Int = 0, val locked: Boolean = false,
 )
 
 data class Weather(val day: Int, val kind: String, val temp: Int, val text: String)

@@ -40,6 +40,9 @@ class Engine(val w: World) {
             is Effect.Track -> w.flags += "track_" + e.id
             is Effect.Time -> advance(e.minutes)
             is Effect.Note -> { addMemo(e.title, e.text); notify("memo", "Catatan baru", e.title, "") }
+            is Effect.Unlock -> unlock(e.key)
+            is Effect.Need -> Needs.add(w, e.name, e.add)
+            is Effect.Item -> { val n = (w.bag[e.id] ?: 0) + e.count; if (n > 0) w.bag[e.id] = n else w.bag.remove(e.id) }
         }
     }
 
@@ -173,7 +176,28 @@ class Engine(val w: World) {
 
     // ---------------------------------------------------------------- places
 
-    fun placeOpen(p: Place): Boolean = w.slot in p.open && p.closedWhen.none { w.has(it) }
+    fun placeOpen(p: Place): Boolean = w.slot in p.open && p.closedWhen.none { w.has(it) } &&
+        (p.hours == null || w.minutes in p.hours) && isUnlocked("place:" + p.id, p.locked)
+
+    // ---------------------------------------------------------------- unlocks
+
+    /** Whether [key] is open: always when it was never [locked], else once unlocked in the story. */
+    fun isUnlocked(key: String, locked: Boolean = true): Boolean = !locked || key in w.unlocked
+
+    /** Open something that was locked, with a notice saying what appeared. */
+    fun unlock(key: String) {
+        if (!w.unlocked.add(key)) return
+        val (kind, id) = key.substringBefore(":") to key.substringAfter(":")
+        val label = when (kind) {
+            "contact" -> "Kontak baru: " + (Content.contact(id)?.name ?: id)
+            "place" -> "Tempat baru di Peta: " + (Content.places.firstOrNull { it.id == id }?.name ?: id)
+            "app" -> "Aplikasi baru di layar utama"
+            "job" -> "Pekerjaan baru di Kerja"
+            "shop" -> "Toko baru terbuka"
+            else -> "Sesuatu yang baru terbuka"
+        }
+        notify("unlock", "Terbuka", label, key)
+    }
 
     fun travelCost(p: Place): Int = if (p.id == w.location) 0 else p.travel
 
@@ -330,6 +354,7 @@ class Engine(val w: World) {
         fun newWorld(): World {
             val w = World()
             val e = Engine(w)
+            Needs.init(w)
             w.markDayStart()
             e.addMemo("Janji sore ini", "Ketemu Aira di Bukit Senja. Jangan telat lagi!")
             e.addMemo("Belanja", "Roti, susu, kopi bubuk, baterai senter.")
