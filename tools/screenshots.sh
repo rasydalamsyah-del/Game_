@@ -154,9 +154,11 @@ tap "Telepon|" 3
 tap_row "Aira" "Panggil" 4
 sleep 2 && snap 88e-tap-tidak-diangkat
 tap "Tutup" 2
+adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
 home; sleep 1
+snap 88g-tap-home-malam
 # 21.30: Ibu calls. Wait on the Kalender until the phone rings, and pick up.
-icon "Kalender" 3
+icon "Kalender" 3 && snap 88h-tap-kalender-malam
 adb shell input swipe 540 1900 540 500 400 </dev/null; sleep 1
 tap "Tunggu 1 jam" 4
 if [ -n "$(center_of 'Angkat')" ]; then
