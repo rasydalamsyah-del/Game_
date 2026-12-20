@@ -226,15 +226,43 @@ object Content {
 
     // ------------------------------------------------------------------ places
 
+    /**
+     * The town. [Place.x]/[Place.y] are positions on the Peta map (0..1); the
+     * river runs down the middle, homes and the school are west of it, the
+     * town centre east of it, the hills in the north-east and the beach along
+     * the south. Hours are minutes of the day; null means always open.
+     */
     val places = listOf(
-        Place("rumah", "Rumah", "Kamar kecilmu dengan jendela menghadap barat.", 0.22f, 0.72f, 0, Slot.values().toSet()),
-        Place("kantor", "Kantor", "Kantor tempatmu bekerja di bagian administrasi.", 0.62f, 0.62f, 30, setOf(Slot.PAGI, Slot.SIANG, Slot.SORE)),
-        Place("kafe", "Kafe Lentera", "Kafe hangat dengan lampu gantung kuning.", 0.57f, 0.36f, 20, setOf(Slot.PAGI, Slot.SIANG, Slot.SORE, Slot.MALAM)),
-        Place("taman", "Taman Kota", "Lapangan futsal dan pohon-pohon tua.", 0.30f, 0.40f, 20, setOf(Slot.PAGI, Slot.SIANG, Slot.SORE, Slot.MALAM)),
-        Place("bukit", "Bukit Senja", "Tempat terbaik melihat matahari terbenam dan bulan.", 0.76f, 0.20f, 40, setOf(Slot.SORE, Slot.MALAM),
-            closedWhen = setOf("hujan"), closedText = "Jalan ke bukit licin karena hujan."),
-        Place("stasiun", "Stasiun", "Stasiun kecil di ujung kota.", 0.84f, 0.80f, 30, Slot.values().toSet()),
-        Place("pasar", "Pasar Malam", "Lapak-lapak berlampu di lapangan dekat stasiun. Hanya buka malam.", 0.55f, 0.84f, 25, setOf(Slot.MALAM)),
+        Place("rumah", "Rumah", "Kamar kecilmu dengan jendela menghadap barat.", 0.17f, 0.57f, 0, Slot.values().toSet(), kind = "rumah"),
+        Place("kantor", "Kantor", "Kantor tempatmu bekerja di bagian administrasi.", 0.58f, 0.50f, 30, setOf(Slot.PAGI, Slot.SIANG, Slot.SORE), kind = "kerja"),
+        Place("kafe", "Kafe Lentera", "Kafe hangat dengan lampu gantung kuning.", 0.58f, 0.30f, 20, setOf(Slot.PAGI, Slot.SIANG, Slot.SORE, Slot.MALAM), kind = "belanja"),
+        Place("taman", "Taman Kota", "Lapangan futsal dan pohon-pohon tua.", 0.20f, 0.20f, 20, setOf(Slot.PAGI, Slot.SIANG, Slot.SORE, Slot.MALAM), kind = "alam"),
+        Place("bukit", "Bukit Senja", "Tempat terbaik melihat matahari terbenam dan bulan.", 0.80f, 0.10f, 40, setOf(Slot.SORE, Slot.MALAM),
+            closedWhen = setOf("hujan"), closedText = "Jalan ke bukit licin karena hujan.", kind = "alam"),
+        Place("stasiun", "Stasiun", "Stasiun kecil di ujung kota.", 0.82f, 0.70f, 30, Slot.values().toSet(), kind = "umum"),
+        Place("pasar", "Pasar Malam", "Lapak-lapak berlampu di lapangan dekat stasiun. Hanya buka malam.", 0.56f, 0.70f, 25, setOf(Slot.MALAM), kind = "belanja"),
+        Place("warung", "Warung Bu Sri", "Warung makan di depan gang. Nasi rames, teh manis, dan kabar terbaru tetangga.", 0.30f, 0.50f, 10, Slot.values().toSet(),
+            hours = 6 * 60 until 22 * 60, kind = "belanja"),
+        Place("minimarket", "Minimarket Sinar", "Minimarket kecil di ujung jalan. Lampunya tak pernah padam.", 0.32f, 0.63f, 10, Slot.values().toSet(), kind = "belanja"),
+        Place("toko_bunga", "Toko Bunga Melati", "Toko bunga mungil yang wangi. Bu Melati hafal arti setiap bunga.", 0.10f, 0.45f, 15, Slot.values().toSet(),
+            hours = 8 * 60 until 18 * 60, kind = "belanja"),
+        Place("masjid", "Masjid Al-Hikmah", "Masjid berkubah hijau. Azannya terdengar sampai kamarmu.", 0.10f, 0.70f, 12, Slot.values().toSet(),
+            hours = 4 * 60 until 22 * 60, kind = "ibadah"),
+        Place("sekolah", "SD Tunas Senja", "Sekolah dasar tempat kamu dan Aira dulu belajar. Ayunan tuanya masih ada.", 0.30f, 0.37f, 15, Slot.values().toSet(),
+            hours = 7 * 60 until 15 * 60, kind = "umum", locked = true),
+        Place("lapangan", "Lapangan Kota", "Lapangan bola tempat warga berolahraga sore dan upacara.", 0.12f, 0.31f, 15, Slot.values().toSet(),
+            hours = 6 * 60 until 22 * 60, kind = "hiburan"),
+        Place("gereja", "Gereja Kasih", "Gereja tua berlonceng di pusat kota.", 0.84f, 0.28f, 25, Slot.values().toSet(),
+            hours = 6 * 60 until 20 * 60, kind = "ibadah"),
+        Place("bioskop", "Bioskop Lentera", "Bioskop tua dengan papan nama berlampu. Film baru setiap Jumat.", 0.72f, 0.40f, 30, Slot.values().toSet(),
+            hours = 12 * 60 until 23 * 60, kind = "hiburan", locked = true),
+        Place("gym", "Gym Raga", "Tempat angkat beban dan lari di treadmill. Musiknya keras.", 0.86f, 0.49f, 25, Slot.values().toSet(),
+            hours = 6 * 60 until 21 * 60, kind = "kesehatan", locked = true),
+        Place("rumah_sakit", "Rumah Sakit Harapan", "Rumah sakit kota. IGD-nya buka 24 jam.", 0.72f, 0.59f, 30, Slot.values().toSet(), kind = "kesehatan"),
+        Place("mall", "Mal Pelabuhan Senja", "Mal berdinding kaca dekat pelabuhan: toko baju, buku, dan pujasera.", 0.68f, 0.80f, 45, Slot.values().toSet(),
+            hours = 10 * 60 until 22 * 60, kind = "belanja", locked = true),
+        Place("pantai", "Pantai Senja", "Pasir hangat dan ombak tenang di ujung selatan kota. Jauh, tapi indah.", 0.88f, 0.89f, 55, Slot.values().toSet(),
+            hours = 5 * 60 until 21 * 60, kind = "alam", locked = true),
     )
 
     fun place(id: String) = places.first { it.id == id }

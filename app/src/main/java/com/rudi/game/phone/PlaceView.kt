@@ -8,8 +8,11 @@ import android.graphics.Path
 import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
+import android.graphics.Typeface
 import android.view.View
 import com.rudi.game.story.Slot
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlin.random.Random
 
 /**
@@ -198,6 +201,9 @@ class PlaceView(context: Context) : View(context) {
                         p.color = col; c.drawCircle(bx, by + w * 0.012f, w * 0.011f, p)
                     }
                 }
+                "pantai", "masjid", "gereja", "rumah_sakit", "sekolah", "bioskop", "gym", "mall",
+                "warung", "minimarket", "toko_bunga", "lapangan" ->
+                    Brush(c, w, h, slot, rain, ink, sky, p, path, r).paint(place)
                 else -> { // stasiun
                     p.color = ink
                     c.drawRect(0f, h * 0.72f, w, h, p)
@@ -266,6 +272,497 @@ class PlaceView(context: Context) : View(context) {
             p.shader = null
             val vignette = RadialGradient(w / 2, h / 2, w, 0x00000000, 0x66000000, Shader.TileMode.CLAMP)
             p.shader = vignette; c.drawRect(0f, 0f, w, h, p); p.shader = null
+        }
+    }
+}
+
+/**
+ * Paints the town's newer places in the same flat, warm style as the park
+ * and the station: dark silhouettes against the sky, faces a shade lighter,
+ * a few warm colours, and lamplight once the sun goes down. Coordinates are
+ * fractions of the picture; sizes are fractions of its width.
+ */
+private class Brush(
+    val c: Canvas, val w: Float, val h: Float, val slot: Slot, val rain: Boolean,
+    val ink: Int, val sky: IntArray, val p: Paint, val path: Path, val r: RectF,
+) {
+    val night = slot == Slot.MALAM
+    /** Lamps are on from late afternoon, and on grey rainy days. */
+    val lit = night || slot == Slot.SORE || rain
+    /** Building faces: a little lighter than the silhouettes. */
+    val face = mix(ink, sky[2], if (night) 0.14f else 0.3f)
+    val face2 = mix(ink, sky[2], if (night) 0.07f else 0.16f)
+    /** Window glass: warm lamplight after dark, the sky by day. */
+    val window = if (lit) 0xFFFFD27A.toInt() else mix(sky[1], 0xFFFFFFFF.toInt(), 0.35f)
+    /** Window glass in a light wall: darker by day so it still shows. */
+    val glass = if (lit) window else mix(sky[0], 0xFF2E4A6A.toInt(), 0.4f)
+    val white = 0xFFFFFFFF.toInt()
+    private val rnd = Random(17)
+
+    fun paint(place: String) {
+        p.shader = null; p.style = Paint.Style.FILL; p.textAlign = Paint.Align.LEFT
+        when (place) {
+            "pantai" -> beach()
+            "masjid" -> mosque()
+            "gereja" -> church()
+            "rumah_sakit" -> hospital()
+            "sekolah" -> school()
+            "bioskop" -> cinema()
+            "gym" -> gym()
+            "mall" -> mall()
+            "warung" -> warung()
+            "minimarket" -> minimarket()
+            "toko_bunga" -> florist()
+            "lapangan" -> field()
+        }
+        p.shader = null; p.style = Paint.Style.FILL; p.textAlign = Paint.Align.LEFT; p.typeface = null
+    }
+
+    // ------------------------------------------------------------- helpers
+
+    /** A colour dimmed for the time of day. */
+    fun tone(col: Int): Int = scale(col, when { night -> 0.55f; rain -> 0.75f; slot == Slot.SORE -> 0.86f; else -> 1f })
+
+    fun rect(x0: Float, y0: Float, x1: Float, y1: Float, col: Int) {
+        p.shader = null; p.style = Paint.Style.FILL; p.color = col; c.drawRect(x0 * w, y0 * h, x1 * w, y1 * h, p)
+    }
+    fun round(x0: Float, y0: Float, x1: Float, y1: Float, rad: Float, col: Int) {
+        p.shader = null; p.style = Paint.Style.FILL; p.color = col
+        r.set(x0 * w, y0 * h, x1 * w, y1 * h); c.drawRoundRect(r, rad * w, rad * w, p)
+    }
+    fun circle(x: Float, y: Float, rad: Float, col: Int) {
+        p.shader = null; p.style = Paint.Style.FILL; p.color = col; c.drawCircle(x * w, y * h, rad * w, p)
+    }
+    /** The top half of a circle sitting on (x, y). */
+    fun dome(x: Float, y: Float, rad: Float, col: Int) {
+        p.shader = null; p.style = Paint.Style.FILL; p.color = col
+        r.set(x * w - rad * w, y * h - rad * w, x * w + rad * w, y * h + rad * w); c.drawArc(r, 180f, 180f, true, p)
+    }
+    /** An arched opening: a rectangle with a round top. */
+    fun arch(x0: Float, y0: Float, x1: Float, y1: Float, col: Int) {
+        val rad = (x1 - x0) / 2
+        dome((x0 + x1) / 2, y0 + rad * w / h, rad, col)
+        rect(x0, y0 + rad * w / h, x1, y1, col)
+    }
+    fun poly(col: Int, vararg pts: Float) {
+        p.shader = null; p.style = Paint.Style.FILL; p.color = col
+        path.reset(); path.moveTo(pts[0] * w, pts[1] * h)
+        var i = 2
+        while (i + 1 < pts.size) { path.lineTo(pts[i] * w, pts[i + 1] * h); i += 2 }
+        path.close(); c.drawPath(path, p)
+    }
+    fun line(x0: Float, y0: Float, x1: Float, y1: Float, width: Float, col: Int) {
+        p.shader = null; p.style = Paint.Style.STROKE; p.strokeWidth = width * w; p.strokeCap = Paint.Cap.ROUND; p.color = col
+        c.drawLine(x0 * w, y0 * h, x1 * w, y1 * h, p)
+        p.style = Paint.Style.FILL; p.strokeCap = Paint.Cap.BUTT
+    }
+    fun glow(x: Float, y: Float, rad: Float, col: Int, alpha: Int = 0xAA) {
+        val rgb = col and 0x00FFFFFF
+        p.shader = RadialGradient(x * w, y * h, rad * w, rgb or (alpha shl 24), rgb, Shader.TileMode.CLAMP)
+        c.drawCircle(x * w, y * h, rad * w, p); p.shader = null
+    }
+    fun text(s: String, x: Float, y: Float, size: Float, col: Int) {
+        p.shader = null; p.style = Paint.Style.FILL; p.color = col; p.textSize = size * w
+        p.typeface = Typeface.DEFAULT_BOLD; p.textAlign = Paint.Align.CENTER
+        c.drawText(s, x * w, y * h + p.textSize * 0.35f, p)
+        p.textAlign = Paint.Align.LEFT; p.typeface = null
+    }
+    fun ground(y: Float) = rect(0f, y, 1f, 1f, ink)
+    /** A round tree like the ones in the park. */
+    fun tree(x: Float, base: Float, s: Float) {
+        rect(x - s * 0.13f, base - s * 2.2f * w / h, x + s * 0.13f, base, ink)
+        val top = base - s * 2.4f * w / h
+        circle(x, top, s, ink); circle(x - s * 0.65f, top + s * 0.5f * w / h, s * 0.7f, ink); circle(x + s * 0.65f, top + s * 0.5f * w / h, s * 0.7f, ink)
+    }
+    /** A grid of windows; after dark a few stay unlit. */
+    fun windows(x0: Float, y0: Float, x1: Float, y1: Float, cols: Int, rows: Int, gap: Float, pane: Int = window) {
+        val cw = (x1 - x0 - gap * (cols - 1)) / cols
+        val rh = (y1 - y0 - gap * w / h * (rows - 1)) / rows
+        for (i in 0 until cols) for (j in 0 until rows) {
+            val on = !lit || rnd.nextFloat() < 0.75f
+            val wx = x0 + i * (cw + gap); val wy = y0 + j * (rh + gap * w / h)
+            rect(wx, wy, wx + cw, wy + rh, if (on) pane else face2)
+        }
+    }
+
+    // -------------------------------------------------------------- places
+
+    private fun beach() {
+        val (top, bottom) = when {
+            rain -> 0xFF4E5C70 to 0xFF6A7890
+            night -> 0xFF0E1838 to 0xFF1E2C5C
+            slot == Slot.SORE -> 0xFF5A3A78 to 0xFFE0906E
+            slot == Slot.SIANG -> 0xFF2A80C4 to 0xFF72C4E8
+            else -> 0xFF4896CE to 0xFFA2D6EE
+        }
+        p.shader = LinearGradient(0f, h * 0.6f, 0f, h * 0.8f, top.toInt(), bottom.toInt(), Shader.TileMode.CLAMP)
+        c.drawRect(0f, h * 0.6f, w, h * 0.82f, p); p.shader = null
+        // The sun or the moon laid across the water.
+        if (!rain && (slot == Slot.SORE || night)) {
+            val sx = if (night) 0.75f else 0.3f
+            val col = if (night) 0x66FFF0DE else 0x99FFD8A8.toInt()
+            for (i in 0 until 7) { val half = 0.07f - i * 0.008f; rect(sx - half, 0.61f + i * 0.026f, sx + half, 0.618f + i * 0.026f, col) }
+        }
+        // Small waves and a boat on the horizon.
+        for (i in 0 until 12) {
+            val x = rnd.nextFloat(); val y = 0.63f + rnd.nextFloat() * 0.15f
+            line(x, y, x + 0.04f, y, 0.004f, 0x55FFFFFF)
+        }
+        poly(ink, 0.6f, 0.6f, 0.68f, 0.6f, 0.665f, 0.612f, 0.615f, 0.612f)
+        poly(ink, 0.64f, 0.598f, 0.64f, 0.55f, 0.665f, 0.598f)
+        // Sand, wet near the water, with a line of foam.
+        val wet = tone(0xFFD6B27E.toInt()); val sand = tone(0xFFEFD29C.toInt())
+        path.reset(); path.moveTo(0f, h * 0.8f)
+        path.quadTo(w * 0.25f, h * 0.77f, w * 0.5f, h * 0.795f); path.quadTo(w * 0.75f, h * 0.82f, w, h * 0.785f)
+        path.lineTo(w, h); path.lineTo(0f, h); path.close()
+        p.color = wet; c.drawPath(path, p)
+        path.reset(); path.moveTo(0f, h * 0.835f)
+        path.quadTo(w * 0.3f, h * 0.81f, w * 0.55f, h * 0.83f); path.quadTo(w * 0.8f, h * 0.85f, w, h * 0.82f)
+        path.lineTo(w, h); path.lineTo(0f, h); path.close()
+        p.color = sand; c.drawPath(path, p)
+        p.style = Paint.Style.STROKE; p.strokeWidth = w / 200; p.color = 0x99FFFFFF.toInt()
+        path.reset(); path.moveTo(0f, h * 0.8f)
+        path.quadTo(w * 0.25f, h * 0.77f, w * 0.5f, h * 0.795f); path.quadTo(w * 0.75f, h * 0.82f, w, h * 0.785f)
+        c.drawPath(path, p); p.style = Paint.Style.FILL
+        // A leaning palm.
+        p.style = Paint.Style.STROKE; p.strokeWidth = w * 0.022f; p.color = ink; p.strokeCap = Paint.Cap.ROUND
+        path.reset(); path.moveTo(w * 0.9f, h); path.quadTo(w * 0.9f, h * 0.7f, w * 0.8f, h * 0.48f); c.drawPath(path, p)
+        p.style = Paint.Style.FILL; p.strokeCap = Paint.Cap.BUTT
+        val tx = w * 0.8f; val ty = h * 0.48f
+        for (a in floatArrayOf(-170f, -135f, -100f, -60f, -25f, 10f)) {
+            val rad = Math.toRadians(a.toDouble())
+            val len = w * 0.17f
+            val ex = tx + (cos(rad) * len).toFloat(); val ey = ty + (sin(rad) * len).toFloat() + w * 0.06f
+            path.reset(); path.moveTo(tx, ty)
+            path.quadTo((tx + ex) / 2, (ty + ey) / 2 - w * 0.05f, ex, ey)
+            path.quadTo((tx + ex) / 2, (ty + ey) / 2 + w * 0.0f, tx, ty + w * 0.01f)
+            path.close(); p.color = ink; c.drawPath(path, p)
+        }
+        circle(0.8f, 0.49f, 0.015f, ink)
+        if (!night && !rain) {
+            // A striped beach umbrella.
+            line(0.3f, 0.95f, 0.3f, 0.72f, 0.006f, tone(0xFF5A463A.toInt()))
+            val cx = 0.3f * w; val cy = 0.73f * h; val rad = 0.11f * w
+            r.set(cx - rad, cy - rad * 0.6f, cx + rad, cy + rad * 0.6f)
+            for (k in 0 until 6) {
+                p.color = if (k % 2 == 0) tone(0xFFE5484D.toInt()) else tone(0xFFF8F2E8.toInt())
+                c.drawArc(r, 180f + k * 30f, 30f, true, p)
+            }
+            round(0.22f, 0.9f, 0.38f, 0.92f, 0.006f, tone(0xFF46A0E6.toInt()))
+        } else if (night && !rain) {
+            // A small bonfire on the sand.
+            glow(0.32f, 0.88f, 0.22f, 0xFFFFA050.toInt(), 0x99)
+            poly(0xFFFFB050.toInt(), 0.3f, 0.9f, 0.32f, 0.84f, 0.34f, 0.9f)
+            poly(0xFFFFE08A.toInt(), 0.31f, 0.9f, 0.32f, 0.865f, 0.33f, 0.9f)
+            line(0.29f, 0.905f, 0.35f, 0.895f, 0.008f, ink)
+        }
+    }
+
+    private fun mosque() {
+        tree(0.92f, 0.8f, 0.07f)
+        ground(0.8f)
+        rect(0f, 0.74f, 1f, 0.8f, face2)
+        for (i in 0..12) rect(i * 0.08f, 0.72f, i * 0.08f + 0.02f, 0.74f, face2)
+        // Hall, drum and the green dome.
+        rect(0.24f, 0.54f, 0.76f, 0.8f, face)
+        rect(0.38f, 0.49f, 0.62f, 0.55f, face)
+        val green = tone(0xFF2F9E66.toInt())
+        dome(0.5f, 0.495f, 0.13f, green)
+        dome(0.27f, 0.545f, 0.035f, green); dome(0.73f, 0.545f, 0.035f, green)
+        val gold = tone(0xFFE8B84A.toInt())
+        line(0.5f, 0.495f - 0.13f * w / h, 0.5f, 0.495f - 0.13f * w / h - 0.06f, 0.006f, gold)
+        circle(0.5f, 0.495f - 0.13f * w / h - 0.07f, 0.014f, gold)
+        circle(0.506f, 0.495f - 0.13f * w / h - 0.074f, 0.012f, face)
+        for (i in 0 until 3) arch(0.33f + i * 0.13f, 0.62f, 0.41f + i * 0.13f, 0.8f, if (lit) window else face2)
+        if (lit) glow(0.5f, 0.74f, 0.3f, 0xFFFFD27A.toInt(), 0x66)
+        // The minaret.
+        rect(0.12f, 0.24f, 0.17f, 0.8f, face)
+        rect(0.105f, 0.36f, 0.185f, 0.38f, face2); rect(0.105f, 0.52f, 0.185f, 0.54f, face2)
+        rect(0.135f, 0.42f, 0.155f, 0.48f, if (lit) window else face2)
+        dome(0.145f, 0.245f, 0.028f, green)
+        line(0.145f, 0.245f - 0.028f * w / h, 0.145f, 0.245f - 0.028f * w / h - 0.05f, 0.005f, gold)
+    }
+
+    private fun church() {
+        tree(0.12f, 0.8f, 0.08f); tree(0.9f, 0.8f, 0.07f)
+        ground(0.8f)
+        val roof = tone(0xFF9A4A3A.toInt())
+        rect(0.28f, 0.53f, 0.72f, 0.8f, face)
+        poly(roof, 0.25f, 0.54f, 0.5f, 0.4f, 0.75f, 0.54f)
+        for (x in floatArrayOf(0.31f, 0.37f, 0.6f, 0.66f)) arch(x, 0.6f, x + 0.035f, 0.72f, if (lit) window else face2)
+        // The tower with its steeple, bell and cross.
+        rect(0.43f, 0.3f, 0.57f, 0.8f, face)
+        poly(roof, 0.41f, 0.31f, 0.5f, 0.1f, 0.59f, 0.31f)
+        val gold = tone(0xFFE8B84A.toInt())
+        line(0.5f, 0.1f, 0.5f, 0.035f, 0.006f, gold); line(0.48f, 0.06f, 0.52f, 0.06f, 0.006f, gold)
+        arch(0.47f, 0.33f, 0.53f, 0.41f, face2)
+        circle(0.5f, 0.395f, 0.014f, gold)
+        circle(0.5f, 0.49f, 0.035f, if (lit) window else face2)
+        line(0.5f, 0.49f - 0.035f * w / h, 0.5f, 0.49f + 0.035f * w / h, 0.003f, face)
+        line(0.465f, 0.49f, 0.535f, 0.49f, 0.003f, face)
+        arch(0.465f, 0.64f, 0.535f, 0.8f, tone(0xFF6A3A28.toInt()))
+        if (lit) glow(0.5f, 0.66f, 0.28f, 0xFFFFD27A.toInt(), 0x55)
+    }
+
+    private fun hospital() {
+        ground(0.8f)
+        val wall = tone(0xFFE4E9EE.toInt()); val blue = tone(0xFF4FA3C8.toInt()); val red = tone(0xFFE5484D.toInt())
+        rect(0.08f, 0.38f, 0.92f, 0.8f, wall)
+        rect(0.08f, 0.38f, 0.92f, 0.41f, blue)
+        windows(0.12f, 0.45f, 0.88f, 0.64f, 8, 3, 0.02f, glass)
+        // The red cross on the roof, glowing at night.
+        if (lit) glow(0.5f, 0.3f, 0.16f, 0xFFFF6A6A.toInt(), 0x88)
+        rect(0.49f, 0.34f, 0.51f, 0.38f, face2)
+        round(0.43f, 0.2f, 0.57f, 0.34f, 0.01f, tone(0xFFFFFFFF.toInt()))
+        val cy = 0.27f; val arm = 0.045f; val th = 0.014f
+        rect(0.5f - th, cy - arm * w / h, 0.5f + th, cy + arm * w / h, red)
+        rect(0.5f - arm, cy - th * w / h, 0.5f + arm, cy + th * w / h, red)
+        // Entrance with the IGD sign.
+        rect(0.36f, 0.67f, 0.64f, 0.69f, blue)
+        rect(0.41f, 0.69f, 0.59f, 0.8f, glass)
+        line(0.5f, 0.69f, 0.5f, 0.8f, 0.004f, wall)
+        rect(0.45f, 0.62f, 0.55f, 0.665f, red)
+        text("IGD", 0.5f, 0.642f, 0.032f, white)
+        // An ambulance waiting outside.
+        round(0.72f, 0.72f, 0.88f, 0.8f, 0.012f, tone(0xFFF8F8F8.toInt()))
+        rect(0.72f, 0.755f, 0.88f, 0.768f, red)
+        rect(0.83f, 0.73f, 0.87f, 0.75f, glass)
+        rect(0.76f, 0.71f, 0.79f, 0.72f, if (night) 0xFFFF5A5A.toInt() else tone(0xFF3C78D8.toInt()))
+        circle(0.75f, 0.8f, 0.018f, ink); circle(0.85f, 0.8f, 0.018f, ink)
+    }
+
+    private fun school() {
+        ground(0.76f)
+        poly(tone(0xFFC9A57A.toInt()), 0f, 1f, 0.06f, 0.79f, 0.9f, 0.79f, 1f, 1f)
+        val wall = tone(0xFFF0E2C4.toInt()); val roof = tone(0xFFB5523A.toInt())
+        rect(0.05f, 0.54f, 0.69f, 0.78f, wall)
+        poly(roof, 0.02f, 0.555f, 0.1f, 0.44f, 0.64f, 0.44f, 0.72f, 0.555f)
+        rect(0.22f, 0.465f, 0.52f, 0.52f, tone(0xFF2F6E4E.toInt()))
+        text("SD TUNAS SENJA", 0.37f, 0.492f, 0.028f, white)
+        // Classrooms: a door and a window each.
+        val door = tone(0xFF7A4E3A.toInt())
+        for (i in 0 until 4) {
+            val x = 0.08f + i * 0.155f
+            rect(x, 0.62f, x + 0.04f, 0.78f, door)
+            rect(x + 0.055f, 0.61f, x + 0.13f, 0.7f, window)
+            line(x + 0.0925f, 0.61f, x + 0.0925f, 0.7f, 0.003f, wall)
+        }
+        rect(0.05f, 0.555f, 0.69f, 0.57f, scale(wall, 0.85f))
+        // Flag pole, the flag up in daytime.
+        line(0.78f, 0.3f, 0.78f, 0.79f, 0.006f, tone(0xFFD8D8D8.toInt()))
+        rect(0.765f, 0.78f, 0.795f, 0.8f, face)
+        if (!night) {
+            rect(0.783f, 0.31f, 0.86f, 0.345f, tone(0xFFE5484D.toInt()))
+            rect(0.783f, 0.345f, 0.86f, 0.38f, tone(0xFFF8F8F8.toInt()))
+        }
+        // The old swing.
+        line(0.83f, 0.8f, 0.85f, 0.6f, 0.008f, ink); line(0.87f, 0.8f, 0.85f, 0.6f, 0.008f, ink)
+        line(0.95f, 0.8f, 0.97f, 0.6f, 0.008f, ink); line(0.99f, 0.8f, 0.97f, 0.6f, 0.008f, ink)
+        line(0.85f, 0.6f, 0.97f, 0.6f, 0.008f, ink)
+        line(0.89f, 0.6f, 0.89f, 0.72f, 0.003f, ink); line(0.93f, 0.6f, 0.93f, 0.72f, 0.003f, ink)
+        rect(0.885f, 0.72f, 0.935f, 0.73f, tone(0xFFB5523A.toInt()))
+    }
+
+    private fun cinema() {
+        ground(0.8f)
+        val wall = tone(0xFF6E2E3E.toInt())
+        rect(0.14f, 0.24f, 0.86f, 0.8f, wall)
+        rect(0.12f, 0.24f, 0.88f, 0.27f, face)
+        windows(0.2f, 0.3f, 0.8f, 0.37f, 6, 1, 0.03f)
+        // The marquee, framed with bulbs.
+        if (lit) glow(0.5f, 0.5f, 0.5f, 0xFFFFC870.toInt(), 0x77)
+        rect(0.08f, 0.41f, 0.92f, 0.56f, tone(0xFF2A1A2E.toInt()))
+        val bulb = if (lit) 0xFFFFE08A.toInt() else tone(0xFFE8D0A0.toInt())
+        var x = 0.1f
+        while (x < 0.91f) { circle(x, 0.425f, 0.008f, bulb); circle(x, 0.545f, 0.008f, bulb); x += 0.04f }
+        text("LENTERA", 0.5f, 0.485f, 0.075f, if (lit) 0xFFFFD27A.toInt() else tone(0xFFF2C46A.toInt()))
+        // Two posters and glass doors.
+        rect(0.18f, 0.6f, 0.32f, 0.78f, tone(0xFF46A0E6.toInt()))
+        circle(0.25f, 0.66f, 0.03f, tone(0xFFFFE08A.toInt()))
+        poly(tone(0xFF2A4A7A.toInt()), 0.18f, 0.78f, 0.25f, 0.69f, 0.32f, 0.78f)
+        rect(0.68f, 0.6f, 0.82f, 0.78f, tone(0xFFE8A33D.toInt()))
+        circle(0.75f, 0.68f, 0.035f, tone(0xFF6E2E3E.toInt()))
+        rect(0.38f, 0.61f, 0.62f, 0.8f, window)
+        line(0.5f, 0.61f, 0.5f, 0.8f, 0.004f, wall)
+        line(0.44f, 0.61f, 0.44f, 0.8f, 0.002f, wall); line(0.56f, 0.61f, 0.56f, 0.8f, 0.002f, wall)
+    }
+
+    private fun gym() {
+        ground(0.8f)
+        rect(0.06f, 0.34f, 0.94f, 0.8f, face)
+        rect(0.06f, 0.34f, 0.94f, 0.42f, tone(0xFF2FA58F.toInt()))
+        text("GYM RAGA", 0.5f, 0.38f, 0.05f, white)
+        val inside = if (lit) 0xFFFFE6B0.toInt() else mix(sky[1], white, 0.5f)
+        rect(0.1f, 0.46f, 0.9f, 0.77f, inside)
+        val kit = mix(ink, inside, 0.15f)
+        // Two treadmills.
+        for (x0 in floatArrayOf(0.13f, 0.32f)) {
+            poly(kit, x0, 0.76f, x0 + 0.15f, 0.76f, x0 + 0.15f, 0.735f, x0, 0.75f)
+            line(x0 + 0.13f, 0.74f, x0 + 0.12f, 0.6f, 0.008f, kit)
+            line(x0 + 0.12f, 0.6f, x0 + 0.06f, 0.61f, 0.008f, kit)
+        }
+        // A barbell over a bench.
+        line(0.53f, 0.6f, 0.73f, 0.6f, 0.006f, kit)
+        round(0.535f, 0.55f, 0.555f, 0.65f, 0.004f, kit); round(0.705f, 0.55f, 0.725f, 0.65f, 0.004f, kit)
+        rect(0.57f, 0.7f, 0.69f, 0.715f, kit)
+        line(0.59f, 0.715f, 0.59f, 0.76f, 0.006f, kit); line(0.67f, 0.715f, 0.67f, 0.76f, 0.006f, kit)
+        // A dumbbell rack.
+        rect(0.77f, 0.66f, 0.88f, 0.68f, kit)
+        line(0.78f, 0.68f, 0.78f, 0.76f, 0.006f, kit); line(0.87f, 0.68f, 0.87f, 0.76f, 0.006f, kit)
+        for (i in 0 until 4) circle(0.785f + i * 0.03f, 0.65f, 0.011f, kit)
+        // Window frames.
+        for (x in floatArrayOf(0.3f, 0.5f, 0.7f)) line(x, 0.46f, x, 0.77f, 0.004f, face)
+        if (lit) glow(0.5f, 0.8f, 0.4f, 0xFFFFE6B0.toInt(), 0x55)
+    }
+
+    private fun mall() {
+        tree(0.03f, 0.8f, 0.05f); tree(0.97f, 0.8f, 0.05f)
+        ground(0.8f)
+        // A glass face that mirrors the sky by day and shows lit floors at night.
+        val top = mix(sky[0], face, 0.45f); val bottom = mix(sky[2], face, 0.45f)
+        p.shader = LinearGradient(0f, h * 0.32f, 0f, h * 0.8f, top, bottom, Shader.TileMode.CLAMP)
+        c.drawRect(w * 0.06f, h * 0.32f, w * 0.94f, h * 0.8f, p); p.shader = null
+        val floors = floatArrayOf(0.32f, 0.44f, 0.56f, 0.68f, 0.8f)
+        if (lit) for (i in 0 until 4) rect(0.06f, floors[i] + 0.015f, 0.94f, floors[i + 1] - 0.01f, if (i % 2 == 0) 0x99FFD27A.toInt() else 0x66FFD27A)
+        else for (i in 0 until 3) poly(0x33FFFFFF, 0.1f + i * 0.28f, 0.8f, 0.2f + i * 0.28f, 0.8f, 0.34f + i * 0.28f, 0.32f, 0.24f + i * 0.28f, 0.32f)
+        line(0.6f, 0.79f, 0.74f, 0.57f, 0.006f, face)
+        for (y in floors) line(0.06f, y, 0.94f, y, 0.006f, face)
+        var x = 0.06f
+        while (x < 0.95f) { line(x, 0.32f, x, 0.8f, 0.003f, face); x += 0.08f }
+        // Sign and entrance.
+        rect(0.27f, 0.235f, 0.73f, 0.305f, face2)
+        if (lit) glow(0.5f, 0.27f, 0.2f, 0xFFFFD27A.toInt(), 0x55)
+        text("PELABUHAN SENJA", 0.5f, 0.27f, 0.038f, if (lit) 0xFFFFD27A.toInt() else tone(0xFFF4EEE0.toInt()))
+        rect(0.36f, 0.66f, 0.64f, 0.685f, face2)
+        rect(0.4f, 0.685f, 0.6f, 0.8f, if (lit) 0xFFFFE6B0.toInt() else window)
+        line(0.5f, 0.685f, 0.5f, 0.8f, 0.004f, face2)
+    }
+
+    private fun warung() {
+        tree(0.88f, 0.8f, 0.09f)
+        ground(0.8f)
+        val wall = tone(0xFFE8C9A0.toInt()); val wood = tone(0xFF7A4E3A.toInt()); val cream = tone(0xFFF4EEE0.toInt())
+        rect(0.12f, 0.5f, 0.74f, 0.8f, wall)
+        poly(tone(0xFF8A4A32.toInt()), 0.08f, 0.51f, 0.18f, 0.4f, 0.68f, 0.4f, 0.78f, 0.51f)
+        rect(0.24f, 0.43f, 0.62f, 0.49f, cream)
+        text("WARUNG BU SRI", 0.43f, 0.46f, 0.034f, tone(0xFF8A4A32.toInt()))
+        // The open front, the counter and the glass case.
+        rect(0.16f, 0.6f, 0.7f, 0.7f, face2)
+        if (lit) glow(0.43f, 0.62f, 0.3f, 0xFFFFC870.toInt(), 0x88)
+        val green = tone(0xFF2F9E66.toInt())
+        for (i in 0 until 8) {
+            val x0 = 0.12f + i * 0.0775f
+            poly(if (i % 2 == 0) green else cream, x0, 0.54f, x0 + 0.0775f, 0.54f, x0 + 0.0775f + 0.01f, 0.6f, x0 + 0.01f, 0.6f)
+        }
+        rect(0.16f, 0.7f, 0.7f, 0.75f, wood)
+        rect(0.2f, 0.65f, 0.38f, 0.7f, mix(window, white, 0.3f))
+        for (i in 0 until 4) circle(0.225f + i * 0.04f, 0.68f, 0.01f, tone(0xFFE8A33D.toInt()))
+        for (i in 0 until 3) { rect(0.46f + i * 0.07f, 0.64f, 0.5f + i * 0.07f, 0.7f, mix(window, white, 0.4f)); circle(0.48f + i * 0.07f, 0.64f, 0.02f, wood) }
+        // Hanging lamp and a bench.
+        line(0.43f, 0.6f, 0.43f, 0.615f, 0.002f, ink)
+        circle(0.43f, 0.622f, 0.01f, if (lit) 0xFFFFE08A.toInt() else cream)
+        rect(0.22f, 0.765f, 0.62f, 0.78f, wood)
+        rect(0.24f, 0.78f, 0.25f, 0.8f, wood); rect(0.59f, 0.78f, 0.6f, 0.8f, wood)
+    }
+
+    private fun minimarket() {
+        ground(0.8f)
+        val wall = tone(0xFFF0F0EC.toInt())
+        rect(0.1f, 0.4f, 0.9f, 0.8f, wall)
+        rect(0.1f, 0.4f, 0.9f, 0.47f, tone(0xFF2E6FD0.toInt()))
+        rect(0.1f, 0.47f, 0.9f, 0.485f, tone(0xFFE5484D.toInt()))
+        text("SINAR", 0.42f, 0.435f, 0.05f, white)
+        round(0.7f, 0.415f, 0.86f, 0.455f, 0.01f, tone(0xFFFFC870.toInt()))
+        text("24 JAM", 0.78f, 0.435f, 0.026f, tone(0xFF2E3A60.toInt()))
+        // A bright shop seen through the glass: shelves of goods and a sliding door.
+        val inside = if (lit) 0xFFF4FAFF.toInt() else mix(sky[1], white, 0.55f)
+        if (lit) glow(0.5f, 0.82f, 0.5f, 0xFFE8F2FF.toInt(), 0x66)
+        rect(0.14f, 0.52f, 0.86f, 0.78f, inside)
+        val goods = intArrayOf(0xFFE5484D.toInt(), 0xFFFFC870.toInt(), 0xFF46A0E6.toInt(), 0xFF7BC86C.toInt(), 0xFFEC628C.toInt())
+        for (row in 0 until 3) {
+            val y = 0.57f + row * 0.065f
+            rect(0.16f, y + 0.035f, 0.58f, y + 0.042f, tone(0xFF8A8FA0.toInt()))
+            var x = 0.17f
+            while (x < 0.56f) { rect(x, y, x + 0.022f, y + 0.035f, tone(goods[rnd.nextInt(goods.size)])); x += 0.03f }
+        }
+        rect(0.62f, 0.54f, 0.84f, 0.78f, mix(inside, sky[1], 0.25f))
+        line(0.73f, 0.54f, 0.73f, 0.78f, 0.004f, tone(0xFF8A8FA0.toInt()))
+        line(0.14f, 0.52f, 0.86f, 0.52f, 0.005f, tone(0xFF8A8FA0.toInt()))
+    }
+
+    private fun florist() {
+        ground(0.8f)
+        val pink = tone(0xFFEC628C.toInt()); val cream = tone(0xFFFFF6F0.toInt()); val plum = tone(0xFF8A5A6A.toInt())
+        rect(0.18f, 0.44f, 0.82f, 0.8f, tone(0xFFF4C9CF.toInt()))
+        rect(0.16f, 0.42f, 0.84f, 0.45f, plum)
+        rect(0.32f, 0.465f, 0.68f, 0.52f, cream)
+        text("MELATI", 0.5f, 0.492f, 0.04f, tone(0xFFB0476A.toInt()))
+        // A scalloped awning.
+        rect(0.2f, 0.54f, 0.8f, 0.575f, pink)
+        for (i in 0 until 10) dome(0.23f + i * 0.06f, 0.575f + 0.03f * w / h, 0.03f, if (i % 2 == 0) pink else cream)
+        rect(0.24f, 0.62f, 0.5f, 0.76f, window)
+        if (lit) glow(0.37f, 0.69f, 0.22f, 0xFFFFD27A.toInt(), 0x66)
+        rect(0.58f, 0.61f, 0.72f, 0.8f, plum)
+        rect(0.6f, 0.63f, 0.7f, 0.71f, window)
+        // Buckets of flowers out front.
+        val petals = intArrayOf(0xFFEC628C.toInt(), 0xFFE5484D.toInt(), 0xFFFFD27A.toInt(), 0xFFFFFFFF.toInt(), 0xFFB07CE0.toInt(), 0xFFFF9A5A.toInt())
+        val stem = tone(0xFF4E8A3E.toInt())
+        for (i in 0 until 8) {
+            val x = 0.06f + i * 0.125f
+            if (x > 0.53f && x < 0.75f) continue
+            for (k in 0 until 5) {
+                val fx = x + (k - 2) * 0.014f; val fy = 0.72f - (k % 2) * 0.03f
+                line(x, 0.77f, fx, fy, 0.003f, stem)
+                circle(fx, fy, 0.012f, tone(petals[(i + k) % petals.size]))
+            }
+            poly(tone(0xFF7A8699.toInt()), x - 0.035f, 0.76f, x + 0.035f, 0.76f, x + 0.028f, 0.8f, x - 0.028f, 0.8f)
+        }
+    }
+
+    private fun field() {
+        // Trees behind the stand.
+        for (i in 0 until 9) circle(i * 0.125f, 0.62f, 0.06f, ink)
+        rect(0f, 0.62f, 1f, 0.7f, ink)
+        // A small covered stand.
+        rect(0.32f, 0.58f, 0.68f, 0.67f, face)
+        poly(face2, 0.3f, 0.585f, 0.5f, 0.55f, 0.7f, 0.585f)
+        for (i in 0 until 3) line(0.33f, 0.605f + i * 0.02f, 0.67f, 0.605f + i * 0.02f, 0.003f, face2)
+        ground(0.7f)
+        val grass = tone(0xFF5E9E4E.toInt()); val grass2 = tone(0xFF6AAE58.toInt())
+        poly(grass, 0f, 1f, 0.1f, 0.69f, 0.9f, 0.69f, 1f, 1f)
+        for (i in 0 until 5) {
+            val y0 = 0.69f + i * 0.062f; val y1 = y0 + 0.031f
+            val k0 = (y0 - 0.69f) / 0.31f; val k1 = (y1 - 0.69f) / 0.31f
+            poly(grass2, 0.1f - 0.1f * k0, y0, 0.9f + 0.1f * k0, y0, 0.9f + 0.1f * k1, y1, 0.1f - 0.1f * k1, y1)
+        }
+        // Lines and the far goal.
+        val chalk = if (night) 0x99FFFFFF.toInt() else 0xDDFFFFFF.toInt()
+        line(0.16f, 0.71f, 0.84f, 0.71f, 0.004f, chalk)
+        line(0.16f, 0.71f, 0.06f, 0.98f, 0.004f, chalk); line(0.84f, 0.71f, 0.94f, 0.98f, 0.004f, chalk)
+        line(0.11f, 0.83f, 0.89f, 0.83f, 0.004f, chalk)
+        p.style = Paint.Style.STROKE; p.strokeWidth = w * 0.004f; p.color = chalk
+        c.drawOval(w * 0.4f, h * 0.8f, w * 0.6f, h * 0.86f, p); p.style = Paint.Style.FILL
+        line(0.44f, 0.71f, 0.44f, 0.655f, 0.005f, chalk); line(0.56f, 0.71f, 0.56f, 0.655f, 0.005f, chalk)
+        line(0.44f, 0.655f, 0.56f, 0.655f, 0.005f, chalk)
+        // Floodlights, burning from dusk.
+        for (x in floatArrayOf(0.05f, 0.95f)) {
+            line(x, 0.32f, x, 0.7f, 0.008f, ink)
+            rect(x - 0.04f, 0.29f, x + 0.04f, 0.33f, ink)
+            if (lit) {
+                glow(x, 0.31f, 0.3f, 0xFFFFF4D0.toInt(), 0x99)
+                for (k in 0 until 3) circle(x - 0.025f + k * 0.025f, 0.31f, 0.009f, 0xFFFFF8E0.toInt())
+            }
+        }
+    }
+
+    companion object {
+        fun mix(a: Int, b: Int, t: Float): Int {
+            fun ch(s: Int) = (((a shr s) and 255) * (1 - t) + ((b shr s) and 255) * t).toInt().coerceIn(0, 255) shl s
+            return (0xFF shl 24) or ch(16) or ch(8) or ch(0)
+        }
+        fun scale(col: Int, k: Float): Int {
+            fun ch(s: Int) = (((col shr s) and 255) * k).toInt().coerceIn(0, 255) shl s
+            return (col and 0xFF000000.toInt()) or ch(16) or ch(8) or ch(0)
         }
     }
 }
