@@ -1,7 +1,7 @@
 package com.rudi.game.story
 
 /**
- * "Peta Pilihan": every decision of the week, day by day, built from the story
+ * "Peta Pilihan": every decision of the story, day by day, built from the story
  * content itself so new beats and scenes show up without extra work.
  *
  * A branch [key] is stable across games, so the app can remember which branches
@@ -60,7 +60,7 @@ object ChoiceMap {
         out += Fork("festival#final", World.LAST_DAY, "Bukit Senja", "Yang kamu katakan sebelum lentera terbang", listOf(
             Branch("f:susul", "Aku akan menyusulmu ke Kota Pelabuhan.", { w -> w.has("final_susul") }, "Butuh kedekatan dan jalan ke Kota Pelabuhan"),
             Branch("f:janji", "Purnama berikutnya, kita lihat bulan lagi.", { w -> w.has("final_janji") }, "Butuh kedekatan dengan Aira"),
-            Branch("f:pisah", "Terima kasih untuk minggu ini.", { w -> w.has("final_pisah") }),
+            Branch("f:pisah", "Terima kasih untuk dua minggu ini.", { w -> w.has("final_pisah") }),
             Branch("f:tahan", "Jangan pergi.", { w -> w.has("final_tahan") }),
         ))
         out.sortedBy { it.day }

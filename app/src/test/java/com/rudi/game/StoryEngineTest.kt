@@ -13,6 +13,7 @@ import com.rudi.game.story.Recap
 import com.rudi.game.story.Scene
 import com.rudi.game.story.Slot
 import com.rudi.game.story.World
+import com.rudi.game.story.Days
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -90,13 +91,12 @@ class StoryEngineTest {
         e.advance(5 * 60)                  // midday
         replyAll(e, 0)
         assertTrue(e.buy("pembatas", 35_000, "Pembatas buku kayu"))
-        e.sleep()                          // day 3
-        replyAll(e, 0)
+        while (e.w.day < Days.RAIN) { e.sleep(); replyAll(e, 0) }   // the rainy day
         e.advance(5 * 60)
         goTo(e, "kafe")
         val mail = e.inbox().first { it.id == "m_lowongan" }
         e.mailAction(mail, mail.actions.first())
-        e.sleep(); e.sleep()               // day 5
+        while (e.w.day < World.LAST_DAY) e.sleep()
         replyAll(e, 0)
         untilEvening(e)
         val festival = e.travel("bukit")
@@ -108,8 +108,8 @@ class StoryEngineTest {
     @Test
     fun skippingTheFestivalEndsLate() {
         val e = Engine(Engine.newWorld())
-        repeat(4) { e.sleep() }
-        assertEquals(5, e.w.day)
+        repeat(World.LAST_DAY - 1) { e.sleep() }
+        assertEquals(World.LAST_DAY, e.w.day)
         e.sleep()
         assertEquals("terlambat", e.w.ending)
     }
@@ -118,7 +118,7 @@ class StoryEngineTest {
     fun coldWeekEndsInFarewell() {
         val e = Engine(Engine.newWorld())
         replyAll(e, 1)
-        repeat(4) { e.sleep(); replyAll(e, 2) }
+        repeat(World.LAST_DAY - 1) { e.sleep(); replyAll(e, 2) }
         untilEvening(e)
         val s = e.travel("bukit")!!
         play(e, s)
@@ -128,7 +128,7 @@ class StoryEngineTest {
     @Test
     fun rainClosesTheHill() {
         val e = Engine(Engine.newWorld())
-        e.sleep(); e.sleep()
+        repeat(Days.RAIN - 1) { e.sleep() }
         assertEquals("hujan", e.weather.kind)
         untilEvening(e)
         assertFalse(e.placeOpen(Content.place("bukit")))
@@ -188,7 +188,7 @@ class StoryEngineTest {
     @Test
     fun stationSceneNeedsTheAgreement() {
         val e = Engine(Engine.newWorld())
-        repeat(3) { e.sleep() }           // day 4, morning
+        repeat(Days.TICKET - 1) { e.sleep() }   // the ticket day, morning
         replyAll(e, 0)                     // agree to go to the station
         assertTrue(e.w.has("temani"))
         while (e.w.slot != Slot.SORE) e.advance(60)
@@ -236,12 +236,11 @@ class StoryEngineTest {
         e.finishJob(pres, 100)
         assertTrue(e.w.has("presentasi"))
         assertTrue(e.buy("pembatas", 35_000, "Pembatas buku kayu"))
-        e.sleep(); replyAll(e, 0)          // day 3
-        e.sleep(); replyAll(e, 0)          // day 4
+        while (e.w.day < Days.LIST) { e.sleep(); replyAll(e, 0) }   // the recommendation mail comes
         val mail = e.inbox().first { it.id == "m_rekomendasi" }
         e.mailAction(mail, mail.actions.first())
         assertTrue(e.w.has("rekomendasi"))
-        e.sleep(); replyAll(e, 0)          // day 5
+        while (e.w.day < World.LAST_DAY) { e.sleep(); replyAll(e, 0) }
         untilEvening(e)
         play(e, e.travel("bukit")!!)
         assertEquals("susul", e.w.ending)
@@ -255,7 +254,7 @@ class StoryEngineTest {
         replyAll(e, 0)
         e.sleep(); replyAll(e, 0)
         assertTrue(e.buy("pembatas", 35_000, "Pembatas buku kayu"))   // +1
-        repeat(3) { e.sleep(); replyAll(e, 0) }
+        while (e.w.day < World.LAST_DAY) { e.sleep(); replyAll(e, 0) }
         assertFalse(e.w.has("lamaran") || e.w.has("rekomendasi"))
         untilEvening(e)
         play(e, e.travel("bukit")!!)
@@ -321,7 +320,7 @@ class StoryEngineTest {
         for (st in AutoPlay.styles) {
             val e = Engine(Engine.newWorld())
             assertEquals("style ${st.id}", st.ending, AutoPlay.run(e, st.id))
-            assertEquals(5, e.w.day)
+            assertEquals(World.LAST_DAY, e.w.day)
             reached += st.ending
         }
         assertEquals(Content.endings.map { it.id }.toSet(), reached)
@@ -340,8 +339,10 @@ class StoryEngineTest {
             val f = ChoiceMap.forks.first { it.id == id }
             for (b in f.branches) assertTrue("$id: ${b.label}", b.key in found)
         }
-        // Day 3 and day 4 each offer two places, and each is visited in some week.
+        // The rainy day and the ticket day each offer two places, and each is visited in some game.
         for (visit in listOf("v:kafe_dita", "v:rumah_bantu", "v:stasiun_4", "v:bima_4", "v:pasar_2", "v:taman_futsal")) assertTrue(visit, visit in found)
+        // The places of the town days are each visited in some game.
+        for (visit in listOf("v:gym_3", "v:sekolah_4", "v:bioskop_5", "v:pantai_6", "v:lapangan_10", "v:kafe_pamit")) assertTrue(visit, visit in found)
     }
 
     @Test

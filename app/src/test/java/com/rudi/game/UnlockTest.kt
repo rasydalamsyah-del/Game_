@@ -166,10 +166,10 @@ class UnlockTest {
         val after = Route.shown(b.w, bima)
         for (id in listOf("b_ajak", "b_futsal", "b_cerita", "b_latihan", "b_tawaran")) assertEquals(id, Route.State.DONE, after.first { it.step.id == id }.state)
         assertTrue(after.none { it.state == Route.State.NEXT || it.state == Route.State.LATER })
-        assertEquals("Taman Kota, hari 4 sore", Route.where(bima.steps.first { it.id == "b_latihan" }))
+        assertEquals("Taman Kota, hari 12 sore", Route.where(bima.steps.first { it.id == "b_latihan" }))
         assertEquals(Route.State.MISSED, Route.shown(b.w, aira).first { it.step.id == "a_stasiun" }.state)
         assertTrue(Route.nextSteps(b.w).isEmpty())
-        assertEquals(5 to 6, Route.progress(b.w, bima))   // cheering Bima up after his trial was missed this week
+        assertEquals(5 to 8, Route.progress(b.w, bima))   // the gym, cheering him up and his second trial were left out in this game
     }
 
     @Test

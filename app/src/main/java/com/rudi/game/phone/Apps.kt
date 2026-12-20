@@ -21,7 +21,7 @@ object Apps {
     val NEWS = AppInfo("news", "Berita", 0xFFC8783C.toInt(), Glyph.NEWS, "Kabar terbaru dari kota kecil ini.")
     val SETTINGS = AppInfo("settings", "Pengaturan", 0xFF787896.toInt(), Glyph.SETTINGS, "")
     val WEB = AppInfo("web", "Jelajah", 0xFF4696DC.toInt(), Glyph.WEB, "Peramban internet di dalam cerita.")
-    val ROUTE = AppInfo("route", "Rute", 0xFFD9824A.toInt(), Glyph.ROUTE, "Ke mana cerita minggu ini mengarah.")
+    val ROUTE = AppInfo("route", "Rute", 0xFFD9824A.toInt(), Glyph.ROUTE, "Ke mana ceritamu mengarah.")
     val BELANJA = AppInfo("belanja", "Belanja", 0xFFF2734B.toInt(), Glyph.SHOP, "Pesan makanan dan barang, diantar ke rumah.")
 
     /**

@@ -107,7 +107,7 @@ class World {
     companion object {
         const val START_MINUTES = 18 * 60 + 10
         const val START_MONEY = 150_000L
-        const val LAST_DAY = 5
+        const val LAST_DAY = 14
 
         fun clockText(m: Int): String = String.format("%02d.%02d", (m / 60) % 24, m % 60)
 

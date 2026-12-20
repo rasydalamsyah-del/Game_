@@ -24,28 +24,36 @@ class CalendarApp(private val h: PhoneHost) {
     fun build(): View {
         e.markSeen("calendar")
         val body = W.col(c)
-        body.addView(c.ptext("Minggu bulan purnama", 22f, t.text, bold = true))
-        body.addView(c.ptext("Sekarang: Hari ${e.w.day} · ${e.w.slot.label} ${e.w.clock}", 14f, t.textDim), W.lp().apply { bottomMargin = c.dp(12) })
-        val strip = W.row(c)
-        for (d in 1..World.LAST_DAY) {
-            val wx = Content.weatherOn(d)
-            val cell = LinearLayout(c).apply {
-                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+        body.addView(c.ptext("Menuju bulan purnama", 22f, t.text, bold = true))
+        body.addView(c.ptext("Sekarang: Hari ${e.w.day} dari ${World.LAST_DAY} · ${e.w.slot.label} ${e.w.clock}", 14f, t.textDim), W.lp().apply { bottomMargin = c.dp(12) })
+        // Two weeks, seven days to a row, so every day stays readable on a phone.
+        for (week in 0 until (World.LAST_DAY + 6) / 7) {
+            val strip = W.row(c)
+            for (i in 0 until 7) {
+                val d = week * 7 + i + 1
+                if (d > World.LAST_DAY) { strip.addView(View(c), LinearLayout.LayoutParams(0, 1, 1f)); continue }
+                val wx = Content.weatherOn(d)
                 val today = d == e.w.day
-                background = roundRect(if (today) Apps.CALENDAR.color else t.surface, c.dpf(16))
-                setPadding(0, c.dp(10), 0, c.dp(10))
+                val cell = LinearLayout(c).apply {
+                    orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+                    background = roundRect(if (today) Apps.CALENDAR.color else t.surface, c.dpf(12))
+                    setPadding(0, c.dp(6), 0, c.dp(6))
+                    if (d < e.w.day) alpha = 0.55f
+                }
+                val fg = if (today) 0xFFFFFFFF.toInt() else t.text
+                cell.addView(c.ptext("$d", 17f, fg, bold = true, gravity = Gravity.CENTER))
+                cell.addView(WeatherIcon(c, wx.kind).apply { layoutParams = LinearLayout.LayoutParams(c.dp(20), c.dp(20)) })
+                // A dot under days that have something planned; the last day says Purnama.
+                val mark = if (d == World.LAST_DAY) "Purnama" else if (e.calendarFor(d).isNotEmpty()) "•" else " "
+                cell.addView(c.ptext(mark, if (d == World.LAST_DAY) 8.5f else 12f, fg, bold = d != World.LAST_DAY, gravity = Gravity.CENTER).apply { maxLines = 1 })
+                strip.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(c.dp(2), 0, c.dp(2), 0) })
             }
-            val fg = if (d == e.w.day) 0xFFFFFFFF.toInt() else t.text
-            cell.addView(c.ptext("Hari", 11f, fg, gravity = Gravity.CENTER))
-            cell.addView(c.ptext("$d", 22f, fg, bold = true, gravity = Gravity.CENTER))
-            cell.addView(WeatherIcon(c, wx.kind).apply { layoutParams = LinearLayout.LayoutParams(c.dp(26), c.dp(26)) })
-            // Every day keeps the same height; only the last one shows the word.
-            cell.addView(c.ptext("Purnama", 10f, fg, gravity = Gravity.CENTER).apply { if (d != World.LAST_DAY) visibility = View.INVISIBLE })
-            strip.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(c.dp(3), 0, c.dp(3), 0) })
+            body.addView(strip, W.lp().apply { bottomMargin = c.dp(4) })
         }
-        body.addView(strip)
         for (d in e.w.day..World.LAST_DAY) {
             val events = e.calendarFor(d)
+            // Later days with nothing planned are left out, so the list stays short.
+            if (events.isEmpty() && d != e.w.day) continue
             body.addView(W.header(c, if (d == e.w.day) "Hari ini (hari $d)" else "Hari $d"))
             if (events.isEmpty()) body.addView(c.ptext("Tidak ada acara.", 14f, t.textDim).apply { setPadding(c.dp(4), 0, 0, c.dp(4)) })
             for (ev in events) {

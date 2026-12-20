@@ -1,7 +1,7 @@
 package com.rudi.game.story
 
 /**
- * Plays the whole week, day 1 to 5, in one fixed style, using the same engine
+ * Plays the whole story, day 1 to the last day, in one fixed style, using the same engine
  * calls the apps use. Unit tests run every style to prove each branch and each
  * ending can be reached, and the debug build can run one on a device to
  * photograph where it ends.
@@ -18,23 +18,28 @@ object AutoPlay {
 
     val styles = listOf(
         Style("susul", "susul", 0,
-            setOf("Diam dan menggenggam tangannya", "Ayo kita nikmati minggu terakhir ini.", "Mencoba sampai dapat (Rp 20.000)", "Aku akan coba melamar.", "Aku akan menyusulmu ke Kota Pelabuhan."),
-            mapOf(1 to listOf("go:bukit@SORE"), 2 to listOf("buy:pembatas:35000", "go:pasar@MALAM"), 3 to listOf("go:kafe@SIANG", "mail:m_lowongan"), 4 to listOf("go:stasiun@SORE"))),
+            setOf("Diam dan menggenggam tangannya", "Ayo kita nikmati dua minggu terakhir ini.", "Mencoba sampai dapat (Rp 20.000)", "Aku akan coba melamar.", "Aku akan menyusulmu ke Kota Pelabuhan."),
+            mapOf(1 to listOf("go:bukit@SORE"), 2 to listOf("buy:pembatas:35000", "go:pasar@MALAM"), Days.RAIN to listOf("go:kafe@SIANG", "mail:m_lowongan"), Days.TICKET to listOf("go:stasiun@SORE"))),
         Style("tekad", "susul", 0,
             setOf("Diam dan menggenggam tangannya", "Aku akan cari cara supaya kita tetap dekat.", "Aku akan menyusulmu ke Kota Pelabuhan."),
-            mapOf(1 to listOf("go:bukit@SORE"), 2 to listOf("mail:m_lowongan_awal", "buy:pembatas:35000"), 3 to listOf("go:rumah@SIANG"), 4 to listOf("go:stasiun@SORE"))),
+            mapOf(1 to listOf("go:bukit@SORE"), 2 to listOf("mail:m_lowongan_awal", "buy:pembatas:35000"), Days.RAIN to listOf("go:rumah@SIANG"), Days.TICKET to listOf("go:stasiun@SORE"))),
         Style("rekomendasi", "susul", 0,
             setOf("Diam dan menggenggam tangannya", "Aku bantu kamu. Futsalnya aku izin.", "Aku akan menyusulmu ke Kota Pelabuhan."),
-            mapOf(1 to listOf("go:bukit@SORE"), 2 to listOf("work:laporan", "work:presentasi", "buy:pembatas:35000"), 3 to listOf("go:rumah@SIANG"), 4 to listOf("mail:m_rekomendasi"))),
+            mapOf(1 to listOf("go:bukit@SORE"), 2 to listOf("work:laporan", "work:presentasi", "buy:pembatas:35000"), Days.RAIN to listOf("go:rumah@SIANG"), Days.TICKET to listOf("mail:m_rekomendasi"))),
         Style("bima", "susul", 0,
-            setOf("Diam dan menggenggam tangannya", "Ayo kita nikmati minggu terakhir ini.", "Maaf, aku sudah janji sama Bima.", "Lompat menyelamatkan bola",
+            setOf("Diam dan menggenggam tangannya", "Ayo kita nikmati dua minggu terakhir ini.", "Maaf, aku sudah janji sama Bima.", "Lompat menyelamatkan bola",
                 "Aira mau pindah kota.", "Maaf, aku harus kerja.", "Serius? Makasih, Bim.", "Hutan. Sejuk dan sepi.", "Aku akan menyusulmu ke Kota Pelabuhan."),
-            mapOf(1 to listOf("go:bukit@SORE"), 2 to listOf("go:taman@SORE", "go:pasar@MALAM", "buy:pembatas:35000"), 3 to listOf("go:rumah@SIANG"), 4 to listOf("go:taman@SORE"))),
+            mapOf(1 to listOf("go:bukit@SORE"), 2 to listOf("go:taman@SORE", "go:pasar@MALAM", "buy:pembatas:35000"), Days.RAIN to listOf("go:rumah@SIANG"), Days.TICKET to listOf("go:taman@SORE"))),
         Style("janji", "janji", 0,
-            setOf("Diam dan menggenggam tangannya", "Ayo kita nikmati minggu terakhir ini.", "Membelikan dua gulali (Rp 10.000)", "Purnama berikutnya, kita lihat bulan lagi."),
-            mapOf(1 to listOf("go:bukit@SORE"), 2 to listOf("go:pasar@MALAM"), 3 to listOf("go:rumah@SIANG"))),
+            setOf("Diam dan menggenggam tangannya", "Ayo kita nikmati dua minggu terakhir ini.", "Membelikan dua gulali (Rp 10.000)", "Purnama berikutnya, kita lihat bulan lagi."),
+            mapOf(1 to listOf("go:bukit@SORE"), 2 to listOf("go:pasar@MALAM"),
+                // The whole town with Aira and the others: the new places of both weeks.
+                Days.GYM to listOf("go:gym@SORE", "go:rumah@MALAM"), Days.SCHOOL to listOf("go:sekolah@SIANG", "go:rumah@SORE"),
+                Days.CINEMA to listOf("go:bioskop@MALAM", "go:rumah@MALAM"), Days.BEACH to listOf("go:pantai@SORE", "go:rumah@MALAM"),
+                Days.RAIN to listOf("go:rumah@SIANG"), Days.AFTER_RAIN to listOf("go:rumah@MALAM"), Days.TRIAL to listOf("go:lapangan@SORE", "go:rumah@MALAM"),
+                Days.FAREWELL to listOf("go:kafe@MALAM", "go:rumah@MALAM"))),
         Style("pisah", "pisah", 1,
-            setOf("Kenapa baru bilang sekarang?", "Terima kasih untuk minggu ini."),
+            setOf("Kenapa baru bilang sekarang?", "Terima kasih untuk dua minggu ini."),
             mapOf(1 to listOf("go:bukit@SORE"))),
         Style("tahan", "pisah", 1,
             setOf("Kenapa baru bilang sekarang?", "Jangan pergi."),
@@ -70,7 +75,12 @@ object AutoPlay {
         }
     }
 
-    private fun until(e: Engine, slot: Slot) { var g = 0; while (e.w.slot.ordinal < slot.ordinal && g++ < 24) e.advance(60) }
+    /** Breakfast and a glass of water at home, as a player would, so two weeks don't wear the bars down. */
+    private fun eat(e: Engine) {
+        for (a in Needs.HOME_ACTIONS) if (Needs.canDo(e.w, a)) e.apply(a.effects)
+    }
+
+        private fun until(e: Engine, slot: Slot) { var g = 0; while (e.w.slot.ordinal < slot.ordinal && g++ < 24) e.advance(60) }
 
     private fun step(e: Engine, st: Style, s: String) {
         val parts = s.split(":")
@@ -102,6 +112,7 @@ object AutoPlay {
         for (day in 1..World.LAST_DAY) {
             if (day > days) return e.w.ending
             if (day > 1) e.sleep()
+            eat(e)
             replyAll(e, st)
             for (s in st.days[day].orEmpty()) step(e, st, s)
         }

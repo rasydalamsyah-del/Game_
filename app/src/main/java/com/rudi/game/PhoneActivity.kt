@@ -641,7 +641,7 @@ class PhoneActivity : Activity(), PhoneHost {
         val tips = listOf(
             "HP ini adalah dunia game" to "Pesan, surel dan telepon datang sesuai cerita. Aplikasi, kontak dan tempat baru terbuka saat ada yang bercerita padamu di chat. Angka merah di status bar adalah notifikasi baru; ketuk status bar untuk melihat semuanya. Bulan kecil di sebelahnya makin penuh menuju malam purnama.",
             "Waktu berjalan karena kamu" to "Bekerja di Kerja dan bepergian lewat Peta memakan waktu. Di Kalender kamu bisa menunggu 1 jam atau tidur ke hari berikutnya.",
-            "Pilihanmu diingat" to "Balasan chat dan pilihan di adegan menentukan akhir cerita di malam bulan purnama (hari ke-5). Kartu Saran di layar utama memberi petunjuk langkah berikutnya.",
+            "Pilihanmu diingat" to "Balasan chat dan pilihan di adegan menentukan akhir cerita di malam bulan purnama (hari ke-14). Kartu Saran di layar utama memberi petunjuk langkah berikutnya.",
         )
         var i = 0
         val wrap = FrameLayout(this).apply { setBackgroundColor(0xAA05030C.toInt()); isClickable = true; alpha = 0f }

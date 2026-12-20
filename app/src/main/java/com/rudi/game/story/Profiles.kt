@@ -46,7 +46,17 @@ object Profiles {
 
     /** How close you are, in words, from the relationship value. */
     fun closeness(w: World, id: String): String {
-        val v = if (id == "aira") Content.closeness(w) else w.v(id)
+        if (id == "aira") {
+            val a = Content.closeness(w)
+            return when {
+                a >= Content.CLOSE_FOLLOW -> "Sangat dekat"
+                a >= Content.CLOSE_PROMISE -> "Dekat"
+                a >= 1 -> "Akrab"
+                a == 0 -> "Biasa"
+                else -> "Sedang renggang"
+            }
+        }
+        val v = w.v(id)
         return when {
             v >= 5 -> "Sangat dekat"
             v >= 3 -> "Dekat"

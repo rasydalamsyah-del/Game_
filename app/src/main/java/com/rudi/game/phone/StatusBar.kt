@@ -12,7 +12,7 @@ import com.rudi.game.ui.spf
 
 /**
  * The in-game status bar: game time and day, a moon that fills up toward the
- * full moon of day 5, and the number of new notifications on the left; network,
+ * full moon of the last day, and the number of new notifications on the left; network,
  * signal and battery on the right. [onLight] switches to dark ink for light screens.
  */
 class StatusBar(context: Context, private val info: () -> Triple<String, Int, Int>) : View(context) {
@@ -44,7 +44,7 @@ class StatusBar(context: Context, private val info: () -> Triple<String, Int, In
         s.alpha = 90
         canvas.drawCircle(mx, cy, mr, s)
         s.alpha = 255
-        val frac = (day.coerceIn(1, 5)) / 5f
+        val frac = (day.coerceIn(1, com.rudi.game.story.World.LAST_DAY)).toFloat() / com.rudi.game.story.World.LAST_DAY
         r.set(mx - mr, cy - mr, mx + mr, cy + mr)
         if (frac >= 1f) canvas.drawCircle(mx, cy, mr, p)
         else {

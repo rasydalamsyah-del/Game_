@@ -114,18 +114,18 @@ object Unlocks {
         // Places, mentioned in passing.
         Beat("bima_gym", "bima", d(2, Slot.SORE, Slot.MALAM), listOf(
             Msg(false, "Btw aku baru daftar gym dekat taman. Kapan-kapan ikut, biar refleks kiper makin tajam"),
-        ), effects = listOf(unlock("place:gym"))),
+        ), effects = listOf(unlock("place:gym"), flag("kenal_gym"))),
         Beat("aira_sekolah", "aira", d(2, Slot.PAGI, Slot.SIANG), listOf(
             Msg(false, "Tadi lewat depan SD kita. Ayunan di halamannya masih ada lho"),
             Msg(false, "Kapan-kapan mampir ke sana yuk, sebelum aku pergi"),
-        ), effects = listOf(unlock("place:sekolah"))),
+        ), effects = listOf(unlock("place:sekolah"), flag("kenal_sekolah"))),
         Beat("dita_mall", "dita", d(2, Slot.SORE, Slot.MALAM), listOf(
             Msg(false, "Mall baru dekat stasiun sudah buka. Bioskopnya juga, filmnya lagi bagus-bagus"),
-        ), effects = listOf(unlock("place:mall"), unlock("place:bioskop"))),
+        ), effects = listOf(unlock("place:mall"), unlock("place:bioskop"), flag("kenal_mall"))),
         Beat("aira_pantai", "aira", d(3, Slot.SORE, Slot.MALAM), listOf(
-            Msg(false, "Kalau cuacanya sudah cerah, aku pengin ke pantai sekali lagi sebelum pindah"),
-            Msg(false, "Lihat ombak sambil makan jagung bakar. Mau ikut?"),
-        ), effects = listOf(unlock("place:pantai"))),
+            Msg(false, "Aku baru sadar, sudah lama banget nggak ke Pantai Senja"),
+            Msg(false, "Sebelum pindah aku pengin ke sana sekali lagi. Lihat ombak sambil makan jagung bakar"),
+        ), effects = listOf(unlock("place:pantai"), flag("kenal_pantai"))),
         Beat("bima_gadget", "bima", d(3), listOf(
             Msg(false, "HP-mu itu casingnya udah retak, bro. Di toko Gadgetku lagi diskon, cek deh"),
         ), effects = listOf(unlock("shop:gadgetku"))),
