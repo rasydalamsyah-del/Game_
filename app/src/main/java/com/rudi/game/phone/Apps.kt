@@ -34,13 +34,14 @@ object Apps {
     /** The rows of the grid, four slots each (a short row keeps its empty slots). */
     val grid = listOf(listOf(MEMO, WORK, PAY, NEWS), listOf(CAMERA, GALLERY, SETTINGS, MAIL), listOf(ROUTE, BELANJA, BAG))
     /** The dock at the bottom. */
-    val dock = listOf(PHONE, CHAT, WEB)
+    /** The dock, left to right: Galeri, ChatApp in the middle, Telepon. */
+    val dock = listOf(GALLERY, CHAT, PHONE)
 
     /**
      * The home screen in reading order: the first four sit beside the clock, the rest
      * fill rows of four. Only opened apps are shown, packed with no gaps (see PhoneActivity).
      */
-    val home = listOf(CALENDAR, MAP, MEMO, WORK, HOME, CAMERA, GALLERY, SETTINGS, PAY, NEWS, WEATHER, MUSIC, MAIL, ROUTE, BELANJA, BAG)
+    val home = listOf(CALENDAR, MAP, MEMO, WORK, HOME, CAMERA, WEB, SETTINGS, PAY, NEWS, WEATHER, MUSIC, MAIL, ROUTE, BELANJA, BAG)
 
     /** Every app, in home-screen order. */
     val all: List<AppInfo> get() = home + dock
