@@ -254,9 +254,20 @@ class MapApp(private val h: PhoneHost, private val focus: String = "") {
      * equal share of the width, e.g. "Belanja di sini" while a shop at [p] is open.
      * Call [showSheet] after anything they change.
      */
-    private fun extraActions(p: Place): List<View> =
-        if (e.shopsAt(p.id).isEmpty()) emptyList()
-        else listOf(W.button(c, "Lihat toko", filled = false, color = Apps.BELANJA.color) { openShopAt(h, p.id) })
+    private fun extraActions(p: Place): List<View> {
+        val out = ArrayList<View>()
+        if (e.shopsAt(p.id).isNotEmpty()) out += W.button(c, "Lihat toko", filled = false, color = Apps.BELANJA.color) { openShopAt(h, p.id) }
+        // Things to do here (e.g. a workout at the gym), once you are there.
+        if (p.id == e.w.location) for (a in com.rudi.game.story.HomeLife.at(p.id)) {
+            val b = W.button(c, a.label.removeSuffix(" di gym"), filled = false, color = Apps.HOME.color) {
+                val r = com.rudi.game.story.HomeLife.doIt(e, a)
+                h.toast(r ?: com.rudi.game.story.HomeLife.blocked(e, a) ?: ""); h.changed(); showSheet()
+            }
+            W.disable(b, com.rudi.game.story.HomeLife.blocked(e, a) != null)
+            out += b
+        }
+        return out
+    }
 
     private fun go(p: Place) {
         val from = Content.places.firstOrNull { it.id == e.w.location }

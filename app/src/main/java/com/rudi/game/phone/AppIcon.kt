@@ -220,6 +220,14 @@ class AppIcon(context: Context, val app: AppInfo, private val showLabel: Boolean
                 p.color = bg; c.drawCircle(34f, 13.5f, 1.9f, p)
                 p.color = soft; c.drawCircle(24f, 25f, 2.6f, p)
             }
+            Glyph.HOME -> {
+                // A small house: roof, walls, a door and a lit window.
+                s.color = white; s.strokeWidth = 2.6f
+                path.reset(); path.moveTo(10f, 24f); path.lineTo(24f, 11f); path.lineTo(38f, 24f); c.drawPath(path, s)
+                rr(14f, 22f, 34f, 37f, 2.5f)
+                p.color = bg; c.drawRect(21f, 28f, 27f, 37f, p)
+                p.color = bg; c.drawRect(28.5f, 25.5f, 32f, 29f, p)
+            }
             Glyph.BAG -> {
                 // A backpack: rounded body, a flap, a front pocket and a carry loop.
                 s.color = white; s.strokeWidth = 2.5f

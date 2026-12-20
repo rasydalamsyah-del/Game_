@@ -55,7 +55,8 @@ object Needs {
             // Rest calms you only so far; above that it takes friends, fun or a nice place.
             if (get(w, WARAS) < CALM) add(w, WARAS, minOf(ticks(60), CALM - get(w, WARAS)))
         } else {
-            add(w, ENERGI, -ticks(30))
+            // Out and about wears you down slowly; trips and work cost the rest.
+            add(w, ENERGI, -ticks(45))
             if (working) add(w, WARAS, -ticks(60))
         }
         // An empty stomach or no water wears the body down.
@@ -81,8 +82,8 @@ object Needs {
 
     // ---------------------------------------------------------------- travel
 
-    /** Energy a trip to [p] costs: about one point per 5 minutes on the road, at least 2. */
-    fun travelEnergy(p: Place): Int = maxOf(2, p.travel / 5)
+    /** Energy a trip to [p] costs: about one point per 8 minutes on the road, at least 2. */
+    fun travelEnergy(p: Place): Int = maxOf(2, p.travel / 8)
 
     /** Why the trip to [p] can't be made now, or null. Home and nearby places are always in reach. */
     fun travelReason(w: World, p: Place): String? {
@@ -118,7 +119,7 @@ object Needs {
         SEHAT to "Turun kalau makan atau minum habis, dan saat tidur dengan perut kosong.",
         MAKAN to "Turun 1 tiap 30 menit, dan sedikit saat tidur.",
         MINUM to "Turun 1 tiap 25 menit, dan sedikit saat tidur.",
-        ENERGI to "Turun saat beraktivitas di luar, bekerja, dan bepergian. Tempat jauh lebih melelahkan.",
+        ENERGI to "Turun pelan saat di luar rumah, lebih banyak saat bekerja, bepergian jauh, latihan di gym, atau bersih-bersih kamar.",
         WARAS to "Turun saat bekerja.",
     )
 
@@ -127,8 +128,8 @@ object Needs {
         SEHAT to "Naik saat tidur dengan perut terisi.",
         MAKAN to "Beli makanan, atau masak di rumah.",
         MINUM to "Beli minuman, atau minum air putih di rumah.",
-        ENERGI to "Tidur memulihkan energi. Istirahat di rumah juga membantu sedikit.",
-        WARAS to "Istirahat dan tidur (sampai 70). Lebih dari itu: hiburan, konsol game, dan waktu bersama teman.",
+        ENERGI to "Tidur malam memulihkan energi. Tidur siang di aplikasi Rumah (11.00 sampai 16.00) memberi +25. Mandi dan nonton TV menambah sedikit.",
+        WARAS to "Istirahat dan tidur (sampai 70). Lebih dari itu: nonton TV, main konsol, kamar yang bersih, latihan, dan waktu bersama teman.",
     )
 
     /** Simple things you can do in your room, so food and water never run out for good. */

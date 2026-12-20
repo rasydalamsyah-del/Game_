@@ -156,6 +156,7 @@ fun Engine.usedToday(itemId: String): Boolean = itemId in Catalog.durable && w.h
 fun Engine.useItem(itemId: String): ShopResult {
     val item = Catalog.item(itemId) ?: return fail("Barang tidak dikenal.")
     if ((w.bag[itemId] ?: 0) <= 0) return fail("${item.name} tidak ada di tas.")
+    if (item.id == "bahan_masak") return fail("Bahan masakan dimasak lewat aplikasi Rumah, saat kamu di rumah.")
     if (item.id == "cincin") return fail("Cincin ini untuk melamar. Pilih \"Lamar\" lewat Ajak di chat orang yang kamu pacari.")
     if (!canUse(item)) return fail("${item.name} tidak bisa dipakai sendiri. Mungkin cocok jadi hadiah.")
     if (usedToday(itemId)) return fail("${item.name} sudah dipakai hari ini. Besok lagi ya.")

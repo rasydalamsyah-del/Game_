@@ -66,6 +66,7 @@ Minggu pertama: mengenal kota lagi. Minggu kedua: hari-hari terakhir Aira. Tiap 
 
 | Hari | Yang terjadi | Pilihan |
 | --- | --- | --- |
+| 20 Des 2026 | Aktivitas di rumah (pertanyaan Rudi) | Aplikasi Rumah: minum, masak dengan bahan masakan (Rp 20.000 dari warung, minimarket, SenjaMart), mi instan, tidur siang 11.00 sampai 16.00 (+25 energi, sekali sehari), mandi dan nonton TV (sekali tiap bagian hari), main konsol, bersihkan kamar; latihan di Gym Raga lewat Peta. Semua memakan jam permainan; membalas chat tidak. Energi diseimbangkan: di luar rumah turun 1 tiap 45 menit, perjalanan 1 tiap 8 menit jalan, latihan -12; hari padat (kerja 3 jam, tiga tempat, gym, pantai) masih sisa energi di atas 30 jam tiga sore. 104 tes. |
 | 1 | Bukit Senja: Aira bilang akan pindah dua minggu lagi | "Cari cara supaya tetap dekat" (Rencana di Memo, lowongan awal) atau "Nikmati dua minggu ini" (Pasar Malam hari 2) |
 | 2 | Jam 16.00 presentasi Dita atau futsal Bima; Pasar Malam; Dita tanya laut atau hutan | Bantu Dita (rute Dita) atau futsal (rute Bima) |
 | 3 | Gym Raga bersama Bima | Ajakan Bima, angkat beban atau lari santai |

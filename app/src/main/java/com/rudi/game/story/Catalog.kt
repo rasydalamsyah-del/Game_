@@ -30,6 +30,7 @@ object Catalog {
         // Only the mall sells it (its shop lists every item); "Lamar" in a chat's Ajak uses it.
         Item("cincin", "Cincin perak", 300_000, "hadiah", "Cincin perak sederhana dalam kotak beludru. Untuk melamar orang yang kamu sayangi."),
         // Kebutuhan
+        Item("bahan_masak", "Bahan masakan", 20_000, "kebutuhan", "Beras, telur, sayur dan bumbu untuk sekali masak di rumah. Lebih hemat dari beli jadi.", emptyMap()),
         Item("obat_flu", "Obat flu", 18_000, "kebutuhan", "Meredakan pilek dan pusing.", n(Needs.SEHAT to 25)),
         Item("vitamin", "Vitamin C", 30_000, "kebutuhan", "Satu tablet sehari, badan lebih segar.", n(Needs.SEHAT to 10, Needs.ENERGI to 5), gift = true),
         Item("baterai", "Baterai senter", 12_000, "kebutuhan", "Dua baterai untuk senter di rumah."),
@@ -71,14 +72,14 @@ object Catalog {
 
     val shops: List<Shop> = listOf(
         // In person: shops in places on the map.
-        Shop("warung", "Warung Bu Sri", "warung", listOf("nasi_goreng", "mi_instan", "teh", "air_mineral", "keripik", "roti")),
-        Shop("minimarket", "Minimarket 24 Jam", "minimarket", listOf("roti", "mi_instan", "keripik", "air_mineral", "teh", "susu", "jus", "cokelat", "obat_flu", "vitamin", "baterai")),
+        Shop("warung", "Warung Bu Sri", "warung", listOf("nasi_goreng", "mi_instan", "teh", "air_mineral", "keripik", "roti", "bahan_masak")),
+        Shop("minimarket", "Minimarket 24 Jam", "minimarket", listOf("roti", "mi_instan", "keripik", "air_mineral", "teh", "susu", "jus", "cokelat", "obat_flu", "vitamin", "baterai", "bahan_masak")),
         Shop("mall", "Mal Pelabuhan Senja", "mall", items.map { it.id }),
         Shop("toko_bunga", "Toko Bunga Melati", "toko_bunga", listOf("bunga", "cokelat")),
         Shop("kafe", "Kafe Lentera", "kafe", listOf("kopi", "teh", "jus", "kue")),
         Shop("pasar", "Lapak Pasar Malam", "pasar", listOf("sate", "keripik", "teh", "air_mineral")),
         // Online: the Belanja app.
-        Shop("senjamart", "SenjaMart", null, listOf("roti", "mi_instan", "keripik", "air_mineral", "teh", "susu", "jus", "cokelat", "vitamin", "obat_flu", "baterai"),
+        Shop("senjamart", "SenjaMart", null, listOf("roti", "mi_instan", "keripik", "air_mineral", "teh", "susu", "jus", "cokelat", "vitamin", "obat_flu", "baterai", "bahan_masak"),
             delivery = 60, pointsPer10k = 2),
         Shop("kirimcepat", "KirimCepat Makan", null, listOf("nasi_goreng", "pizza", "sate", "kue", "kopi", "teh"),
             delivery = 35, pointsPer10k = 1),

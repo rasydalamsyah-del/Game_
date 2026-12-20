@@ -402,6 +402,7 @@ class PhoneActivity : Activity(), PhoneHost {
             "memo" -> MemoApp(this).build()
             "web" -> WebApp(this).build()
             "bag" -> BagPage(this).build()
+            "rumah" -> com.rudi.game.phone.HomeApp(this).build()
             "belanja" -> ShopApp(this).also { a -> if (ref == "bag") appLayer.post { a.openBag() } }.build()
             "music" -> MusicApp(this).build()
             "settings" -> SettingsApp(this, onLook = { relook() }, onQuit = { leave() }).build()

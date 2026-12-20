@@ -61,3 +61,4 @@
 87-scene-bukit-p  phone:scene:bukit_1   --ei theme 0 --es player P
 88-chat-arya      phone:chat:aira       --ei theme 0 --es player P
 89-chat-bima-p    phone:chat:bima       --ei theme 0 --es player P
+90-rumah       phone:town:rumah      --ei theme 0

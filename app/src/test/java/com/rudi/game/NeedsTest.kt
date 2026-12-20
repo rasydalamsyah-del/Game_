@@ -32,7 +32,7 @@ class NeedsTest {
         // Counted on the clock: whole half hours and 25-minute marks passed.
         assertEquals(start[Needs.MAKAN]!! - ((from + 180) / 30 - from / 30), n(e, Needs.MAKAN))
         assertEquals(start[Needs.MINUM]!! - ((from + 180) / 25 - from / 25), n(e, Needs.MINUM))
-        assertEquals(start[Needs.ENERGI]!! - ((from + 180) / 30 - from / 30), n(e, Needs.ENERGI))
+        assertEquals(start[Needs.ENERGI]!! - ((from + 180) / 45 - from / 45), n(e, Needs.ENERGI))
         assertEquals(start[Needs.SEHAT], n(e, Needs.SEHAT))
         // Many short waits cost the same as one long one.
         val a = morning(); a.travel("taman"); repeat(36) { a.advance(5) }
@@ -113,7 +113,7 @@ class NeedsTest {
         val job = Content.jobs.first { it.id == "laporan" }
         val energi = n(e, Needs.ENERGI); val waras = n(e, Needs.WARAS)
         e.finishJob(job, 100)
-        assertTrue(n(e, Needs.ENERGI) <= energi - job.minutes / 20 - job.minutes / 30)
+        assertTrue(n(e, Needs.ENERGI) <= energi - job.minutes / 20 - job.minutes / 45)
         assertTrue(n(e, Needs.WARAS) < waras)
     }
 

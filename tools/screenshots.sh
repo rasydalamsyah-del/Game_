@@ -48,9 +48,15 @@ tap() {
   adb shell input tap $xy </dev/null; echo "ketuk \"$1\" di $xy" >> "$LOG"; sleep "${2:-3}"
 }
 # A chat waits for a tap before it plays its new messages (Pengaturan > Obrolan); tap it if it does.
+# Taps the chat's "tap to continue" hint (theirs typing, or my scripted line) until it's gone.
 cont() {
-  local xy; xy=$(center_of "$1 sedang mengetik")
-  if [ -n "$xy" ]; then adb shell input tap $xy </dev/null; echo "lanjut obrolan $1" >> "$LOG"; sleep "${2:-10}"; fi
+  local i xy
+  for i in 1 2 3 4 5 6; do
+    xy=$(center_of "$1 sedang mengetik")
+    [ -z "$xy" ] && xy=$(center_of "Ketuk untuk mengirim")
+    [ -z "$xy" ] && return 0
+    adb shell input tap $xy </dev/null; echo "lanjut obrolan $1" >> "$LOG"; sleep "${2:-10}"
+  done
 }
 snap() { adb exec-out screencap -p </dev/null > "$OUT/$1.png"; echo "foto $1" >> "$LOG"; }
 adb shell am force-stop com.rudi.game </dev/null
@@ -129,6 +135,10 @@ tap "Kondisi tubuh" 2 && snap 95-tap-needs-open
 tap "Kondisi:" 3 && snap 95b-tap-needs
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
 tap "Rute" 3 && snap 96-tap-route
+adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
+# At home: the Rumah app, then a bath (takes game time, shows on the clock).
+tap 'Rumah|' 3 && snap 97-tap-rumah
+tap "Lakukan" 3 && snap 98-tap-rumah-done
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
 echo "selesai" >> "$LOG"
 
