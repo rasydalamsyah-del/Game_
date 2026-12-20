@@ -29,26 +29,46 @@ object Needs {
 
     fun get(w: World, name: String): Int = w.needs[name] ?: START[name] ?: 50
     fun set(w: World, name: String, v: Int) { w.needs[name] = v.coerceIn(0, 100) }
-    fun add(w: World, name: String, d: Int) = set(w, name, get(w, name) + d)
+    /** Change a bar by [d]. A sanity gain counts less near the top (see [soften]). */
+    fun add(w: World, name: String, d: Int) = set(w, name, get(w, name) + if (name == WARAS && d > 0) soften(get(w, WARAS), d) else d)
     fun init(w: World) { for (n in ALL) if (n !in w.needs) w.needs[n] = START[n]!! }
     fun low(w: World, name: String): Boolean = get(w, name) < LOW
 
     // ------------------------------------------------------------------ time
 
+    /** How calm rest and sleep alone can make you; above this a good mood slowly fades back. */
+    const val CALM = 70
+    /** Above this, sanity gains count half (a quarter above [GLAD] + 10), so fun and friends don't pin the bar at 100. */
+    const val GLAD = 80
+    /** Thirst: one point of drink per this many minutes. */
+    const val THIRST_EVERY = 40
+    /** A good mood above [CALM] fades one point per this many minutes. */
+    const val FADE_EVERY = 90
+    /** Sanity lost per point of closeness lost (a quarrel, a broken promise, a missed call). */
+    const val HURT = 3
+
+    /**
+     * How much of a sanity gain of [d] counts when the bar is at [from]: every point
+     * up to [GLAD], half a point each up to [GLAD] + 10, a quarter above that (rounded up).
+     */
+    fun soften(from: Int, d: Int): Int {
+        if (d <= 0) return d
+        var v = from.toDouble()
+        repeat(d) { v += when { v < GLAD -> 1.0; v < GLAD + 10 -> 0.5; else -> 0.25 } }
+        return kotlin.math.ceil(v).toInt() - from
+    }
+
     /**
      * Wear from [minutes] that just passed; call after the clock moved (w.minutes is
      * the end of the span). [atHome] is resting in your room, [working] is doing a job.
      */
-    /** How calm rest and sleep alone can make you. */
-    const val CALM = 70
-
     fun decay(w: World, minutes: Int, atHome: Boolean, working: Boolean) {
         if (minutes <= 0) return
         val end = w.minutes
         val start = (end - minutes).coerceAtLeast(0)
         fun ticks(every: Int) = end / every - start / every
         add(w, MAKAN, -ticks(30))
-        add(w, MINUM, -ticks(25))
+        add(w, MINUM, -ticks(THIRST_EVERY))
         if (atHome) {
             // Resting in your room: tiredness and stress ease off, but rest is not sleep.
             if (get(w, ENERGI) < 60) add(w, ENERGI, ticks(30))
@@ -58,7 +78,13 @@ object Needs {
             // Out and about wears you down slowly; trips and work cost the rest.
             add(w, ENERGI, -ticks(45))
             if (working) add(w, WARAS, -ticks(60))
+            // Out in the rain (not at your desk) dampens the mood.
+            else if (w.has("hujan")) add(w, WARAS, -ticks(60))
         }
+        // A good mood fades back toward calm on its own; it takes fun and friends to keep it up.
+        // Above GLAD it fades twice as fast, so even a day full of fun rarely touches 100.
+        if (get(w, WARAS) > GLAD) add(w, WARAS, -minOf(ticks(FADE_EVERY), get(w, WARAS) - GLAD))
+        if (get(w, WARAS) > CALM) add(w, WARAS, -minOf(ticks(FADE_EVERY), get(w, WARAS) - CALM))
         // An empty stomach or no water wears the body down.
         val empty = (if (get(w, MAKAN) == 0) 1 else 0) + (if (get(w, MINUM) == 0) 1 else 0)
         if (empty > 0) add(w, SEHAT, -empty * ticks(30))
@@ -70,7 +96,9 @@ object Needs {
         val fed = get(w, MAKAN) >= 20 && get(w, MINUM) >= 20
         add(w, MAKAN, -8)
         add(w, MINUM, -10)
+        // A night's sleep settles the mind toward calm, from either side.
         if (get(w, WARAS) < CALM) add(w, WARAS, minOf(6, CALM - get(w, WARAS)))
+        else add(w, WARAS, -minOf(6, get(w, WARAS) - CALM))
         add(w, SEHAT, if (fed) 5 else -3)
     }
 
@@ -84,6 +112,14 @@ object Needs {
 
     /** Energy a trip to [p] costs: about one point per 8 minutes on the road, at least 2. */
     fun travelEnergy(p: Place): Int = maxOf(2, p.travel / 8)
+
+    /** Sanity a long trip to [p] costs: one point per 25 minutes on the road, only for trips of 30 minutes or more. */
+    fun tripStress(p: Place): Int = if (p.travel >= 30) p.travel / 25 else 0
+
+    /** A quarrel or broken promise with a contact ([add] < 0 closeness) weighs on your mind. */
+    fun upset(w: World, contact: String, add: Int) {
+        if (add < 0 && Content.contact(contact) != null) add(w, WARAS, HURT * add)
+    }
 
     /** Why the trip to [p] can't be made now, or null. Home and nearby places are always in reach. */
     fun travelReason(w: World, p: Place): String? {
@@ -118,9 +154,9 @@ object Needs {
     val LOWERS = mapOf(
         SEHAT to "Turun kalau makan atau minum habis, dan saat tidur dengan perut kosong.",
         MAKAN to "Turun 1 tiap 30 menit, dan sedikit saat tidur.",
-        MINUM to "Turun 1 tiap 25 menit, dan sedikit saat tidur.",
+        MINUM to "Turun 1 tiap 40 menit, dan sedikit saat tidur.",
         ENERGI to "Turun pelan saat di luar rumah, lebih banyak saat bekerja, bepergian jauh, latihan di gym, atau bersih-bersih kamar.",
-        WARAS to "Turun saat bekerja.",
+        WARAS to "Turun saat bekerja, bepergian jauh, kehujanan di luar, bertengkar, atau ingkar janji. Di atas 70, suasana hati pelan-pelan kembali biasa.",
     )
 
     /** How to raise a bar. */
@@ -129,7 +165,7 @@ object Needs {
         MAKAN to "Beli makanan, atau masak di rumah.",
         MINUM to "Beli minuman, atau minum air putih di rumah.",
         ENERGI to "Tidur malam memulihkan energi. Tidur siang di aplikasi Rumah (11.00 sampai 16.00) memberi +25. Mandi dan nonton TV menambah sedikit.",
-        WARAS to "Istirahat dan tidur (sampai 70). Lebih dari itu: nonton TV, main konsol, kamar yang bersih, latihan, dan waktu bersama teman.",
+        WARAS to "Istirahat dan tidur (sampai 70). Lebih dari itu: nonton TV, main konsol, kamar yang bersih, latihan, tempat yang indah, dan waktu bersama teman. Di atas 80 hasilnya tinggal separuh, di atas 90 seperempat.",
     )
 
     /** Simple things you can do in your room, so food and water never run out for good. */

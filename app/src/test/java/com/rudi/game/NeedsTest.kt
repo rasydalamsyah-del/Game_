@@ -29,9 +29,10 @@ class NeedsTest {
         val from = e.w.minutes
         e.advance(180)
         assertEquals(from + 180, e.w.minutes)
-        // Counted on the clock: whole half hours and 25-minute marks passed.
+        // Counted on the clock: whole half hours and 40-minute marks passed.
         assertEquals(start[Needs.MAKAN]!! - ((from + 180) / 30 - from / 30), n(e, Needs.MAKAN))
-        assertEquals(start[Needs.MINUM]!! - ((from + 180) / 25 - from / 25), n(e, Needs.MINUM))
+        assertEquals(start[Needs.MINUM]!! - ((from + 180) / 40 - from / 40), n(e, Needs.MINUM))
+        assertEquals(40, Needs.THIRST_EVERY)
         assertEquals(start[Needs.ENERGI]!! - ((from + 180) / 45 - from / 45), n(e, Needs.ENERGI))
         assertEquals(start[Needs.SEHAT], n(e, Needs.SEHAT))
         // Many short waits cost the same as one long one.
