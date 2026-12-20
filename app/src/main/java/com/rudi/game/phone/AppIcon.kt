@@ -211,6 +211,15 @@ class AppIcon(context: Context, val app: AppInfo, private val showLabel: Boolean
                 r.set(18f, 11f, 30f, 37f); c.drawOval(r, s)
                 c.drawLine(11f, 24f, 37f, 24f, s)
             }
+            Glyph.ROUTE -> {
+                // A winding path between two stops, a dot on the way.
+                s.color = white; s.strokeWidth = 3f
+                path.reset(); path.moveTo(14f, 35f); path.cubicTo(14f, 24f, 34f, 26f, 34f, 14f)
+                c.drawPath(path, s)
+                p.color = white; c.drawCircle(14f, 35f, 4.2f, p); c.drawCircle(34f, 13.5f, 4.6f, p)
+                p.color = bg; c.drawCircle(34f, 13.5f, 1.9f, p)
+                p.color = soft; c.drawCircle(24f, 25f, 2.6f, p)
+            }
         }
         p.style = Paint.Style.FILL
     }

@@ -35,6 +35,7 @@ import com.rudi.game.phone.PayApp
 import com.rudi.game.phone.PhoneApp
 import com.rudi.game.phone.PhoneHost
 import com.rudi.game.phone.PhoneNav
+import com.rudi.game.phone.RouteApp
 import com.rudi.game.phone.RainView
 import com.rudi.game.phone.SceneView
 import com.rudi.game.phone.SettingsApp
@@ -54,6 +55,7 @@ import com.rudi.game.story.Engine
 import com.rudi.game.story.Line
 import com.rudi.game.story.Note
 import com.rudi.game.story.Slot
+import com.rudi.game.story.Unlocks
 import com.rudi.game.story.World
 import com.rudi.game.ui.CgView
 import com.rudi.game.ui.OverlayHost
@@ -95,6 +97,7 @@ class PhoneActivity : Activity(), PhoneHost {
     private lateinit var hint: LinearLayout
     private lateinit var fade: View
     private val icons = ArrayList<AppIcon>()
+    private var dockRow: LinearLayout? = null
     private var chatApp: ChatApp? = null
     private val bannerQueue = ArrayDeque<Note>()
     private var bannerShowing = false
@@ -159,7 +162,7 @@ class PhoneActivity : Activity(), PhoneHost {
         block.addView(iconRow(Apps.besideClock.subList(2, 4)))
         top.addView(block, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         col.addView(top, W.lp().apply { topMargin = dp(10) })
-        for (r in Apps.grid) col.addView(iconRow(r), W.lp().apply { topMargin = dp(4) })
+        for (r in Apps.grid) col.addView(iconRow(r, slots = 4), W.lp().apply { topMargin = dp(4) })
 
         // "What now?" card: a gentle hint about what can be done next, plus money and place.
         hint = LinearLayout(this).apply {
@@ -170,6 +173,7 @@ class PhoneActivity : Activity(), PhoneHost {
         col.addView(hint, W.lp().apply { setMargins(dp(6), dp(10), dp(6), 0) })
         col.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
         val dock = iconRow(Apps.dock, labels = false).apply { background = roundRect(t.dock, dpf(30)); setPadding(dp(8), dp(4), dp(8), 0) }
+        dockRow = dock
         col.addView(dock, W.lp().apply { setMargins(dp(20), 0, dp(20), dp(10)) })
 
         val search = LinearLayout(this).apply {
@@ -186,7 +190,7 @@ class PhoneActivity : Activity(), PhoneHost {
         return col
     }
 
-    private fun iconRow(apps: List<AppInfo>, labels: Boolean = true): LinearLayout {
+    private fun iconRow(apps: List<AppInfo>, labels: Boolean = true, slots: Int = apps.size): LinearLayout {
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         for (a in apps) {
             val icon = AppIcon(this, a, showLabel = labels)
@@ -194,7 +198,26 @@ class PhoneActivity : Activity(), PhoneHost {
             icons += icon
             row.addView(icon, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         }
+        // A short row keeps its empty slots, so icons line up with the rows above.
+        repeat(slots - apps.size) { row.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f)) }
         return row
+    }
+
+    /**
+     * Only apps the story has opened are on the home screen. A locked app keeps its
+     * slot empty (in the dock it steps aside); when it opens, its icon pops in.
+     */
+    private fun syncIcons() {
+        val w = engine.w
+        for ((k, i) in icons.withIndex()) {
+            val open = Unlocks.appOpen(w, i.app.id)
+            if (!open) { i.visibility = if (i.parent === dockRow) View.GONE else View.INVISIBLE; continue }
+            if (i.visibility == View.VISIBLE) continue
+            i.visibility = View.VISIBLE
+            i.alpha = 0f; i.scaleX = 0.2f; i.scaleY = 0.2f
+            i.animate().alpha(1f).scaleX(1f).scaleY(1f).setStartDelay(250L + k % 4 * 60L).setDuration(460)
+                .setInterpolator(OvershootInterpolator(2.2f)).start()
+        }
     }
 
     /** Date line, next event, badges and the hint card. */
@@ -214,6 +237,7 @@ class PhoneActivity : Activity(), PhoneHost {
             maxLines = 2; if (android.graphics.Color.alpha(t.homeShadow) > 0) setShadowLayer(dpf(4), 0f, dpf(1), t.homeShadow)
         }, W.lp().apply { topMargin = dp(4) })
         for (i in icons) i.badge = e.badge(i.app.id)
+        syncIcons()
         // Hint card.
         hint.removeAllViews()
         val fg = if (t.dark) 0xFFFFFFFF.toInt() else t.text
@@ -256,7 +280,20 @@ class PhoneActivity : Activity(), PhoneHost {
 
     override fun openApp(id: String, ref: String) {
         if (busy) return
-        val info = (Apps.besideClock + Apps.grid.flatten() + Apps.dock).firstOrNull { it.id == id } ?: return
+        // A "Terbuka" notice opens what it announced.
+        if (id == "unlock") {
+            val what = ref.substringAfter(":")
+            when (ref.substringBefore(":")) {
+                "app" -> openApp(what)
+                "contact" -> openApp("chat", what)
+                "place" -> openApp("map", what)
+                "job" -> openApp("work")
+                "shop" -> com.rudi.game.story.Catalog.shop(what)?.place.let { if (it != null) openApp("map", it) else openApp("belanja", what) }
+            }
+            return
+        }
+        if (!Unlocks.appOpen(engine.w, id)) return
+        val info = Apps.all.firstOrNull { it.id == id } ?: return
         closeShade()
         nav.home()
         val icon = icons.firstOrNull { it.app == info }
@@ -283,6 +320,7 @@ class PhoneActivity : Activity(), PhoneHost {
             "web" -> WebApp(this).build()
             "music" -> MusicApp(this).build()
             "settings" -> SettingsApp(this, onLook = { relook() }, onQuit = { leave() }).build()
+            "route" -> RouteApp(this).build()
             else -> return
         }
         nav.openApp(view, px, py)
@@ -315,8 +353,8 @@ class PhoneActivity : Activity(), PhoneHost {
         fun search(q: String) {
             results.removeAllViews()
             if (q.isBlank()) { results.addView(W.empty(this, "Cari aplikasi, kontak, atau catatan.")); return }
-            val apps = (Apps.besideClock + Apps.grid.flatten() + Apps.dock).filter { it.name.contains(q, true) }
-            val people = Content.contacts.filter { it.name.contains(q, true) }
+            val apps = Apps.all.filter { it.name.contains(q, true) && Unlocks.appOpen(engine.w, it.id) }
+            val people = Unlocks.contacts(engine.w).filter { it.name.contains(q, true) }
             val memos = engine.w.memos.filter { it.title.contains(q, true) || it.text.contains(q, true) }
             fun item(title: String, sub: String, go: () -> Unit) {
                 val card = W.card(this)
@@ -407,7 +445,7 @@ class PhoneActivity : Activity(), PhoneHost {
         bannerShowing = true
         sfx(Sfx.NOTIFY)
         val t = Themes.cur.t
-        val app = (Apps.besideClock + Apps.grid.flatten() + Apps.dock).firstOrNull { it.id == n.app }
+        val app = noteApp(n)
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
             background = roundRect(if (t.dark) 0xF2241C44.toInt() else 0xF8FFFFFF.toInt(), dpf(20), (t.accent and 0x00FFFFFF) or 0x55000000, dp(1))
@@ -418,7 +456,7 @@ class PhoneActivity : Activity(), PhoneHost {
         if (app != null) card.addView(AppIcon(this, app, showLabel = false, sizeDp = 34).apply { isClickable = false; setOnTouchListener(null) },
             LinearLayout.LayoutParams(dp(50), dp(46)))
         val texts = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(8), 0, 0, 0) }
-        texts.addView(ptext(noteTitle(app?.name, n.title), 12.5f, t.accent, bold = true).apply { maxLines = 1 })
+        texts.addView(ptext(if (n.app == "unlock") n.title else noteTitle(app?.name, n.title), 12.5f, t.accent, bold = true).apply { maxLines = 1 })
         texts.addView(ptext(n.text, 14.5f, t.text).apply { maxLines = 2 })
         card.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         root.addView(card, root.indexOfChild(fade), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP).apply {
@@ -434,6 +472,18 @@ class PhoneActivity : Activity(), PhoneHost {
         card.translationY = -dpf(160)
         card.animate().translationY(0f).setDuration(380).setInterpolator(DecelerateInterpolator(2f)).start()
         card.postDelayed({ hide() }, 2600)
+    }
+
+    /** The app whose icon a notice shows; a "Terbuka" notice shows what it opened. */
+    private fun noteApp(n: Note): AppInfo? {
+        val id = if (n.app != "unlock") n.app else when (n.ref.substringBefore(":")) {
+            "app" -> n.ref.substringAfter(":")
+            "contact" -> "chat"
+            "place" -> "map"
+            "job" -> "work"
+            else -> ""
+        }
+        return Apps.all.firstOrNull { it.id == id }
     }
 
     /** "ChatApp · Aira", without repeating the app name when the title already starts with it. */
@@ -572,7 +622,7 @@ class PhoneActivity : Activity(), PhoneHost {
     fun showTips() {
         val t = Themes.cur.t
         val tips = listOf(
-            "HP ini adalah dunia game" to "Semua aplikasi bisa dipakai. Pesan, surel dan telepon datang sesuai cerita. Angka merah di status bar adalah notifikasi baru; ketuk status bar untuk melihat semuanya. Bulan kecil di sebelahnya makin penuh menuju malam purnama.",
+            "HP ini adalah dunia game" to "Pesan, surel dan telepon datang sesuai cerita. Aplikasi, kontak dan tempat baru terbuka saat ada yang bercerita padamu di chat. Angka merah di status bar adalah notifikasi baru; ketuk status bar untuk melihat semuanya. Bulan kecil di sebelahnya makin penuh menuju malam purnama.",
             "Waktu berjalan karena kamu" to "Bekerja di Kerja dan bepergian lewat Peta memakan waktu. Di Kalender kamu bisa menunggu 1 jam atau tidur ke hari berikutnya.",
             "Pilihanmu diingat" to "Balasan chat dan pilihan di adegan menentukan akhir cerita di malam bulan purnama (hari ke-5). Kartu Saran di layar utama memberi petunjuk langkah berikutnya.",
         )
@@ -743,6 +793,13 @@ class PhoneActivity : Activity(), PhoneHost {
                 }
                 "call" -> Content.calls.firstOrNull { it.contact == parts.getOrNull(1) }?.let { CallFlow(this).incoming(it, root) }
                 "search" -> openSearch()
+                "route" -> {
+                    // Two days played the Bima way, so the routes show done, next and hidden steps.
+                    GameStore.newGame(this)
+                    com.rudi.game.story.AutoPlay.run(engine, "bima", days = 2)
+                    changed()
+                    openApp("route")
+                }
                 "tips" -> showTips()
                 "play" -> {
                     // A whole week played by the engine on the device, then its ending screen.
@@ -805,7 +862,13 @@ class PhoneActivity : Activity(), PhoneHost {
                     w.ending = parts.getOrNull(1) ?: "susul"
                     showEnding()
                 }
-                else -> openApp(parts[0], parts.getOrNull(1) ?: "")
+                else -> {
+                    // A screenshot of an app the story opens later: open it in this game first.
+                    if (parts[0] in Unlocks.lockedApps) engine.w.unlocked += "app:" + parts[0]
+                    if (parts[0] == "chat" && parts.size > 1) engine.w.unlocked += "contact:" + parts[1]
+                    refreshHome()
+                    openApp(parts[0], parts.getOrNull(1) ?: "")
+                }
             }
         }, 1600)
     }

@@ -20,6 +20,12 @@ class ProfilePage(private val h: PhoneHost, private val ct: Contact) {
         top.addView(Avatar(c, ct.name, ct.color), LinearLayout.LayoutParams(c.dp(132), c.dp(132)))
         top.addView(c.ptext(ct.name, 24f, t.text, bold = true, gravity = Gravity.CENTER), W.lp().apply { topMargin = c.dp(12) })
         if (p != null) top.addView(c.ptext(p.role, 14f, t.textDim, gravity = Gravity.CENTER))
+        // Who someone is opens up as the story goes; early on the picture is still thin.
+        val knownCount = Profiles.facts(w, ct.id).size
+        if (p != null && knownCount * 2 < p.facts.size) {
+            top.addView(W.pill(c, "Identitas belum lengkap · ${knownCount} dari ${p.facts.size} hal", ct.color), LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = c.dp(6) })
+        }
         top.addView(c.ptext(ct.phone, 14f, t.textDim, gravity = Gravity.CENTER), W.lp().apply { topMargin = c.dp(2) })
         body.addView(top, W.lp().apply { bottomMargin = c.dp(14) })
 

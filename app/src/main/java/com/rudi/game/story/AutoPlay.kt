@@ -93,10 +93,14 @@ object AutoPlay {
         replyAll(e, st)
     }
 
-    /** Runs a new week in [e] in the style [id]; returns the ending reached. */
-    fun run(e: Engine, id: String): String? {
+    /**
+     * Runs a new week in [e] in the style [id]; returns the ending reached. With
+     * [days] below the last day it stops after that many days (no ending yet).
+     */
+    fun run(e: Engine, id: String, days: Int = World.LAST_DAY): String? {
         val st = style(id)
         for (day in 1..World.LAST_DAY) {
+            if (day > days) return e.w.ending
             if (day > 1) e.sleep()
             replyAll(e, st)
             for (s in st.days[day].orEmpty()) step(e, st, s)
