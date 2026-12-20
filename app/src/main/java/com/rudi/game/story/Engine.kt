@@ -86,6 +86,7 @@ class Engine(val w: World) {
     /** Deliver new chat beats and record notices. Call after anything changes. */
     fun refresh() {
         syncWeatherFlags()
+        checkDeliveries()   // online orders whose time has come (Shopping.kt)
         Unlocks.auto(this)
         // A beat can open a contact whose own beats come earlier in the list, so look again.
         var opened = -1

@@ -1,0 +1,225 @@
+package com.rudi.game
+
+import com.rudi.game.story.Catalog
+import com.rudi.game.story.Engine
+import com.rudi.game.story.Needs
+import com.rudi.game.story.World
+import com.rudi.game.story.bagItems
+import com.rudi.game.story.buyInPerson
+import com.rudi.game.story.giftContacts
+import com.rudi.game.story.giveItem
+import com.rudi.game.story.isShopOpen
+import com.rudi.game.story.onlineShops
+import com.rudi.game.story.orderOnline
+import com.rudi.game.story.pendingOrders
+import com.rudi.game.story.quote
+import com.rudi.game.story.shopsAt
+import com.rudi.game.story.useItem
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ShopTest {
+
+    private fun fresh(): Engine = Engine(Engine.newWorld()).also { it.takeNotices() }
+
+    @Test fun catalogIsConsistent() {
+        assertTrue(Catalog.items.size >= 20)
+        assertEquals(Catalog.items.size, Catalog.items.map { it.id }.toSet().size)
+        assertNotNull(Catalog.item("pembatas"))
+        for (s in Catalog.shops) for (id in s.items) assertNotNull("${s.id} sells unknown $id", Catalog.item(id))
+        for (i in Catalog.items) for (n in i.needs.keys) assertTrue("${i.id} uses unknown need $n", n in Needs.ALL)
+        for ((who, ids) in Catalog.giftFits) for (id in ids) assertTrue("$id for $who must be a gift", Catalog.item(id)!!.gift)
+        val e = fresh()
+        assertTrue("at least two online shops open from the start", e.onlineShops().count { e.isShopOpen(it) } >= 2)
+        assertFalse(e.isShopOpen("gadgetku"))
+        val mall = Catalog.shop("mall")!!
+        assertEquals(Catalog.items.size, mall.items.size)
+        assertTrue(Catalog.shop("warung")!!.items.size < mall.items.size)
+        assertEquals(listOf("kafe"), e.shopsAt("kafe").map { it.id })
+    }
+
+    @Test fun buyInPersonOnlyWhenThereAndOpen() {
+        val e = fresh()
+        val start = e.w.money
+        // Not there yet.
+        assertFalse(e.buyInPerson("kafe", "kopi").ok)
+        assertEquals(start, e.w.money)
+        e.w.location = "kafe"
+        // Not sold here.
+        assertFalse(e.buyInPerson("kafe", "konsol").ok)
+        val r = e.buyInPerson("kafe", "kopi")
+        assertTrue(r.message, r.ok)
+        assertEquals(start - 15_000, e.w.money)
+        assertEquals(1, e.w.bag["kopi"])
+        // The night market is open only at night.
+        e.w.location = "pasar"
+        e.w.minutes = 17 * 60
+        assertFalse(e.isShopOpen("pasar"))
+        assertFalse(e.buyInPerson("pasar", "sate").ok)
+        e.w.minutes = 20 * 60
+        assertTrue(e.buyInPerson("pasar", "sate").ok)
+        assertEquals(1, e.w.bag["sate"])
+        // Not enough money.
+        e.w.money = 1_000
+        assertFalse(e.buyInPerson("pasar", "sate").ok)
+        assertEquals(1, e.w.bag["sate"])
+    }
+
+    @Test fun onlineOrderArrivesAfterDeliveryAndEarnsPoints() {
+        val e = fresh()
+        e.w.minutes = 12 * 60
+        val start = e.w.money
+        val r = e.orderOnline("kirimcepat", "pizza")
+        assertTrue(r.message, r.ok)
+        assertEquals(start - 65_000, e.w.money)
+        assertEquals(6, e.w.points)               // Rp 65.000 at 1 point per Rp 10.000
+        assertEquals(null, e.w.bag["pizza"])
+        assertEquals(1, e.pendingOrders().size)
+        e.advance(34)
+        assertEquals(null, e.w.bag["pizza"])
+        e.advance(1)
+        assertEquals(1, e.w.bag["pizza"])
+        assertTrue(e.pendingOrders().isEmpty())
+        assertTrue(e.takeNotices().any { it.title == "Pesanan tiba" && it.app == "belanja" })
+        // SenjaMart: 2 points per Rp 10.000, one hour.
+        assertTrue(e.orderOnline("senjamart", "vitamin").ok)
+        assertEquals(12, e.w.points)
+        e.advance(60)
+        assertEquals(1, e.w.bag["vitamin"])
+    }
+
+    @Test fun lateOrdersArriveNextMorningAndHoursAreKept() {
+        val e = fresh()
+        e.w.minutes = 23 * 60
+        assertFalse("the food service is closed at night", e.orderOnline("kirimcepat", "sate").ok)
+        assertTrue(e.orderOnline("senjamart", "roti").ok)
+        e.advance(59)
+        assertEquals(null, e.w.bag["roti"])
+        e.sleep()
+        assertEquals(1, e.w.bag["roti"])
+    }
+
+    @Test fun lockedShopOpensAndDeliversNextDay() {
+        val e = fresh()
+        assertFalse(e.orderOnline("gadgetku", "buku").ok)
+        e.unlock("shop:gadgetku")
+        val r = e.orderOnline("gadgetku", "buku")
+        assertTrue(r.message, r.ok)
+        e.sleep()
+        assertEquals(null, e.w.bag["buku"])
+        e.advance(10 * 60 - e.w.minutes)
+        assertEquals(1, e.w.bag["buku"])
+    }
+
+    @Test fun pointsGiveADiscount() {
+        val e = fresh()
+        e.w.points = 50
+        val start = e.w.money
+        val q = e.quote(Catalog.shop("senjamart")!!, Catalog.item("teh")!!, usePoints = true)
+        assertEquals(5_000, q.discount)
+        assertEquals(3_000, q.total)
+        assertTrue(e.orderOnline("senjamart", "teh", usePoints = true).ok)
+        assertEquals(start - 3_000, e.w.money)
+        assertEquals(0, e.w.points)
+        // More points than the price: free, and the rest stays.
+        e.w.points = 200
+        val before = e.w.money
+        assertTrue(e.orderOnline("senjamart", "teh", usePoints = true).ok)
+        assertEquals(before, e.w.money)
+        assertEquals(120, e.w.points)
+        // Without the toggle, points are kept.
+        assertTrue(e.orderOnline("senjamart", "teh", usePoints = false).ok)
+        assertEquals(120, e.w.points)
+        assertEquals(before - 8_000, e.w.money)
+    }
+
+    @Test fun foodRaisesHunger() {
+        val e = fresh()
+        Needs.set(e.w, Needs.MAKAN, 40)
+        e.w.bag["nasi_goreng"] = 1
+        val t0 = e.w.minutes
+        val r = e.useItem("nasi_goreng")
+        assertTrue(r.message, r.ok)
+        assertEquals(75, Needs.get(e.w, Needs.MAKAN))
+        assertEquals(null, e.w.bag["nasi_goreng"])
+        assertTrue(e.w.minutes > t0)
+        assertFalse(e.useItem("nasi_goreng").ok)
+        // Flowers are for giving, not for using.
+        e.w.bag["bunga"] = 1
+        assertFalse(e.useItem("bunga").ok)
+        assertEquals(1, e.w.bag["bunga"])
+        // The console stays in the bag and helps once a day.
+        Needs.set(e.w, Needs.WARAS, 30)
+        e.w.minutes = 9 * 60
+        e.w.bag["konsol"] = 1
+        assertTrue(e.useItem("konsol").ok)
+        assertEquals(55, Needs.get(e.w, Needs.WARAS))
+        assertEquals(1, e.w.bag["konsol"])
+        assertFalse(e.useItem("konsol").ok)
+        e.sleep()
+        assertTrue(e.useItem("konsol").ok)
+    }
+
+    @Test fun giftRaisesClosenessOnce() {
+        val e = fresh()
+        assertTrue(e.giftContacts().any { it.id == "aira" })
+        e.w.bag["bunga"] = 3
+        val aira = e.w.v("aira")
+        val r = e.giveItem("bunga", "aira")
+        assertTrue(r.message, r.ok)
+        assertEquals(aira + 1, e.w.v("aira"))
+        assertTrue(e.giveItem("bunga", "aira").ok)
+        assertEquals(aira + 1, e.w.v("aira"))
+        // A gift that doesn't suit Bima brings no closeness.
+        val bima = e.w.v("bima")
+        assertTrue(e.giveItem("bunga", "bima").ok)
+        assertEquals(bima, e.w.v("bima"))
+        assertEquals(null, e.w.bag["bunga"])
+        assertFalse(e.giveItem("bunga", "aira").ok)
+        // The console suits Bima.
+        e.w.bag["konsol"] = 1
+        assertTrue(e.giveItem("konsol", "bima").ok)
+        assertEquals(bima + 1, e.w.v("bima"))
+    }
+
+    @Test fun saveKeepsBagOrdersAndPoints() {
+        val e = fresh()
+        e.w.minutes = 12 * 60
+        e.w.bag["roti"] = 2
+        assertTrue(e.orderOnline("kirimcepat", "pizza").ok)
+        assertTrue(e.orderOnline("senjamart", "susu").ok)
+        e.advance(40)  // pizza arrived, milk still on its way
+        e.w.bag["bunga"] = 1
+        assertTrue(e.giveItem("bunga", "aira").ok)
+        val back = World.fromJson(e.w.toJson())
+        assertEquals(e.w.bag, back.bag)
+        assertEquals(e.w.points, back.points)
+        assertEquals(e.w.orders, back.orders)
+        assertEquals(1, back.bag["pizza"])
+        val e2 = Engine(back)
+        assertEquals(listOf("susu"), e2.pendingOrders().map { it.item })
+        e2.advance(30)
+        assertEquals(1, back.bag["susu"])
+        // The gift was remembered: no second closeness from flowers.
+        back.bag["bunga"] = 1
+        val aira = back.v("aira")
+        e2.giveItem("bunga", "aira")
+        assertEquals(aira, back.v("aira"))
+        assertEquals(listOf("roti", "pizza", "susu"), e2.bagItems().map { it.first.id }.filter { it in setOf("roti", "pizza", "susu") })
+    }
+
+    @Test fun webBookmarkStillWorks() {
+        val e = fresh()
+        val start = e.w.money
+        assertTrue(e.buy("pembatas", 35_000, "Pembatas buku kayu"))
+        assertTrue(e.w.has("beli_pembatas"))
+        assertEquals(start - 35_000, e.w.money)
+        assertFalse(e.buy("pembatas", 35_000, "Pembatas buku kayu"))
+        assertEquals(start - 35_000, e.w.money)
+        // Shops know it is already bought.
+        assertFalse(e.orderOnline("senjamart", "pembatas").ok)
+    }
+}

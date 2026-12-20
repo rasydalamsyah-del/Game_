@@ -39,6 +39,7 @@ import com.rudi.game.phone.RouteApp
 import com.rudi.game.phone.RainView
 import com.rudi.game.phone.SceneView
 import com.rudi.game.phone.SettingsApp
+import com.rudi.game.phone.ShopApp
 import com.rudi.game.phone.Sfx
 import com.rudi.game.phone.StatusBar
 import com.rudi.game.phone.Themes
@@ -292,6 +293,7 @@ class PhoneActivity : Activity(), PhoneHost {
             }
             return
         }
+        if (id == "bag") { openApp("belanja", "bag"); return }   // the bag lives inside Belanja
         if (!Unlocks.appOpen(engine.w, id)) return
         val info = Apps.all.firstOrNull { it.id == id } ?: return
         closeShade()
@@ -318,6 +320,7 @@ class PhoneActivity : Activity(), PhoneHost {
             "gallery" -> GalleryApp(this).build()
             "memo" -> MemoApp(this).build()
             "web" -> WebApp(this).build()
+            "belanja" -> ShopApp(this).also { a -> if (ref == "bag") appLayer.post { a.openBag() } }.build()
             "music" -> MusicApp(this).build()
             "settings" -> SettingsApp(this, onLook = { relook() }, onQuit = { leave() }).build()
             "route" -> RouteApp(this).build()
