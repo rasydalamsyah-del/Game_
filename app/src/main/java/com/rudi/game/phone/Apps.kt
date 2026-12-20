@@ -1,7 +1,7 @@
 package com.rudi.game.phone
 
 /** The apps on the in-game phone. Names and icons are original to this game. */
-enum class Glyph { CHAT, GALLERY, PAY, MEMO, WORK, CALENDAR, WEATHER, MUSIC, MAP, PHONE, CAMERA, MAIL, NEWS, SETTINGS, WEB, ROUTE, SHOP }
+enum class Glyph { CHAT, GALLERY, PAY, MEMO, WORK, CALENDAR, WEATHER, MUSIC, MAP, PHONE, CAMERA, MAIL, NEWS, SETTINGS, WEB, ROUTE, SHOP, BAG }
 
 data class AppInfo(val id: String, val name: String, val color: Int, val glyph: Glyph, val blurb: String)
 
@@ -22,6 +22,7 @@ object Apps {
     val SETTINGS = AppInfo("settings", "Pengaturan", 0xFF787896.toInt(), Glyph.SETTINGS, "")
     val WEB = AppInfo("web", "Jelajah", 0xFF4696DC.toInt(), Glyph.WEB, "Peramban internet di dalam cerita.")
     val ROUTE = AppInfo("route", "Rute", 0xFFD9824A.toInt(), Glyph.ROUTE, "Ke mana ceritamu mengarah.")
+    val BAG = AppInfo("bag", "Tas", 0xFFB5793E.toInt(), Glyph.BAG, "Barang yang kamu punya: pakai, atau kirim jadi hadiah.")
     val BELANJA = AppInfo("belanja", "Belanja", 0xFFF2734B.toInt(), Glyph.SHOP, "Pesan makanan dan barang, diantar ke rumah.")
 
     /**
@@ -30,7 +31,7 @@ object Apps {
      */
     val besideClock = listOf(CALENDAR, MAP, WEATHER, MUSIC)
     /** The rows of the grid, four slots each (a short row keeps its empty slots). */
-    val grid = listOf(listOf(MEMO, WORK, PAY, NEWS), listOf(CAMERA, GALLERY, SETTINGS, MAIL), listOf(ROUTE, BELANJA))
+    val grid = listOf(listOf(MEMO, WORK, PAY, NEWS), listOf(CAMERA, GALLERY, SETTINGS, MAIL), listOf(ROUTE, BELANJA, BAG))
     /** The dock at the bottom. */
     val dock = listOf(PHONE, CHAT, WEB)
 

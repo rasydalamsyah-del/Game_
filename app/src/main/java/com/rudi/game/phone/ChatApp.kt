@@ -20,6 +20,10 @@ import com.rudi.game.story.Beat
 import com.rudi.game.story.Contact
 import com.rudi.game.story.Content
 import com.rudi.game.story.Msg
+import com.rudi.game.story.bagItems
+import com.rudi.game.story.giftFits
+import com.rudi.game.story.giftGiven
+import com.rudi.game.story.giveItem
 import com.rudi.game.ui.CgView
 import com.rudi.game.ui.bounceOnPress
 import com.rudi.game.ui.dp
@@ -247,6 +251,9 @@ class ChatApp(private val h: PhoneHost) {
                 // Send one of your own photos; the person answers about the place in it.
                 val photo = W.button(c, "Foto") { pickPhoto() }.apply { contentDescription = "Kirim foto dari Galeri" }
                 row.addView(photo, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = c.dp(8) })
+                // Send something from your bag as a gift; they answer here.
+                val gift = W.button(c, "Hadiah", filled = false) { pickGift() }.apply { contentDescription = "Kirim hadiah dari Tas" }
+                row.addView(gift, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = c.dp(8) })
                 box.addView(row, W.lp())
             }
             bottom.addView(box)
@@ -275,6 +282,38 @@ class ChatApp(private val h: PhoneHost) {
             if (photos.size % 3 != 0) repeat(3 - photos.size % 3) { line?.addView(View(c), LinearLayout.LayoutParams(0, 1, 1f)) }
             panel.addView(grid)
             h.overlay.push(panel, fullHeight = false)
+        }
+
+        private fun pickGift() {
+            val gifts = e.bagItems().filter { it.first.gift }
+            if (gifts.isEmpty()) { h.toast("Belum ada barang hadiah di Tas. Beli dulu lewat Belanja atau toko di Peta"); return }
+            val panel = LinearLayout(c).apply {
+                orientation = LinearLayout.VERTICAL
+                background = roundRect(t.surface, c.dpf(22)); setPadding(c.dp(16), c.dp(18), c.dp(16), c.dp(16))
+            }
+            panel.addView(c.ptext("Kirim hadiah ke ${ct.name}", 18f, t.text, bold = true))
+            panel.addView(c.ptext("Dari Tas, diantar kurir. Tanda ♥ berarti ${ct.name} pasti suka.", 13.5f, t.textDim), W.lp().apply { bottomMargin = c.dp(10) })
+            for ((item, count) in gifts) {
+                val row = W.row(c).apply { setPadding(c.dp(4), c.dp(10), c.dp(4), c.dp(10)) }
+                val mid = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
+                mid.addView(c.ptext(item.name + if (count > 1) "  ×$count" else "", 15.5f, t.text, bold = true))
+                mid.addView(c.ptext(item.desc, 12.5f, t.textDim).apply { maxLines = 1 })
+                row.addView(mid, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                if (e.giftFits(item.id, ct.id) && !e.giftGiven(item.id, ct.id)) row.addView(W.pill(c, "♥ cocok", 0xFFEC628C.toInt()))
+                W.tappable(row) { h.overlay.pop(); sendGift(item.id) }
+                panel.addView(row, W.lp())
+            }
+            panel.addView(W.button(c, "Batal", filled = false) { h.overlay.pop() }, W.lp().apply { topMargin = c.dp(10) })
+            h.overlay.push(panel, fullHeight = false)
+        }
+
+        private fun sendGift(itemId: String) {
+            val before = e.messages(ct.id).size
+            val r = e.giveItem(itemId, ct.id)
+            if (!r.ok) { h.toast(r.message); return }
+            h.sfx(Sfx.SUCCESS)
+            bottom.removeAllViews()
+            playFresh(e.messages(ct.id).drop(before), first = 0L)
         }
 
         private fun sendPhoto(id: Int) {

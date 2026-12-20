@@ -82,7 +82,8 @@ class BagPage(private val h: PhoneHost) {
     /** Who gets the gift: unlocked contacts, with a soft hint when it suits them. */
     private fun pickContact(i: Item) {
         val box = ShopUi.sheet(c)
-        box.addView(c.ptext("Beri ${i.name} ke siapa?", 18f, t.text, bold = true), W.lp().apply { bottomMargin = c.dp(8) })
+        box.addView(c.ptext("Beri ${i.name} ke siapa?", 18f, t.text, bold = true))
+        box.addView(c.ptext("Dikirim lewat kurir, jadi tidak perlu bertemu. Balasannya muncul di ChatApp.", 13f, t.textDim), W.lp().apply { topMargin = c.dp(2); bottomMargin = c.dp(8) })
         for (ct in e.giftContacts()) {
             val row = W.row(c).apply { setPadding(c.dp(4), c.dp(8), c.dp(4), c.dp(8)) }
             row.addView(Avatar(c, ct.name, ct.color), LinearLayout.LayoutParams(c.dp(40), c.dp(40)))

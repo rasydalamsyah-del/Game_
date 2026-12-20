@@ -147,7 +147,7 @@ class Engine(val w: World) {
         val out = ArrayList<Msg>()
         fun sentAfter(k: Int) {
             for (s in w.sent) if (s.thread == thread && s.after == k) {
-                out += Msg(true, "", s.time, snap = s.photo, day = s.day)
+                out += if (s.photo >= 0) Msg(true, "", s.time, snap = s.photo, day = s.day) else Msg(true, s.note, s.time, day = s.day)
                 out += s.reply.map { Msg(false, it, s.time, day = s.day) }
             }
         }

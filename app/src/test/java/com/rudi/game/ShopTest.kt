@@ -192,6 +192,11 @@ class ShopTest {
         val r = e.giveItem("bunga", "aira")
         assertTrue(r.message, r.ok)
         assertEquals(aira + 1, e.w.v("aira"))
+        // The gift shows in the chat with Aira, and she answers there.
+        val msgs = e.messages("aira")
+        assertTrue(msgs.any { it.fromMe && it.text.contains("buket bunga") })
+        assertFalse(msgs.last().fromMe)
+        assertEquals(e.w.toJson(), World.fromJson(e.w.toJson()).toJson())
         assertTrue(e.giveItem("bunga", "aira").ok)
         assertEquals(aira + 1, e.w.v("aira"))
         // A gift that doesn't suit Bima brings no closeness.

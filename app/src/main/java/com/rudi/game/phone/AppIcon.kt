@@ -220,6 +220,14 @@ class AppIcon(context: Context, val app: AppInfo, private val showLabel: Boolean
                 p.color = bg; c.drawCircle(34f, 13.5f, 1.9f, p)
                 p.color = soft; c.drawCircle(24f, 25f, 2.6f, p)
             }
+            Glyph.BAG -> {
+                // A backpack: rounded body, a flap, a front pocket and a carry loop.
+                s.color = white; s.strokeWidth = 2.5f
+                r.set(19f, 9f, 29f, 17f); c.drawArc(r, 180f, 180f, false, s)
+                rr(13f, 14f, 35f, 38f, 7f)
+                p.color = bg; r.set(17f, 26f, 31f, 34f); c.drawRoundRect(r, 3f, 3f, p)
+                p.color = white; c.drawRect(13f, 20f, 35f, 22f, p)
+            }
             Glyph.SHOP -> {
                 // A shopping bag: handle on top, body below with two rivets.
                 s.color = white; s.strokeWidth = 2.5f

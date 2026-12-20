@@ -171,11 +171,8 @@ fun Engine.useItem(itemId: String): ShopResult {
 }
 
 /** The people a gift can go to: the first five, plus anyone unlocked or already chatting. */
-fun Engine.giftContacts(): List<Contact> = Content.contacts.filter {
-    it.id in BASE_CONTACTS || "contact:" + it.id in w.unlocked || beats(it.id).isNotEmpty()
-}
-
-private val BASE_CONTACTS = setOf("aira", "bima", "harun", "ibu", "dita")
+/** People you can send a gift to: everyone whose number you have. */
+fun Engine.giftContacts(): List<Contact> = Unlocks.contacts(w)
 
 fun Engine.giftFits(itemId: String, contactId: String): Boolean = itemId in (Catalog.giftFits[contactId] ?: emptySet())
 
@@ -190,8 +187,9 @@ fun Engine.giveItem(itemId: String, contactId: String): ShopResult {
     if (!item.gift) return fail("${item.name} kurang pas jadi hadiah.")
     apply(listOf(Effect.Item(itemId, -1)))
     val thing = item.name.replaceFirstChar { it.lowercase() }
+    val first = giftFits(itemId, contactId) && !giftGiven(itemId, contactId)
     val msg = when {
-        giftFits(itemId, contactId) && !giftGiven(itemId, contactId) -> {
+        first -> {
             w.flags += "hadiah_${itemId}_$contactId"
             apply(listOf(Effect.Var(contactId, 1)))
             "${c.name} senang sekali dengan $thing darimu."
@@ -199,6 +197,13 @@ fun Engine.giveItem(itemId: String, contactId: String): ShopResult {
         giftFits(itemId, contactId) -> "${c.name} berterima kasih lagi untuk $thing."
         else -> "${c.name} menerima $thing dengan sopan."
     }
+    // The gift goes by courier and shows in your chat with them, with their answer.
+    val reply = when {
+        first -> Catalog.giftThanks(contactId, thing)
+        giftFits(itemId, contactId) -> listOf("Wah, $thing lagi? Makasih ya")
+        else -> listOf("Eh, makasih kirimannya", "Nggak usah repot-repot lho")
+    }
+    w.sent += SentPhoto(contactId, -1, beats(contactId).size, w.clock, reply, w.day, "Aku kirim $thing buat kamu")
     refresh()
     return ShopResult(true, msg)
 }

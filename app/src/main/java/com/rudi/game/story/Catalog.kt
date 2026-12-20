@@ -52,6 +52,16 @@ object Catalog {
     }
 
     /** Which gifts each person is glad to get (closeness +1, once per item). */
+    /** How someone thanks you, by chat, the first time a gift suits them. */
+    fun giftThanks(contact: String, thing: String): List<String> = when (contact) {
+        "aira" -> listOf("Hah, $thing?? Kamu ingat aku suka ini?", "Makasih banyak. Aku jadi senyum-senyum sendiri")
+        "bima" -> listOf("BRO. $thing!", "Kamu memang teman terbaik. Nanti aku traktir balik")
+        "ibu" -> listOf("Nak, $thing-nya sudah sampai", "Ibu senang sekali. Terima kasih ya, sayang")
+        "dita" -> listOf("Ada kiriman $thing di mejaku! Dari kamu ya?", "Makasih, pas banget buat lembur")
+        "harun" -> listOf("Terima kasih untuk $thing-nya. Tidak perlu repot, tapi saya hargai.")
+        else -> listOf("Makasih untuk $thing-nya!")
+    }
+
     val giftFits: Map<String, Set<String>> = mapOf(
         "aira" to setOf("bunga", "cokelat", "buku", "kue"),
         "bima" to setOf("konsol", "tiket_bioskop", "pizza", "keripik"),

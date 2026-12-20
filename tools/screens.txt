@@ -55,3 +55,4 @@
 81-scene-pantai   phone:scene:pantai_6  --ei theme 0
 82-scene-pamit    phone:scene:kafe_pamit --ei theme 0
 83-scene-gym      phone:scene:gym_3     --ei theme 0
+84-chat-hadiah    phone:town:chat:aira  --ei theme 0

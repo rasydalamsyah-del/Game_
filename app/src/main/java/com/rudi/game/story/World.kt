@@ -17,7 +17,8 @@ data class Photo(val id: Int, val day: Int, val minutes: Int, val location: Stri
 /** [paid], [pointsUsed] and [pointsEarned] let an order still on its way be cancelled with a full refund. */
 data class Order(val id: Int, val item: String, val shop: String, val day: Int, val minutes: Int, var arrived: Boolean = false,
                  val paid: Long = 0, val pointsUsed: Int = 0, val pointsEarned: Int = 0)
-data class SentPhoto(val thread: String, val photo: Int, val after: Int, val time: String, val reply: List<String>, val day: Int = 0)
+/** [photo] below 0 means a gift instead of a photo, with [note] as what you wrote. */
+data class SentPhoto(val thread: String, val photo: Int, val after: Int, val time: String, val reply: List<String>, val day: Int = 0, val note: String = "")
 data class Memo(val id: Int, var title: String, var text: String, var day: Int)
 
 /** An in-game phone notification. [app] is the app id to open, [ref] what to show in it. */
@@ -100,7 +101,7 @@ class World {
         "photos" to photos.map { listOf(it.id, it.day, it.minutes, it.location) },
         "needs" to needs, "unlocked" to unlocked.toList(), "bag" to bag, "points" to points,
         "orders" to orders.map { listOf(it.id, it.item, it.shop, it.day, it.minutes, it.arrived, it.paid, it.pointsUsed, it.pointsEarned) },
-        "sent" to sent.map { listOf(it.thread, it.photo, it.after, it.time, it.reply, it.day) },
+        "sent" to sent.map { listOf(it.thread, it.photo, it.after, it.time, it.reply, it.day, it.note) },
         "memos" to memos.map { listOf(it.id, it.title, it.text, it.day) },
         "notes" to notes.map { listOf(it.id, it.app, it.title, it.text, it.ref, it.day, it.minutes, it.seen) },
         "announced" to announced.toList(),
@@ -147,7 +148,7 @@ class World {
             w.points = m["points"].asInt(0)
             m["orders"].asList().forEach { val l = it.asList(); w.orders += Order(l[0].asInt(), l[1].asStr(), l[2].asStr(), l[3].asInt(), l[4].asInt(), l[5].asBool(),
                 (l.getOrNull(6) as? Number)?.toLong() ?: 0L, l.getOrNull(7).asInt(), l.getOrNull(8).asInt()) }
-            m["sent"].asList().forEach { val l = it.asList(); w.sent += SentPhoto(l[0].asStr(), l[1].asInt(), l[2].asInt(), l[3].asStr(), l[4].asList().map { x -> x.asStr() }, l.getOrNull(5).asInt()) }
+            m["sent"].asList().forEach { val l = it.asList(); w.sent += SentPhoto(l[0].asStr(), l[1].asInt(), l[2].asInt(), l[3].asStr(), l[4].asList().map { x -> x.asStr() }, l.getOrNull(5).asInt(), l.getOrNull(6)?.asStr() ?: "") }
             m["memos"].asList().forEach { val l = it.asList(); w.memos += Memo(l[0].asInt(), l[1].asStr(), l[2].asStr(), l[3].asInt()) }
             m["notes"].asList().forEach { val l = it.asList(); w.notes += Note(l[0].asInt(), l[1].asStr(), l[2].asStr(), l[3].asStr(), l[4].asStr(), l[5].asInt(), l[6].asInt(), l[7].asBool()) }
             m["announced"].asList().forEach { w.announced += it.asStr() }
