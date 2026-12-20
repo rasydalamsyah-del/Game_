@@ -11,7 +11,7 @@ ketuk "Bima" di 529 461
 ketuk "Ikut! Jam berapa?" di 540 2103
 ketuk "Kalender" di 665 423
 foto 84-tap-calendar
-ketuk "19.00 Ketemu Aira" di 540 865
+ketuk "19.00 Ketemu Aira" di 540 993
 foto 85-tap-map
 ketuk "Pergi ke sini" di 540 2223
 foto 86-tap-scene
