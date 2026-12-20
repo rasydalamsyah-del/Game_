@@ -8,7 +8,7 @@ Sesi berikutnya: baca bagian **Berikutnya** dulu.
 | Bagian | Status |
 | --- | --- |
 | Menu awal (Mulai Baru, Lanjutkan, Muat, Pengaturan, Keluar) | Berfungsi, ada musik tema |
-| Mesin cerita (waktu, uang, tanda, 5 hari, 4 akhir, rute Aira, Bima, Dita) | Berfungsi, percabangan per hari, 23 unit test |
+| Mesin cerita (waktu, uang, tanda, 5 hari, 4 akhir, rute Aira, Bima, Dita) | Berfungsi, percabangan per hari, 25 unit test |
 | Peta Pilihan (semua keputusan per hari, ulangi dari awal hari) | Berfungsi, terbuka penuh setelah akhir pertama |
 | 12 ilustrasi kenangan (digambar dalam kode, tiap adegan berbeda) | Berfungsi, bisa diganti gambar asli |
 | Layar HP (jam, saran, ikon, dock, cari) | Berfungsi |
@@ -73,15 +73,17 @@ Jalan ke Kota Pelabuhan ada tiga: lamaran (Kafe atau lowongan awal), rekomendasi
 
 Antrean kerja. Yang selesai pindah ke Catatan proses; temuan baru masuk di sini.
 
-1. Uji ketuk lanjut ke Hari 2: balas Bima "Ikut!", lalu pilihan Dita atau futsal jam 16.00, sampai Akhir Hari 2.
-2. Tinjau foto Android 15 bila ada emulator API 35 di Actions (sekarang API 30).
-3. Latar gambar asli untuk Pasar Malam dan Stasiun, dan ekspresi untuk potret asli, bila ada kredit SpriteCook.
-4. Petunjuk "???" sudah ada; tinjau apakah catatan akibat di Peta Pilihan terlalu membocorkan.
+1. Uji ketuk: kirim foto ke Aira lewat Kamera dan Galeri, buka profil, lalu futsal sore Hari 2.
+2. Banner aplikasi lain (mis. Kerja) masih menutupi judul obrolan sebentar; pertimbangkan menunda banner non-chat saat obrolan terbuka.
+3. Tinjau foto Android 15 bila ada emulator API 35 di Actions (sekarang API 30).
+4. Latar gambar asli untuk Pasar Malam dan Stasiun, dan ekspresi untuk potret asli, bila ada kredit SpriteCook.
+5. Petunjuk "???" sudah ada; tinjau apakah catatan akibat di Peta Pilihan terlalu membocorkan.
 
 ## Catatan proses
 
 | Tanggal | Hal | Catatan |
 | --- | --- | --- |
+| 20 Des 2026 | Ide chat Rudi | Satu pertanyaan pada satu waktu (pertanyaan orang lain ditahan sampai dijawab), deadline Pak Harun otomatis ke Memo, profil tokoh dari judul obrolan, pertanyaan Dita laut atau hutan dengan kelanjutan dan epilog, kirim foto dari Galeri dan tokoh menanggapi tempatnya. 25 tes. |
 | 20 Des 2026 | Uji ketuk dan tinjauan rutin | Emulator memainkan game seperti pemain dari menu sampai pagi Hari 2 (game versi debug menulis daftar tombolnya sendiri karena dump UI Android tidak pernah selesai saat ada animasi). Ringkasan Akhir Hari, Simpan di adegan, kepekatan kotak teks, Saran saat ada percabangan, pilihan lama kembali di chat, foto profil wajah untuk Dita, Pak Harun, Ibu. Aman dari cutout dan bilah navigasi Android 15. |
 | 20 Des 2026 | Percabangan cerita | Satu pilihan besar per hari dengan adegan dan hadiah sendiri, pilihan akhir di festival, Pasar Malam, kenangan Pasar Malam dan Tiket Peron, catatan akibat setelah memilih. Gambar SpriteCook untuk potret, foto profil, wallpaper Senja dan latar bukit. Potret digelapkan saat diam (tidak tembus pandang), 4 ekspresi wajah, kartu akhir dengan petunjuk, Kalender bisa diketuk, Tunggu sampai acara, penanda di Peta, pratinjau Kerja, kartu Sebelumnya di Langit Senja, musik per tempat. 22 tes lolos. |
 | 19 Des 2026 | Rute dan Peta Pilihan | Rute Bima dan Dita, epilog di layar akhir, 12 ilustrasi kenangan berbeda, Peta Pilihan dengan pilihan yang pernah ditemukan dan tombol ulangi dari awal hari. 5 temuan tinjauan pemain diperbaiki (panah ketuk, nama pembicara, badge chat, simpan cepat, panduan pertama). |

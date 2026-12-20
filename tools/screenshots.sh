@@ -59,8 +59,6 @@ snap 80-tap-home
 tap "ChatApp" 3 && snap 81-tap-chat
 tap "Aira" 4 && snap 82-tap-aira
 tap "Sebentar lagi! Tunggu aku ya." 4 && snap 83-tap-reply
-tap "Info kontak Aira" 3 && snap 83b-tap-profile
-adb shell input keyevent KEYCODE_BACK </dev/null; sleep 1
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
 tap "Bima" 3
 tap "Ikut! Jam berapa?" 3
@@ -78,6 +76,18 @@ next_lines 4
 tap "\"Ayo kita nikmati" 3 && snap 88-tap-second-choice
 next_lines 5
 # The scene ends on the Peta page: one Back goes home (a second would ask to leave the game).
+adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
+# Photograph the hill and send it to Aira from the chat.
+tap "Kamera" 3
+tap "Ambil foto" 3
+adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
+tap "ChatApp" 3
+tap "Aira" 3
+tap "Kirim foto dari Galeri" 3 && snap 88b-tap-photo-picker
+tap "Foto Bukit Senja" 6 && snap 88c-tap-photo-sent
+tap "Info kontak Aira" 3 && snap 88d-tap-profile
+adb shell input keyevent KEYCODE_BACK </dev/null; sleep 1
+adb shell input keyevent KEYCODE_BACK </dev/null; sleep 1
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
 tap "Kalender" 3
 adb shell input swipe 540 1900 540 500 400 </dev/null; sleep 1

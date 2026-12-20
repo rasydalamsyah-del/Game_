@@ -397,9 +397,13 @@ class PhoneActivity : Activity(), PhoneHost {
 
     private fun showNextBanner() {
         if (bannerShowing || busy) return
-        var n = bannerQueue.removeFirstOrNull() ?: return
-        // A message from the conversation that's already open shows in the chat itself, not as a banner.
-        while (n.app == "chat" && n.ref == chatApp?.openThread && appLayer.childCount > 0) { n = bannerQueue.removeFirstOrNull() ?: return }
+        // Inside a conversation: its own messages show in the chat, not as banners, and other
+        // apps' notices wait until you leave it. Messages from other people still come through.
+        val open = chatApp?.openThread?.takeIf { appLayer.childCount > 0 }
+        if (open != null) bannerQueue.removeAll { it.app == "chat" && it.ref == open }
+        val idx = if (open == null) 0 else bannerQueue.indexOfFirst { it.app == "chat" }
+        if (idx < 0 || idx >= bannerQueue.size) return
+        val n = bannerQueue.removeAt(idx)
         bannerShowing = true
         sfx(Sfx.NOTIFY)
         val t = Themes.cur.t
