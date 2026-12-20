@@ -295,7 +295,7 @@ class MapApp(private val h: PhoneHost, private val focus: String = "") {
         }
 
         // View state: the zoom (1 = one map dp per screen dp) and the scroll offset in pixels.
-        private var zoom = 1f
+        private var zoom = 0.72f   // opens a little zoomed out, so more of the town shows at first
         private var ox = 0f
         private var oy = 0f
         var padTop = 0f; private set
