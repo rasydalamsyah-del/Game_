@@ -43,13 +43,16 @@ ketuk "Tutup" di 539 2140
 foto 88g-tap-home-malam
 ketuk ikon "Kalender" di 665 602
 foto 88h-tap-kalender-malam
-GAGAL: tidak menemukan "Tunggu 1 jam"
-GAGAL: telepon Ibu tidak berdering jam 21.30
+ketuk "Tunggu 1 jam" di 540 1992
+foto 88f-tap-ibu-menelepon
+ketuk "Angkat" di 809 2140
+ketuk ""Sudah, Bu. Tadi kami ketemu di bukit." di 540 2087
+telepon Ibu diangkat
 ketuk ikon "Kalender" di 665 602
 GAGAL: tidak menemukan "Tidur sampai besok pagi"
 GAGAL: tidak menemukan "Tidur|"
 ketuk ikon "Kalender" di 665 602
-GAGAL: tidak menemukan "Tunggu 1 jam"
+ketuk "Tunggu 1 jam" di 540 1992
 ketuk "ChatApp" di 540 2247
 foto 91-tap-chat-day2
 GAGAL: tidak menemukan "Ibu"
@@ -63,10 +66,12 @@ ketuk "Rute" di 917 1102
 foto 96-tap-route
 ketuk "Rumah|" di 162 1102
 foto 97-tap-rumah
-GAGAL: tidak menemukan Lakukan di baris "Minum air putih"
+ketuk Lakukan di baris "Minum air putih" di 540 859
+foto 98-tap-rumah-done
 ketuk "Peta|" di 917 602
-GAGAL: tidak menemukan "Keterangan peta"
-GAGAL: tidak menemukan "Keterangan peta"
+ketuk "Keterangan peta" di 990 574
+foto 99a-tap-peta-keterangan
+ketuk "Keterangan peta" di 717 669
 GAGAL: tidak menemukan "Pin Warung Bu Sri"
 GAGAL: tidak menemukan "Pergi ke sini"
 foto 100-tap-tiba-warung
@@ -75,9 +80,8 @@ GAGAL: tidak menemukan Beli di baris "Keripik singkong"
 GAGAL: tidak menemukan "Beli|"
 GAGAL: tidak menemukan "Tas|"
 GAGAL: tidak menemukan Beri di baris "Keripik singkong"
-ketuk "Aira|" di 540 888
-foto 105-tap-hadiah-terkirim
+GAGAL: tidak menemukan "Aira|"
 ketuk "ChatApp" di 540 2247
-ketuk "Aira" di 540 1118
+ketuk "Aira" di 529 461
 foto 106-tap-hadiah-chat
 selesai
