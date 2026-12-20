@@ -30,6 +30,8 @@ object Romance {
     const val IGNORE_DAYS = 3
     /** Minutes a date (or the proposal) takes, on top of the trip. */
     const val DATE_MINUTES = 90
+    /** No date starts at or after this time (22.00). */
+    const val LAST_DATE = 22 * 60
     const val RING = "cincin"
 
     /** The player's age, for the age-gap rule (the player is a young adult with a first job). */
@@ -345,6 +347,8 @@ fun Engine.dateBlocked(id: String): String? {
     if (!Romance.available(w, id)) return "Tidak bisa mengajak ${Romance.name(id)}."
     if (w.ending != null) return "Ceritanya sudah selesai."
     if (w.romanceLog["kencan:$id"] == w.day) return "Kalian sudah jalan bareng hari ini. Besok lagi ya."
+    // A date takes an hour and a half: too late in the evening and the day would end in the middle of it.
+    if (w.minutes >= Romance.LAST_DATE) return "Sudah terlalu malam untuk jalan. Ajak besok ya."
     if (pendingReply(id) != null) return "Balas dulu pesan ${Romance.name(id)}."
     return null
 }

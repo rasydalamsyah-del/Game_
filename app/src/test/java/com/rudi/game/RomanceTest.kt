@@ -258,4 +258,13 @@ class RomanceTest {
         assertEquals("janji", AutoPlay.run(g, "janji"))
         assertTrue(Content.epilogue(g.w).any { it.contains("jarak jauh") })
     }
+
+    @Test
+    fun noDateStartsLateAtNight() {
+        val e = withDita()
+        e.w.minutes = 21 * 60 + 30
+        assertNull(e.dateBlocked("dita"))
+        e.w.minutes = 22 * 60
+        assertNotNull(e.dateBlocked("dita"))
+    }
 }

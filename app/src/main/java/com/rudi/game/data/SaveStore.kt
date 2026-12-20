@@ -63,6 +63,7 @@ class SaveStore(context: Context) {
         fun money(v: Long): String = "Rp " + NumberFormat.getIntegerInstance(Locale("id", "ID")).format(v)
 
         fun describe(w: World): String =
-            if (w.ending != null) "Tamat" else "Hari ${w.day} · ${w.slot.label} ${w.clock} · ${money(w.money)}"
+            (if (w.playerName.isNotBlank()) w.playerName + " · " else "") +
+                if (w.ending != null) "Tamat" else "Hari ${w.day} · ${w.slot.label} ${w.clock} · ${money(w.money)}"
     }
 }

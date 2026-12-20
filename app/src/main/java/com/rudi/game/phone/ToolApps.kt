@@ -55,7 +55,8 @@ class MemoApp(private val h: PhoneHost) {
     private fun edit(m: Memo?) {
         val body = W.col(c)
         fun field(hint: String, value: String, big: Boolean) = EditText(c).apply {
-            this.hint = hint; setText(value)
+            // Story-written memos hold the lead's name and {nama}: show them as the player reads them elsewhere.
+            this.hint = hint; setText(com.rudi.game.story.Persona.text(value))
             setTextColor(t.text); setHintTextColor(t.textDim); typeface = if (big) t.titleFont else t.font
             textSize = (if (big) 20f else 16f) * Themes.cur.textScale
             background = roundRect(t.surface, c.dpf(14)); setPadding(c.dp(16), c.dp(12), c.dp(16), c.dp(12))

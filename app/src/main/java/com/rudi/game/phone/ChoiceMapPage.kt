@@ -47,7 +47,17 @@ class ChoiceMapPage(private val h: PhoneHost, private val onJump: () -> Unit) {
             }
             body.addView(head, W.lp().apply { topMargin = c.dp(10) })
 
-            for (f in ChoiceMap.forks.filter { it.day == day }) {
+            val dayForks = ChoiceMap.forks.filter { it.day == day }
+            // A day still ahead with nothing found in any game: say how many choices wait, not what they are,
+            // so the map doesn't give away scenes before they happen.
+            val ahead = w.ending == null && day > w.day
+            if (ahead && dayForks.none { f -> ChoiceMap.taken(f, w) != null || f.branches.any { store.found(it.key) } }) {
+                val card = W.card(c)
+                card.addView(c.ptext(if (dayForks.isEmpty()) "Belum ada pilihan yang diketahui" else "${dayForks.size} pilihan menunggu di hari ini", 14.5f, t.textDim))
+                body.addView(card, W.lp().apply { topMargin = c.dp(6) })
+                continue
+            }
+            for (f in dayForks) {
                 val taken = ChoiceMap.taken(f, w)
                 val anyFound = taken != null || f.branches.any { store.found(it.key) }
                 val card = W.card(c)
