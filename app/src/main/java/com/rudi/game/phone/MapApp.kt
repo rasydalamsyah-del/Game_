@@ -351,6 +351,11 @@ class MapApp(private val h: PhoneHost, private val focus: String = "") {
         val out = ArrayList<View>()
         if (e.shopsAt(p.id).isNotEmpty()) out += W.button(c, "Lihat toko", filled = false, color = Apps.BELANJA.color) { openShopAt(h, p.id) }
         // Things to do here (e.g. a workout at the gym), once you are there.
+        // At home there are many: one button opens the Rumah app instead of a crowded row.
+        if (p.id == "rumah" && p.id == e.w.location) {
+            out += W.button(c, "Kegiatan di rumah", filled = false, color = Apps.HOME.color) { h.openApp(Apps.HOME.id) }
+            return out
+        }
         if (p.id == e.w.location) for (a in com.rudi.game.story.HomeLife.at(p.id)) {
             val b = W.button(c, a.label.removeSuffix(" di gym"), filled = false, color = Apps.HOME.color) {
                 h.unlessSkipping(a.minutes, a.label.replaceFirstChar { it.lowercase() } + " (" + com.rudi.game.story.Reminders.duration(a.minutes) + ")", dest = a.place) {
