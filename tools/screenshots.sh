@@ -64,18 +64,22 @@ adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
 tap "Kalender" 3 && snap 84-tap-calendar
 tap "19.00 Ketemu Aira" 4 && snap 85-tap-map
 tap "Pergi ke sini" 6 && snap 86-tap-scene
-for _ in 1 2 3 4 5 6; do adb shell input tap 540 1500 </dev/null; sleep 2; done
+# Tap through the lines; at each choice, tap the option by its words.
+next_lines() { for _ in $(seq 1 "$1"); do adb shell input tap 540 900 </dev/null; sleep 2; done; }
+next_lines 4
 snap 87-tap-choice
-# Finish the scene, then sleep through Kalender to see the day summary and day 2.
-for _ in 1 2 3 4 5 6 7 8; do adb shell input tap 540 1500 </dev/null; sleep 2; done
-adb shell input keyevent KEYCODE_BACK </dev/null; sleep 1
+tap "Diam dan menggenggam tangannya" 3
+next_lines 4
+tap "\"Ayo kita nikmati" 3 && snap 88-tap-second-choice
+next_lines 5
+# The scene ends on the Peta page: one Back goes home (a second would ask to leave the game).
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
 tap "Kalender" 3
 adb shell input swipe 540 1900 540 500 400 </dev/null; sleep 1
 tap "Tunggu 1 jam" 2
 adb shell input swipe 540 1900 540 500 400 </dev/null; sleep 1
-tap "Tidur sampai besok pagi" 3 && snap 88-tap-day-summary
-tap 'Tidur|' 6 && snap 89-tap-day2
+tap "Tidur sampai besok pagi" 3 && snap 89-tap-day-summary
+tap 'Tidur|' 6 && snap 90-tap-day2
 echo "selesai" >> "$LOG"
 
 adb logcat -d > "$OUT/logcat.txt"

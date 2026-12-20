@@ -39,8 +39,11 @@ class StatusBar(context: Context, private val info: () -> Triple<String, Int, In
         // Moon phase: a thin crescent on day 1, full on the night of the festival.
         val mr = context.dpf(6)
         val mx = lx + mr
-        s.strokeWidth = context.dpf(1.2f)
+        // A faint outline of the whole moon, the lit part solid.
+        s.strokeWidth = context.dpf(1f)
+        s.alpha = 90
         canvas.drawCircle(mx, cy, mr, s)
+        s.alpha = 255
         val frac = (day.coerceIn(1, 5)) / 5f
         r.set(mx - mr, cy - mr, mx + mr, cy + mr)
         if (frac >= 1f) canvas.drawCircle(mx, cy, mr, p)
