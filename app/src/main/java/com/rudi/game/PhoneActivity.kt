@@ -30,6 +30,8 @@ import com.rudi.game.phone.MailApp
 import com.rudi.game.phone.MapApp
 import com.rudi.game.phone.MemoApp
 import com.rudi.game.phone.MusicApp
+import com.rudi.game.phone.NeedsCard
+import com.rudi.game.phone.NeedsView
 import com.rudi.game.phone.NewsApp
 import com.rudi.game.phone.PayApp
 import com.rudi.game.phone.PhoneApp
@@ -93,6 +95,7 @@ class PhoneActivity : Activity(), PhoneHost {
     private lateinit var status: StatusBar
     private lateinit var glance: LinearLayout
     private lateinit var hint: LinearLayout
+    private lateinit var needsBar: NeedsView
     private lateinit var fade: View
     private val icons = ArrayList<AppIcon>()
     private var chatApp: ChatApp? = null
@@ -167,7 +170,16 @@ class PhoneActivity : Activity(), PhoneHost {
             background = roundRect(if (t.dark) 0x33000000 else 0x99FFFFFF.toInt(), dpf(20), if (t.dark) 0x22FFFFFF else 0x22000000, dp(1))
             setPadding(dp(16), dp(12), dp(16), dp(12))
         }
-        col.addView(hint, W.lp().apply { setMargins(dp(6), dp(10), dp(6), 0) })
+        // Need bars (health, food, drink, energy, sanity): a slim strip; tap for the details.
+        needsBar = NeedsView(this, { engine.w }, if (t.dark) 0xFFFFFFFF.toInt() else t.text, if (t.dark) 0xFF231C3A.toInt() else 0xFFF7F4EF.toInt()).apply {
+            background = roundRect(if (t.dark) 0x55000000 else 0xB3FFFFFF.toInt(), dpf(16), if (t.dark) 0x22FFFFFF else 0x22000000, dp(1))
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+            isClickable = true
+            bounceOnPress()
+            setOnClickListener { haptic(); if (!busy) NeedsCard.open(this@PhoneActivity) }
+        }
+        col.addView(needsBar, W.lp().apply { setMargins(dp(6), dp(10), dp(6), 0) })
+        col.addView(hint, W.lp().apply { setMargins(dp(6), dp(8), dp(6), 0) })
         col.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
         val dock = iconRow(Apps.dock, labels = false).apply { background = roundRect(t.dock, dpf(30)); setPadding(dp(8), dp(4), dp(8), 0) }
         col.addView(dock, W.lp().apply { setMargins(dp(20), 0, dp(20), dp(10)) })
@@ -214,6 +226,7 @@ class PhoneActivity : Activity(), PhoneHost {
             maxLines = 2; if (android.graphics.Color.alpha(t.homeShadow) > 0) setShadowLayer(dpf(4), 0f, dpf(1), t.homeShadow)
         }, W.lp().apply { topMargin = dp(4) })
         for (i in icons) i.badge = e.badge(i.app.id)
+        needsBar.refresh()
         // Hint card.
         hint.removeAllViews()
         val fg = if (t.dark) 0xFFFFFFFF.toInt() else t.text
@@ -241,11 +254,12 @@ class PhoneActivity : Activity(), PhoneHost {
         val here = e.sceneHere()
         if (here != null) return "Sesuatu menunggumu di ${Content.place(e.w.location).name}" to "map"
         val open = (Content.scenes + Content.moreScenes).filter { it.id !in e.w.doneEvents && it.cond.copy(at = null).ok(e.w) }
-            .mapNotNull { it.cond.at }.distinct().filter { e.placeOpen(Content.place(it)) }
+            .mapNotNull { it.cond.at }.distinct().filter { e.placeOpen(Content.place(it)) && e.travelBlocked(it) == null }
         // Two places at once is a real choice: say so, the player only has time for one.
         if (open.size >= 2) return "Pilih: " + open.joinToString(" atau ") { Content.place(it).name } + ". Waktunya hanya cukup untuk satu" to "map"
         if (open.size == 1) return "Pergi ke ${Content.place(open[0]).name} lewat Peta" to "map:" + open[0]
         if (e.w.day == World.LAST_DAY && e.w.ending == null) return if (e.w.slot == Slot.MALAM) "Festival Lentera sudah mulai di Bukit Senja" to "map" else "Malam ini Festival Lentera. Tunggu sampai malam" to "calendar"
+        if (com.rudi.game.story.Needs.workReason(e.w) != null) return if (e.w.location == "rumah") "Kamu kelelahan. Istirahat dulu, atau tidur lewat Kalender" to "calendar" else "Kamu kelelahan. Pulang dan istirahat" to "map:rumah"
         val job = e.jobsToday().firstOrNull { e.canWork(it) }
         if (job != null) return "Ada pekerjaan: ${job.title}" to "work"
         if (e.canSleep) return "Sudah malam. Tidur lewat Kalender" to "calendar"

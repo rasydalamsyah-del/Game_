@@ -54,11 +54,14 @@ class MapApp(private val h: PhoneHost, private val focus: String = "") {
         val info = if (!open) (if (p.closedWhen.any { e.w.has(it) }) p.closedText else "Buka: " + p.open.joinToString(", ") { it.label })
             else if (here) "Sekarang ${e.w.slot.label} ${e.w.clock}" else "Perjalanan ${e.travelCost(p)} menit · sekarang ${e.w.clock}"
         sheet.addView(c.ptext(info, 13f, t.textDim), W.lp().apply { topMargin = c.dp(4) })
+        val tired = if (here) null else e.travelBlocked(p.id)
+        if (!here && open) sheet.addView(c.ptext("Energi -${e.travelEnergy(p)}" + (tired?.let { "\n$it" } ?: ""), 13f,
+            if (tired != null) W.ink(0xFFE5484D.toInt()) else t.textDim, bold = tired != null), W.lp().apply { topMargin = c.dp(2) })
         val events = e.calendarFor(e.w.day).filter { it.place == p.id }
         for (ev in events) sheet.addView(c.ptext("Hari ini ${ev.time}: ${ev.title}", 13.5f, W.ink(Apps.CALENDAR.color), bold = true), W.lp().apply { topMargin = c.dp(4) })
         val hasScene = if (here) e.sceneHere() != null else false
         val go = W.button(c, if (here) (if (hasScene) "Lihat yang terjadi" else "Kamu sudah di sini") else "Pergi ke sini", color = Apps.MAP.color) { go(p) }
-        W.disable(go, !open || (here && !hasScene))
+        W.disable(go, !open || (here && !hasScene) || tired != null)
         sheet.addView(go, W.lp().apply { topMargin = c.dp(12) })
     }
 
