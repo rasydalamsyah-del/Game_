@@ -166,10 +166,11 @@ if [ -n "$(center_of 'Angkat')" ]; then
   tap "Angkat" 3
   next_lines 3
   tap "\"Sudah, Bu. Tadi kami ketemu di bukit." 3
-  next_lines 5
+  next_lines 8
+  snap 88i-tap-ibu-selesai
   echo "telepon Ibu diangkat" >> "$LOG"
 else echo "GAGAL: telepon Ibu tidak berdering jam 21.30" >> "$LOG"; fi
-adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
+home; sleep 1
 icon "Kalender" 3
 adb shell input swipe 540 1900 540 500 400 </dev/null; sleep 1
 tap "Tidur sampai besok pagi" 3 && snap 89-tap-day-summary
