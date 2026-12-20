@@ -32,10 +32,11 @@ ketuk "ChatApp" di 754 2121
 ketuk "Aira" di 529 461
 lanjut obrolan Aira
 ketuk "Aku senang kamu cerita." di 540 1882
-ketuk "Kirim foto dari Galeri" di 197 2134
+ketuk "Kirim foto dari Galeri" di 283 2134
 foto 88b-tap-photo-picker
-ketuk "Foto Bukit Senja" di 244 1197
+ketuk "Foto Bukit Senja" di 244 1218
 foto 88c-tap-photo-sent
+tombol Foto hilang setelah terkirim
 ketuk "Info kontak Aira" di 540 118
 foto 88d-tap-profile
 ketuk "Kalender" di 665 560
