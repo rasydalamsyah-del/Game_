@@ -111,3 +111,57 @@ jobs:
       - name: Fail if the app crashed
         run: |
           if [ -f screenshots/FAILED ]; then cat screenshots/crashes.txt || true; exit 1; fi
+
+  android15:
+    # The same APK on Android 15 (API 35, the SDK the game targets): a short run through the main
+    # screens and a game played to the last day. Pictures go to docs/screenshots/android15.
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    if: github.event_name != 'pull_request'
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download APK
+        uses: actions/download-artifact@v4
+        with:
+          name: game-debug-apk
+          path: apk
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run on Android 15
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash tools/smoke.sh apk/app-debug.apk smoke || touch smoke/FAILED
+
+      - name: Commit pictures to the branch
+        if: always()
+        run: |
+          mkdir -p docs/screenshots/android15
+          rm -f docs/screenshots/android15/*.png
+          cp smoke/*.png docs/screenshots/android15/ 2>/dev/null || true
+          cp smoke/crashes.txt docs/screenshots/android15/ 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/screenshots/android15
+          git commit -m "Update Android 15 pictures [skip ci]" || exit 0
+          for i in 1 2 3; do git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep 10; done
+
+      - name: Fail if the app crashed
+        run: |
+          if [ -f smoke/FAILED ]; then cat smoke/crashes.txt || true; exit 1; fi
+

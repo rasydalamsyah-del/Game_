@@ -41,6 +41,12 @@ class SkyView(context: Context) : View(context) {
     private val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val skyPaint = Paint()
 
+    /** The painted dusk (art/wall_senja); when missing, the sky is drawn in code. */
+    private val art: android.graphics.Bitmap? = com.rudi.game.art.Art.bitmap(context, "wall_senja.jpg")
+    private val artPaint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
+    private val artRect = RectF()
+    private val shadePaint = Paint()
+
     private class Star(val x: Float, val y: Float, val r: Float, val phase: Float, val speed: Float, val base: Float)
     private class Cloud(val x: Float, val y: Float, val scale: Float, val speed: Float)
     private class Firefly(var x: Float, var y: Float, val phase: Float, val size: Float, val speed: Float)
@@ -68,6 +74,9 @@ class SkyView(context: Context) : View(context) {
 
     private fun build(w: Float, h: Float) {
         val rnd = Random(7)
+        shadePaint.shader = LinearGradient(0f, 0f, 0f, h,
+            intArrayOf(0x8C0E0A24.toInt(), 0x330E0A24, 0x000E0A24, 0x260E0A24, 0xB30B0718.toInt()),
+            floatArrayOf(0f, 0.3f, 0.5f, 0.62f, 1f), Shader.TileMode.CLAMP)
         skyPaint.shader = LinearGradient(
             0f, 0f, 0f, h,
             intArrayOf(0xFF121034.toInt(), 0xFF3A2468.toInt(), 0xFFB05480.toInt(), 0xFFF4926E.toInt(), 0xFFFFC48C.toInt()),
@@ -161,6 +170,23 @@ class SkyView(context: Context) : View(context) {
         if (animating) t += dt
         val unit = w / 360f
 
+        val painting = art
+        if (painting != null) {
+            // The painted dusk over the town, breathing in and out very slowly, with shade at the top
+            // for the title and at the bottom for the buttons. Fireflies and shooting stars stay.
+            val zoom = 1.04f + 0.03f * sin(t * 0.12f)
+            val sc = maxOf(w / painting.width, h / painting.height) * zoom
+            val dw = painting.width * sc; val dh = painting.height * sc
+            artRect.set((w - dw) / 2f, h - dh + (dh - h) * 0.15f, (w + dw) / 2f, h + (dh - h) * 0.15f)
+            canvas.drawBitmap(painting, null, artRect, artPaint)
+            canvas.drawRect(0f, 0f, w, h, shadePaint)
+            drawShootingStar(canvas, w, h, unit, animating)
+            drawFlies(canvas, w, h, unit, dt, animating)
+            if (dim > 0) { paint.color = Color.argb(dim, 10, 6, 24); canvas.drawRect(0f, 0f, w, h, paint) }
+            if (animating) postInvalidateOnAnimation()
+            return
+        }
+
         canvas.drawRect(0f, 0f, w, h, skyPaint)
 
         // Stars twinkle.
@@ -171,6 +197,12 @@ class SkyView(context: Context) : View(context) {
             canvas.drawCircle(s.x, s.y, s.r, paint)
         }
 
+        drawShootingStar(canvas, w, h, unit, animating)
+        // Moon, clouds and town follow.
+        drawSkyRest(canvas, w, h, unit, dt, animating)
+    }
+
+    private fun drawShootingStar(canvas: Canvas, w: Float, h: Float, unit: Float, animating: Boolean) {
         // A shooting star every few seconds.
         if (animating || t > 0f) {
             val cycle = 7f
@@ -186,6 +218,9 @@ class SkyView(context: Context) : View(context) {
             }
         }
 
+    }
+
+    private fun drawSkyRest(canvas: Canvas, w: Float, h: Float, unit: Float, dt: Float, animating: Boolean) {
         // Moon glow breathes slowly.
         val pulse = 1f + 0.06f * sin(t * 0.7f)
         drawGlow(canvas, moonGlow, moonX, moonY, moonR * 3.4f * pulse, moonR * 3.4f * pulse)
@@ -213,7 +248,17 @@ class SkyView(context: Context) : View(context) {
             canvas.drawRect(win.rect, paint)
         }
         paint.color = 0xFF160E26.toInt(); canvas.drawPath(nearHills, paint)
+        drawFlies(canvas, w, h, unit, dt, animating)
 
+        if (dim > 0) {
+            paint.color = Color.argb(dim, 10, 6, 24)
+            canvas.drawRect(0f, 0f, w, h, paint)
+        }
+
+        if (animating) postInvalidateOnAnimation()
+    }
+
+    private fun drawFlies(canvas: Canvas, w: Float, h: Float, unit: Float, dt: Float, animating: Boolean) {
         // Fireflies wander and wrap.
         for (f in flies) {
             if (animating) {
@@ -229,13 +274,6 @@ class SkyView(context: Context) : View(context) {
             paint.color = Color.argb((140 + 110 * glow).toInt(), 255, 236, 170)
             canvas.drawCircle(f.x, f.y, f.size, paint)
         }
-
-        if (dim > 0) {
-            paint.color = Color.argb(dim, 10, 6, 24)
-            canvas.drawRect(0f, 0f, w, h, paint)
-        }
-
-        if (animating) postInvalidateOnAnimation()
     }
 
     private fun drawGlow(canvas: Canvas, shader: Shader, x: Float, y: Float, rx: Float, ry: Float) {
