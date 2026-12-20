@@ -362,13 +362,20 @@ class PhoneActivity : Activity(), PhoneHost {
         busy = true
         val e = engine
         val guarded: (List<Effect>) -> Unit = { fx -> if (com.rudi.game.phone.remembers(fx) != null) saveBeforeChoice(); onEffects(fx) }
+        // The game as it was when the scene began: a save made mid-scene replays the scene from its start.
+        val atStart = e.w.toJson()
+        val label = if (title.startsWith("Telepon")) title else "$title  ·  Hari ${e.w.day}, ${e.w.clock}"
         val view = SceneView(this, place, e.w.slot, e.w.has("hujan"),
-            e.w.day == World.LAST_DAY && e.w.slot == Slot.MALAM && place == "bukit", title, lines, guarded) {
+            e.w.day == World.LAST_DAY && e.w.slot == Slot.MALAM && place == "bukit", label, lines, guarded) {
             busy = false
             onDone()
             changed()
         }
         view.onPick = { e.w.picked += it }
+        view.onQuickSave = {
+            SaveStore(this).put(SaveStore.AUTOSAVE, World.fromJson(atStart))
+            "Disimpan di simpanan otomatis (awal adegan ini)"
+        }
         root.addView(view, root.indexOfChild(fade), full())
         // Each place has its own music during its scene; the phone's track comes back after.
         if (!title.startsWith("Telepon")) {
@@ -589,6 +596,28 @@ class PhoneActivity : Activity(), PhoneHost {
         show()
     }
 
+    /** "Akhir Hari N": what changed today, then sleep. */
+    fun showDaySummary(onSleep: () -> Unit) {
+        val t = Themes.cur.t
+        val lines = com.rudi.game.story.DaySummary.lines(engine)
+        val wrap = FrameLayout(this).apply { setBackgroundColor(0xCC05030C.toInt()); isClickable = true; alpha = 0f }
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = roundRect(t.surface, dpf(24)); setPadding(dp(22), dp(22), dp(22), dp(18)); elevation = dpf(12)
+        }
+        card.addView(ptext("AKHIR HARI ${engine.w.day}", 12f, W.ink(t.accent), bold = true).apply { letterSpacing = 0.2f })
+        card.addView(ptext("Yang terjadi hari ini", 20f, t.text, bold = true), W.lp().apply { topMargin = dp(6) })
+        for (l in lines) card.addView(ptext("•  $l", 15f, if (l.startsWith("Besok")) t.textDim else t.text).apply { setLineSpacing(0f, 1.25f) }, W.lp().apply { topMargin = dp(8) })
+        fun close(after: () -> Unit) { wrap.animate().alpha(0f).setDuration(200).withEndAction { root.removeView(wrap); after() }.start() }
+        val row = W.row(this).apply { setPadding(0, dp(18), 0, 0) }
+        row.addView(W.button(this, "Nanti dulu", filled = false) { close {} }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(6) })
+        row.addView(W.button(this, "Tidur") { close(onSleep) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(6) })
+        card.addView(row)
+        wrap.addView(W.scroll(this, card).apply { isFillViewport = false }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER).apply { setMargins(dp(24), dp(60), dp(24), dp(40)) })
+        root.addView(wrap, root.indexOfChild(fade), full())
+        wrap.animate().alpha(1f).setDuration(250).start()
+    }
+
     /** "Sebelumnya di Langit Senja": a short reminder when coming back to a saved game. */
     fun showRecap() {
         val t = Themes.cur.t
@@ -701,6 +730,16 @@ class PhoneActivity : Activity(), PhoneHost {
                     GameStore.newGame(this)
                     com.rudi.game.story.AutoPlay.run(engine, parts.getOrNull(1) ?: "susul")
                     changed()
+                }
+                "daysum" -> {
+                    // Day 2 played the Dita way, then the summary before sleeping.
+                    val e = engine
+                    e.sleep()
+                    e.w.choices["dita_2f"] = 0; e.w.flags += setOf("bantu_dita", "batal_futsal", "presentasi")
+                    e.w.vars["dita"] = 1; e.w.vars["bima"] = 0; e.w.startVars["bima"] = 1
+                    e.pay(80_000, "Gaji: Presentasi bersama Dita")
+                    e.advance(13 * 60)
+                    showDaySummary {}
                 }
                 "recap" -> {
                     // A sample game on day 3 for the screenshot.

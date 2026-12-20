@@ -50,6 +50,19 @@ class World {
     val announced = LinkedHashSet<String>()
     /** Texts of the scene and call options the player picked (for the choice map). */
     val picked = LinkedHashSet<String>()
+    /** How things stood when the current day began, for the "Akhir Hari" summary. */
+    var startMoney = START_MONEY
+    val startVars = LinkedHashMap<String, Int>()
+    val startFlags = LinkedHashSet<String>()
+    val startEvents = LinkedHashSet<String>()
+
+    /** Remember the current state as the start of the day. */
+    fun markDayStart() {
+        startMoney = money
+        startVars.clear(); startVars.putAll(vars)
+        startFlags.clear(); startFlags.addAll(flags)
+        startEvents.clear(); startEvents.addAll(doneEvents)
+    }
 
     val slot: Slot get() = Slot.of(minutes)
     val clock: String get() = clockText(minutes)
@@ -72,6 +85,7 @@ class World {
         "notes" to notes.map { listOf(it.id, it.app, it.title, it.text, it.ref, it.day, it.minutes, it.seen) },
         "announced" to announced.toList(),
         "picked" to picked.toList(),
+        "startMoney" to startMoney, "startVars" to startVars, "startFlags" to startFlags.toList(), "startEvents" to startEvents.toList(),
     ))
 
     companion object {
@@ -98,6 +112,10 @@ class World {
             m["deletedMail"].asList().forEach { w.deletedMail += it.asStr() }
             m["readNews"].asList().forEach { w.readNews += it.asStr() }
             m["picked"].asList().forEach { w.picked += it.asStr() }
+            w.startMoney = m["startMoney"].asLong(w.money)
+            m["startVars"].asMap().forEach { (k, x) -> w.startVars[k] = x.asInt() }
+            m["startFlags"].asList().forEach { w.startFlags += it.asStr() }
+            m["startEvents"].asList().forEach { w.startEvents += it.asStr() }
             m["jobsDone"].asMap().forEach { (k, x) -> w.jobsDone[k] = x.asInt() }
             m["txns"].asList().forEach { val l = it.asList(); w.txns += Txn(l[0].asInt(), l[1].asInt(), l[2].asLong(), l[3].asStr()) }
             m["calls"].asList().forEach { val l = it.asList(); w.calls += CallRecord(l[0].asInt(), l[1].asInt(), l[2].asStr(), l[3].asBool(), l[4].asBool()) }

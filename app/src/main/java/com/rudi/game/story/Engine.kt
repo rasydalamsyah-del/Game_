@@ -75,6 +75,7 @@ class Engine(val w: World) {
         w.day += 1
         w.minutes = 7 * 60
         w.location = "rumah"
+        w.markDayStart()
         refresh()
     }
 
@@ -299,6 +300,7 @@ class Engine(val w: World) {
         fun newWorld(): World {
             val w = World()
             val e = Engine(w)
+            w.markDayStart()
             e.addMemo("Janji sore ini", "Ketemu Aira di Bukit Senja. Jangan telat lagi!")
             e.addMemo("Belanja", "Roti, susu, kopi bubuk, baterai senter.")
             e.refresh()

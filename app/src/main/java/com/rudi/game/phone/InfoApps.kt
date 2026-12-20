@@ -80,7 +80,9 @@ class CalendarApp(private val h: PhoneHost) {
         body.addView(wait, W.lp().apply { bottomMargin = c.dp(8) })
         val sleep = W.button(c, if (e.w.day >= World.LAST_DAY) "Tidur (malam terakhir)" else "Tidur sampai besok pagi", color = Apps.CALENDAR.color) {
             val msg = if (e.w.day >= World.LAST_DAY && e.w.ending == null) "Ini malam bulan purnama. Kalau tidur sekarang, kamu melewatkan Festival Lentera. Tetap tidur?" else "Tidur dan lanjut ke hari ${e.w.day + 1}?"
-            h.overlay.confirm(msg, "Tidur") { h.nav.back(); e.sleep(); h.changed() }
+            if (e.w.day >= World.LAST_DAY && e.w.ending == null) h.overlay.confirm(msg, "Tidur") { h.nav.back(); e.sleep(); h.changed() }
+            else (h as? com.rudi.game.PhoneActivity)?.showDaySummary { h.nav.back(); e.sleep(); h.changed() }
+                ?: h.overlay.confirm(msg, "Tidur") { h.nav.back(); e.sleep(); h.changed() }
         }
         W.disable(sleep, !e.canSleep)
         body.addView(sleep, W.lp())

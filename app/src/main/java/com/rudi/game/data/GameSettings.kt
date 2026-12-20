@@ -24,6 +24,11 @@ class GameSettings(context: Context) {
         get() = p.getInt("sfxVolume", 80)
         set(v) = p.edit().putInt("sfxVolume", v).apply()
 
+    /** How solid the scene text box is, 50..100 percent. */
+    var boxOpacity: Int
+        get() = p.getInt("boxOpacity", 92)
+        set(v) = p.edit().putInt("boxOpacity", v.coerceIn(50, 100)).apply()
+
     var skipRead: Boolean
         get() = p.getBoolean("skipRead", false)
         set(v) = p.edit().putBoolean("skipRead", v).apply()

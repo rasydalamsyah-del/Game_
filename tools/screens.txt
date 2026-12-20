@@ -38,3 +38,4 @@
 62-gallery-cgs     phone:cgs             --ei theme 0
 63-recap          phone:recap           --ei theme 0
 66-play-rekomendasi phone:play:rekomendasi --ei theme 0
+67-day-summary    phone:daysum          --ei theme 0

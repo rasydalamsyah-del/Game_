@@ -461,6 +461,8 @@ object Content {
         "final_janji" to "Kamu memilih janji di bawah bulan",
     )
 
+    fun flagNote(name: String): String? = flagNotes[name]
+
     /** One short line on what [effects] change, or null if nothing worth telling. */
     fun consequence(effects: List<Effect>): String? {
         effects.filterIsInstance<Effect.Flag>().firstNotNullOfOrNull { flagNotes[it.name] }?.let { return it }

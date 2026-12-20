@@ -142,6 +142,9 @@ class SceneView(
     /** Told the text of each option the player picks. */
     var onPick: ((String) -> Unit)? = null
 
+    /** Set to offer "Simpan cepat" in the scene's menu; returns the toast to show. */
+    var onQuickSave: (() -> String)? = null
+
     /** Called once when the scene closes, before [onDone]. */
     var onEnd: (() -> Unit)? = null
 
@@ -178,7 +181,7 @@ class SceneView(
         val chip = context.label(title, 13f, Palette.TEXT, Fonts.medium).apply {
             background = roundRect(0x99140C28.toInt(), context.dpf(16)); setPadding(context.dp(14), context.dp(6), context.dp(14), context.dp(6))
         }
-        addView(chip, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.START).apply { setMargins(context.dp(16), context.dp(44), 0, 0) })
+        addView(chip, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.START).apply { setMargins(context.dp(16), context.dp(90), 0, 0) })
         // Log, Auto and Skip, the usual visual-novel controls.
         val tools = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
         fun tool(text: String, onClick: () -> Unit): TextView = context.label(text, 13f, Palette.TEXT, Fonts.medium, Gravity.CENTER).apply {
@@ -186,7 +189,9 @@ class SceneView(
             setPadding(context.dp(14), context.dp(8), context.dp(14), context.dp(8)); minHeight = context.dp(36)
             isClickable = true; bounceOnPress(); setOnClickListener { haptic(); onClick() }
         }
-        tools.addView(tool("Log") { showLog() })
+        tools.addView(tool("Simpan") { onQuickSave?.invoke()?.let { showNote(it) } })
+        tools.getChildAt(0).contentDescription = "Simpan cepat"
+        tools.addView(tool("Log") { showLog() }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = context.dp(6) })
         autoBtn = tool("Auto") { setAuto(!auto) }
         skipBtn = tool("Lewati") { setSkip(!skip) }
         tools.addView(autoBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = context.dp(6) })
@@ -199,7 +204,7 @@ class SceneView(
         }
         box.addView(nameTag, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = context.dp(14); bottomMargin = -context.dp(10) })
         val panel = FrameLayout(context).apply {
-            background = roundRect(0xEB181030.toInt(), context.dpf(20), Palette.GOLD_SOFT, context.dp(1.5f))
+            background = roundRect(((settings.boxOpacity * 255 / 100) shl 24) or 0x181030, context.dpf(20), Palette.GOLD_SOFT, context.dp(1.5f))
             setPadding(context.dp(20), context.dp(24), context.dp(20), context.dp(20))
             minimumHeight = context.dp(150)
         }

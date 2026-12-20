@@ -2,6 +2,7 @@ package com.rudi.game
 
 import com.rudi.game.story.AutoPlay
 import com.rudi.game.story.ChoiceMap
+import com.rudi.game.story.DaySummary
 import com.rudi.game.story.Content
 import com.rudi.game.story.Effect
 import com.rudi.game.story.Engine
@@ -338,5 +339,22 @@ class StoryEngineTest {
         }
         // Day 3 and day 4 each offer two places, and each is visited in some week.
         for (visit in listOf("v:kafe_dita", "v:rumah_bantu", "v:stasiun_4", "v:bima_4", "v:pasar_2", "v:taman_futsal")) assertTrue(visit, visit in found)
+    }
+
+    @Test
+    fun dayEndSummaryShowsWhatTheChoicesDid() {
+        val e = Engine(Engine.newWorld())
+        replyAll(e, 0)                     // futsal yes
+        e.sleep(); replyAll(e, 0)          // help Dita: futsal cancelled
+        val j = e.jobsToday().first { it.id == "presentasi" }
+        while (!e.canWork(j)) e.advance(60)
+        e.finishJob(j, 100)
+        val lines = DaySummary.lines(e)
+        assertTrue(lines.toString(), lines.any { it.startsWith("Dita makin dekat") })
+        assertTrue(lines.toString(), lines.any { it.startsWith("Bima kecewa") })
+        assertTrue(lines.toString(), lines.any { it.startsWith("Uang hari ini: +Rp") })
+        assertTrue(lines.toString(), lines.any { it.contains("Bima kecewa") || it.contains("Dita terbantu") })
+        val back = World.fromJson(e.w.toJson())
+        assertEquals(e.w.startMoney, back.startMoney)
     }
 }
