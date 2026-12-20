@@ -82,6 +82,8 @@ class ChatApp(private val h: PhoneHost) {
         }
     }
 
+    private fun chatAvatar(ct: Contact): View = c.chatAvatarOf(ct)
+
     private fun contactRow(ct: Contact): View {
         val msgs = e.messages(ct.id)
         val unread = e.unread(ct.id)
@@ -90,13 +92,20 @@ class ChatApp(private val h: PhoneHost) {
         val waiting = e.pendingReply(ct.id) != null
         val row = W.row(c).apply { setPadding(c.dp(16), 0, c.dp(16), 0) }
         W.tappable(row) { open(ct.id) }
-        row.addView(Avatar(c, ct.name, ct.color), LinearLayout.LayoutParams(c.dp(50), c.dp(50)))
+        row.addView(chatAvatar(ct), LinearLayout.LayoutParams(c.dp(50), c.dp(50)))
         val mid = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; setPadding(c.dp(14), 0, c.dp(8), 0) }
         mid.addView(c.ptext(ct.name, 16f, t.text, bold = true))
+        // In a group the preview says who wrote it, as messaging apps do.
+        val by = when {
+            last == null -> ""
+            last.fromMe -> "Kamu: "
+            ct.isGroup && last.from.isNotEmpty() -> (Content.contact(last.from)?.name ?: last.from) + ": "
+            else -> ""
+        }
         val preview = when {
             last == null -> ""
-            last.photo >= 0 || last.snap >= 0 -> (if (last.fromMe) "Kamu: " else "") + "Foto"
-            else -> (if (last.fromMe) "Kamu: " else "") + last.text
+            last.photo >= 0 || last.snap >= 0 -> by + "Foto"
+            else -> by + last.text
         }
         mid.addView(c.ptext(if (waiting && unread == 0) "Menunggu balasanmu" else preview, 14f,
             if (unread > 0 || waiting) t.text else t.textDim).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
@@ -143,6 +152,8 @@ class ChatApp(private val h: PhoneHost) {
         private val bottom = FrameLayout(c)
         val view: View
         private var lastDay = ""
+        /** Who wrote the bubble above, in a group (their name shows only when the writer changes). */
+        private var lastFrom = ""
         private val queue = ArrayDeque<Msg>()
         private var running = false
         /** What the bottom status bar says right now (null: something else is there), so a repeat doesn't rebuild it. */
@@ -151,15 +162,21 @@ class ChatApp(private val h: PhoneHost) {
 
         init {
             val page = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(t.bg); isClickable = true }
-            val bar = h.nav.bar(c, Apps.CHAT.color, ct.name, lead = Avatar(c, ct.name, ct.color).apply {
+            val bar = h.nav.bar(c, Apps.CHAT.color, ct.name, lead = chatAvatar(ct).apply {
                 layoutParams = LinearLayout.LayoutParams(c.dp(40), c.dp(40)).apply { marginEnd = c.dp(12) }
             })
-            bar.addView(W.button(c, "Telepon", filled = false, color = PhoneNav.barTextColor()) { CallFlow(h).outgoing(ct.id) }.apply {
-                textSize = 12f; setPadding(c.dp(12), c.dp(6), c.dp(12), c.dp(6))
-            })
-            // Tap the name or picture for the contact's profile, as in a messaging app.
-            bar.contentDescription = "Info kontak ${ct.name}"
-            bar.setOnClickListener { h.sfx(Sfx.TAP); h.nav.openPage(ProfilePage(h, ct).build()) }
+            if (ct.isGroup) {
+                // A group has no number to call and no profile: tapping the bar says who is in it.
+                bar.contentDescription = "Anggota grup ${ct.name}"
+                bar.setOnClickListener { h.sfx(Sfx.TAP); h.toast("Anggota: " + com.rudi.game.story.Persona.text(ct.status)) }
+            } else {
+                bar.addView(W.button(c, "Telepon", filled = false, color = PhoneNav.barTextColor()) { CallFlow(h).outgoing(ct.id) }.apply {
+                    textSize = 12f; setPadding(c.dp(12), c.dp(6), c.dp(12), c.dp(6))
+                })
+                // Tap the name or picture for the contact's profile, as in a messaging app.
+                bar.contentDescription = "Info kontak ${ct.name}"
+                bar.setOnClickListener { h.sfx(Sfx.TAP); h.nav.openPage(ProfilePage(h, ct).build()) }
+            }
             page.addView(bar)
             openBar = bar
             page.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
@@ -233,7 +250,8 @@ class ChatApp(private val h: PhoneHost) {
                 setBackgroundColor(t.surface)
                 setPadding(c.dp(14), c.dp(10), c.dp(14), c.dp(30))
             }
-            val text = if (next.fromMe) "Ketuk untuk mengirim: \"${next.text}\"" else "${ct.name} sedang mengetik... Ketuk untuk melanjutkan"
+            val writer = if (ct.isGroup && next.from.isNotEmpty()) Content.contact(next.from)?.name ?: ct.name else ct.name
+            val text = if (next.fromMe) "Ketuk untuk mengirim: \"${next.text}\"" else "$writer sedang mengetik... Ketuk untuk melanjutkan"
             val b = c.ptext(text, 15f, t.text, bold = true, gravity = Gravity.CENTER).apply {
                 background = roundRect((t.accent and 0x00FFFFFF) or 0x22000000, c.dpf(24), t.accent, c.dp(1.5f))
                 setPadding(c.dp(16), c.dp(12), c.dp(16), c.dp(12))
@@ -265,7 +283,10 @@ class ChatApp(private val h: PhoneHost) {
                 m.day == today - 1 -> "Kemarin"
                 else -> "Hari ${m.day}"
             }
-            if (day != lastDay) { bubbles.addView(dayChip(day)); lastDay = day }
+            if (day != lastDay) { bubbles.addView(dayChip(day)); lastDay = day; lastFrom = "" }
+            // In a group, the writer's name heads their first bubble in a row, in their colour.
+            val writer = if (ct.isGroup && !m.fromMe && m.from.isNotEmpty() && m.from != lastFrom) Content.contact(m.from) else null
+            lastFrom = if (m.fromMe) "" else m.from
             val wrap = FrameLayout(c)
             val bubble = LinearLayout(c).apply {
                 orientation = LinearLayout.VERTICAL
@@ -278,6 +299,7 @@ class ChatApp(private val h: PhoneHost) {
                 setPadding(c.dp(14), c.dp(9), c.dp(12), c.dp(7))
             }
             val fg = if (m.fromMe) t.bubbleMeText else t.bubbleThemText
+            if (writer != null) bubble.addView(c.ptext(writer.name, 12.5f, W.ink(writer.color, t.bubbleThem), bold = true), W.lp().apply { bottomMargin = c.dp(2) })
             val snap = if (m.snap >= 0) e.w.photos.firstOrNull { it.id == m.snap } else null
             if (snap != null) {
                 bubble.setPadding(c.dp(6), c.dp(6), c.dp(6), c.dp(7))
@@ -514,5 +536,25 @@ private class GiftBox(context: android.content.Context) : View(context) {
         c.drawRect(w * 0.45f, h * 0.28f, w * 0.55f, h * 0.84f, p)
         c.drawOval(w * 0.30f, h * 0.14f, w * 0.50f, h * 0.30f, p)
         c.drawOval(w * 0.50f, h * 0.14f, w * 0.70f, h * 0.30f, p)
+    }
+}
+
+/** A chat's picture: the person's own, or for a group two of its members, overlapping. */
+fun android.content.Context.chatAvatarOf(ct: Contact): View =
+    if (!ct.isGroup) Avatar(this, ct.name, ct.color) else GroupAvatar(this, ct)
+
+/** Two members of a group, the first in front at the top left, the second behind at the bottom right. */
+class GroupAvatar(ctx: android.content.Context, ct: Contact) : FrameLayout(ctx) {
+    init {
+        val a = Content.contact(ct.members[0]); val b = Content.contact(ct.members.getOrElse(1) { ct.members[0] })
+        addView(Avatar(ctx, b?.name ?: ct.name, b?.color ?: ct.color), LayoutParams(0, 0, Gravity.BOTTOM or Gravity.END))
+        addView(Avatar(ctx, a?.name ?: ct.name, a?.color ?: ct.color), LayoutParams(0, 0, Gravity.TOP or Gravity.START))
+        contentDescription = "Grup " + ct.name
+    }
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val w = MeasureSpec.getSize(widthMeasureSpec); val h = MeasureSpec.getSize(heightMeasureSpec)
+        val s = (minOf(w, h) * 0.68f).toInt()
+        for (i in 0 until childCount) getChildAt(i).layoutParams.apply { width = s; height = s }
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 }

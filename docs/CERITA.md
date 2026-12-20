@@ -7,7 +7,7 @@ Dokumen ini adalah rancangan cerita yang ditulis berlapis, atas permintaan Rudi:
 3. **Lapis 3:** cerita per tokoh, selaras dengan lapis 2.
 4. **Lapis 4:** percabangan, dan ke mana tiap cabang kembali.
 
-Lapis 1 dan 2 ditulis dulu dan menunggu persetujuan Rudi. Setelah disetujui, chat di kode ditulis ulang mengikuti dokumen ini.
+Lapis 1 dan 2 disetujui Rudi pada 20 Desember. Lapis 3 dan 4 ditulis sesudahnya, bersama dua grup chat (permintaan Rudi), lalu chat di kode ditulis ulang mengikuti dokumen ini.
 
 ## 0. Riset: bagaimana game cerita lewat HP mengatur dialog
 
@@ -212,8 +212,97 @@ Keterangan: **Chat** adalah obrolan di ChatApp, **Tel masuk** adalah tokoh menel
 
 ## 3. Lapis 3: cerita per tokoh
 
-Menunggu persetujuan lapis 1 dan 2.
+Tiap tokoh punya cerita kecil sendiri yang berjalan di samping benang utama. Ceritanya menyentuh benang utama di titik tertentu, tidak berdiri sendiri.
+
+### Aira (24, teman SD, akan pindah)
+
+- **Siapa dia:** periang, suka memotret langit, pencatat daftar. Diterima kerja di perpustakaan Kota Pelabuhan.
+- **Yang ia sembunyikan:** takut pindah sendirian ke kota yang tidak ia kenal, dan takut kehilangan kamu.
+- **Lengkungnya:** ceria dan sibuk (hari 1 sampai 5) → mengaku takut di pantai (hari 6) → kamar kosong dan surat lama (hari 7 sampai 8) → daftar terakhir dan telepon malam (hari 9) → pamitan dan tiket (hari 11 sampai 12) → malam terakhir (hari 13) → festival (hari 14).
+- **Kebiasaan di chat:** banyak pesan pendek beruntun, sering mengirim foto langit, memakai "hehe", tidak pernah memakai huruf besar semua.
+
+### Bima (25, teman SD, kiper futsal)
+
+- **Siapa dia:** ramai, suka bercanda, setia kawan. Mimpinya masuk tim futsal kota.
+- **Lengkungnya:** dikenalkan Aira (hari 2) → futsal dan gym (hari 2 sampai 3) → mengajak latihan Selasa (hari 4) → santai main game (hari 6) → ditolak seleksi dan minta ditelepon (hari 8) → latihan untuk seleksi ulang (hari 9 sampai 10) → lolos bila kamu menemani (hari 11) → menawarkan kamar sepupunya di Kota Pelabuhan (hari 12) → hadir di festival.
+- **Kebiasaan di chat:** memanggil "bro" atau "sis" (lihat Persona), huruf besar saat senang, banyak tawa "wkwk".
+
+### Dita (26, rekan satu tim di kantor)
+
+- **Siapa dia:** rapi, jujur, tahu banyak kabar kantor. Membuat lentera setiap tahun.
+- **Cerita kecilnya:** dulu ia pernah ditawari pindah ke kantor cabang, tapi menunda menjawab sampai kesempatannya lewat. Ia tidak mau kamu mengulang kesalahannya. Ini terungkap pelan: pertanyaan "laut atau hutan" (hari 5), cerita di bioskop (hari 5), kafe saat hujan (hari 7), dan pesan "jangan sampai cuma jadi draf" (hari 13).
+- **Lengkungnya:** perkenalan hari kerja pertama (hari 3) → minta bantu presentasi (hari 4) → nonton (hari 5) → info lowongan (hari 7) → ingat jawabanmu (hari 8) → kabar rekomendasi (hari 9 dan 14) → membuat lentera bersama (hari 12).
+
+### Pak Harun (48, kepala bagian)
+
+- **Siapa dia:** tegas, formal, tapi adil. Menulis dengan kalimat lengkap dan tanda baca rapi.
+- **Cerita kecilnya:** ia memulai kariernya di kantor cabang Kota Pelabuhan dua puluh tahun lalu, dan istrinya berasal dari sana. Karena itu ia paham kenapa orang ingin pindah ke sana, dan ia hanya merekomendasikan orang yang bisa dipercaya: laporan tepat waktu dan presentasi bagus.
+- **Lengkungnya:** sambutan di grup kantor (hari 3) → tugas laporan lewat surel (hari 3) → rapat presentasi (hari 5) → tenggat dan pujian (hari 5) → menelepon soal lowongan cabang (hari 9) → mengizinkan pulang lebih awal untuk festival (hari 14).
+- **Di chat pribadi:** hanya soal kerja, singkat. Urusan lain lewat grup kantor.
+
+### Ibu (52)
+
+- **Siapa dia:** tinggal di rumah keluarga di sisi lain kota, kamu tinggal sendiri di kamar kos. Perhatian lewat makanan.
+- **Lengkungnya:** menelepon saat tahu Aira pulang (hari 1) → uang jajan dan Belanja (hari 2) → bertemu ibunya Aira di pasar dan menelepon (hari 4) → cemas saat hujan dan menelepon (hari 7) → menitip kue untuk pamitan (hari 11) → membungkus nastar untuk Aira (hari 12) → titip salam di hari festival (hari 14).
+
+### Yoga (29, IT kantor, hanya di grup kantor)
+
+- Pencair suasana grup kantor. Mengurus printer yang selalu macet dan iuran kantor untuk lentera festival. Sering salah ketik, lalu Pak Harun meluruskannya dengan sopan.
+
+### Sekar (24, teman SD, hanya di grup Anak Tunas Senja)
+
+- Sudah tiga tahun tinggal di Kota Pelabuhan. Ia menenangkan Aira: menceritakan kota itu, menawarkan menjemput di stasiun dan menemani hari pertama. Lewat Sekar pemain tahu Kota Pelabuhan bukan tempat yang menakutkan.
+
+### Grup chat
+
+Dua grup, masing-masing satu topik yang bersambung. Di grup juga berlaku satu obrolan pada satu waktu: grup baru menulis setelah obrolan pribadi yang berjalan selesai.
+
+| Hari | Tim Administrasi (Pak Harun, Dita, Yoga) | Anak Tunas Senja (Aira, Bima, Sekar) |
+| --- | --- | --- |
+| 2 | | 21.00 Bima membuat grup. Sekar menyapa dari Kota Pelabuhan, mereka mengingat Bu Ratna. |
+| 3 | 08.10 Dita memasukkanmu. Pak Harun menyambut, Yoga bercanda soal printer. | |
+| 4 | 10.00 Pak Harun mengumumkan rapat presentasi besok pagi. | 15.30 Aira mengirim foto ayunan SD, Sekar dan Bima mengenang. |
+| 5 | 10.30 Pak Harun memuji presentasi (bila dikerjakan) atau mengingatkan tenggat laporan. | |
+| 6 | | 19.00 Bima pamer skor game, Sekar menantang. |
+| 7 | 07.45 Pak Harun: hujan, hati-hati di jalan. Yoga mengirim foto banjir kecil di parkiran. | |
+| 9 | | 11.00 Sekar menawarkan menjemput Aira di stasiun Kota Pelabuhan. Aira lega. |
+| 10 | 09.00 Yoga mengumpulkan iuran lentera kantor. | 14.30 Semua menyemangati Bima sebelum seleksi ulang. |
+| 11 | | 09.00 Kabar Bima lolos (bila lolos) atau Bima menghibur diri. 21.30 foto pamitan. |
+| 13 | | 19.00 Sekar: lusa ia menunggu Aira di peron. Semua mengirim pesan untuk Aira. |
+| 14 | 09.00 Pak Harun: kantor tutup jam 15.00 untuk festival. | 17.00 "Sampai ketemu di bukit." Sekar minta dikirimi foto lentera. |
 
 ## 4. Lapis 4: percabangan
 
-Menunggu persetujuan lapis 1 dan 2. Tiap cabang akan ditulis lengkap dengan keterangan "kembali ke cerita utama di …" atau "membawa ke akhir …".
+Setiap cabang menulis tanda (flag) di dunia game. Kolom terakhir menyebut ke mana cabang itu kembali.
+
+| No | Hari | Titik cabang | Pilihan | Akibat | Kembali ke |
+| --- | --- | --- | --- | --- | --- |
+| C1 | 1 | Chat pembuka Aira | "Pasti datang" / "Maaf, sepertinya aku telat" | telat: Aira menagih es krim (hari 3) | Cerita utama hari 1 |
+| C2 | 1 | Bukit Senja | "Cari cara tetap dekat" (tekad) / "Nikmati dua minggu" (nikmati) | tekad: rencana di Memo, info lowongan lebih awal (hari 2), Aira bertanya lagi di hari 7. nikmati: janji pasar malam langsung tercatat | Hari 2; tekad juga membuka jalan akhir Menyusul |
+| C3 | 1 | Tidak datang ke bukit | | Aira kecewa, kedekatan turun | Hari 2 |
+| C4 | 2 | Ajakan futsal Bima | ikut / tidak | ikut: adegan futsal, bisa bercerita soal Aira ke Bima | Hari 2 malam |
+| C5 | 2 | Ajakan pasar malam | ikut / tidak | ikut: gantungan bulan atau gulali, kembali di festival | Hari 3 |
+| C6 | 3 | Ajakan gym Bima | ikut / tidak | gym: Bima bercerita soal seleksi | Hari 4 |
+| C7 | 4 | **Bentrok jam 16.00:** presentasi Dita atau latihan futsal Bima | bantu Dita / latihan dengan Bima | Dita: tugas Presentasi, syarat rekomendasi. Bima: kedekatan Bima, dukungan di hari 8 lebih kuat. Yang ditinggal kecewa sedikit | Hari 5 |
+| C8 | 4 | Ajakan ke SD | ikut / tidak | kotak kenangan atau ayunan, kembali di festival | Hari 4 sore |
+| C9 | 4 | Ajakan nonton Dita | ikut / tidak | bioskop: cara mendapat rekomendasi di Memo | Hari 6 |
+| C10 | 5 | Laporan mingguan | dikerjakan / terlewat | laporan: syarat rekomendasi, pujian Pak Harun | Hari 6 |
+| C11 | 5 | Ajakan pantai | ikut / tidak | pantai: Aira jujur soal takutnya (jujur_pantai), kembali di festival | Hari 7 |
+| C12 | 7 | **Hujan:** bantu Aira berkemas atau ke kafe Dita | rumah Aira / kafe | rumah: surat lama, alamat baru Aira. kafe: lowongan Kota Pelabuhan di Surel, lamaran | Hari 8 |
+| C13 | 8 | Telepon Bima | menghibur / "coba tahun depan" | menghibur: janji menemani seleksi ulang di hari 10 | Hari 9 |
+| C14 | 9 | Telepon Pak Harun | | bila laporan dan presentasi beres: surel rekomendasi | Hari 10 |
+| C15 | 10 | Seleksi ulang Bima | datang / tidak | datang: Bima lolos di hari 11 | Hari 11 |
+| C16 | 12 | **Sore:** stasiun bersama Aira atau Bima di taman | stasiun / taman | stasiun: tiket peron. taman: Bima menawarkan kamar sepupunya (dukungan_bima) | Hari 13 |
+| C17 | 13 | Buku kenangan | kalimat untuk Aira | pesan_buku, kembali di festival | Hari 14 |
+| C18 | 14 | Festival | kata terakhir | akhir cerita | **Akhir** |
+
+**Akhir cerita:**
+
+| Akhir | Syarat |
+| --- | --- |
+| Menyusul | Kedekatan dengan Aira minimal 8, salah satu jalan ke Kota Pelabuhan terbuka (lamaran, rekomendasi Pak Harun, atau kamar sepupu Bima), dan memilih "Aku akan menyusulmu". |
+| Janji di Bawah Bulan | Kedekatan minimal 5, memilih janji atau menyusul tanpa jalan yang terbuka. |
+| Perpisahan | Kedekatan di bawah 5. |
+| Terlambat | Tidak datang ke festival di malam purnama. |
+
+Cabang asmara (khusus dewasa, tanpa konten seksual) berjalan lewat tombol Ajak dan tidak mengubah benang utama, kecuali kalimat di festival dan epilog.

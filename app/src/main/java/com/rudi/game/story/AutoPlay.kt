@@ -70,7 +70,7 @@ object AutoPlay {
         var again = true
         while (again) {
             again = false
-            for (c in Content.contacts) {
+            for (c in Content.threads) {
                 val b = e.pendingReply(c.id) ?: continue
                 e.reply(b, choose(b.replies.map { it.text }, st)); again = true
             }

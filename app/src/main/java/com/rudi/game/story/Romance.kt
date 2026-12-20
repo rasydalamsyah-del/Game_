@@ -59,7 +59,8 @@ object Romance {
 
     /** Whether [id] can ever be romanced: an adult of the other gender, not family, not much older, not the boss. */
     fun canRomance(w: World, id: String): Boolean {
-        val c = Content.contact(id) ?: return false
+        // Only the people with a chat of their own: never a group, never someone met only in one.
+        val c = Content.contacts.firstOrNull { it.id == id } ?: return false
         if (c.id in never || c.family || c.age < 18) return false
         if (kotlin.math.abs(c.age - PLAYER_AGE) > MAX_AGE_GAP) return false
         return genderOf(w, c) != w.playerGender

@@ -38,7 +38,28 @@ object Content {
         Contact("dita", "Dita", 0xFFA06EDC.toInt(), "rekan kerja", "0857-1212-3434", gender = "P", age = 26),
     )
 
-    fun contact(id: String): Contact? = contacts.firstOrNull { it.id == id }
+    /**
+     * People who only write in a group chat. They have no chat of their own, no number to call
+     * and no romance: Yoga from the office and Sekar, an old classmate who lives out of town.
+     */
+    val people = listOf(
+        Contact("yoga", "Yoga", 0xFF3FB8AF.toInt(), "IT kantor", "", gender = "L", age = 29),
+        Contact("sekar", "Sekar", 0xFFE8A23A.toInt(), "teman SD", "", gender = "P", age = 24),
+    )
+
+    /** Group chats. They open in the story like a contact (see Unlocks.lockedContacts). */
+    val groups = listOf(
+        Contact("grup_kantor", "Tim Administrasi", 0xFFC88C46.toInt(), "Pak Harun, Dita, Yoga, kamu", "", members = listOf("harun", "dita", "yoga")),
+        Contact("grup_sd", "Anak Tunas Senja", 0xFFEC628C.toInt(), "Aira, Bima, Sekar, kamu", "", members = listOf("aira", "bima", "sekar")),
+    )
+
+    /** Every chat thread: people first, then the groups. */
+    val threads: List<Contact> get() = contacts + groups
+
+    private val beatIndex by lazy { beats.associateBy { it.id } }
+    fun beatById(id: String): Beat? = beatIndex[id]
+
+    fun contact(id: String): Contact? = contacts.firstOrNull { it.id == id } ?: groups.firstOrNull { it.id == id } ?: people.firstOrNull { it.id == id }
 
     // ------------------------------------------------------------------- chats
 

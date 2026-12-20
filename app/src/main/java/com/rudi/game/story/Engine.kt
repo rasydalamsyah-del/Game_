@@ -25,7 +25,7 @@ class Engine(val w: World) {
 
     /** Unseen notifications for an app (chat and mail count their own unread items instead). */
     fun badge(app: String): Int = when (app) {
-        "chat" -> Content.contacts.count { unread(it.id) > 0 || pendingReply(it.id) != null }
+        "chat" -> Content.threads.count { unread(it.id) > 0 || pendingReply(it.id) != null }
         "mail" -> unreadMail()
         "phone" -> w.notes.count { it.app == "phone" && !it.seen } + callsWaiting().size
         "news" -> if (Unlocks.appOpen(w, "news")) newsFeed().count { it.id !in w.readNews } else 0
@@ -114,25 +114,47 @@ class Engine(val w: World) {
         Social.tick(this)         // Jendela: posts whose time has come, answers and reactions
     }
 
+    /**
+     * Deliver the chats whose time has come, one conversation at a time, as a story is told:
+     * - a chat waits while someone else's question from today is still unanswered;
+     * - a person's next chat waits until you have answered their last question;
+     * - after one person writes, someone else writes only [CHAT_GAP] minutes later.
+     * So the phone never fills with five people talking about five things at once.
+     */
     private fun deliverBeats() {
+        var last = lastDelivery()
         for (b in Content.beats) {
             if (b.id in w.delivered) continue
             if (!b.cond.ok(w)) continue
-            // Someone you don't have the number of yet can't write to you.
-            if (!Unlocks.contactOpen(w, b.thread)) continue
-            // One conversation at a time: a question from someone else waits until the
-            // open one is answered, so chats never pile up or jump between people. A question
-            // left unanswered from an earlier day stops holding the others back.
-            if (b.replies.isNotEmpty() && Content.contacts.any { c ->
-                    c.id != b.thread && pendingReply(c.id)?.let { (w.deliveredDay[it.id] ?: w.day) >= w.day } == true }) continue
+            // Someone you don't have the number of yet can't write to you, unless this is how they
+            // introduce themselves (the beat opens its own contact or group).
+            if (!Unlocks.contactOpen(w, b.thread) && b.effects.none { it == Effect.Unlock("contact:" + b.thread) }) continue
+            if (pendingReply(b.thread) != null) continue
+            if (Content.threads.any { c -> c.id != b.thread && pendingReply(c.id)?.let { (w.deliveredDay[it.id] ?: w.day) >= w.day } == true }) continue
+            if (last != null && last.first != b.thread && w.minutes - last.second < CHAT_GAP) continue
             w.delivered[b.id] = w.clock
             w.deliveredDay[b.id] = w.day
+            last = b.thread to w.minutes
             apply(b.effects)
             val c = Content.contact(b.thread)
             // The notification shows the first bubble; the rest wait on the chat page.
             val first = b.msgs.firstOrNull { !it.fromMe }
-            if (first != null) notify("chat", c?.name ?: b.thread, if (first.photo >= 0) "Mengirim foto" else first.text, b.thread)
+            if (first != null) {
+                val who = if (c?.isGroup == true && first.from.isNotEmpty()) (Content.contact(first.from)?.name ?: first.from) + ": " else ""
+                notify("chat", c?.name ?: b.thread, who + (if (first.photo >= 0) "Mengirim foto" else first.text), b.thread)
+            }
         }
+    }
+
+    /** The thread and the minute of the latest chat delivered today, or null. */
+    private fun lastDelivery(): Pair<String, Int>? {
+        var best: Pair<String, Int>? = null
+        for ((id, t) in w.delivered) {
+            if ((w.deliveredDay[id] ?: -1) != w.day || t.length != 5) continue
+            val m = (t.substring(0, 2).toIntOrNull() ?: continue) * 60 + (t.substring(3).toIntOrNull() ?: continue)
+            if (best == null || m >= best.second) best = (Content.beats.firstOrNull { it.id == id }?.thread ?: continue) to m
+        }
+        return best
     }
 
     private inline fun announce(key: String, ready: Boolean, raise: () -> Unit) {
@@ -225,7 +247,7 @@ class Engine(val w: World) {
     /** Unread conversations count once each: one new bubble shows until the chat is opened. */
     fun unread(thread: String): Int = if (messages(thread).drop(seen(thread)).any { !it.fromMe }) 1 else 0
 
-    fun totalUnread(): Int = Content.contacts.sumOf { unread(it.id) }
+    fun totalUnread(): Int = Content.threads.sumOf { unread(it.id) }
 
     /** Mark the first [n] messages of [thread] as seen (never fewer than before). */
     fun markSeen(thread: String, n: Int) {
@@ -245,10 +267,10 @@ class Engine(val w: World) {
     }
 
     /** Threads in the order the contact list shows them: newest activity first. */
-    fun threadsByActivity(): List<Contact> = Content.contacts.sortedWith(
+    fun threadsByActivity(): List<Contact> = Content.threads.sortedWith(
         compareByDescending<Contact> { if (pendingReply(it.id) != null) 2 else if (unread(it.id) > 0) 1 else 0 }
             .thenByDescending { c -> beats(c.id).maxOfOrNull { b -> if (b.msgs.first().time.isEmpty()) Content.beats.indexOf(b) else -1 } ?: -2 }
-            .thenBy { Content.contacts.indexOf(it) }
+            .thenBy { Content.threads.indexOf(it) }
     )
 
     // ---------------------------------------------------------------- places
@@ -452,6 +474,8 @@ class Engine(val w: World) {
     companion object {
         /** Minutes a phone call takes: one the story has waiting, and a short chat. */
         const val STORY_CALL = 10
+        /** Minutes between one person's chat and someone else's (see deliverBeats). */
+        const val CHAT_GAP = 20
         /** From this time on, a call with nothing to say goes unanswered. */
         /** A new game: starter memos and the first deliveries. */
         fun newWorld(): World {

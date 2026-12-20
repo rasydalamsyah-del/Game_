@@ -9,6 +9,16 @@ data class Cond(
     val none: Set<String> = emptySet(),
     val at: String? = null,
     val minVar: Pair<String, Int>? = null,
+    /** Minutes of the day this waits for (0 = any time). A chat with [from] 8 * 60 + 20 arrives at 08.20 or later. */
+    val from: Int = 0,
+    /** Minutes of the day after which this no longer happens (exclusive). */
+    val until: Int = 24 * 60,
+    /**
+     * A chat that continues another: it waits until the beat with this id has arrived and, if
+     * that beat asks something, until you answered it. So one conversation can run over several
+     * beats, each with its own question, in order.
+     */
+    val after: String? = null,
 ) {
     fun ok(w: World): Boolean =
         w.day in dayFrom..dayTo &&
@@ -16,7 +26,9 @@ data class Cond(
             all.all { w.has(it) } &&
             none.none { w.has(it) } &&
             (at == null || w.location == at) &&
-            (minVar == null || w.v(minVar.first) >= minVar.second)
+            (minVar == null || w.v(minVar.first) >= minVar.second) &&
+            w.minutes >= from && w.minutes < until &&
+            (after == null || after in w.choices || (after in w.delivered && Content.beatById(after)?.replies.isNullOrEmpty()))
 
     companion object { val ALWAYS = Cond() }
 }
@@ -50,12 +62,17 @@ fun friend(who: String, n: Int) = Effect.Var(who, n)
  * Who can be romanced is decided from these (adults only, never family), see story/Romance.
  */
 data class Contact(val id: String, val name: String, val color: Int, val status: String, val phone: String,
-                   val gender: String = "P", val age: Int = 25, val family: Boolean = false)
+                   val gender: String = "P", val age: Int = 25, val family: Boolean = false,
+                   /** A group chat: the people in it besides you (contact ids, see Content.people). */
+                   val members: List<String> = emptyList()) {
+    val isGroup: Boolean get() = members.isNotEmpty()
+}
 
 /** [photo] is a memory picture (gallery index); [snap] is one of the player's own photos (its id). */
 /** [day] is the day the message arrived (0 when not known, e.g. a message still in the script). */
 /** [gift] is the name of a parcel you sent, shown as a parcel bubble instead of plain text. */
-data class Msg(val fromMe: Boolean, val text: String, val time: String = "", val photo: Int = -1, val snap: Int = -1, val day: Int = 0, val gift: String = "")
+/** [from] is who wrote it in a group chat (a contact id); empty in a one-to-one chat. */
+data class Msg(val fromMe: Boolean, val text: String, val time: String = "", val photo: Int = -1, val snap: Int = -1, val day: Int = 0, val gift: String = "", val from: String = "")
 data class Reply(val text: String, val effects: List<Effect> = emptyList(), val answer: List<Msg> = emptyList())
 
 /** A group of chat messages that arrives when [cond] holds. [replies] are the player's options. */

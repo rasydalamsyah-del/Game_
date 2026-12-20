@@ -345,7 +345,7 @@ class PhoneActivity : Activity(), PhoneHost {
     /** What a player could do next, most urgent first. */
     private fun suggestion(): Pair<String, String?> {
         val e = engine
-        val reply = Content.contacts.firstOrNull { e.pendingReply(it.id) != null }
+        val reply = Content.threads.firstOrNull { e.pendingReply(it.id) != null }
         if (reply != null) return "Balas pesan dari ${reply.name}" to "chat"
         e.callsWaiting().firstOrNull()?.let { return "Telepon ${Content.contact(it)?.name ?: it}. Dia menunggu kabarmu" to "phone" }
         if (e.unreadMail() > 0) return "Ada surel baru yang belum dibaca" to "mail"
