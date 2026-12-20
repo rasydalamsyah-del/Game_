@@ -38,7 +38,7 @@ class Engine(val w: World) {
     fun apply(effects: List<Effect>) {
         for (e in effects) when (e) {
             is Effect.Flag -> w.flags += e.name
-            is Effect.Var -> w.vars[e.name] = w.v(e.name) + e.add
+            is Effect.Var -> { w.vars[e.name] = w.v(e.name) + e.add; Needs.upset(w, e.name, e.add) }
             is Effect.Money -> pay(e.amount, e.label)
             is Effect.Cg -> newCgs += e.index
             is Effect.Track -> w.flags += "track_" + e.id
@@ -259,6 +259,7 @@ class Engine(val w: World) {
         val p = Content.place(placeId)
         if (!placeOpen(p) || travelBlocked(placeId) != null) return null
         Needs.add(w, Needs.ENERGI, -travelEnergy(p))
+        if (p.id != w.location) Needs.add(w, Needs.WARAS, -Needs.tripStress(p))
         doing = 2
         try { advance(travelCost(p)) } finally { doing = 0 }
         w.location = placeId
@@ -291,6 +292,7 @@ class Engine(val w: World) {
         if (answered) Romance.touch(w, c.contact)
         if (answered) apply(c.effects) else {
             w.vars[c.contact] = w.v(c.contact) - 1
+            Needs.upset(w, c.contact, -1)
             notify("phone", "Panggilan tak terjawab", Content.contact(c.contact)?.name ?: c.contact, c.contact)
         }
         refresh()

@@ -309,11 +309,26 @@ object Content {
             Msg(false, "Nak, Ibu sudah bungkus kue nastar buat Aira. Nanti Ibu titip ke tetangga yang ke kotamu"),
             Msg(false, "Bilang ke Aira, Ibu doakan dia betah di sana"),
         )),
+        // The lantern workshop in the park (see the news "n_lentera"); the lantern comes back at the festival.
+        Beat("dita_12", "dita", Cond(dayFrom = Days.TICKET, dayTo = Days.TICKET, slots = setOf(Slot.PAGI, Slot.SIANG)), listOf(
+            Msg(false, "Sanggar di Taman Kota bagi rangka lentera gratis buat festival"),
+            Msg(false, "Jam istirahat siang aku mau bikin satu. Ikut? Sekalian bikin lenteramu sendiri"),
+        ), listOf(
+            Reply("Ikut. Jam 1 di taman ya.", listOf(flag("janji_lentera")), listOf(Msg(false, "Sip! Bawa spidol kalau ada"))),
+            Reply("Hari ini aku nggak sempat.", emptyList(), listOf(Msg(false, "Oke, nggak apa-apa. Semangat hari ini"))),
+        )),
 
         // Day 13, the eve.
         Beat("aira_13", "aira", Cond(dayFrom = Days.EVE, dayTo = Days.EVE, slots = setOf(Slot.PAGI, Slot.SIANG, Slot.SORE)), listOf(
             Msg(false, "Kardus terakhir sudah diangkut truk tadi pagi"),
             Msg(false, "Tinggal satu koper. Dan satu malam lagi"),
+        )),
+        Beat("aira_sarapan", "aira", Cond(dayFrom = Days.EVE, dayTo = Days.EVE, slots = setOf(Slot.PAGI)), listOf(
+            Msg(false, "Dapur rumahku sudah kosong, pancinya ikut truk"),
+            Msg(false, "Sarapan terakhir di Warung Bu Sri yuk? Kayak dulu sebelum berangkat sekolah"),
+        ), listOf(
+            Reply("Ayo. Aku ke sana sekarang.", listOf(flag("janji_sarapan"), love(1)), listOf(Msg(false, "Yeay. Nasi goreng telur ceplok, jangan lupa"))),
+            Reply("Maaf, pagi ini aku nggak bisa.", emptyList(), listOf(Msg(false, "Oke. Aku bungkus satu buat di jalan aja"))),
         )),
         Beat("aira_buku", "aira", Cond(dayFrom = Days.EVE, dayTo = Days.EVE, slots = setOf(Slot.SORE, Slot.MALAM)), listOf(
             Msg(false, "Aku punya buku kenangan. Teman-teman sudah menulis di situ"),
@@ -590,6 +605,41 @@ object Content {
             )),
             Say("Aira", "Sampai ketemu di festival ya. Jangan ada yang telat."),
         ), listOf(flag("pamit_11"), Effect.Money(-40_000, "Patungan pamitan Aira"), Effect.Time(90))),
+
+        // Day 12: making a lantern with Dita at the park workshop. It is lit at the festival.
+        Scene("taman_lentera", "Taman Kota", Cond(dayFrom = Days.TICKET, dayTo = Days.TICKET, slots = setOf(Slot.SIANG), all = setOf("janji_lentera"), at = "taman"), listOf(
+            Say("", "Di bawah tenda sanggar, rangka bambu bertumpuk di atas tikar. Dita sudah memegang gunting dan kertas minyak kuning."),
+            Say("Dita", "Kata ibu sanggarnya, lentera yang ditulisi harapan terbangnya lebih tinggi. Mitos sih, tapi lucu."),
+            Say("", "Kalian menempel kertas pelan-pelan. Lentera Dita agak miring. Punyamu lebih parah."),
+            Say("Dita", "Mau tulis apa di lenteramu?"),
+            Choose(listOf(
+                Option("\"Sampai jumpa lagi, Aira.\"", listOf(flag("lentera_jumpa")), listOf(
+                    Say("Dita", "Singkat, tapi pas. Dia pasti senyum baca itu."))),
+                Option("\"Terima kasih, kota kecil.\"", listOf(flag("lentera_kota")), listOf(
+                    Say("Dita", "Buat semua orang, ya. Aku jadi ikut terharu."))),
+                Option("Biarkan kosong dulu", emptyList(), listOf(
+                    Say("Dita", "Oke, misterius. Tulis di bukit nanti, jangan sampai lupa."))),
+            )),
+            Say("Dita", "Punyaku? Rahasia. Nanti kamu lihat sendiri terbangnya."),
+        ), listOf(flag("lentera_12"), friend("dita", 1), Effect.Need(Needs.WARAS, 8), Effect.Time(60))),
+
+        // Day 13: the last breakfast with Aira at Warung Bu Sri.
+        Scene("warung_sarapan", "Warung Bu Sri", Cond(dayFrom = Days.EVE, dayTo = Days.EVE, slots = setOf(Slot.PAGI), all = setOf("janji_sarapan"), at = "warung"), listOf(
+            Say("", "Uap nasi goreng mengepul dari wajan. Bu Sri langsung mengenali kalian dan menaruh dua gelas teh manis tanpa ditanya."),
+            Say("Aira", "Bu Sri masih ingat pesanan kita dari zaman seragam merah putih. Hebat ya.", Mood.SENYUM),
+            Say("", "Bu Sri menambahkan telur ceplok di piring Aira. \"Buat bekal di kota orang,\" katanya sambil tertawa."),
+            Say("Aira", "Di Kota Pelabuhan nanti, siapa yang tahu aku suka kecapnya banyak?"),
+            Choose(listOf(
+                Option("\"Kalau kamu pulang, kita sarapan di sini lagi.\"", listOf(flag("janji_warung")), listOf(
+                    Say("Aira", "Janji? Bu Sri jadi saksinya.", Mood.SENYUM),
+                    Say("", "Dari balik wajan, Bu Sri mengacungkan jempol."))),
+                Option("\"Nanti aku kirim resep kecap ala Bu Sri.\"", emptyList(), listOf(
+                    Say("Aira", "Mana ada resepnya. Rahasia dagang, tahu."),
+                    Say("", "Kalian tertawa sampai teh manisnya hampir tumpah."))),
+            )),
+            Say("Aira", "Makasih ya, {nama}. Pagi ini rasanya kayak hari biasa. Aku butuh itu."),
+        ), listOf(flag("sarapan_13"), Effect.Money(-25_000, "Sarapan di Warung Bu Sri"), Effect.Need(Needs.MAKAN, 35), Effect.Need(Needs.MINUM, 15),
+            Effect.Need(Needs.WARAS, 8), Effect.Time(45))),
     )
 
     // ------------------------------------------------------------------- calls
@@ -744,6 +794,8 @@ object Content {
         CalEvent(Days.BEACH, "16.00", "Ke Pantai Senja bersama Aira", Cond(all = setOf("janji_pantai")), open = "map:pantai"),
         CalEvent(Days.TRIAL, "16.00", "Temani Bima latihan seleksi di Lapangan Kota", Cond(all = setOf("hibur_bima")), open = "map:lapangan"),
         CalEvent(Days.FAREWELL, "19.00", "Pamitan Aira di Kafe Lentera", Cond(all = setOf("undangan_pamit")), open = "map:kafe"),
+        CalEvent(Days.TICKET, "13.00", "Bikin lentera bersama Dita di Taman Kota", Cond(all = setOf("janji_lentera")), open = "map:taman"),
+        CalEvent(Days.EVE, "08.00", "Sarapan bersama Aira di Warung Bu Sri", Cond(all = setOf("janji_sarapan")), open = "map:warung"),
         CalEvent(World.LAST_DAY, "19.00", "Festival Lentera di Bukit Senja (bulan purnama)", open = "map:bukit"),
     )
 
@@ -817,6 +869,11 @@ object Content {
         "tanya_cabang" to "Cara mendapat rekomendasi tercatat di Memo",
         "kotak_kenangan" to "Kamu menyimpan kelereng dari kotak kenangan",
         "jujur_pantai" to "Aira mendengar isi hatimu",
+        "janji_lentera" to "Janji bikin lentera bersama Dita siang ini tercatat di Kalender",
+        "lentera_jumpa" to "Lentera buatanmu akan menyala di festival",
+        "lentera_kota" to "Lentera buatanmu akan menyala di festival",
+        "janji_sarapan" to "Janji sarapan bersama Aira pagi ini tercatat di Kalender",
+        "janji_warung" to "Aira memegang janji sarapan kalian berikutnya",
     )
 
     fun flagNote(name: String): String? = flagNotes[name]
@@ -853,6 +910,15 @@ object Content {
             Say("Aira", "\"Semoga dia ikut.\" Itu tulisanku. Bodoh ya.", Mood.SEDIH))
         if (w.has("pesan_buku")) lines += Say("Aira", "Kalimatmu sudah aku salin di halaman pertama buku kenanganku.", Mood.SENYUM)
         if (w.has("pamit_11")) lines += Say("", "Bima dan Dita melambai dari kejauhan, lalu sengaja menjauh supaya kalian berdua saja.")
+        if (w.has("lentera_12")) lines += when {
+            w.has("lentera_jumpa") -> listOf(
+                Say("", "Kamu menyalakan lentera buatanmu sendiri. Aira membaca tulisannya pelan: \"Sampai jumpa lagi, Aira.\""),
+                Say("Aira", "Kamu bikin sendiri? Miring, tapi aku suka.", Mood.SENYUM))
+            w.has("lentera_kota") -> listOf(Say("", "Kamu menyalakan lentera buatanmu sendiri. Tulisan \"Terima kasih, kota kecil\" bergoyang tertiup angin."))
+            else -> listOf(Say("", "Kamu menyalakan lentera buatanmu sendiri dan menulis satu kalimat di kertasnya, yang hanya kamu yang tahu."))
+        }
+        if (w.has("janji_warung")) lines += Say("Aira", "Ingat ya, sarapan di Bu Sri tiap aku pulang. Bu Sri sudah jadi saksi.", Mood.SENYUM)
+        else if (w.has("sarapan_13")) lines += Say("Aira", "Nasi goreng Bu Sri tadi pagi masih terasa. Makasih sudah menemani.")
         lines += Romance.festivalLines(w)   // a sweetheart's hand, a ring, or kind words for your partner
         val close = closeness(w)
         val ending = mutableListOf<Option>()
@@ -900,6 +966,12 @@ object Content {
         if (w.has("alamat_aira") && w.ending == "susul") out += "Alamat di Memo itu akhirnya kamu datangi sebulan kemudian."
         if (w.ending == "susul" && w.has("suka_laut")) out += "Akhir pekan pertama di Kota Pelabuhan, kamu dan Aira duduk di dermaga mendengar ombak."
         if (w.ending == "susul" && w.has("suka_hutan")) out += "Akhir pekan pertama di Kota Pelabuhan, kamu dan Aira mendaki hutan pinus di atas kota."
+        if (w.has("lentera_12") && w.ending != "terlambat") out += "Kata Dita, lentera buatan kalian terbang paling tinggi malam itu. Mitos sanggar itu ternyata benar."
+        if (w.has("janji_warung")) out += when (w.ending) {
+            "susul" -> "Di Kota Pelabuhan, kalian mencari warung yang nasi gorengnya seenak buatan Bu Sri. Belum ketemu juga."
+            "janji" -> "Setiap Aira pulang, kalian sarapan di Warung Bu Sri. Bu Sri selalu ingat: kecapnya yang banyak."
+            else -> "Kadang kamu sarapan sendiri di Warung Bu Sri. Bu Sri selalu menanyakan kabar Aira."
+        }
         out += Romance.epilogue(w)   // dating on, or the wedding a few months later
         return out
     }

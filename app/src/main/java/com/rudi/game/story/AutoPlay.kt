@@ -37,7 +37,9 @@ object AutoPlay {
                 Days.GYM to listOf("go:gym@SORE", "go:rumah@MALAM"), Days.SCHOOL to listOf("go:sekolah@SIANG", "go:rumah@SORE"),
                 Days.CINEMA to listOf("go:bioskop@MALAM", "go:rumah@MALAM"), Days.BEACH to listOf("go:pantai@SORE", "go:rumah@MALAM"),
                 Days.RAIN to listOf("go:rumah@SIANG"), Days.AFTER_RAIN to listOf("go:rumah@MALAM"), Days.TRIAL to listOf("go:lapangan@SORE", "go:rumah@MALAM"),
-                Days.FAREWELL to listOf("go:kafe@MALAM", "go:rumah@MALAM"))),
+                Days.FAREWELL to listOf("go:kafe@MALAM", "go:rumah@MALAM"),
+                // The lantern with Dita, and the last breakfast with Aira.
+                Days.TICKET to listOf("go:taman@SIANG", "go:rumah@SORE"), Days.EVE to listOf("go:warung@PAGI", "go:rumah@SIANG"))),
         Style("pisah", "pisah", 1,
             setOf("Kenapa baru bilang sekarang?", "Terima kasih untuk dua minggu ini."),
             mapOf(1 to listOf("go:bukit@SORE"))),
@@ -80,6 +82,11 @@ object AutoPlay {
         for (a in Needs.HOME_ACTIONS) if (Needs.canDo(e.w, a)) e.apply(a.effects)
     }
 
+    /** A free glass of water before bed when the day ends at home. */
+    private fun drink(e: Engine) {
+        Needs.HOME_ACTIONS.firstOrNull { it.price == 0L && Needs.canDo(e.w, it) }?.let { e.apply(it.effects) }
+    }
+
         private fun until(e: Engine, slot: Slot) { var g = 0; while (e.w.slot.ordinal < slot.ordinal && g++ < 24) e.advance(60) }
 
     private fun step(e: Engine, st: Style, s: String) {
@@ -115,6 +122,7 @@ object AutoPlay {
             eat(e)
             replyAll(e, st)
             for (s in st.days[day].orEmpty()) step(e, st, s)
+            drink(e)
         }
         if (st.id == "terlambat") e.sleep()
         else { replyAll(e, st); until(e, Slot.MALAM); e.travel("bukit")?.let { playScene(e, it, st) } }
