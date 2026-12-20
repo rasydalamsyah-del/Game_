@@ -9,6 +9,8 @@ ketuk "Sebentar lagi! Tunggu aku ya." di 540 2103
 foto 83-tap-reply
 ketuk "Bima" di 529 461
 ketuk "Ikut! Jam berapa?" di 540 2103
+ketuk "Ibu" di 529 461
+ketuk "Iya Bu, nanti aku makan." di 540 2103
 ketuk "Kalender" di 665 423
 foto 84-tap-calendar
 ketuk "19.00 Ketemu Aira" di 540 993
@@ -22,8 +24,8 @@ foto 88-tap-second-choice
 ketuk "Kamera" di 162 1171
 ketuk "Ambil foto" di 540 2163
 ketuk "ChatApp" di 754 2069
-ketuk "Aira" di 529 661
-GAGAL: tidak menemukan "Aku senang kamu cerita."
+ketuk "Aira" di 529 461
+ketuk "Aku senang kamu cerita." di 540 2103
 ketuk "Kirim foto dari Galeri" di 951 2260
 foto 88b-tap-photo-picker
 ketuk "Foto Bukit Senja" di 244 1260
@@ -34,10 +36,19 @@ ketuk "Kalender" di 665 423
 ketuk "Tunggu 1 jam" di 540 1933
 ketuk "Tidur sampai besok pagi" di 540 2134
 foto 89-tap-day-summary
-ketuk "Tidur|" di 757 1472
+ketuk "Tidur|" di 757 1509
 foto 90-tap-day2
 ketuk "ChatApp" di 754 2069
-ketuk "Dita" di 529 1261
+ketuk "Dita" di 529 461
 foto 91-tap-dita-fork
-GAGAL: tidak menemukan "Maaf, aku sudah janji sama Bima."
+ketuk "Maaf, aku sudah janji sama Bima." di 540 2241
+foto 92-tap-fork-note
+ketuk "Belanja" di 413 1419
+foto 93-tap-belanja
+ketuk "SenjaMart" di 479 990
+foto 94-tap-senjamart
+ketuk "Kondisi" di 540 1620
+foto 95-tap-needs
+ketuk "Rute" di 162 1419
+foto 96-tap-route
 selesai
