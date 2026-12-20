@@ -64,6 +64,26 @@ object Catalog {
         else -> listOf("Makasih untuk $thing-nya!")
     }
 
+    /** A gift that is fine but not special: each person thanks in their own way. */
+    fun giftNeutral(contact: String, thing: String): List<String> = when (contact) {
+        "aira" -> listOf("Eh, $thing? Makasih ya, kamu baik banget")
+        "bima" -> listOf("Wih, kiriman! Makasih bro, $thing-nya aku habisin")
+        "ibu" -> listOf("Nak, kirimanmu sudah sampai. Lain kali uangnya ditabung saja ya")
+        "dita" -> listOf("Makasih kirimannya! Aku taruh di meja dulu ya")
+        "harun" -> listOf("Kirimannya sudah saya terima. Terima kasih.")
+        else -> listOf("Makasih kirimannya!")
+    }
+
+    /** A gift they would rather not get: polite, a little awkward. */
+    fun giftAwkward(contact: String, thing: String): List<String> = when (contact) {
+        "aira" -> listOf("Oh, $thing... makasih ya", "Aku nggak terlalu kuat sama yang pedas sih, hehe. Tapi aku hargai kok")
+        "bima" -> listOf("Hah, $thing? Buat aku?", "Makasih bro... nanti aku kasih ke ibuku aja ya, dia pasti suka")
+        "ibu" -> listOf("Nak, kok beli $thing?", "Makasih ya. Tapi lain kali makan masakan rumah saja, lebih sehat")
+        "dita" -> listOf("Wah, $thing ya. Makasih", "Aku lagi jaga makan sih, nanti aku bagi ke anak-anak kantor")
+        "harun" -> listOf("Terima kasih. Tapi tolong jangan dibawa ke ruang rapat, ya.")
+        else -> listOf("Oh, makasih ya")
+    }
+
     /**
      * Which gifts each person is glad to get (closeness +1, once per item): the items
      * they like in their profile (Profiles, section Kesukaan), so the two never drift apart.

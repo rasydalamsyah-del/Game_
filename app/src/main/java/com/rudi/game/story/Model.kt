@@ -54,7 +54,8 @@ data class Contact(val id: String, val name: String, val color: Int, val status:
 
 /** [photo] is a memory picture (gallery index); [snap] is one of the player's own photos (its id). */
 /** [day] is the day the message arrived (0 when not known, e.g. a message still in the script). */
-data class Msg(val fromMe: Boolean, val text: String, val time: String = "", val photo: Int = -1, val snap: Int = -1, val day: Int = 0)
+/** [gift] is the name of a parcel you sent, shown as a parcel bubble instead of plain text. */
+data class Msg(val fromMe: Boolean, val text: String, val time: String = "", val photo: Int = -1, val snap: Int = -1, val day: Int = 0, val gift: String = "")
 data class Reply(val text: String, val effects: List<Effect> = emptyList(), val answer: List<Msg> = emptyList())
 
 /** A group of chat messages that arrives when [cond] holds. [replies] are the player's options. */

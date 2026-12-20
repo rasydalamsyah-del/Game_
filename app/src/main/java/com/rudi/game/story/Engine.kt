@@ -147,11 +147,14 @@ class Engine(val w: World) {
     }
 
     /** Messages as shown in a conversation, with arrival times filled in. */
+    /** The note on a gift parcel: "Aku kirim <name> buat kamu" (see giveItem). */
+    private val giftName = Regex("^Aku kirim (.+) buat kamu$")
+
     fun messages(thread: String): List<Msg> {
         val out = ArrayList<Msg>()
         fun sentAfter(k: Int) {
             for (s in w.sent) if (s.thread == thread && s.after == k) {
-                out += if (s.photo >= 0) Msg(true, "", s.time, snap = s.photo, day = s.day) else Msg(true, s.note, s.time, day = s.day)
+                out += if (s.photo >= 0) Msg(true, "", s.time, snap = s.photo, day = s.day) else Msg(true, s.note, s.time, day = s.day, gift = giftName.find(s.note)?.groupValues?.get(1) ?: "")
                 out += s.reply.map { Msg(false, it, s.time, day = s.day) }
             }
         }

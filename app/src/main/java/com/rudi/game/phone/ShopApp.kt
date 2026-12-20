@@ -37,6 +37,38 @@ internal object ShopUi {
         return if (i.id in Catalog.durable) "$base · bisa dipakai tiap hari" else base
     }
 
+    /** Colour for a bad effect (a minus), apart from the shop's own colour used for good ones. */
+    const val BAD = 0xFFE5484D.toInt()
+
+    /** [effects] as text where good effects take [accent] and bad ones a red with a clear minus. */
+    fun effectsView(c: android.content.Context, i: Item, accent: Int, size: Float = 12.5f): TextView {
+        val tv = c.ptext("", size, W.ink(accent), bold = true)
+        if (i.needs.isEmpty()) { tv.text = effects(i); return tv }
+        val sb = android.text.SpannableStringBuilder()
+        for ((k, v) in i.needs) {
+            if (sb.isNotEmpty()) sb.append(" · ")
+            val start = sb.length
+            sb.append((Needs.LABEL[k] ?: k) + " " + (if (v > 0) "+" else "−") + kotlin.math.abs(v))
+            if (v < 0) sb.setSpan(android.text.style.ForegroundColorSpan(W.ink(BAD)), start, sb.length, android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        if (i.id in Catalog.durable) sb.append(" · bisa dipakai tiap hari")
+        tv.text = sb
+        return tv
+    }
+
+    /** "Di tas: 2", or null when you have none. */
+    fun owned(h: PhoneHost, i: Item): String? = (h.engine.w.bag[i.id] ?: 0).takeIf { it > 0 }?.let { "Di tas: $it" }
+
+    /** "Kalau dipakai: Makan 42 → 77 · Kesehatan 90 → 88", or null for an item that changes no bar. */
+    fun preview(h: PhoneHost, i: Item): String? {
+        if (i.needs.isEmpty()) return null
+        val w = h.engine.w
+        return "Kalau dipakai: " + i.needs.entries.joinToString(" · ") { (k, v) ->
+            val now = Needs.get(w, k)
+            (Needs.LABEL[k] ?: k) + " $now → ${(now + v).coerceIn(0, 100)}"
+        }
+    }
+
     /** "hari ini 19.10", "besok 10.00" or "hari ke-4 10.00". */
     fun arrival(day: Int, minutes: Int, today: Int): String =
         (when (day) { today -> "hari ini"; today + 1 -> "besok"; else -> "hari ke-$day" }) + " " + World.clockText(minutes)
@@ -54,7 +86,8 @@ internal object ShopUi {
         val mid = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
         mid.addView(c.ptext(i.name, 16f, t.text, bold = true))
         mid.addView(c.ptext(i.desc, 13f, t.textDim), W.lp().apply { topMargin = c.dp(2) })
-        mid.addView(c.ptext(effects(i), 12.5f, W.ink(accent), bold = true), W.lp().apply { topMargin = c.dp(4) })
+        mid.addView(effectsView(c, i, accent), W.lp().apply { topMargin = c.dp(4) })
+        owned(h, i)?.let { mid.addView(c.ptext(it, 12f, t.textDim), W.lp().apply { topMargin = c.dp(2) }) }
         row.addView(mid, grow())
         val right = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.END }
         right.addView(c.ptext(price, 14f, t.text, bold = true, gravity = Gravity.END), wrap())
@@ -247,7 +280,11 @@ class ShopApp(private val h: PhoneHost) {
             box.removeAllViews()
             val q = e.quote(s, i, usePoints)
             box.addView(c.ptext("Pesan ${i.name}", 19f, t.text, bold = true))
-            box.addView(c.ptext(s.name + " · " + ShopUi.effects(i), 13f, t.textDim), W.lp().apply { topMargin = c.dp(2); bottomMargin = c.dp(10) })
+            box.addView(c.ptext(s.name, 13f, t.textDim), W.lp().apply { topMargin = c.dp(2) })
+            box.addView(ShopUi.effectsView(c, i, accent, 13f), W.lp().apply { topMargin = c.dp(2) })
+            ShopUi.preview(h, i)?.let { box.addView(c.ptext(it, 12.5f, t.textDim), W.lp().apply { topMargin = c.dp(2) }) }
+            ShopUi.owned(h, i)?.let { box.addView(c.ptext(it, 12.5f, t.textDim), W.lp().apply { topMargin = c.dp(2) }) }
+            box.addView(View(c), W.lp(h = c.dp(10)))
             box.addView(ShopUi.line(c, "Harga", SaveStore.money(q.price)))
             if (q.discount > 0) box.addView(ShopUi.line(c, "Potongan ${q.pointsUsed} poin", "−" + SaveStore.money(q.discount), color = W.ink(0xFF30A46C.toInt())))
             box.addView(W.divider(c), W.lp(h = c.dp(1)).apply { topMargin = c.dp(6); bottomMargin = c.dp(6) })

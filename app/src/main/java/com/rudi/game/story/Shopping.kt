@@ -189,21 +189,31 @@ fun Engine.giveItem(itemId: String, contactId: String): ShopResult {
     if (!item.gift) return fail("${item.name} kurang pas jadi hadiah.")
     apply(listOf(Effect.Item(itemId, -1)))
     val thing = item.name.replaceFirstChar { it.lowercase() }
-    val first = giftFits(itemId, contactId) && !giftGiven(itemId, contactId)
+    val fits = giftFits(itemId, contactId)
+    val first = fits && !giftGiven(itemId, contactId)
+    val unwelcome = itemId in Profiles.dislikedItems(contactId)
+    // A gift also tells you something about them: the matching profile line opens if it was still locked.
+    val fact = Profiles.itemFact(contactId, itemId)
+    val learned = fact != null && !Profiles.isOpen(w, contactId, fact)
     val msg = when {
         first -> {
             w.flags += "hadiah_${itemId}_$contactId"
             apply(listOf(Effect.Var(contactId, 1)))
-            "${c.name} senang sekali dengan $thing darimu."
+            "${c.name} senang sekali dengan $thing darimu." + if (learned) " Ternyata ${c.name} suka $thing." else ""
         }
-        giftFits(itemId, contactId) -> "${c.name} berterima kasih lagi untuk $thing."
-        else -> "${c.name} menerima $thing dengan sopan."
+        fits -> "${c.name} berterima kasih lagi untuk $thing."
+        unwelcome -> {
+            w.flags += "tidaksuka_${itemId}_$contactId"
+            "${c.name} kurang suka $thing. Kedekatan tidak bertambah." + if (learned) " Sekarang kamu tahu." else ""
+        }
+        else -> "${c.name} menerima $thing dengan senang."
     }
     // The gift goes by courier and shows in your chat with them, with their answer.
     val reply = when {
         first -> Catalog.giftThanks(contactId, thing)
-        giftFits(itemId, contactId) -> listOf("Wah, $thing lagi? Makasih ya")
-        else -> listOf("Eh, makasih kirimannya", "Nggak usah repot-repot lho")
+        fits -> listOf("Wah, $thing lagi? Makasih ya")
+        unwelcome -> Catalog.giftAwkward(contactId, thing)
+        else -> Catalog.giftNeutral(contactId, thing)
     }
     w.sent += SentPhoto(contactId, -1, beats(contactId).size, w.clock, reply, w.day, "Aku kirim $thing buat kamu")
     refresh()

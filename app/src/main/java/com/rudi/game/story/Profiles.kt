@@ -53,6 +53,9 @@ object Profiles {
 
     private fun f(s: Section, text: String, g: Gate) = Fact(s, text, g)
     private fun likes(item: String, note: String, g: Gate) = Fact(Section.SUKA, note, g, item = item)
+    /** An item [id] would rather not get. Opens once you give it to them, or when you are close. */
+    private fun dislikes(item: String, note: String, near: Int) =
+        Fact(Section.TIDAK_SUKA, note, Gate("Perhatikan reaksinya, atau dekati lagi") { w, id -> w.has("tidaksuka_${item}_$id") || close(w, id) >= near }, item = item)
     private fun likesPlace(place: String, note: String, g: Gate) = Fact(Section.SUKA, note, g, place = place)
 
     private val T = Section.TENTANG
@@ -84,6 +87,7 @@ object Profiles {
             f(H, "Menulis daftar: belanja, mimpi, hal-hal sebelum pergi.", told("aira_9")),
             f(X, "Janji yang tidak ditepati.", near(4)),
             f(X, "Kopi pahit tanpa gula.", talk(6)),
+            dislikes("keripik", "Yang terlalu pedas. Lidahnya langsung merah.", 6),
             f(X, "Pamitan yang terlalu lama. Bikin susah pergi.", together("kafe_pamit") or near(10)),
             f(L, "Dulu kalian berangkat sekolah bareng setiap pagi, lewat jalan pintas di belakang pasar.", ALWAYS),
             f(L, "Sejak kecil ingin bekerja di antara rak-rak buku. Perpustakaan Kota Pelabuhan adalah mimpi itu.", near(4) or story("kafe_dita")),
@@ -114,6 +118,7 @@ object Profiles {
             f(X, "Teman yang memendam masalah sendirian.", told("bima_2b") or talk(2)),
             f(X, "Kalah adu penalti.", talk(3)),
             f(X, "Sayur pare. Katanya rasanya seperti kekalahan.", near(5)),
+            dislikes("bunga", "Bingung mau ditaruh di mana. Bilangnya sih \"lucu\".", 6),
             f(L, "Anak sulung dari empat bersaudara. Adik-adiknya memanggilnya Kapten.", near(2)),
             f(L, "Pagi hari membantu di bengkel motor pamannya, sore hari latihan.", talk(2)),
             f(L, "Sudah dua kali ikut seleksi tim kota sejak lulus SMA.", told("bima_3") or near(4)),
@@ -140,6 +145,7 @@ object Profiles {
             f(X, "Rapat yang sebenarnya cukup lewat surel.", talk(1)),
             f(X, "Pekerjaan yang ditunda sampai menit terakhir.", near(2) or story("laporan")),
             f(X, "Kopi sachet.", talk(3)),
+            dislikes("pizza", "Makanan berminyak di jam kerja.", 5),
             f(L, "Pindah ke kota ini tiga tahun lalu untuk bekerja. Keluarganya di kota sebelah.", talk(2)),
             f(L, "Dulu ingin jadi wartawan. Kebiasaan tahu kabar duluan katanya sisa mimpi itu.", near(3)),
             f(L, "Pernah ditawari ke kantor cabang, tapi menolak karena belum siap jauh dari ibunya.", near(5)),
@@ -163,6 +169,7 @@ object Profiles {
             f(X, "Laporan yang terlambat.", ALWAYS),
             f(X, "Alasan yang dibuat-buat.", near(1)),
             f(X, "Rapat yang molor dari jadwal.", talk(2) or near(2)),
+            dislikes("keripik", "Camilan berisik di ruang rapat.", 4),
             f(L, "Bekerja di kantor ini sejak masih staf magang, lebih dari dua puluh tahun lalu.", near(1)),
             f(L, "Dulu pernah ditempatkan di kantor cabang Kota Pelabuhan.", story("tanya_cabang") or near(3)),
             f(L, "Anaknya kuliah di luar kota. Diam-diam sering menanyakan kabarnya.", near(4)),
@@ -186,6 +193,7 @@ object Profiles {
             f(X, "Kamu telat makan.", ALWAYS),
             f(X, "Rumah yang terlalu sepi.", near(2)),
             f(X, "Telepon yang tidak diangkat.", Gate("Dekati lagi") { w, id -> w.calls.any { it.contact == id && !it.answered } || close(w, id) >= 3 }),
+            dislikes("pizza", "Makanan cepat saji. Lebih baik masak sendiri, katanya.", 4),
             f(L, "Membesarkanmu sambil berjualan kue di depan rumah.", near(1)),
             f(L, "Resep opornya warisan nenekmu. Rahasianya santan yang dimasak pelan-pelan.", together("ibu_call_3") or talk(3)),
             f(L, "Dulu bercita-cita jadi guru.", near(3)),
@@ -221,7 +229,15 @@ object Profiles {
     /** Chat replies [id] didn't like. */
     fun disliked(w: World, id: String): Int = replies(w, id, -1)
 
-    fun isOpen(w: World, id: String, f: Fact): Boolean = f.gate.start || f.gate.ok(w, id)
+    fun isOpen(w: World, id: String, f: Fact): Boolean =
+        f.gate.start || f.gate.ok(w, id) ||
+            (f.section == Section.SUKA && f.item != null && w.has("hadiah_${f.item}_$id"))   // a gift that suited them told you
+
+    /** Item ids [id] would rather not get, known yet or not. */
+    fun dislikedItems(id: String): Set<String> = all[id]?.facts.orEmpty().mapNotNull { if (it.section == Section.TIDAK_SUKA) it.item else null }.toSet()
+
+    /** The profile line about [item] for [id] (liked or not), for "Ternyata …" notes. */
+    fun itemFact(id: String, item: String): Fact? = all[id]?.facts?.firstOrNull { it.item == item }
 
     /** What is known so far, as plain lines. */
     fun facts(w: World, id: String): List<String> = all[id]?.facts.orEmpty().filter { isOpen(w, id, it) }.map { label(it) }

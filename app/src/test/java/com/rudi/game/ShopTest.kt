@@ -3,6 +3,7 @@ package com.rudi.game
 import com.rudi.game.story.Catalog
 import com.rudi.game.story.Engine
 import com.rudi.game.story.Needs
+import com.rudi.game.story.Profiles
 import com.rudi.game.story.World
 import com.rudi.game.story.bagItems
 import com.rudi.game.story.buyInPerson
@@ -247,5 +248,33 @@ class ShopTest {
         assertEquals(start - 35_000, e.w.money)
         // Shops know it is already bought.
         assertFalse(e.orderOnline("senjamart", "pembatas").ok)
+    }
+
+    @Test fun giftsAreLikedNeutralOrUnwelcome() {
+        val e = fresh()
+        // Liked: closer, and the matching Kesukaan line opens.
+        val cokelat = Profiles.itemFact("aira", "cokelat")!!
+        assertFalse(Profiles.isOpen(e.w, "aira", cokelat))
+        e.w.bag["cokelat"] = 1
+        val before = e.w.v("aira")
+        val liked = e.giveItem("cokelat", "aira")
+        assertTrue(liked.message, liked.message.contains("Ternyata"))
+        assertEquals(before + 1, e.w.v("aira"))
+        assertTrue(Profiles.isOpen(e.w, "aira", cokelat))
+        // Unwelcome: no closer, an awkward reply, and the Tidak suka line opens.
+        val keripik = Profiles.itemFact("aira", "keripik")!!
+        e.w.bag["keripik"] = 1
+        val v = e.w.v("aira")
+        val r = e.giveItem("keripik", "aira")
+        assertTrue(r.ok)
+        assertEquals(v, e.w.v("aira"))
+        assertTrue(Profiles.isOpen(e.w, "aira", keripik))
+        assertEquals(Catalog.giftAwkward("aira", "keripik singkong"), e.w.sent.last().reply)
+        // Neutral: each person thanks in their own way.
+        assertFalse(Catalog.giftNeutral("bima", "x") == Catalog.giftNeutral("dita", "x"))
+        // Nobody both likes and dislikes the same thing.
+        for (id in Profiles.all.keys) assertTrue(id, (Profiles.likedItems(id) intersect Profiles.dislikedItems(id)).isEmpty())
+        // Every unwelcome gift is something you can give.
+        for (id in Profiles.all.keys) for (it in Profiles.dislikedItems(id)) assertTrue(it, Catalog.item(it)?.gift == true)
     }
 }

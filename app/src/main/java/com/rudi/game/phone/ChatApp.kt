@@ -287,6 +287,17 @@ class ChatApp(private val h: PhoneHost) {
                 bubble.setPadding(c.dp(6), c.dp(6), c.dp(6), c.dp(7))
                 bubble.addView(CgView(c, m.photo, locked = false).apply { ratio = 1.25f }, LinearLayout.LayoutParams(c.dp(200), ViewGroup.LayoutParams.WRAP_CONTENT))
                 e.newCgs += m.photo
+            } else if (m.gift.isNotEmpty()) {
+                // A parcel: a box, what was sent, and how.
+                val row = W.row(c)
+                row.addView(GiftBox(c), LinearLayout.LayoutParams(c.dp(44), c.dp(44)))
+                val col = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; setPadding(c.dp(10), 0, c.dp(4), 0) }
+                col.addView(c.ptext("Kiriman hadiah", 11.5f, (fg and 0x00FFFFFF) or 0xB3000000.toInt(), bold = true))
+                col.addView(c.ptext(m.gift.replaceFirstChar { it.uppercase() }, 15.5f, fg, bold = true))
+                col.addView(c.ptext("Diantar kurir", 11.5f, (fg and 0x00FFFFFF) or 0x99000000.toInt()))
+                row.addView(col)
+                bubble.addView(row)
+                bubble.contentDescription = m.text
             } else {
                 bubble.addView(c.ptext(m.text, 15.5f, fg).apply { setLineSpacing(0f, 1.15f) })
             }
@@ -358,19 +369,18 @@ class ChatApp(private val h: PhoneHost) {
                 }
                 box.addView(statusBar(CHOOSE), W.lp())
             } else {
+                // Nothing to answer: a quiet line, and the things you can send across the full width.
+                box.addView(c.ptext("Belum ada yang perlu dibalas", 12.5f, t.textDim, gravity = Gravity.CENTER), W.lp().apply { bottomMargin = c.dp(8) })
                 val row = W.row(c)
-                row.addView(statusBar(IDLE), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                fun weight(first: Boolean) = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { if (!first) marginStart = c.dp(8) }
                 // Send one of your own photos; the person answers about the place in it.
-                val photo = W.button(c, "Foto") { pickPhoto() }.apply { contentDescription = "Kirim foto dari Galeri" }
-                row.addView(photo, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = c.dp(8) })
+                row.addView(W.button(c, "Foto") { pickPhoto() }.apply { contentDescription = "Kirim foto dari Galeri" }, weight(true))
                 // Send something from your bag as a gift; they answer here.
-                val gift = W.button(c, "Hadiah", filled = false) { pickGift() }.apply { contentDescription = "Kirim hadiah dari Tas" }
-                row.addView(gift, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = c.dp(8) })
+                row.addView(W.button(c, "Hadiah", filled = false) { pickGift() }.apply { contentDescription = "Kirim hadiah dari Tas" }, weight(false))
                 // Ask someone you can date out to a place (and confess or propose there): see DatePage.
                 if (com.rudi.game.story.Romance.available(e.w, ct.id)) row.addView(W.button(c, "Ajak", filled = false, color = 0xFFEC628C.toInt()) {
                     DateSheet(h, ct) { before, next -> playFresh(e.messages(ct.id).drop(before), 0L, next) }.open()
-                }.apply { contentDescription = "Ajak ${ct.name} jalan"; setPadding(c.dp(14), c.dp(12), c.dp(14), c.dp(12)) },
-                    LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = c.dp(8) })
+                }.apply { contentDescription = "Ajak ${ct.name} jalan" }, weight(false))
                 box.addView(row, W.lp())
             }
             bottom.addView(box)
@@ -519,5 +529,21 @@ class ChatApp(private val h: PhoneHost) {
                 canvas.drawCircle(width / 2f + (i - 1) * context.dpf(11), height / 2f - lift, r, p)
             }
         }
+    }
+}
+
+/** A small wrapped present: a box with a ribbon and a bow. */
+private class GiftBox(context: android.content.Context) : View(context) {
+    private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    private val r = android.graphics.RectF()
+    override fun onDraw(c: android.graphics.Canvas) {
+        val w = width.toFloat(); val h = height.toFloat()
+        p.color = 0x33FFFFFF; r.set(0f, 0f, w, h); c.drawRoundRect(r, w * 0.22f, w * 0.22f, p)
+        p.color = 0xFFE8A33D.toInt(); r.set(w * 0.2f, h * 0.38f, w * 0.8f, h * 0.84f); c.drawRoundRect(r, w * 0.05f, w * 0.05f, p)
+        p.color = 0xFFF2B957.toInt(); r.set(w * 0.16f, h * 0.28f, w * 0.84f, h * 0.42f); c.drawRoundRect(r, w * 0.05f, w * 0.05f, p)
+        p.color = 0xFFE5484D.toInt()
+        c.drawRect(w * 0.45f, h * 0.28f, w * 0.55f, h * 0.84f, p)
+        c.drawOval(w * 0.30f, h * 0.14f, w * 0.50f, h * 0.30f, p)
+        c.drawOval(w * 0.50f, h * 0.14f, w * 0.70f, h * 0.30f, p)
     }
 }

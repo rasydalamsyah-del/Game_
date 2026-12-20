@@ -52,7 +52,22 @@ class BagPage(private val h: PhoneHost) {
             body.addView(W.header(c, Catalog.KIND_LABEL[kind] ?: kind))
             for ((i, n) in group) body.addView(itemRow(i, n), W.lp().apply { bottomMargin = c.dp(8) })
         }
+        // Below the items: where to get more.
+        val more = W.card(c, 16f)
+        more.addView(c.ptext("Butuh barang lain?", 15f, t.text, bold = true))
+        more.addView(c.ptext("Pesan lewat Belanja, atau datangi toko lewat Peta. Kesukaan tiap orang ada di profil mereka.", 13f, t.textDim), W.lp().apply { topMargin = c.dp(2) })
+        val go = W.row(c).apply { setPadding(0, c.dp(10), 0, 0) }
+        go.addView(W.button(c, "Belanja", color = accent) { h.openApp(Apps.BELANJA.id) }, ShopUi.grow().apply { marginEnd = c.dp(6) })
+        go.addView(W.button(c, "Peta", filled = false, color = accent) { h.openApp(Apps.MAP.id) }, ShopUi.grow().apply { marginStart = c.dp(6) })
+        more.addView(go)
+        body.addView(more, W.lp().apply { topMargin = c.dp(8) })
     }
+
+    /** People known to like [i] (their profile line about it is open), for "Cocok untuk: …". */
+    private fun fans(i: Item): List<String> = e.giftContacts().filter { ct ->
+        val f = com.rudi.game.story.Profiles.itemFact(ct.id, i.id)
+        f != null && f.section == com.rudi.game.story.Profiles.Section.SUKA && com.rudi.game.story.Profiles.isOpen(e.w, ct.id, f)
+    }.map { it.name }
 
     private fun itemRow(i: Item, count: Int): View {
         val card = W.card(c, 16f)
@@ -61,7 +76,10 @@ class BagPage(private val h: PhoneHost) {
         top.addView(W.pill(c, "×$count", accent), ShopUi.wrap())
         card.addView(top)
         card.addView(c.ptext(i.desc, 13f, t.textDim), W.lp().apply { topMargin = c.dp(2) })
-        card.addView(c.ptext(ShopUi.effects(i), 12.5f, W.ink(accent), bold = true), W.lp().apply { topMargin = c.dp(4) })
+        card.addView(ShopUi.effectsView(c, i, accent), W.lp().apply { topMargin = c.dp(4) })
+        if (i.gift) fans(i).takeIf { it.isNotEmpty() }?.let {
+            card.addView(c.ptext("♥ Cocok untuk: " + it.joinToString(", "), 12.5f, W.ink(0xFFEC628C.toInt()), bold = true), W.lp().apply { topMargin = c.dp(4) })
+        }
         val buttons = W.row(c).apply { setPadding(0, c.dp(10), 0, 0) }
         if (e.canUse(i)) {
             val used = e.usedToday(i.id)
@@ -142,7 +160,8 @@ fun openShopAt(h: PhoneHost, placeId: String) {
                 val owned = e.ownedStoryItem(i.id)
                 body.addView(ShopUi.itemCard(h, i, SaveStore.money(i.price), accent, if (owned) "Sudah" else "Beli", here && open && !owned && i.price <= e.w.money) {
                     // One tap more before money changes hands, like the online order sheet.
-                    h.overlay.confirm("Beli ${i.name} seharga ${SaveStore.money(i.price)}?\nSaldo Pay: ${SaveStore.money(e.w.money)}", "Beli") {
+                    h.overlay.confirm("Beli ${i.name} seharga ${SaveStore.money(i.price)}?\nSaldo Pay: ${SaveStore.money(e.w.money)}" +
+                        (ShopUi.preview(h, i)?.let { "\n$it" } ?: "") + (ShopUi.owned(h, i)?.let { "\n$it" } ?: ""), "Beli") {
                         val r = e.buyInPerson(s.id, i.id)
                         h.sfx(if (r.ok) Sfx.COIN else Sfx.ERROR)
                         h.toast(r.message)
