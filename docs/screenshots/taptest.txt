@@ -13,7 +13,7 @@ ketuk "Ibu" di 529 461
 ketuk "Iya Bu, nanti aku makan." di 540 2103
 ketuk "Kalender" di 665 423
 foto 84-tap-calendar
-ketuk "19.00 Ketemu Aira" di 540 993
+ketuk "19.00 Ketemu Aira" di 540 991
 foto 85-tap-map
 ketuk "Pergi ke sini" di 540 2223
 foto 86-tap-scene
