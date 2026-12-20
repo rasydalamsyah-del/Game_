@@ -102,8 +102,8 @@ object Route {
                 missed = { "bima_4" in it.doneEvents && !it.has("dukungan_bima") }),
         )),
         Path("dita", "Dita", "Pekerjaan", "dita", listOf("susul"), listOf(
-            Step("d_kenal", "Berkenalan dengan Dita di hari kerja pertama", "chat:dita", 3, slot = Slot.PAGI,
-                done = { "contact:dita" in it.unlocked }),
+            Step("d_kenal", "Berkenalan dengan rekan baru di hari kerja pertama", "chat:dita", 3, slot = Slot.PAGI,
+                done = { "contact:dita" in it.unlocked }, reveal = { it.day >= 3 || "contact:dita" in it.unlocked }),
             Step("d_laporan", "Laporan mingguan untuk Pak Harun", "work", 3, Days.CINEMA, Slot.PAGI,
                 done = { it.has("laporan") }),
             Step("d_bantu", "Bantu Dita menyusun data", "chat:dita", Days.FORK, slot = Slot.PAGI,
@@ -179,10 +179,10 @@ object Route {
 
     /** What to do now on each route, main line first. */
     fun nextSteps(w: World): List<Pair<Path, Shown>> =
-        paths.mapNotNull { p -> shown(w, p).firstOrNull { it.state == State.NEXT }?.let { p to it } }
+        paths.filter { visible(w, it) }.mapNotNull { p -> shown(w, p).firstOrNull { it.state == State.NEXT }?.let { p to it } }
 
-    /** Whether a route can be followed yet: Dita's routes wait until you have her number. */
-    fun visible(w: World, p: Path): Boolean = Unlocks.contactOpen(w, p.who) || p.id == "dita"
+    /** Whether a route can be followed yet: Dita's routes wait for the first work day, when you meet her. */
+    fun visible(w: World, p: Path): Boolean = Unlocks.contactOpen(w, p.who) || (p.id == "dita" && w.day >= 3)
 
     /** An ending's name if found in some game, else a numbered placeholder (no spoilers). */
     fun endingLabel(id: String, found: Boolean): String =
