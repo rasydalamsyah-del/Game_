@@ -63,6 +63,10 @@ adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
 tap "Bima" 3
 tap "Ikut! Jam berapa?" 3
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 1
+# Answer Ibu too: one question at a time, so Aira's message after the hill waits for it.
+tap "Ibu" 3
+tap "Iya Bu, nanti aku makan." 3
+adb shell input keyevent KEYCODE_BACK </dev/null; sleep 1
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
 tap "Kalender" 3 && snap 84-tap-calendar
 tap "19.00 Ketemu Aira" 4 && snap 85-tap-map
@@ -101,6 +105,15 @@ tap "ChatApp" 3
 tap "Dita" 3 && snap 91-tap-dita-fork
 tap "Maaf, aku sudah janji sama Bima." 3 && snap 92-tap-fork-note
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 1
+adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
+# Day 2 morning in town: the shopping app opened by Ibu's money, a shop, and the route.
+tap "Belanja" 3 && snap 93-tap-belanja
+tap "SenjaMart" 3 && snap 94-tap-senjamart
+adb shell input keyevent KEYCODE_BACK </dev/null; sleep 1
+adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
+tap "Kondisi" 3 && snap 95-tap-needs
+adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
+tap "Rute" 3 && snap 96-tap-route
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
 echo "selesai" >> "$LOG"
 
