@@ -11,6 +11,8 @@ class Avatar(context: Context, private val name: String, private val color: Int)
     private val art: android.graphics.Bitmap? = com.rudi.game.story.Content.contacts.firstOrNull { it.name == name }
         ?.let { com.rudi.game.art.Art.bitmap(context, "avatar_${it.id}.png") }
     private val clip = android.graphics.Path()
+    // Story characters without artwork get the drawn bust from the scenes, framed on the face.
+    private val bust: Portrait? = if (art == null && com.rudi.game.story.Content.contacts.any { it.name == name }) Portrait(context, color) else null
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val t = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface = Fonts.medium; color = 0xFFFFFFFF.toInt(); textAlign = Paint.Align.CENTER
@@ -23,6 +25,18 @@ class Avatar(context: Context, private val name: String, private val color: Int)
             canvas.save(); canvas.clipPath(clip)
             p.color = color; canvas.drawCircle(width / 2f, height / 2f, r, p)
             canvas.drawBitmap(art, null, android.graphics.RectF(width / 2f - r, height / 2f - r, width / 2f + r, height / 2f + r), p)
+            canvas.restore()
+            return
+        }
+        if (bust != null) {
+            clip.reset(); clip.addCircle(width / 2f, height / 2f, r, android.graphics.Path.Direction.CW)
+            canvas.save(); canvas.clipPath(clip)
+            p.color = com.rudi.game.ui.MenuButton.blend(color, 0xFFFFFFFF.toInt(), 0.55f)
+            canvas.drawCircle(width / 2f, height / 2f, r, p)
+            val size = (r * 2.6f).toInt()
+            if (bust.width != size) bust.layout(0, 0, size, size)
+            canvas.translate(width / 2f - size / 2f, height / 2f - size * 0.40f)
+            bust.draw(canvas)
             canvas.restore()
             return
         }
