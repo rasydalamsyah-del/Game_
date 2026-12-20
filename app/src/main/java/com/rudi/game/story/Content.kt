@@ -193,7 +193,7 @@ object Content {
         Scene("bukit_1", "Bukit Senja", Cond(dayFrom = 1, dayTo = 1, at = "bukit"), listOf(
             Say("", "Angin sore membawa bau rumput basah. Aira duduk di bangku dekat pohon, menatap kota di bawah."),
             Say("Aira", "Akhirnya datang juga. Lihat, lampu-lampu kota mulai menyala."),
-            Say("Aira", "Aku mau bilang sesuatu... Akhir minggu ini, pas bulan purnama, aku pindah ke Kota Pelabuhan."),
+            Say("Aira", "Aku mau bilang sesuatu... Akhir minggu ini, pas bulan purnama, aku pindah ke Kota Pelabuhan.", Mood.SEDIH),
             Choose(listOf(
                 Option("\"Kenapa baru bilang sekarang?\"", listOf(love(-1)), listOf(
                     Say("Aira", "Aku takut kamu marah. Maaf ya."))),
@@ -390,10 +390,10 @@ object Content {
     // ----------------------------------------------------------------- endings
 
     val endings = listOf(
-        Ending("susul", "Menyusul", "Kamu memilih bekerja di Kota Pelabuhan dan berjanji menyusul. Di bawah bulan purnama, Aira menangis sambil tertawa.", 9),
-        Ending("janji", "Janji di Bawah Bulan", "Kalian menerbangkan lentera bersama dan berjanji bertemu lagi di bulan purnama berikutnya.", 6),
-        Ending("pisah", "Perpisahan", "Kalian melihat lentera dalam diam. Esok paginya, Aira berangkat dari stasiun kecil.", 8),
-        Ending("terlambat", "Terlambat", "Kamu tidak datang ke festival. Pagi itu hanya ada satu pesan dari Aira: \"Aku berangkat ya.\"", 7),
+        Ending("susul", "Menyusul", "Kamu memilih bekerja di Kota Pelabuhan dan berjanji menyusul. Di bawah bulan purnama, Aira menangis sambil tertawa.", 9, "Bagaimana kalau kamu ikut pindah ke Kota Pelabuhan?"),
+        Ending("janji", "Janji di Bawah Bulan", "Kalian menerbangkan lentera bersama dan berjanji bertemu lagi di bulan purnama berikutnya.", 6, "Dekati Aira sepanjang minggu, walau kamu tetap tinggal."),
+        Ending("pisah", "Perpisahan", "Kalian melihat lentera dalam diam. Esok paginya, Aira berangkat dari stasiun kecil.", 8, "Apa yang terjadi kalau kamu menjaga jarak?"),
+        Ending("terlambat", "Terlambat", "Kamu tidak datang ke festival. Pagi itu hanya ada satu pesan dari Aira: \"Aku berangkat ya.\"", 7, "Bagaimana kalau kamu tidak datang ke festival?"),
     )
 
     /** The festival scene on the last night; its words depend on how the week went. */
@@ -401,7 +401,7 @@ object Content {
         val e = pickEnding(w)
         val lines = mutableListOf<Line>(
             Say("", "Ratusan lentera kertas menyala di Bukit Senja. Bulan purnama bulat sempurna di atas kota."),
-            Say("Aira", "Kamu datang."),
+            Say("Aira", "Kamu datang.", Mood.SENYUM),
         )
         if (w.has("beli_pembatas")) lines += listOf(
             Say("", "Kamu memberikan pembatas buku kayu. Aira memandanginya lama sekali."),
@@ -410,7 +410,7 @@ object Content {
             "susul" -> lines += listOf(
                 Say("Aira", if (w.has("rekomendasi")) "Dita bilang kamu direkomendasikan ke kantor cabang di Kota Pelabuhan. Benar?" else "Dita bilang kamu melamar ke Kota Pelabuhan. Benar?"),
                 Say("", "Kamu mengangguk. Aira menutup mulutnya, matanya berkaca-kaca."),
-                Say("Aira", "Kalau begitu ini bukan perpisahan. Ini cuma... sampai jumpa sebentar."))
+                Say("Aira", "Kalau begitu ini bukan perpisahan. Ini cuma... sampai jumpa sebentar.", Mood.SENYUM))
             "janji" -> lines += listOf(
                 Say("Aira", "Ayo terbangkan lentera kita bareng."),
                 Say("Aira", "Bulan purnama berikutnya, kita lihat lagi ya. Di mana pun kita berada."))

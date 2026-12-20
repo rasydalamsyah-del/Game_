@@ -16,6 +16,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.rudi.game.data.GameSettings
 import com.rudi.game.story.Content
+import com.rudi.game.story.Mood
 import com.rudi.game.story.Effect
 import com.rudi.game.story.Line
 import com.rudi.game.story.Slot
@@ -38,16 +39,36 @@ fun remembers(effects: List<Effect>): String? {
 /** A stylised bust of a character, coloured per character, standing in for character art. */
 class Portrait(context: Context, private val color: Int, private val art: android.graphics.Bitmap? = null) : View(context) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
+    private val shade = Paint().apply { xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_ATOP) }
     private val path = Path()
+
+    /** The face to show (ignored when real artwork is used). */
+    var mood: Mood = Mood.BIASA
+        set(v) { if (field != v) { field = v; invalidate() } }
+
+    /** 0 = fully lit, 1 = darkened (the character is listening, not speaking). The figure stays solid. */
+    var dim = 0f
+        set(v) { field = v; invalidate() }
+
     override fun onDraw(c: Canvas) {
         val w = width.toFloat(); val h = height.toFloat()
+        @Suppress("DEPRECATION")
+        val layer = c.saveLayer(0f, 0f, w, h, null, Canvas.ALL_SAVE_FLAG)
         if (art != null) {
             // Fit the artwork to the bottom of the view, keeping its proportions.
             val scale = minOf(w / art.width, h / art.height)
             val dw = art.width * scale; val dh = art.height * scale
             c.drawBitmap(art, null, android.graphics.RectF((w - dw) / 2, h - dh, (w + dw) / 2, h), p)
-            return
+        } else bust(c, w, h)
+        if (dim > 0f) {
+            shade.color = ((dim * 0.42f * 255).toInt() shl 24) or 0x0A0618
+            c.drawRect(0f, 0f, w, h, shade)
         }
+        c.restoreToCount(layer)
+    }
+
+    private fun bust(c: Canvas, w: Float, h: Float) {
         val skin = 0xFFF2D2BE.toInt()
         val hair = com.rudi.game.ui.MenuButton.blend(color, 0xFF1A1020.toInt(), 0.55f)
         // Shoulders.
@@ -58,11 +79,49 @@ class Portrait(context: Context, private val color: Int, private val art: androi
         // Hair behind, face, hair fringe.
         p.color = hair; c.drawOval(w * 0.28f, h * 0.14f, w * 0.72f, h * 0.66f, p)
         p.color = skin; c.drawOval(w * 0.33f, h * 0.2f, w * 0.67f, h * 0.58f, p)
+        face(c, w, h)
         p.color = hair
         path.reset(); path.moveTo(w * 0.31f, h * 0.36f); path.quadTo(w * 0.36f, h * 0.12f, w * 0.6f, h * 0.15f)
         path.quadTo(w * 0.72f, h * 0.22f, w * 0.69f, h * 0.38f); path.quadTo(w * 0.55f, h * 0.24f, w * 0.31f, h * 0.36f); c.drawPath(path, p)
         // Soft rim light.
         p.color = 0x33FFFFFF; c.drawOval(w * 0.33f, h * 0.2f, w * 0.45f, h * 0.5f, p)
+    }
+
+    /** Eyes, brows and mouth for the four moods. */
+    private fun face(c: Canvas, w: Float, h: Float) {
+        val ink = 0xFF3A2430.toInt()
+        val ex1 = w * 0.425f; val ex2 = w * 0.575f; val ey = h * 0.405f
+        val er = w * 0.022f
+        line.color = ink; line.strokeWidth = w * 0.012f
+        p.color = ink
+        when (mood) {
+            Mood.SENYUM -> for (x in floatArrayOf(ex1, ex2)) {   // closed, happy arcs
+                path.reset(); path.moveTo(x - er * 1.3f, ey + er * 0.3f); path.quadTo(x, ey - er * 1.4f, x + er * 1.3f, ey + er * 0.3f); c.drawPath(path, line)
+            }
+            Mood.KAGET -> for (x in floatArrayOf(ex1, ex2)) { p.color = 0xFFFFFFFF.toInt(); c.drawCircle(x, ey, er * 1.35f, p); p.color = ink; c.drawCircle(x, ey, er * 0.75f, p) }
+            else -> for (x in floatArrayOf(ex1, ex2)) c.drawOval(x - er * 0.8f, ey - er * 1.15f, x + er * 0.8f, ey + er * 1.15f, p)
+        }
+        // Brows.
+        line.strokeWidth = w * 0.01f
+        val by = ey - h * 0.045f
+        for ((i, x) in floatArrayOf(ex1, ex2).withIndex()) {
+            val inner = if (i == 0) x + er * 1.4f else x - er * 1.4f
+            val outer = if (i == 0) x - er * 1.4f else x + er * 1.4f
+            val lift = when (mood) { Mood.SEDIH -> -h * 0.012f; Mood.KAGET -> h * 0.012f; else -> 0f }
+            c.drawLine(outer, by + (if (mood == Mood.SEDIH) h * 0.006f else 0f), inner, by - lift - (if (mood == Mood.KAGET) h * 0.01f else 0f), line)
+        }
+        // Mouth.
+        val mx = w * 0.5f; val my = h * 0.5f; val mw = w * 0.045f
+        line.strokeWidth = w * 0.011f
+        when (mood) {
+            Mood.SENYUM -> { path.reset(); path.moveTo(mx - mw, my - h * 0.005f); path.quadTo(mx, my + h * 0.03f, mx + mw, my - h * 0.005f); c.drawPath(path, line) }
+            Mood.SEDIH -> { path.reset(); path.moveTo(mx - mw * 0.8f, my + h * 0.012f); path.quadTo(mx, my - h * 0.012f, mx + mw * 0.8f, my + h * 0.012f); c.drawPath(path, line) }
+            Mood.KAGET -> { p.color = 0xFF7A3A48.toInt(); c.drawOval(mx - mw * 0.45f, my - h * 0.012f, mx + mw * 0.45f, my + h * 0.022f, p) }
+            else -> c.drawLine(mx - mw * 0.6f, my + h * 0.004f, mx + mw * 0.6f, my + h * 0.004f, line)
+        }
+        // Blush when happy, a tear when sad.
+        if (mood == Mood.SENYUM) { p.color = 0x55FF7A8A; c.drawOval(ex1 - er * 2f, ey + h * 0.03f, ex1 + er * 1.2f, ey + h * 0.05f, p); c.drawOval(ex2 - er * 1.2f, ey + h * 0.03f, ex2 + er * 2f, ey + h * 0.05f, p) }
+        if (mood == Mood.SEDIH) { p.color = 0xCC8AC8FF.toInt(); c.drawOval(ex2 + er * 0.2f, ey + er * 1.4f, ex2 + er * 1.1f, ey + er * 3.2f, p) }
     }
 }
 
@@ -112,7 +171,9 @@ class SceneView(
         addView(PlaceView(context).also { it.place = place; it.slot = slot; it.rain = rain; it.festival = festival },
             LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         portraitHolder = FrameLayout(context)
-        addView(portraitHolder, LayoutParams(context.dp(300), context.dp(380), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = context.dp(150) })
+        // Raised by about a tenth of the screen so the face sits clear of the text box.
+        val lift = (resources.displayMetrics.heightPixels * 0.11f).toInt()
+        addView(portraitHolder, LayoutParams(context.dp(300), context.dp(380), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = context.dp(150) + lift })
 
         val chip = context.label(title, 13f, Palette.TEXT, Fonts.medium).apply {
             background = roundRect(0x99140C28.toInt(), context.dpf(16)); setPadding(context.dp(14), context.dp(6), context.dp(14), context.dp(6))
@@ -218,7 +279,14 @@ class SceneView(
         // Narration keeps the last (or the coming) speaker on screen, dimmed; a speaker steps forward.
         val who = l.who.ifEmpty { portraitFor.ifEmpty { firstSpeaker } }
         showPortrait(who)
-        portraitHolder.animate().alpha(if (l.who.isEmpty()) 0.55f else 1f).setDuration(250).start()
+        // A listening character is darkened, never see-through. Narration about them can still change their face.
+        (portraitHolder.getChildAt(portraitHolder.childCount - 1) as? Portrait)?.let { pv ->
+            val mood = Mood.of(l)
+            if (l.who.isNotEmpty() || mood != Mood.BIASA) pv.mood = mood
+            android.animation.ValueAnimator.ofFloat(pv.dim, if (l.who.isEmpty()) 1f else 0f).apply {
+                duration = 250; addUpdateListener { pv.dim = it.animatedValue as Float }; start()
+            }
+        }
         log += l.who to l.text
         val key = "l" + (l.who + l.text).hashCode()
         val wasSeen = seen.getBoolean(key, false)

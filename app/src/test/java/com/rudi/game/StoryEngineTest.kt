@@ -6,6 +6,7 @@ import com.rudi.game.story.Effect
 import com.rudi.game.story.Engine
 import com.rudi.game.story.Json
 import com.rudi.game.story.Line
+import com.rudi.game.story.Mood
 import com.rudi.game.story.Scene
 import com.rudi.game.story.Slot
 import com.rudi.game.story.World
@@ -269,5 +270,15 @@ class StoryEngineTest {
         assertEquals(2, ChoiceMap.taken(hill, e.w))
         val back = World.fromJson(e.w.toJson())
         assertEquals(taken, ChoiceMap.keysTaken(back))
+    }
+
+    @Test
+    fun facesFollowTheWords() {
+        assertEquals(Mood.SENYUM, Mood.of(Line.Say("Aira", "Akhirnya datang juga.")))
+        assertEquals(Mood.SEDIH, Mood.of(Line.Say("", "Aira menutup mulutnya, matanya berkaca-kaca.")))
+        assertEquals(Mood.KAGET, Mood.of(Line.Say("Bima", "Serius?? Terus kamu diam aja?")))
+        assertEquals(Mood.BIASA, Mood.of(Line.Say("Aira", "Lihat, lampu-lampu kota mulai menyala.")))
+        assertEquals(Mood.SEDIH, Mood.of(Line.Say("Aira", "Hehe", Mood.SEDIH)))
+        assertTrue(Content.endings.all { it.hint.isNotBlank() })
     }
 }

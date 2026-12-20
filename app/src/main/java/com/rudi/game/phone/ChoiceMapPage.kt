@@ -29,14 +29,14 @@ class ChoiceMapPage(private val h: PhoneHost, private val onJump: () -> Unit) {
         val intro = W.card(c)
         intro.addView(c.ptext("Pilihan ditemukan: $found / ${keys.size}", 16f, t.text, bold = true))
         intro.addView(c.ptext("● pilihanmu di permainan ini\n○ pernah kamu pilih di permainan lain\n??? belum pernah ditemukan", 13.5f, t.textDim).apply { setLineSpacing(0f, 1.25f) }, W.lp().apply { topMargin = c.dp(6) })
-        intro.addView(c.ptext(if (canJump) "Ketuk \"Ulangi hari ini\" untuk kembali ke awal hari itu dan mencoba jalan lain." else "Temukan satu akhir cerita untuk bisa mengulang dari awal hari tertentu.", 13.5f, t.textDim), W.lp().apply { topMargin = c.dp(8) })
+        intro.addView(c.ptext(if (canJump) "Ketuk \"Mulai dari Hari ...\" untuk kembali ke awal hari itu dan mencoba jalan lain." else "Temukan satu akhir cerita untuk bisa mengulang dari awal hari tertentu.", 13.5f, t.textDim), W.lp().apply { topMargin = c.dp(8) })
         body.addView(intro, W.lp().apply { bottomMargin = c.dp(6) })
 
         for (day in 1..World.LAST_DAY) {
             val head = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
             head.addView(W.header(c, "Hari $day" + if (day == w.day && w.ending == null) " · hari ini" else ""), LinearLayout.LayoutParams(0, W.lp().height, 1f))
             if (canJump && GameStore.dayStart(c, day) != null) {
-                head.addView(W.button(c, "Ulangi hari ini", filled = false) {
+                head.addView(W.button(c, "Mulai dari Hari $day", filled = false) {
                     h.overlay.confirm("Kembali ke awal Hari $day?\nPermainan sekarang disimpan dulu di simpanan otomatis.", "Ulangi") {
                         SaveStore(c).put(SaveStore.AUTOSAVE, h.engine.w)
                         if (GameStore.jumpTo(c, day)) onJump()

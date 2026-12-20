@@ -11,10 +11,11 @@ import com.rudi.game.ui.dpf
 import com.rudi.game.ui.spf
 
 /**
- * The in-game status bar: game time and day on the left, network, signal and
- * battery on the right. [onLight] switches to dark ink for light screens.
+ * The in-game status bar: game time and day, a moon that fills up toward the
+ * full moon of day 5, and the number of new notifications on the left; network,
+ * signal and battery on the right. [onLight] switches to dark ink for light screens.
  */
-class StatusBar(context: Context, private val info: () -> Pair<String, Int>) : View(context) {
+class StatusBar(context: Context, private val info: () -> Triple<String, Int, Int>) : View(context) {
     var onLight = false
         set(v) { field = v; invalidate() }
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -31,13 +32,37 @@ class StatusBar(context: Context, private val info: () -> Pair<String, Int>) : V
         p.color = col; s.color = col; t.color = col
         val cy = height / 2f + context.dpf(2)
         val pad = context.dpf(20)
-        val (time, notes) = info()
+        val (time, notes, day) = info()
         t.textSize = context.spf(14)
         canvas.drawText(time, pad, cy - (t.descent() + t.ascent()) / 2, t)
-        var lx = pad + t.measureText(time) + context.dpf(10)
+        var lx = pad + t.measureText(time) + context.dpf(12)
+        // Moon phase: a thin crescent on day 1, full on the night of the festival.
+        val mr = context.dpf(6)
+        val mx = lx + mr
+        s.strokeWidth = context.dpf(1.2f)
+        canvas.drawCircle(mx, cy, mr, s)
+        val frac = (day.coerceIn(1, 5)) / 5f
+        r.set(mx - mr, cy - mr, mx + mr, cy + mr)
+        if (frac >= 1f) canvas.drawCircle(mx, cy, mr, p)
+        else {
+            val half = android.graphics.Path().apply { addArc(r, -90f, 180f); close() }
+            val k = 1f - 2f * frac                                   // >0: shadow eats into the right half, <0: light grows past it
+            val ew = mr * kotlin.math.abs(k)
+            val oval = android.graphics.Path().apply { addOval(RectF(mx - ew, cy - mr, mx + ew, cy + mr), android.graphics.Path.Direction.CW) }
+            half.op(oval, if (k > 0) android.graphics.Path.Op.DIFFERENCE else android.graphics.Path.Op.UNION)
+            canvas.drawPath(half, p)
+        }
+        lx = mx + mr + context.dpf(10)
         if (notes > 0) {
-            p.color = 0xFFFF4D5E.toInt(); canvas.drawCircle(lx, cy, context.dpf(4), p); p.color = col
-            lx += context.dpf(10)
+            // A small count badge rather than a bare dot, so it reads as "new notifications".
+            val label = if (notes > 9) "9+" else notes.toString()
+            t.textSize = context.spf(11)
+            val bw = maxOf(context.dpf(18), t.measureText(label) + context.dpf(10))
+            r.set(lx, cy - context.dpf(8), lx + bw, cy + context.dpf(8))
+            p.color = 0xFFFF4D5E.toInt(); canvas.drawRoundRect(r, context.dpf(8), context.dpf(8), p)
+            p.color = 0xFFFFFFFF.toInt(); canvas.drawText(label, r.centerX() - t.measureText(label) / 2, cy - (t.descent() + t.ascent()) / 2, p.also { it.textSize = t.textSize; it.typeface = t.typeface })
+            p.color = col; t.textSize = context.spf(14)
+            lx += bw + context.dpf(8)
         }
 
         var x = width - pad

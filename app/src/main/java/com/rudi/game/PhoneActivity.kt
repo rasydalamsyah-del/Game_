@@ -110,7 +110,7 @@ class PhoneActivity : Activity(), PhoneHost {
         appLayer = FrameLayout(this)
         root.addView(appLayer, full())
         nav = PhoneNav(appLayer) { refreshHome(); status.onLight = !t.dark }
-        status = StatusBar(this) { "${engine.w.clock}  ·  Hari ${engine.w.day}" to engine.w.notes.count { !it.seen } }
+        status = StatusBar(this) { Triple("${engine.w.clock}  ·  Hari ${engine.w.day}", engine.w.notes.count { !it.seen }, engine.w.day) }
         status.onLight = !t.dark
         status.setOnClickListener { openShade() }
         root.addView(status, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP))
@@ -483,21 +483,51 @@ class PhoneActivity : Activity(), PhoneHost {
         val end = Content.endings.first { it.id == e.w.ending }
         val view = FrameLayout(this).apply { setBackgroundColor(0xFF07060F.toInt()); isClickable = true; alpha = 0f }
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(dp(24), dp(70), dp(24), dp(40)) }
-        col.addView(CgView(this, end.cg, false).apply { ratio = 0.9f })
-        col.addView(ptext("AKHIR CERITA", 13f, 0xFFFFD696.toInt(), bold = true, gravity = Gravity.CENTER).apply { letterSpacing = 0.3f }, W.lp().apply { topMargin = dp(24) })
+        col.addView(CgView(this, end.cg, false).apply { ratio = 1.25f })
+        col.addView(ptext("AKHIR CERITA", 13f, 0xFFFFD696.toInt(), bold = true, gravity = Gravity.CENTER).apply { letterSpacing = 0.3f }, W.lp().apply { topMargin = dp(20) })
         col.addView(ptext(end.title, 32f, 0xFFFFF8EC.toInt(), bold = true, gravity = Gravity.CENTER).apply { typeface = com.rudi.game.ui.Fonts.title }, W.lp().apply { topMargin = dp(6) })
         col.addView(ptext(end.text, 16f, 0xCCFFFFFF.toInt(), gravity = Gravity.CENTER).apply { setLineSpacing(0f, 1.35f) }, W.lp().apply { topMargin = dp(12) })
+        // The way out stays in view, right under the ending text.
+        val buttons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        buttons.addView(pillButton("Peta Pilihan") {
+            view.animate().alpha(0f).setDuration(300).withEndAction { root.removeView(view); busy = false; openChoiceMap() }.start()
+        }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(6) })
+        buttons.addView(pillButton("Menu utama", filled = true) { leave() }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(6) })
+        col.addView(buttons, W.lp().apply { topMargin = dp(20) })
         val epi = Content.epilogue(e.w)
         if (epi.isNotEmpty()) {
-            col.addView(ptext("EPILOG", 12f, 0xFFFFD696.toInt(), bold = true, gravity = Gravity.CENTER).apply { letterSpacing = 0.25f }, W.lp().apply { topMargin = dp(20) })
-            for (line in epi) col.addView(ptext(line, 14f, 0xBBFFFFFF.toInt(), gravity = Gravity.CENTER).apply { setLineSpacing(0f, 1.25f) }, W.lp().apply { topMargin = dp(6) })
+            col.addView(ptext("EPILOG", 12f, 0xFFFFD696.toInt(), bold = true, gravity = Gravity.CENTER).apply { letterSpacing = 0.25f }, W.lp().apply { topMargin = dp(26) })
+            for (line in epi) {
+                // "Bima: ..." shows the name in bold; lines read left-aligned.
+                val name = Content.contacts.firstOrNull { line.startsWith(it.name) || line.startsWith("Pak " + it.name) }
+                val span = android.text.SpannableString(line)
+                if (name != null) {
+                    val n = if (line.startsWith(name.name)) name.name.length else "Pak ".length + name.name.length
+                    span.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, n, 0)
+                    span.setSpan(android.text.style.ForegroundColorSpan(0xFFFFF8EC.toInt()), 0, n, 0)
+                }
+                col.addView(ptext("", 14.5f, 0xC8FFFFFF.toInt()).apply { text = span; setLineSpacing(0f, 1.25f) }, W.lp().apply { topMargin = dp(8) })
+            }
         }
-        val seen = Content.endings.count { SaveStore(this).endingSeen(it.id) }
-        col.addView(ptext("Akhir cerita ditemukan: $seen / ${Content.endings.size}", 13f, 0x99FFFFFF.toInt(), gravity = Gravity.CENTER), W.lp().apply { topMargin = dp(14) })
-        col.addView(W.button(this, "Kembali ke menu utama", color = 0xFFFFD696.toInt()) { leave() }, W.lp().apply { topMargin = dp(24) })
-        col.addView(pillButton("Lihat Peta Pilihan") {
-            view.animate().alpha(0f).setDuration(300).withEndAction { root.removeView(view); busy = false; openChoiceMap() }.start()
-        }, W.lp().apply { topMargin = dp(10) })
+        // All four endings: found ones by name, the rest as a silhouette with a soft clue.
+        val store = SaveStore(this)
+        val seen = Content.endings.count { store.endingSeen(it.id) }
+        col.addView(ptext("AKHIR CERITA DITEMUKAN · $seen / ${Content.endings.size}", 12f, 0xFFFFD696.toInt(), bold = true, gravity = Gravity.CENTER).apply { letterSpacing = 0.2f }, W.lp().apply { topMargin = dp(26) })
+        for (en in Content.endings) {
+            val found = store.endingSeen(en.id)
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+                background = roundRect(if (en.id == end.id) 0x26FFD696 else 0x14FFFFFF, dpf(16), if (en.id == end.id) 0x88FFD696.toInt() else 0x22FFFFFF, dp(1))
+                setPadding(dp(10), dp(10), dp(14), dp(10))
+            }
+            val thumb = CgView(this, en.cg, !found).apply { ratio = 1f }
+            row.addView(thumb, LinearLayout.LayoutParams(dp(56), dp(56)))
+            val texts = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            texts.addView(ptext(if (found) en.title else "???", 15f, if (found) 0xFFFFF8EC.toInt() else 0x99FFFFFF.toInt(), bold = true))
+            texts.addView(ptext(if (found) (if (en.id == end.id) "Akhir yang baru kamu capai" else "Sudah ditemukan") else en.hint, 13f, 0xA6FFFFFF.toInt()))
+            row.addView(texts, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(12) })
+            col.addView(row, W.lp().apply { topMargin = dp(8) })
+        }
         view.addView(W.scroll(this, col))
         root.addView(view, root.indexOfChild(fade), full())
         view.animate().alpha(1f).setDuration(1200).start()
@@ -511,7 +541,7 @@ class PhoneActivity : Activity(), PhoneHost {
     fun showTips() {
         val t = Themes.cur.t
         val tips = listOf(
-            "HP ini adalah dunia game" to "Semua aplikasi bisa dipakai. Pesan, surel dan telepon datang sesuai cerita. Ketuk status bar untuk melihat semua notifikasi.",
+            "HP ini adalah dunia game" to "Semua aplikasi bisa dipakai. Pesan, surel dan telepon datang sesuai cerita. Angka merah di status bar adalah notifikasi baru; ketuk status bar untuk melihat semuanya. Bulan kecil di sebelahnya makin penuh menuju malam purnama.",
             "Waktu berjalan karena kamu" to "Bekerja di Kerja dan bepergian lewat Peta memakan waktu. Di Kalender kamu bisa menunggu 1 jam atau tidur ke hari berikutnya.",
             "Pilihanmu diingat" to "Balasan chat dan pilihan di adegan menentukan akhir cerita di malam bulan purnama (hari ke-5). Kartu Saran di layar utama memberi petunjuk langkah berikutnya.",
         )

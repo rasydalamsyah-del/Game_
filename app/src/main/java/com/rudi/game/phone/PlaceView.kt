@@ -102,11 +102,22 @@ class PlaceView(context: Context) : View(context) {
                     c.drawRect(w * 0.55f, h * 0.73f, w * 0.75f, h * 0.745f, p)
                     c.drawRect(w * 0.57f, h * 0.745f, w * 0.58f, h * 0.77f, p); c.drawRect(w * 0.72f, h * 0.745f, w * 0.73f, h * 0.77f, p)
                     if (festival) {
-                        repeat(30) {
+                        var placed = 0; var tries = 0
+                        while (placed < 30 && tries++ < 200) {
                             val lx = rnd.nextFloat() * w; val ly = h * (0.1f + rnd.nextFloat() * 0.55f); val s = w * (0.008f + rnd.nextFloat() * 0.012f)
+                            // Keep the full moon clear.
+                            val dx = lx - w * 0.75f; val dy = ly - h * 0.18f
+                            if (dx * dx + dy * dy < (w * 0.13f) * (w * 0.13f)) continue
+                            placed++
                             p.shader = RadialGradient(lx, ly, s * 4, 0x88FFB060.toInt(), 0x00FFB060, Shader.TileMode.CLAMP)
                             c.drawCircle(lx, ly, s * 4, p); p.shader = null
-                            p.color = 0xFFFFC870.toInt(); r.set(lx - s, ly - s * 1.3f, lx + s, ly + s * 1.3f); c.drawRoundRect(r, s * 0.4f, s * 0.4f, p)
+                            // A paper lantern: rounded body, darker rims top and bottom, a short string.
+                            p.color = 0x99FFE0A0.toInt(); c.drawLine(lx, ly + s * 1.3f, lx, ly + s * 2.1f, p)
+                            p.color = 0xFFFFC870.toInt(); r.set(lx - s, ly - s * 1.3f, lx + s, ly + s * 1.3f); c.drawRoundRect(r, s * 0.9f, s * 0.9f, p)
+                            p.color = 0xFFD9893A.toInt()
+                            c.drawRect(lx - s * 0.6f, ly - s * 1.35f, lx + s * 0.6f, ly - s * 1.05f, p)
+                            c.drawRect(lx - s * 0.6f, ly + s * 1.05f, lx + s * 0.6f, ly + s * 1.35f, p)
+                            p.color = 0x66FFF6DA; c.drawOval(lx - s * 0.45f, ly - s * 0.8f, lx + s * 0.15f, ly + s * 0.6f, p)
                         }
                     }
                 }

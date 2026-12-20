@@ -52,7 +52,7 @@ data class Beat(
 
 /** Visual novel style lines, used for location scenes and phone calls. */
 sealed class Line {
-    data class Say(val who: String, val text: String) : Line()
+    data class Say(val who: String, val text: String, val mood: Mood = Mood.AUTO) : Line()
     data class Choose(val options: List<Option>) : Line()
     data class Do(val effects: List<Effect>) : Line()
 }
@@ -91,4 +91,28 @@ data class WebPage(val url: String, val title: String, val body: String, val con
 
 data class CalEvent(val day: Int, val time: String, val title: String, val cond: Cond = Cond.ALWAYS)
 
-data class Ending(val id: String, val title: String, val text: String, val cg: Int)
+/** [hint] is a soft clue shown while the ending is still undiscovered. */
+data class Ending(val id: String, val title: String, val text: String, val cg: Int, val hint: String = "")
+
+/** A character's face in a scene. AUTO reads it from the words of the line. */
+enum class Mood {
+    AUTO, BIASA, SENYUM, SEDIH, KAGET;
+
+    companion object {
+        private val sad = listOf("maaf", "berkaca", "menangis", "sedih", "kangen", "takut", "jaga dirimu", "terima kasih untuk semuanya", "nggak apa-apa", "berangkat ya")
+        private val surprised = listOf("serius", "hah", "?!", "!?", "eh,", "beneran?", "ditolak")
+        private val happy = listOf("hehe", "akhirnya", "makasih", "mantap", "janji", "tersenyum", "tertawa", "ayo", "nah gitu", "oke!", "pas banget", "siap", "kamu datang", "bagus", "senang")
+
+        /** The face for a line: its own mood, or one read from its words. */
+        fun of(line: Line.Say): Mood {
+            if (line.mood != AUTO) return line.mood
+            val t = line.text.lowercase()
+            return when {
+                sad.any { it in t } -> SEDIH
+                surprised.any { it in t } -> KAGET
+                happy.any { it in t } -> SENYUM
+                else -> BIASA
+            }
+        }
+    }
+}
