@@ -1,6 +1,7 @@
 package com.rudi.game
 
 import com.rudi.game.story.AutoPlay
+import com.rudi.game.story.Days
 import com.rudi.game.story.Catalog
 import com.rudi.game.story.Content
 import com.rudi.game.story.Engine
@@ -182,7 +183,11 @@ class RomanceTest {
     fun oneDatePerPersonPerDay() {
         val e = world()
         replyAll(e)
+        e.w.doneEvents += "bukit_1"; e.w.flags += "bukit_1"
+        e.sleep()                                  // day 2, Sunday: nobody works
+        while (e.w.minutes < 16 * 60) { e.advance(60); replyAll(e) }
         val w = e.w
+        w.flags -= "janji_pasar"                   // no night market planned with her tonight
         w.vars["aira"] = 3
         val places = e.datePlaces("aira")
         assertTrue(places.isNotEmpty())
@@ -215,6 +220,40 @@ class RomanceTest {
         assertNull(no.scene)
         // Nobody else gets the date options at all.
         assertTrue(e.datePlaces("ibu").isEmpty()); assertTrue(e.datePlaces("harun").isEmpty()); assertTrue(e.datePlaces("bima").isEmpty())
+        // A "no" still counts as today's invitation: no asking again and again.
+        assertTrue(e.dateBlocked("dita")!!.contains("sudah mengajak"))
+        assertFalse(e.invite("dita", e.datePlaces("dita").first().id).ok)
+    }
+
+    @Test
+    fun peopleAreBusyByTheirOwnDayAndTheStory() {
+        val e = world()
+        e.w.vars["aira"] = 3; e.w.vars["dita"] = 3
+        // Day 1: Aira is waiting at the hill, she isn't asked anywhere else.
+        assertTrue(e.dateBlocked("aira")!!.contains("Bukit Senja"))
+        // Monday: Dita is at the office until 16.00, free after.
+        while (e.w.day < 3) e.sleep()
+        e.w.unlocked += "contact:dita"
+        e.w.minutes = 11 * 60
+        assertTrue(e.dateBlocked("dita")!!.contains("kantor"))
+        e.w.minutes = 16 * 60 + 30
+        assertNull(e.dateBlocked("dita"))
+        // A meeting with Aira already planned for later today comes first.
+        while (e.w.day < Days.SCHOOL) e.sleep()
+        e.w.flags += "janji_sekolah"
+        e.w.minutes = 11 * 60
+        assertTrue(e.dateBlocked("aira")!!.contains("13.00"))
+        e.w.minutes = 14 * 60 + 30                 // the visit is over
+        AutoPlay.answer(e)
+        assertNull(e.dateBlocked("aira"))
+        // The rainy day: Aira packs, unless you are helping her.
+        while (e.w.day < Days.RAIN) e.sleep()
+        e.w.minutes = 13 * 60
+        assertTrue(e.dateBlocked("aira")!!.contains("berkemas"))
+        // The full moon: everyone meets at the festival.
+        while (e.w.day < World.LAST_DAY) e.sleep()
+        e.w.minutes = 13 * 60
+        assertTrue(e.dateBlocked("aira")!!.contains("festival"))
     }
 
     @Test

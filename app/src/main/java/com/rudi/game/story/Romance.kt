@@ -343,11 +343,46 @@ fun Engine.datePlaces(id: String): List<Place> {
     }.sortedBy { if (Romance.liked(id, it.id)) 0 else 1 }
 }
 
+/** True on a work day (Monday to Friday). Day 1 is a Saturday. */
+fun workDay(day: Int): Boolean = (day - 1) % 7 in 2..6
+
+/**
+ * Why [id] can't go out right now because of their own day or the story: at work, busy with what
+ * the story has them doing, or already meeting you later today. Null when they are free.
+ */
+fun Engine.busyFor(id: String): String? {
+    val n = Romance.name(id)
+    val m = w.minutes
+    // Already meeting you later today in the story: that comes first.
+    calendarFor(w.day).firstOrNull { n in it.title && it.minutes + 60 > m && it.minutes - m < 10 * 60 }?.let {
+        return "Kalian sudah janjian jam ${it.time}: ${it.title.substringBefore(" (")}. Tunggu sampai saat itu."
+    }
+    if (w.day == World.LAST_DAY) return "Hari ini purnama. $n menunggumu di festival nanti malam."
+    when (id) {
+        "aira" -> {
+            if (w.day == 1 && "bukit_1" !in w.doneEvents) return "Aira menunggumu di Bukit Senja jam 7 malam."
+            if (m < 10 * 60) return "Pagi begini Aira masih sibuk berkemas. Ajak lagi nanti siang."
+            if (w.day == Days.RAIN && !w.has("bantu_aira") && m < 17 * 60) return "Aira sedang berkemas di rumah, kardusnya banyak sekali hari ini."
+            if (w.day == Days.EVE && m < 15 * 60) return "Hari ini barang Aira diangkut truk. Dia sibuk sampai sore."
+        }
+        "dita" -> if (workDay(w.day) && m < 16 * 60) return "Dita masih di kantor sampai jam 16.00."
+        "bima" -> {
+            if (w.day == Days.AFTER_RAIN && !w.has("hibur_bima")) return "Bima sedang tidak ingin keluar setelah kabar seleksi tadi."
+            if (w.day == Days.TRIAL && m < 19 * 60) return "Hari ini Bima seleksi ulang. Jangan ganggu persiapannya."
+            if (workDay(w.day) && m < 15 * 60) return "Bima sedang kerja shift sampai jam 15.00."
+        }
+    }
+    return null
+}
+
 /** Why you can't ask [id] out now, or null. */
 fun Engine.dateBlocked(id: String): String? {
     if (!Romance.available(w, id)) return "Tidak bisa mengajak ${Romance.name(id)}."
     if (w.ending != null) return "Ceritanya sudah selesai."
     if (w.romanceLog["kencan:$id"] == w.day) return "Kalian sudah jalan bareng hari ini. Besok lagi ya."
+    // One invitation a day, whatever the answer was: no asking again and again.
+    if (w.romanceLog["ajak:$id"] == w.day) return "Kamu sudah mengajak ${Romance.name(id)} hari ini. Coba lagi besok."
+    busyFor(id)?.let { return it }
     // A date takes an hour and a half: too late in the evening and the day would end in the middle of it.
     if (w.minutes >= Romance.LAST_DATE) return "Sudah terlalu malam untuk jalan. Ajak besok ya."
     if (pendingReply(id) != null) return "Balas dulu pesan ${Romance.name(id)}."
@@ -370,6 +405,7 @@ fun Engine.invite(id: String, placeId: String, propose: Boolean = false): DateRe
     travelBlocked(placeId)?.let { return DateResult(false, false, it) }
     if (propose && !canPropose(id)) return DateResult(false, false, "Belum waktunya melamar.")
     val n = Romance.name(id)
+    w.romanceLog["ajak:$id"] = w.day
     val ask = if (propose) "Bisa ketemu di ${place.name} sekarang? Ada yang mau aku bilang" else "Mau jalan ke ${place.name} sekarang?"
     if (Romance.points(w, id) < 1) {
         chatLine(id, ask, listOf(Romance.voiceNo(id)))

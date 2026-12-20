@@ -37,7 +37,7 @@ object Apps {
     val grid = listOf(listOf(MEMO, WORK, PAY, NEWS), listOf(CAMERA, GALLERY, SETTINGS, MAIL), listOf(ROUTE, BELANJA, BAG))
     /** The dock at the bottom. */
     /** The dock, left to right: Galeri, ChatApp in the middle, Telepon. */
-    val dock = listOf(GALLERY, CHAT, PHONE)
+    val dock = listOf(CHAT, GALLERY, PHONE)
 
     /**
      * The home screen in reading order: the first four sit beside the clock, the rest

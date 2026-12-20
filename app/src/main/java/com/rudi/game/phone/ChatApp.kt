@@ -24,6 +24,9 @@ import com.rudi.game.story.bagItems
 import com.rudi.game.story.giftFits
 import com.rudi.game.story.giftGiven
 import com.rudi.game.story.giveItem
+import com.rudi.game.story.dateBlocked
+import com.rudi.game.story.datePlaces
+import com.rudi.game.story.canConfess
 import com.rudi.game.ui.CgView
 import com.rudi.game.ui.bounceOnPress
 import com.rudi.game.ui.dp
@@ -400,7 +403,10 @@ class ChatApp(private val h: PhoneHost) {
                 if (e.sendablePhotos(ct.id).isNotEmpty())
                     row.addView(W.button(c, "Foto") { pickPhoto() }.apply { contentDescription = "Kirim foto dari Galeri" }, weight(row.childCount == 0))
                 // Ask someone you can date out to a place (and confess or propose there): see DatePage.
-                if (com.rudi.game.story.Romance.available(e.w, ct.id)) row.addView(W.button(c, "Ajak", filled = false, color = 0xFFEC628C.toInt()) {
+                // Only when they are free now; otherwise the reason shows instead of the button.
+                val dateWhy = if (com.rudi.game.story.Romance.available(e.w, ct.id)) e.dateBlocked(ct.id) else null
+                if (dateWhy != null) box.addView(c.ptext(dateWhy, 12.5f, t.textDim, gravity = Gravity.CENTER), W.lp().apply { bottomMargin = c.dp(8) })
+                if (com.rudi.game.story.Romance.available(e.w, ct.id) && dateWhy == null && (e.datePlaces(ct.id).isNotEmpty() || e.canConfess(ct.id))) row.addView(W.button(c, "Ajak", filled = false, color = 0xFFEC628C.toInt()) {
                     DateSheet(h, ct) { before, next -> playFresh(e.messages(ct.id).drop(before), 0L, next) }.open()
                 }.apply { contentDescription = "Ajak ${ct.name} jalan" }, weight(row.childCount == 0))
                 if (row.childCount > 0) box.addView(row, W.lp())
