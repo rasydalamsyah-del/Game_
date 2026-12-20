@@ -1,9 +1,9 @@
 ketuk "Mulai Baru" di 540 1521
 foto 79-tap-create
-ketuk "Mulai|" di 539 1685
+ketuk "Mulai|" di 539 1769
 ketuk "Lewati" di 322 1514
 foto 80-tap-home
-ketuk "ChatApp" di 540 2247
+ketuk "ChatApp" di 254 2247
 foto 81-tap-chat
 ketuk "Aira" di 529 461
 lanjut obrolan Aira
@@ -25,7 +25,7 @@ ketuk "Ambil foto" di 540 2163
 ketuk ikon "Kalender" di 665 560
 ketuk "Tunggu 1 jam" di 540 1933
 ketuk "Tunggu 1 jam" di 540 1992
-ketuk "ChatApp" di 540 2247
+ketuk "ChatApp" di 254 2247
 ketuk "Aira" di 529 461
 lanjut obrolan Aira
 ketuk "Aku senang kamu cerita." di 540 2008
@@ -56,7 +56,7 @@ ketuk "Tidur|" di 757 1539
 foto 90-tap-day2
 ketuk ikon "Kalender" di 665 560
 ketuk "Tunggu 1 jam" di 540 1933
-ketuk "ChatApp" di 540 2247
+ketuk "ChatApp" di 254 2247
 foto 91-tap-chat-day2
 ketuk "Ibu" di 529 461
 lanjut obrolan Ibu
@@ -95,7 +95,7 @@ ketuk Beri di baris "Keripik singkong" di 776 752
 foto 104-tap-beri-ke
 ketuk "Aira|" di 608 968
 foto 105-tap-hadiah-terkirim
-ketuk "ChatApp" di 540 2247
+ketuk "ChatApp" di 254 2247
 ketuk "Aira" di 529 461
 lanjut obrolan Aira
 foto 106-tap-hadiah-chat
