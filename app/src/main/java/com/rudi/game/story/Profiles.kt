@@ -1,48 +1,277 @@
 package com.rudi.game.story
 
 /**
- * Character profiles, opened by tapping a name at the top of a chat. The basic
- * details are always there; "Yang kamu tahu" grows as the story reveals more.
+ * Character profiles, opened by tapping a name at the top of a chat.
+ *
+ * Who someone is opens up slowly: what they like, their hobbies, what they
+ * dislike, where they come from and their birthday all start locked ("???")
+ * and open as you talk more (chat replies, calls, photos and gifts), as you get
+ * closer (the relationship value), as you spend time together (scenes) and as
+ * they tell you things in chat. Items they like are the gifts they are glad to
+ * get ([Catalog.giftFits] is read from here); places they like are where they
+ * like to be invited.
  */
 object Profiles {
-    class Profile(val role: String, val about: String, val facts: List<Pair<(World) -> Boolean, String>>)
 
-    private fun always(text: String): Pair<(World) -> Boolean, String> = { _: World -> true } to text
-    private fun after(flag: String, text: String): Pair<(World) -> Boolean, String> = { w: World -> w.has(flag) } to text
+    enum class Section(val title: String) {
+        TENTANG("Tentang"), SUKA("Kesukaan"), HOBI("Hobi"), TIDAK_SUKA("Tidak suka"),
+        LATAR("Latar belakang"), ULTAH("Ulang tahun"), CERITA("Yang kamu tahu"),
+    }
 
-    val all = mapOf(
-        "aira" to Profile("Teman masa kecil", "Teman sejak SD, tinggal dua gang dari rumahmu. Suka buku, langit sore dan es krim. Pendiam di depan orang baru, tapi selalu jujur padamu.", listOf(
-            always("Tempat favoritnya: bangku di Bukit Senja."),
-            after("bukit_1", "Akan pindah ke Kota Pelabuhan saat bulan purnama."),
-            after("kafe_dita", "Diterima kerja di perpustakaan Kota Pelabuhan."),
-            after("surat_lama", "Masih menyimpan surat yang kamu tulis waktu SD."),
-            after("alamat_aira", "Alamat baru: Jl. Dermaga Lama 12, Kota Pelabuhan."),
-            after("tiket_peron", "Keretanya berangkat jam 7 pagi, sehari setelah festival."),
-            after("gantungan_bulan", "Gantungan kunci bulan darimu dipasang di tasnya."),
+    /** When a fact opens, and the hint shown while it is still locked. [ok] gets the world and the contact id. */
+    class Gate(val hint: String, val start: Boolean = false, val ok: (World, String) -> Boolean)
+
+    /**
+     * One thing you can know about someone. [item] / [place] mark a liked item or
+     * place by id; its name is shown with [text] as a small note.
+     */
+    class Fact(val section: Section, val text: String, val gate: Gate, val item: String? = null, val place: String? = null) {
+        val key: String = section.name.lowercase() + ":" + (item?.let { "i_$it" } ?: place?.let { "p_$it" } ?: text.take(32))
+    }
+
+    class Profile(val role: String, val about: String, val facts: List<Fact>)
+
+    // ------------------------------------------------------------- gates
+
+    private val ALWAYS = Gate("", start = true) { _, _ -> true }
+    /** Talked with them at least [n] times (see [talks]). */
+    private fun talk(n: Int) = Gate("Makin sering ngobrol") { w, id -> talks(w, id) >= n }
+    /** Closeness at least [n] (see [close]). */
+    private fun near(n: Int) = Gate("Dekati lagi") { w, id -> close(w, id) >= n }
+    /** After time spent together: a scene or call ([event]) or a flag it set. */
+    private fun together(event: String) = Gate("Habiskan waktu bersama") { w, _ -> event in w.doneEvents || w.has(event) }
+    /** They tell you in a chat: the beat [beat] arrived. */
+    private fun told(beat: String) = Gate("Dia akan cerita sendiri di chat") { w, _ -> beat in w.delivered }
+    /** Something the story reveals (a flag). */
+    private fun story(flag: String) = Gate("Terungkap seiring cerita") { w, _ -> w.has(flag) }
+    /** You picked at least [n] chat replies they liked. */
+    private fun pleased(n: Int) = Gate("Pilih balasan yang dia suka") { w, id -> liked(w, id) >= n }
+    /** You picked at least [n] chat replies they didn't like. */
+    private fun displeased(n: Int) = Gate("Perhatikan reaksinya di chat") { w, id -> disliked(w, id) >= n }
+    /** Either gate; the hint is the first one's. */
+    private infix fun Gate.or(other: Gate) = Gate(hint) { w, id -> ok(w, id) || other.ok(w, id) }
+
+    private fun f(s: Section, text: String, g: Gate) = Fact(s, text, g)
+    private fun likes(item: String, note: String, g: Gate) = Fact(Section.SUKA, note, g, item = item)
+    private fun likesPlace(place: String, note: String, g: Gate) = Fact(Section.SUKA, note, g, place = place)
+
+    private val T = Section.TENTANG
+    private val H = Section.HOBI
+    private val X = Section.TIDAK_SUKA
+    private val L = Section.LATAR
+    private val U = Section.ULTAH
+    private val C = Section.CERITA
+
+    // ----------------------------------------------------------- content
+
+    // Aira's lines are shown as "Arya" for a female player, so they use no gendered words.
+    val all: Map<String, Profile> = mapOf(
+        "aira" to Profile("Teman masa kecil", "Teman sejak SD, tinggal dua gang dari rumahmu. Pendiam di depan orang baru, tapi selalu jujur padamu.", listOf(
+            f(T, "Selalu memesan es krim vanila, lalu mencicipi punyamu.", talk(1)),
+            f(T, "Takut petir, tapi suka sekali suara hujan di atap.", talk(4)),
+            f(T, "Kalau gugup, memainkan tali tas tanpa sadar.", near(7)),
+            f(T, "Suka kalau kamu jujur dan menepati janji, sekecil apa pun.", pleased(2)),
+            f(T, "Kecewa kalau kamu menjawab setengah hati.", displeased(1) or near(9)),
+            likes("buku", "Novel apa saja, asal ada laut di ceritanya.", talk(2)),
+            likes("cokelat", "Cokelat susu, bukan yang pahit.", near(3)),
+            likes("kue", "Kue cokelat Kafe Lentera, dimakan pelan-pelan.", talk(5)),
+            likes("bunga", "Melati. Wanginya mengingatkan pada rumah nenek.", near(5)),
+            likesPlace("bukit", "Bangku dekat pohon, tempat kalian melihat senja.", ALWAYS),
+            likesPlace("pantai", "Ombak sore dan jagung bakar.", told("aira_pantai")),
+            likesPlace("sekolah", "Ayunan tua di halaman SD kalian.", together("sekolah_4") or near(8)),
+            f(H, "Memotret langit sore dengan HP.", ALWAYS),
+            f(H, "Membaca di bangku bukit sampai lampu kota menyala.", talk(3)),
+            f(H, "Menulis daftar: belanja, mimpi, hal-hal sebelum pergi.", told("aira_9")),
+            f(X, "Janji yang tidak ditepati.", near(4)),
+            f(X, "Kopi pahit tanpa gula.", talk(6)),
+            f(X, "Pamitan yang terlalu lama. Bikin susah pergi.", together("kafe_pamit") or near(10)),
+            f(L, "Dulu kalian berangkat sekolah bareng setiap pagi, lewat jalan pintas di belakang pasar.", ALWAYS),
+            f(L, "Sejak kecil ingin bekerja di antara rak-rak buku. Perpustakaan Kota Pelabuhan adalah mimpi itu.", near(4) or story("kafe_dita")),
+            f(L, "Keluarganya dari pesisir. Kota Pelabuhan terasa seperti pulang ke tempat yang belum pernah ditinggali.", near(9)),
+            f(U, "14 Agustus. Selalu merayakannya dengan melihat senja.", near(3) or talk(4)),
+            f(C, "Akan pindah ke Kota Pelabuhan saat bulan purnama.", story("bukit_1")),
+            f(C, "Diterima kerja di perpustakaan Kota Pelabuhan.", story("kafe_dita")),
+            f(C, "Masih menyimpan surat yang kamu tulis waktu SD.", story("surat_lama")),
+            f(C, "Alamat baru: Jl. Dermaga Lama 12, Kota Pelabuhan.", story("alamat_aira")),
+            f(C, "Keretanya berangkat jam 7 pagi, sehari setelah festival.", story("tiket_peron")),
+            f(C, "Gantungan kunci bulan darimu dipasang di tasnya.", story("gantungan_bulan")),
         )),
         "bima" to Profile("Sahabat", "Sahabatmu sejak SMA. Kapten tim futsal kampung, berisik dan setia kawan. Kalau kamu diam saja, dia yang pertama bertanya ada apa.", listOf(
-            always("Main futsal tiap sore di Taman Kota."),
-            after("cerita_bima", "Tahu soal Aira yang akan pindah."),
-            after("bima_4", "Ditolak di seleksi tim kota, tapi masih latihan."),
-            after("dukungan_bima", "Sepupunya di Kota Pelabuhan bisa memberimu tempat tinggal."),
-        )),
-        "harun" to Profile("Kepala bagian di kantor", "Atasanmu di bagian administrasi. Tegas soal tenggat, tapi menghargai kerja yang rapi.", listOf(
-            always("Menunggu laporan mingguan paling lambat hari ke-4."),
-            after("laporan", "Puas dengan laporan mingguanmu."),
-            after("presentasi", "Memuji presentasimu bersama Dita."),
-            after("rekomendasi", "Merekomendasikanmu ke kantor cabang Kota Pelabuhan."),
-        )),
-        "ibu" to Profile("Ibu", "Tinggal di rumah lama di ujung kota. Selalu menanyakan apakah kamu sudah makan.", listOf(
-            always("Masakan andalannya: opor ayam."),
+            f(T, "Selalu ada bola di bagasi motornya, buat jaga-jaga.", talk(1)),
+            f(T, "Tertawanya paling keras justru waktu sedang sedih.", near(3)),
+            f(T, "Suka kalau kamu datang saat dia butuh teman.", pleased(2)),
+            f(T, "Kesal kalau mimpinya dianggap remeh.", displeased(1) or near(4)),
+            likes("pizza", "Pizza keju, satu loyang sendirian.", talk(1)),
+            likes("konsol", "Game sepak bola, tentu saja.", told("bima_6")),
+            likes("keripik", "Keripik pedas buat nonton bola.", talk(3)),
+            likes("tiket_bioskop", "Film laga, yang banyak ledakannya.", near(3)),
+            likesPlace("taman", "Lapangan futsal Taman Kota, tiap sore.", ALWAYS),
+            likesPlace("gym", "Gym Raga, biar tendangannya makin keras.", told("bima_gym")),
+            likesPlace("lapangan", "Lapangan Kota, tempat seleksi tim kota.", told("bima_3") or near(4)),
+            f(H, "Futsal, posisi apa saja asal bukan kiper.", ALWAYS),
+            f(H, "Main game sampai lupa makan.", told("bima_6") or talk(2)),
+            f(H, "Angkat beban di Gym Raga.", together("gym_3") or near(4)),
+            f(X, "Teman yang memendam masalah sendirian.", told("bima_2b") or talk(2)),
+            f(X, "Kalah adu penalti.", talk(3)),
+            f(X, "Sayur pare. Katanya rasanya seperti kekalahan.", near(5)),
+            f(L, "Anak sulung dari empat bersaudara. Adik-adiknya memanggilnya Kapten.", near(2)),
+            f(L, "Pagi hari membantu di bengkel motor pamannya, sore hari latihan.", talk(2)),
+            f(L, "Sudah dua kali ikut seleksi tim kota sejak lulus SMA.", told("bima_3") or near(4)),
+            f(U, "3 Februari. Tiap tahun minta kue berbentuk bola.", near(3) or talk(4)),
+            f(C, "Main futsal tiap sore di Taman Kota.", ALWAYS),
+            f(C, "Tahu soal Aira yang akan pindah.", story("cerita_bima")),
+            f(C, "Ditolak di seleksi tim kota, tapi masih latihan.", story("bima_4")),
+            f(C, "Sepupunya di Kota Pelabuhan bisa memberimu tempat tinggal.", story("dukungan_bima")),
         )),
         "dita" to Profile("Rekan kerja", "Rekan satu meja di kantor. Cepat, rapi, dan tahu semua kabar kantor lebih dulu dari siapa pun.", listOf(
-            always("Sering nongkrong di Kafe Lentera."),
-            after("bantu_dita", "Kamu membantunya menyusun presentasi."),
-            after("kafe_dita", "Yang memberitahumu soal lowongan di Kota Pelabuhan."),
-            after("suka_laut", "Sama-sama suka laut sepertimu."),
-            after("suka_hutan", "Tahu kamu suka hutan, dan sering cerita soal hutan pinus."),
+            f(T, "Mejanya penuh catatan tempel warna-warni, semuanya rapi.", talk(1)),
+            f(T, "Diam-diam penasaran dengan jawaban-jawabanmu.", told("dita_2q") or near(3)),
+            f(T, "Suka kalau kamu menepati tenggat dan mau kerja bareng.", pleased(2)),
+            likes("kopi", "Kopi susu, gulanya sedikit.", talk(1)),
+            likes("buku", "Novel misteri, dibaca saat makan siang.", talk(2)),
+            likes("tiket_bioskop", "Film di jadwal paling malam, biar bioskopnya sepi.", told("dita_nonton") or near(3)),
+            likes("cokelat", "Cokelat buat teman lembur.", near(3)),
+            likesPlace("kafe", "Meja pojok Kafe Lentera.", ALWAYS),
+            likesPlace("bioskop", "Bioskop Lentera, kursi barisan tengah.", told("dita_mall") or near(2)),
+            likesPlace("pantai", "Laut. Suara ombak membuatnya tenang.", story("suka_laut") or near(4)),
+            f(H, "Menonton film sendirian, lalu menceritakannya ke semua orang.", together("bioskop_5") or talk(3)),
+            f(H, "Membaca novel misteri dan menebak pelakunya duluan.", talk(2)),
+            f(H, "Mengoleksi gantungan kunci dari tiap kota yang didatangi.", told("dita_4l") or near(4)),
+            f(X, "Rapat yang sebenarnya cukup lewat surel.", talk(1)),
+            f(X, "Pekerjaan yang ditunda sampai menit terakhir.", near(2) or story("laporan")),
+            f(X, "Kopi sachet.", talk(3)),
+            f(L, "Pindah ke kota ini tiga tahun lalu untuk bekerja. Keluarganya di kota sebelah.", talk(2)),
+            f(L, "Dulu ingin jadi wartawan. Kebiasaan tahu kabar duluan katanya sisa mimpi itu.", near(3)),
+            f(L, "Pernah ditawari ke kantor cabang, tapi menolak karena belum siap jauh dari ibunya.", near(5)),
+            f(U, "22 Oktober. Merayakannya dengan menonton dua film sekaligus.", near(2) or talk(3)),
+            f(C, "Sering nongkrong di Kafe Lentera.", ALWAYS),
+            f(C, "Kamu membantunya menyusun presentasi.", story("bantu_dita")),
+            f(C, "Yang memberitahumu soal lowongan di Kota Pelabuhan.", story("kafe_dita")),
+            f(C, "Sama-sama suka laut sepertimu.", story("suka_laut")),
+            f(C, "Tahu kamu suka hutan, dan sering cerita soal hutan pinus.", story("suka_hutan")),
+        )),
+        "harun" to Profile("Kepala bagian di kantor", "Atasanmu di bagian administrasi. Tegas soal tenggat, tapi menghargai kerja yang rapi.", listOf(
+            f(T, "Datang paling pagi dan pulang paling akhir.", talk(1) or near(1)),
+            f(T, "Menghargai kalau kamu bekerja rapi dan tepat waktu.", story("laporan") or pleased(1)),
+            likes("kopi", "Kopi hitam, diminum sambil membaca koran.", near(1) or talk(1)),
+            likes("buku", "Buku tua bersampul kulit, apa saja temanya.", near(2)),
+            likesPlace("kantor", "Ruang arsip yang tenang di lantai dua.", ALWAYS),
+            likesPlace("taman", "Jalan pagi keliling Taman Kota setiap Minggu.", near(3)),
+            f(H, "Mengisi teka-teki silang koran pagi.", talk(1) or near(1)),
+            f(H, "Mengoleksi buku tua dari pasar loak.", near(2)),
+            f(H, "Merawat anggrek di teras rumah.", near(3)),
+            f(X, "Laporan yang terlambat.", ALWAYS),
+            f(X, "Alasan yang dibuat-buat.", near(1)),
+            f(X, "Rapat yang molor dari jadwal.", talk(2) or near(2)),
+            f(L, "Bekerja di kantor ini sejak masih staf magang, lebih dari dua puluh tahun lalu.", near(1)),
+            f(L, "Dulu pernah ditempatkan di kantor cabang Kota Pelabuhan.", story("tanya_cabang") or near(3)),
+            f(L, "Anaknya kuliah di luar kota. Diam-diam sering menanyakan kabarnya.", near(4)),
+            f(U, "9 Juni. Tidak suka dirayakan, tapi senang diingat.", near(2)),
+            f(C, "Menunggu laporan mingguan paling lambat hari ke-5.", ALWAYS),
+            f(C, "Puas dengan laporan mingguanmu.", story("laporan")),
+            f(C, "Memuji presentasimu bersama Dita.", story("presentasi")),
+            f(C, "Merekomendasikanmu ke kantor cabang Kota Pelabuhan.", story("rekomendasi")),
+        )),
+        "ibu" to Profile("Ibu", "Tinggal di rumah lama di ujung kota. Selalu menanyakan apakah kamu sudah makan.", listOf(
+            f(T, "Masih menyimpan rapor SD-mu di lemari.", near(2)),
+            f(T, "Senang kalau kamu mengabari dan tidak lupa makan.", pleased(1)),
+            likes("bunga", "Melati, untuk pot-pot di teras.", talk(1) or near(1)),
+            likes("kue", "Kue yang manis, buat teman teh sore.", near(1)),
+            likes("vitamin", "Katanya biar kuat ke pasar setiap pagi.", near(2)),
+            likesPlace("toko_bunga", "Toko Bunga Melati, langganannya sejak dulu.", near(2)),
+            likesPlace("pasar", "Pasar dekat stasiun, tempat ketemu tetangga lama.", told("ibu_4") or talk(2)),
+            f(H, "Memasak opor ayam, apalagi kalau kamu pulang.", ALWAYS),
+            f(H, "Merawat pot-pot melati di teras.", talk(1)),
+            f(H, "Menonton sinetron sore sambil melipat baju.", talk(2)),
+            f(X, "Kamu telat makan.", ALWAYS),
+            f(X, "Rumah yang terlalu sepi.", near(2)),
+            f(X, "Telepon yang tidak diangkat.", Gate("Dekati lagi") { w, id -> w.calls.any { it.contact == id && !it.answered } || close(w, id) >= 3 }),
+            f(L, "Membesarkanmu sambil berjualan kue di depan rumah.", near(1)),
+            f(L, "Resep opornya warisan nenekmu. Rahasianya santan yang dimasak pelan-pelan.", together("ibu_call_3") or talk(3)),
+            f(L, "Dulu bercita-cita jadi guru.", near(3)),
+            f(U, "27 April. Hadiah favoritnya: kamu pulang.", near(2) or talk(2)),
+            f(C, "Masakan andalannya: opor ayam.", ALWAYS),
         )),
     )
+
+    // ----------------------------------------------------------- reading
+
+    private val beatById: Map<String, Beat> by lazy { Content.beats.associateBy { it.id } }
+
+    /** Closeness: for Aira the story's [Content.closeness], for others their relationship value. */
+    fun close(w: World, id: String): Int = if (id == "aira") Content.closeness(w) else w.v(id)
+
+    /**
+     * How often you've talked with [id]: chat replies given in their thread, plus
+     * each day you spoke on the phone and each day you sent them a photo or gift.
+     */
+    fun talks(w: World, id: String): Int =
+        w.choices.keys.count { beatById[it]?.thread == id } +
+            w.calls.filter { it.contact == id && it.answered }.map { it.day }.toSet().size +
+            w.sent.filter { it.thread == id }.map { it.day }.toSet().size
+
+    /** Chat replies you gave that changed [id]'s closeness in the direction of [sign] (1 liked, -1 disliked). */
+    private fun replies(w: World, id: String, sign: Int): Int = w.choices.count { (beatId, i) ->
+        beatById[beatId]?.replies?.getOrNull(i)?.effects?.any { it is Effect.Var && it.name == id && it.add * sign > 0 } == true
+    }
+
+    /** Chat replies [id] liked (they brought you closer). */
+    fun liked(w: World, id: String): Int = replies(w, id, 1)
+
+    /** Chat replies [id] didn't like. */
+    fun disliked(w: World, id: String): Int = replies(w, id, -1)
+
+    fun isOpen(w: World, id: String, f: Fact): Boolean = f.gate.start || f.gate.ok(w, id)
+
+    /** What is known so far, as plain lines. */
+    fun facts(w: World, id: String): List<String> = all[id]?.facts.orEmpty().filter { isOpen(w, id, it) }.map { label(it) }
+
+    /** How many facts about [id] are open, and how many there are. */
+    fun known(w: World, id: String): Pair<Int, Int> = all[id]?.facts.orEmpty().let { fs -> fs.count { isOpen(w, id, it) } to fs.size }
+
+    /** The name of a fact's item or place, or null. */
+    fun thingName(f: Fact): String? = when {
+        f.item != null -> Catalog.item(f.item)?.name ?: f.item
+        f.place != null -> Content.places.firstOrNull { it.id == f.place }?.name ?: f.place
+        else -> null
+    }
+
+    /** A fact as one line: an item's or place's name with its note, or the text. */
+    fun label(f: Fact): String = thingName(f)?.let { "$it: ${f.text}" } ?: f.text
+
+    /** Item ids [id] likes, known yet or not. These are the gifts that suit them. */
+    fun likedItems(id: String): Set<String> = all[id]?.facts.orEmpty().mapNotNull { if (it.section == Section.SUKA) it.item else null }.toSet()
+
+    /** Place ids [id] likes to go to, known yet or not. */
+    fun likedPlaces(id: String): Set<String> = all[id]?.facts.orEmpty().mapNotNull { if (it.section == Section.SUKA) it.place else null }.toSet()
+
+    /** Liked places you have found out about. */
+    fun knownPlaces(w: World, id: String): Set<String> = all[id]?.facts.orEmpty()
+        .filter { it.section == Section.SUKA && it.place != null && isOpen(w, id, it) }.mapNotNull { it.place }.toSet()
+
+    /** Gifts that suit each person, read by [Catalog.giftFits]. */
+    fun giftFits(): Map<String, Set<String>> = all.keys.associateWith { likedItems(it) }
+
+    private fun noteKey(id: String, f: Fact) = "profil:$id:${f.key}"
+
+    /**
+     * Raise one notice per person when facts about them opened since the last look
+     * ("Profil Dita: hal baru"). Each fact is announced at most once (kept in
+     * [World.announced], so saves remember it); facts open from the start never
+     * notify. Called at the end of [Engine.refresh].
+     */
+    fun checkNew(e: Engine) {
+        val w = e.w
+        for ((id, p) in all) {
+            if (!Unlocks.contactOpen(w, id)) continue
+            val fresh = p.facts.filter { !it.gate.start && noteKey(id, it) !in w.announced && it.gate.ok(w, id) }
+            if (fresh.isEmpty()) continue
+            for (f in fresh) w.announced += noteKey(id, f)
+            val name = Content.contact(id)?.name ?: id
+            val text = if (fresh.size == 1) fresh[0].section.title + ": " + label(fresh[0]) else "${fresh.size} hal baru tentang $name"
+            e.notify("unlock", "Profil $name: hal baru", text, "contact:$id")
+        }
+    }
 
     /** How close you are, in words, from the relationship value. */
     fun closeness(w: World, id: String): String {
@@ -65,6 +294,4 @@ object Profiles {
             else -> "Sedang renggang"
         }
     }
-
-    fun facts(w: World, id: String): List<String> = all[id]?.facts?.filter { it.first(w) }?.map { it.second }.orEmpty()
 }

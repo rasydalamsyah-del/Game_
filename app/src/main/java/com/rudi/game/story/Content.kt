@@ -77,7 +77,7 @@ object Content {
             Msg(false, "Jangan lupa makan malam ya.", "12.20"),
         ), listOf(
             Reply("Iya Bu, nanti aku makan.", listOf(friend("ibu", 1)), listOf(Msg(false, "Bagus. Hati-hati di jalan ya."))),
-            Reply("Lagi sibuk, Bu. Nanti saja.", emptyList(), listOf(Msg(false, "Sesibuk apa pun, makan tetap nomor satu."))),
+            Reply("Lagi sibuk, Bu. Nanti saja.", listOf(friend("ibu", -1)), listOf(Msg(false, "Sesibuk apa pun, makan tetap nomor satu."))),
         )),
         // Waits until Pak Harun shares Dita's number (see Unlocks).
         Beat("dita_1", "dita", Cond.ALWAYS, listOf(
@@ -106,7 +106,7 @@ object Content {
             Msg(false, "Itu malam terakhir aku di sini"),
         ), listOf(
             Reply("Kita datang bareng ya.", listOf(love(1), flag("janji_festival")), listOf(Msg(false, "Janji ya? Aku pegang lho"))),
-            Reply("Nanti kita lihat dulu ya.", emptyList(), listOf(Msg(false, "Oh... oke."))),
+            Reply("Nanti kita lihat dulu ya.", listOf(love(-1)), listOf(Msg(false, "Oh... oke."))),
         ), effects = listOf(unlock("app:news"))),
         Beat("bima_2", "bima", Cond(dayFrom = 2, dayTo = 2, slots = setOf(Slot.PAGI, Slot.SIANG), all = setOf("futsal_ya")), listOf(
             Msg(false, "Nanti sore jadi ya, lapangan taman"),
@@ -128,7 +128,7 @@ object Content {
             Msg(false, "Bisa bantu susun datanya jam 4 sore nanti? Eh, kamu ada futsal ya..."),
         ), listOf(
             Reply("Aku bantu kamu. Futsalnya aku izin.", listOf(flag("bantu_dita"), flag("batal_futsal"), friend("dita", 1), unlock("job:presentasi")), listOf(Msg(false, "Serius? Makasih banyak! Nanti aku traktir"))),
-            Reply("Maaf, aku sudah janji sama Bima.", listOf(flag("pilih_futsal")), listOf(Msg(false, "Oke, nggak apa-apa. Aku kerjakan sendiri. Semangat mainnya!"))),
+            Reply("Maaf, aku sudah janji sama Bima.", listOf(flag("pilih_futsal"), friend("bima", 1)), listOf(Msg(false, "Oke, nggak apa-apa. Aku kerjakan sendiri. Semangat mainnya!"))),
         )),
         Beat("bima_2x", "bima", Cond(dayFrom = 2, all = setOf("batal_futsal")), listOf(
             Msg(false, "Yah, kamu batal? Kiper cadangan kita masih SD, bro"),
@@ -167,7 +167,7 @@ object Content {
             Reply("Kamu jago kok. Aku lihat sendiri di lapangan.", listOf(friend("bima", 1), flag("hibur_bima")), listOf(
                 Msg(false, "Hah, kamu ngomong gitu karena teman aja"),
                 Msg(false, "Tapi makasih. Ada seleksi ulang hari ke-10 di Lapangan Kota. Temani aku latihan sorenya, ya"))),
-            Reply("Coba lagi tahun depan.", emptyList(), listOf(Msg(false, "Iya... mungkin."))),
+            Reply("Coba lagi tahun depan.", listOf(friend("bima", -1)), listOf(Msg(false, "Iya... mungkin."))),
         )),
 
         // The day of the ticket.
@@ -175,7 +175,7 @@ object Content {
             Msg(false, "Sore nanti aku ke stasiun beli tiket"),
             Msg(false, "Temani aku, mau?"),
         ), listOf(
-            Reply("Aku temani. Jam 4 ya?", listOf(flag("temani")), listOf(Msg(false, "Oke! Ketemu di stasiun jam 4"))),
+            Reply("Aku temani. Jam 4 ya?", listOf(flag("temani"), love(1)), listOf(Msg(false, "Oke! Ketemu di stasiun jam 4"))),
             Reply("Maaf, aku harus kerja.", emptyList(), listOf(Msg(false, "Iya, nggak apa-apa. Semangat kerjanya"))),
         )),
         Beat("harun_4", "harun", Cond(dayFrom = Days.CINEMA, dayTo = Days.CINEMA, none = setOf("laporan")), listOf(

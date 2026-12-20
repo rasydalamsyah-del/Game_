@@ -107,6 +107,7 @@ class Engine(val w: World) {
             notify("calendar", "Hari ini " + e.time, e.title, e.day.toString())
         }
         announce("weather:" + w.day, Unlocks.appOpen(w, "weather")) { notify("weather", "Cuaca hari ke-" + w.day, weather.text + ", " + weather.temp + "°C") }
+        Profiles.checkNew(this)   // "Profil X: hal baru" when something about someone opens
     }
 
     private fun deliverBeats() {
