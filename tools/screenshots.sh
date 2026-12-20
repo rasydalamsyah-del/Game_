@@ -59,6 +59,9 @@ snap 80-tap-home
 tap "ChatApp" 3 && snap 81-tap-chat
 tap "Aira" 4 && snap 82-tap-aira
 tap "Sebentar lagi! Tunggu aku ya." 4 && snap 83-tap-reply
+adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
+tap "Bima" 3
+tap "Ikut! Jam berapa?" 3
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 1
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
 tap "Kalender" 3 && snap 84-tap-calendar
@@ -80,6 +83,12 @@ tap "Tunggu 1 jam" 2
 adb shell input swipe 540 1900 540 500 400 </dev/null; sleep 1
 tap "Tidur sampai besok pagi" 3 && snap 89-tap-day-summary
 tap 'Tidur|' 6 && snap 90-tap-day2
+# Day 2: Dita asks for help at 16.00, the same hour as Bima's futsal. Pick futsal.
+tap "ChatApp" 3
+tap "Dita" 3 && snap 91-tap-dita-fork
+tap "Maaf, aku sudah janji sama Bima." 3 && snap 92-tap-fork-note
+adb shell input keyevent KEYCODE_BACK </dev/null; sleep 1
+adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
 echo "selesai" >> "$LOG"
 
 adb logcat -d > "$OUT/logcat.txt"
