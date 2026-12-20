@@ -99,7 +99,11 @@ object Romance {
                 (w.bag[RING] ?: 0) <= 0 -> "Pacaran · cari cincin di Mal untuk melamar"
                 else -> "Pacaran · kamu bisa melamar lewat Ajak"
             }
-            Stage.DEKAT -> if (other != null) "Dekat" else "Dekat · kamu bisa menyatakan perasaan"
+            Stage.DEKAT -> when {
+                other != null -> "Dekat"
+                p < CONFESS_OK -> "Dekat · sedikit lagi sebelum kamu bisa menyatakan perasaan"
+                else -> "Dekat · kamu bisa menyatakan perasaan"
+            }
             Stage.TEMAN -> "Teman · ajak jalan supaya makin dekat"
             Stage.KENAL -> "Kenal · ngobrol dan ajak jalan"
         }

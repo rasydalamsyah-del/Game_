@@ -407,7 +407,13 @@ class MapApp(private val h: PhoneHost, private val focus: String = "") {
      * badge or each other (a label with no free spot waits for a closer zoom).
      */
     @SuppressLint("ViewConstructor")
-    private inner class TownMap(context: Context, val onPick: (Place) -> Unit) : View(context) {
+    private inner class TownMap(context: Context, val onPick: (Place) -> Unit) : View(context), com.rudi.game.DebugTargets {
+
+        /** Pins on screen for the emulator tap test: "Pin <name>" at the point a tap picks it. */
+        override fun debugTargets() = Content.places
+            .filter { (matches(it) || it.id == selected?.id || it.id == e.w.location) && known(it) }
+            .map { Triple(sx(it.x), sy(it.y) - c.dpf(14), "Pin " + it.name) }
+
         private val d = context.resources.displayMetrics.density
         private val p = Paint(Paint.ANTI_ALIAS_FLAG)
         private val tp = Paint(Paint.ANTI_ALIAS_FLAG)

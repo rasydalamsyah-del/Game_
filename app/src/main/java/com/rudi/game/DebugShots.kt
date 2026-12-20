@@ -19,6 +19,9 @@ import java.io.File
  * things by name. The game's animations never let Android's own UI dump settle,
  * which is why the game writes its own. Both are ignored in release builds.
  */
+/** A view that draws tappable things itself (like map pins) and lists them for the dump: x, y in view pixels, and a label. */
+interface DebugTargets { fun debugTargets(): List<Triple<Float, Float, String>> }
+
 object DebugShots {
     const val EXTRA = "shot"
     private const val DUMP = "com.rudi.game.DUMP"
@@ -49,6 +52,13 @@ object DebugShots {
                 v.getLocationOnScreen(loc)
                 val line = "${loc[0] + v.width / 2} ${loc[1] + v.height / 2}|${text.replace('\n', ' ')}|${desc.replace('\n', ' ')}"
                 out.append(line).append('\n')
+            }
+            if (v is DebugTargets) {
+                v.getLocationOnScreen(loc)
+                for ((x, y, label) in v.debugTargets()) {
+                    if (x < 0 || y < 0 || x > v.width || y > v.height) continue
+                    out.append("${loc[0] + x.toInt()} ${loc[1] + y.toInt()}||$label").append('\n')
+                }
             }
             if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
         }

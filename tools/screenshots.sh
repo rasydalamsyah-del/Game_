@@ -58,6 +58,30 @@ cont() {
     adb shell input tap $xy </dev/null; echo "lanjut obrolan $1" >> "$LOG"; sleep "${2:-10}"
   done
 }
+# Taps button $2 in the row of item $1: the first $2 below $1's text (shop and bag cards).
+tap_row() {
+  adb shell am broadcast -a com.rudi.game.DUMP </dev/null >/dev/null 2>&1
+  sleep 1
+  local xy
+  xy=$(adb shell run-as com.rudi.game cat files/ui.txt </dev/null 2>/dev/null \
+    | awk -F'|' -v row="$1" -v btn="$2" '
+        { split($1, p, " ") }
+        index($2, row) == 1 && ry == "" { ry = p[2] }
+        $2 == btn { bx[n] = p[1]; by[n] = p[2]; n++ }
+        END { best = -1; for (i = 0; i < n; i++) if (ry != "" && by[i] >= ry && (best < 0 || by[i] < by[best])) best = i
+              if (best >= 0) print bx[best], by[best] }')
+  if [ -n "$xy" ]; then adb shell input tap $xy </dev/null; echo "ketuk $2 di baris \"$1\" di $xy" >> "$LOG"; sleep "${3:-2}"; return 0; fi
+  echo "GAGAL: tidak menemukan $2 di baris \"$1\"" >> "$LOG"; return 1
+}
+# Back to the home screen: press Back until its menu button shows (never into the "leave game" question).
+home() {
+  local i
+  for i in 1 2 3 4 5; do
+    [ -n "$(center_of 'Kembali ke menu utama')" ] && { tap "Batal" 2; return 0; }
+    [ -n "$(center_of 'Kondisi tubuh')" ] && return 0
+    adb shell input keyevent KEYCODE_BACK </dev/null; sleep 1
+  done
+}
 snap() { adb exec-out screencap -p </dev/null > "$OUT/$1.png"; echo "foto $1" >> "$LOG"; }
 adb shell am force-stop com.rudi.game </dev/null
 adb shell pm clear com.rudi.game </dev/null >/dev/null
@@ -138,8 +162,27 @@ tap "Rute" 3 && snap 96-tap-route
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
 # At home: the Rumah app, then a bath (takes game time, shows on the clock).
 tap 'Rumah|' 3 && snap 97-tap-rumah
-tap "Lakukan" 3 && snap 98-tap-rumah-done
+tap_row "Minum air putih" "Lakukan" 3 && snap 98-tap-rumah-done
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
+# Shopping in person: walk to Warung Bu Sri on the map, buy keripik, then give it to Aira from the bag.
+tap 'Peta|' 3
+tap "Pin Warung Bu Sri" 2 && snap 99-tap-peta-warung
+tap "Pergi ke sini" 4
+[ -n "$(center_of 'Tetap lanjut')" ] && tap "Tetap lanjut" 4
+snap 100-tap-tiba-warung
+tap "Lihat toko" 3 && snap 101-tap-warung-toko
+tap_row "Keripik singkong" "Beli" 2
+tap 'Beli|' 3 && snap 102-tap-beli-keripik
+home; sleep 1
+tap 'Tas|' 3 && snap 103-tap-tas
+tap_row "Keripik singkong" "Beri" 2 && snap 104-tap-beri-ke
+tap 'Aira|' 4 && snap 105-tap-hadiah-terkirim
+home; sleep 1
+tap "ChatApp" 3
+tap "Aira" 3
+cont "Aira"
+snap 106-tap-hadiah-chat
+home; sleep 1
 echo "selesai" >> "$LOG"
 
 adb logcat -d > "$OUT/logcat.txt"
