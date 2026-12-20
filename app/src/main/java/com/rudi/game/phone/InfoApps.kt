@@ -45,7 +45,7 @@ class CalendarApp(private val h: PhoneHost) {
                 cell.addView(WeatherIcon(c, wx.kind).apply { layoutParams = LinearLayout.LayoutParams(c.dp(20), c.dp(20)) })
                 // A dot under days that have something planned; the last day says Purnama.
                 val mark = if (d == World.LAST_DAY) "Purnama" else if (e.calendarFor(d).isNotEmpty()) "•" else " "
-                cell.addView(c.ptext(mark, if (d == World.LAST_DAY) 8.5f else 12f, fg, bold = d != World.LAST_DAY, gravity = Gravity.CENTER).apply { maxLines = 1 })
+                cell.addView(c.ptext(mark, if (d == World.LAST_DAY) 8.5f else 12f, fg, bold = d != World.LAST_DAY, gravity = Gravity.CENTER).apply { maxLines = 1; layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, c.dp(16)) })
                 strip.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(c.dp(2), 0, c.dp(2), 0) })
             }
             body.addView(strip, W.lp().apply { bottomMargin = c.dp(4) })
