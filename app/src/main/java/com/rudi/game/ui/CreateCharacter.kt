@@ -89,7 +89,7 @@ object CreateCharacter {
                 contentDescription = name
             }
             val fig = Figure(c, female = g == Persona.FEMALE)
-            card.addView(fig, LinearLayout.LayoutParams(c.dp(96), c.dp(132)))
+            card.addView(fig, LinearLayout.LayoutParams(c.dp(116), c.dp(164)))
             card.addView(c.label(name, 17f, Palette.TEXT, Fonts.medium, Gravity.CENTER),
                 LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = c.dp(8) })
             cards[g] = card to fig
@@ -122,19 +122,27 @@ object CreateCharacter {
             setPadding(0, c.dp(16), 0, c.dp(8))
         }
 
-    /** A standing figure seen from the front: short hair and trousers, or a bob and a skirt. */
+    /**
+     * The painted portrait (art/create_male, art/create_female) in a rounded frame, dimmed when not chosen;
+     * without the file, a standing figure seen from the front: short hair and trousers, or a bob and a skirt.
+     */
     @SuppressLint("ViewConstructor")
     private class Figure(context: Context, private val female: Boolean) : View(context) {
         private val p = Paint(Paint.ANTI_ALIAS_FLAG)
         private val glow = Paint(Paint.ANTI_ALIAS_FLAG)
         private val path = Path()
         private val r = RectF()
+        private val art = com.rudi.game.art.Art.bitmap(context, if (female) "create_female.png" else "create_male.png")
+        private val artPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        private val src = android.graphics.Rect()
+        private val clip = Path()
 
         var on = false
             set(v) { field = v; invalidate() }
 
         override fun onDraw(c: Canvas) {
             val w = width.toFloat(); val h = height.toFloat()
+            if (art != null) { drawArt(c, art, w, h); return }
             val cx = w / 2f; val s = minOf(w / 1.1f, h / 1.5f)
             val base = h * 0.98f
             // A soft halo behind the chosen one.
@@ -183,6 +191,28 @@ object CreateCharacter {
                 path.quadTo(cx + s * 0.1f, sh - s * 0.44f, cx - s * 0.22f, sh - s * 0.3f)
             }
             c.drawPath(path, p)
+        }
+
+        /** Cover-crop from the top (the face stays in view), rounded corners, a dark veil when not chosen. */
+        private fun drawArt(c: Canvas, b: android.graphics.Bitmap, w: Float, h: Float) {
+            val scale = maxOf(w / b.width, h / b.height)
+            val sw = (w / scale).toInt(); val sh = (h / scale).toInt()
+            val left = (b.width - sw) / 2
+            src.set(left, 0, left + sw, sh)
+            val rad = w * 0.12f
+            r.set(0f, 0f, w, h)
+            clip.reset(); clip.addRoundRect(r, rad, rad, Path.Direction.CW)
+            c.save(); c.clipPath(clip)
+            artPaint.colorFilter = if (on) null else android.graphics.ColorMatrixColorFilter(
+                android.graphics.ColorMatrix().apply { setSaturation(0.35f); postConcat(android.graphics.ColorMatrix().apply { setScale(0.6f, 0.6f, 0.65f, 1f) }) })
+            c.drawBitmap(b, src, r, artPaint)
+            c.restore()
+            // A gold frame on the chosen one.
+            p.style = Paint.Style.STROKE; p.strokeWidth = if (on) w * 0.025f else w * 0.01f
+            p.color = if (on) Palette.GOLD else 0x40FFF8EC
+            r.inset(p.strokeWidth / 2, p.strokeWidth / 2)
+            c.drawRoundRect(r, rad, rad, p)
+            p.style = Paint.Style.FILL
         }
     }
 }
