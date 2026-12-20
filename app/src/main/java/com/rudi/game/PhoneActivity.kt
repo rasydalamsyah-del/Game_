@@ -221,7 +221,7 @@ class PhoneActivity : Activity(), PhoneHost {
         hint.addView(top)
         val (text, app) = suggestion()
         hint.addView(ptext(text, 15f, fg, bold = true), W.lp().apply { topMargin = dp(4) })
-        hint.setOnClickListener { hint.haptic(); if (app != null) openApp(app) }
+        hint.setOnClickListener { hint.haptic(); if (app != null) openApp(app.substringBefore(":"), app.substringAfter(":", "")) }
         hint.isClickable = app != null
         // Rain over the wallpaper on rainy days.
         val raining = e.w.has("hujan")
@@ -238,8 +238,11 @@ class PhoneActivity : Activity(), PhoneHost {
         if (e.unreadMail() > 0) return "Ada surel baru yang belum dibaca" to "mail"
         val here = e.sceneHere()
         if (here != null) return "Sesuatu menunggumu di ${Content.place(e.w.location).name}" to "map"
-        val scene = (Content.scenes + Content.moreScenes).firstOrNull { it.id !in e.w.doneEvents && it.cond.copy(at = null).ok(e.w) }
-        if (scene != null) return "Pergi ke ${Content.place(scene.cond.at ?: "rumah").name} lewat Peta" to "map"
+        val open = (Content.scenes + Content.moreScenes).filter { it.id !in e.w.doneEvents && it.cond.copy(at = null).ok(e.w) }
+            .mapNotNull { it.cond.at }.distinct().filter { e.placeOpen(Content.place(it)) }
+        // Two places at once is a real choice: say so, the player only has time for one.
+        if (open.size >= 2) return "Pilih: " + open.joinToString(" atau ") { Content.place(it).name } + ". Waktunya hanya cukup untuk satu" to "map"
+        if (open.size == 1) return "Pergi ke ${Content.place(open[0]).name} lewat Peta" to "map:" + open[0]
         if (e.w.day == World.LAST_DAY && e.w.ending == null) return if (e.w.slot == Slot.MALAM) "Festival Lentera sudah mulai di Bukit Senja" to "map" else "Malam ini Festival Lentera. Tunggu sampai malam" to "calendar"
         val job = e.jobsToday().firstOrNull { e.canWork(it) }
         if (job != null) return "Ada pekerjaan: ${job.title}" to "work"
