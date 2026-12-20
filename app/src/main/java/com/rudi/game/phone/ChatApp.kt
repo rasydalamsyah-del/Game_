@@ -117,13 +117,24 @@ class ChatApp(private val h: PhoneHost) {
     var openThread: String? = null
         private set
 
+    /** The open conversation's top bar (name and picture), so a banner can drop in below it. */
+    private var openBar: View? = null
+
+    /** Where the open conversation's top bar ends, in [root]'s coordinates; null when no chat is open. */
+    fun headerBottom(root: View): Int? {
+        val bar = openBar?.takeIf { it.isAttachedToWindow && it.height > 0 } ?: return null
+        val a = IntArray(2); bar.getLocationInWindow(a)
+        val b = IntArray(2); root.getLocationInWindow(b)
+        return a[1] - b[1] + bar.height
+    }
+
     /** Open a conversation by contact id. */
     fun open(id: String) {
         val ct = Content.contact(id) ?: return
         if (!com.rudi.game.story.Unlocks.contactOpen(e.w, id)) return
         openThread = id
         h.changed()
-        h.nav.openPage(ChatPage(ct).view) { openThread = null; refresh(false); h.changed() }
+        h.nav.openPage(ChatPage(ct).view) { openThread = null; openBar = null; refresh(false); h.changed() }
     }
 
     private inner class ChatPage(private val ct: Contact) {
@@ -134,6 +145,8 @@ class ChatApp(private val h: PhoneHost) {
         private var lastDay = ""
         private val queue = ArrayDeque<Msg>()
         private var running = false
+        /** What the bottom status bar says right now (null: something else is there), so a repeat doesn't rebuild it. */
+        private var status: String? = null
         private val mode get() = GameSettings(c).chatMode
 
         init {
@@ -148,6 +161,7 @@ class ChatApp(private val h: PhoneHost) {
             bar.contentDescription = "Info kontak ${ct.name}"
             bar.setOnClickListener { h.sfx(Sfx.TAP); h.nav.openPage(ProfilePage(h, ct).build()) }
             page.addView(bar)
+            openBar = bar
             page.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
             page.addView(bottom, W.lp())
             view = page
@@ -190,6 +204,7 @@ class ChatApp(private val h: PhoneHost) {
         /** Play on by itself; with [stopAtMine] it waits before your own message for a tap. */
         private fun runAuto(stopAtMine: Boolean, firstDelay: Long = 0L) {
             running = true
+            showStatus(WAITING)
             val next = queue.firstOrNull() ?: return finishQueue()
             if (next.fromMe && stopAtMine) { running = false; showContinueHint(); return }
             if (next.fromMe) { bubbles.postDelayed({ revealNext(); runAuto(stopAtMine) }, firstDelay + 400); return }
@@ -201,7 +216,7 @@ class ChatApp(private val h: PhoneHost) {
         }
 
         private fun onTap() {
-            bottom.removeAllViews()
+            bottom.removeAllViews(); status = null
             when (mode) {
                 1 -> { revealNext(); if (queue.isEmpty()) finishQueue() else showContinueHint() }
                 2 -> { if (queue.first().fromMe) revealNext(); runAuto(stopAtMine = true, firstDelay = 300L) }
@@ -211,7 +226,7 @@ class ChatApp(private val h: PhoneHost) {
 
         /** While messages wait: a bar that says what a tap does (also anywhere on the chat). */
         private fun showContinueHint() {
-            bottom.removeAllViews()
+            bottom.removeAllViews(); status = null
             val next = queue.firstOrNull() ?: return showBottom()
             val box = LinearLayout(c).apply {
                 orientation = LinearLayout.VERTICAL
@@ -295,16 +310,40 @@ class ChatApp(private val h: PhoneHost) {
             scroll.post { if (smooth) scroll.smoothScrollTo(0, bubbles.height) else scroll.scrollTo(0, bubbles.height) }
         }
 
-        private fun showBottom() {
+        private fun bottomBox() = LinearLayout(c).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(t.surface)
+            setPadding(c.dp(14), c.dp(10), c.dp(14), c.dp(30))
+        }
+
+        /**
+         * Where a messenger has its text field, a bar that says what the chat is waiting for.
+         * Replies are picked from options, so it is plain text: no cursor, no keyboard.
+         */
+        private fun statusBar(text: String): View = c.ptext(text, 13f, t.textDim, gravity = Gravity.CENTER).apply {
+            background = roundRect(if (t.dark) 0x14FFFFFF else 0x0C000000, c.dpf(24), if (t.dark) 0x22FFFFFF else 0x18000000, c.dp(1))
+            // Beside the Foto/Hadiah buttons it matches their height; alone it stays slim.
+            setPadding(c.dp(12), c.dp(9), c.dp(12), c.dp(9))
+            if (text == IDLE) minHeight = c.dp(46)
+            maxLines = 2
+            isFocusable = false
+            isClickable = true
+            setOnClickListener { shake(); if (text == IDLE) h.toast("Pilihan balasan muncul di sini saat ada yang perlu dijawab") }
+        }
+
+        /** The bar alone, while nothing can be sent (e.g. the other person is answering). */
+        private fun showStatus(text: String) {
+            if (status == text) return
             bottom.removeAllViews()
-            val box = LinearLayout(c).apply {
-                orientation = LinearLayout.VERTICAL
-                setBackgroundColor(t.surface)
-                setPadding(c.dp(14), c.dp(10), c.dp(14), c.dp(30))
-            }
+            status = text
+            bottom.addView(bottomBox().apply { addView(statusBar(text), W.lp()) })
+        }
+
+        private fun showBottom() {
+            bottom.removeAllViews(); status = null
+            val box = bottomBox()
             val beat = e.pendingReply(ct.id)
             if (beat != null) {
-                box.addView(c.ptext("Pilih balasan", 12f, W.ink(t.accent), bold = true), W.lp(ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = c.dp(8) })
                 beat.replies.forEachIndexed { i, r ->
                     val b = c.ptext(r.text, 15f, t.text, bold = true, gravity = Gravity.CENTER).apply {
                         background = roundRect((t.accent and 0x00FFFFFF) or 0x22000000, c.dpf(24), t.accent, c.dp(1.5f))
@@ -317,15 +356,10 @@ class ChatApp(private val h: PhoneHost) {
                     b.alpha = 0f; b.translationY = c.dpf(20)
                     b.animate().alpha(1f).translationY(0f).setStartDelay(120L + i * 80L).setDuration(300).start()
                 }
+                box.addView(statusBar(CHOOSE), W.lp())
             } else {
-                val input = c.ptext("Ketik pesan", 15f, t.textDim).apply {
-                    background = roundRect(t.bg, c.dpf(24))
-                    setPadding(c.dp(18), c.dp(12), c.dp(18), c.dp(12))
-                    isClickable = true
-                    setOnClickListener { shake(); h.toast("Kamu bisa membalas saat ada pilihan balasan") }
-                }
                 val row = W.row(c)
-                row.addView(input, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                row.addView(statusBar(IDLE), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                 // Send one of your own photos; the person answers about the place in it.
                 val photo = W.button(c, "Foto") { pickPhoto() }.apply { contentDescription = "Kirim foto dari Galeri" }
                 row.addView(photo, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = c.dp(8) })
@@ -334,7 +368,7 @@ class ChatApp(private val h: PhoneHost) {
                 row.addView(gift, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = c.dp(8) })
                 // Ask someone you can date out to a place (and confess or propose there): see DatePage.
                 if (com.rudi.game.story.Romance.available(e.w, ct.id)) row.addView(W.button(c, "Ajak", filled = false, color = 0xFFEC628C.toInt()) {
-                    DateSheet(h, ct) { before, next -> bottom.removeAllViews(); playFresh(e.messages(ct.id).drop(before), 0L, next) }.open()
+                    DateSheet(h, ct) { before, next -> playFresh(e.messages(ct.id).drop(before), 0L, next) }.open()
                 }.apply { contentDescription = "Ajak ${ct.name} jalan"; setPadding(c.dp(14), c.dp(12), c.dp(14), c.dp(12)) },
                     LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = c.dp(8) })
                 box.addView(row, W.lp())
@@ -395,7 +429,6 @@ class ChatApp(private val h: PhoneHost) {
             val r = e.giveItem(itemId, ct.id)
             if (!r.ok) { h.toast(r.message); return }
             h.sfx(Sfx.SUCCESS)
-            bottom.removeAllViews()
             playFresh(e.messages(ct.id).drop(before), first = 0L)
         }
 
@@ -403,12 +436,12 @@ class ChatApp(private val h: PhoneHost) {
             val before = e.messages(ct.id).size
             if (!e.sendPhoto(ct.id, id)) return
             h.sfx(Sfx.POP)
-            bottom.removeAllViews()
             playFresh(e.messages(ct.id).drop(before), first = 0L)
         }
 
         /** Shows new messages one by one: yours at once, theirs after a typing indicator. */
         private fun playFresh(fresh: List<Msg>, first: Long, after: () -> Unit = {}) {
+            if (fresh.any { !it.fromMe }) showStatus(WAITING) else { bottom.removeAllViews(); status = null }
             val speed = GameSettings(c).textSpeed
             val typing = (2200 - speed * 16).toLong().coerceAtLeast(300)
             var delay = first
@@ -430,7 +463,6 @@ class ChatApp(private val h: PhoneHost) {
             e.markRead(ct.id)
             h.sfx(Sfx.POP)
             remembers(r.effects)?.let { note -> h.toast(note) }
-            bottom.removeAllViews()
             addBubble(Msg(true, r.text, e.w.clock), animate = true)
             scrollToEnd(true)
             val speed = GameSettings(c).textSpeed
@@ -438,6 +470,7 @@ class ChatApp(private val h: PhoneHost) {
             var delay = 600L
             // New messages = the answer plus anything delivered because of this reply.
             val fresh = e.messages(ct.id).drop(before + 1)
+            if (fresh.any { !it.fromMe }) showStatus(WAITING) else { bottom.removeAllViews(); status = null }
             for (m in fresh) {
                 if (m.fromMe) { bubbles.postDelayed({ addBubble(m, true); scrollToEnd(true) }, delay); delay += 300; continue }
                 val showAt = delay
@@ -456,6 +489,14 @@ class ChatApp(private val h: PhoneHost) {
             scrollToEnd(true)
             bubbles.postDelayed({ bubbles.removeView(wrap) }, duration)
         }
+    }
+
+    private companion object {
+        // The bottom bar's words (see ChatPage.statusBar). The "tap to continue" state has its own
+        // pill, "<name> sedang mengetik... Ketuk untuk melanjutkan" (tools/screenshots.sh taps it).
+        const val CHOOSE = "Pilih balasan di atas"
+        const val WAITING = "Menunggu balasan..."
+        const val IDLE = "Belum perlu dibalas"
     }
 
     /** "Typing…" bubble: three dots bouncing in turn. */
