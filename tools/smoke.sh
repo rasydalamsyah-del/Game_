@@ -10,6 +10,8 @@ adb shell input keyevent KEYCODE_WAKEUP
 # The emulator's own launcher is slow to start on a cold Android 15 and shows "isn't responding"
 # over everything: let it settle, hide such dialogs for apps in the back, and close any that still show.
 adb shell settings put global anr_show_background 0
+# Android's own one-time "Viewing full screen" hint would sit over every picture.
+adb shell settings put secure immersive_mode_confirmations confirmed
 sleep 30
 adb logcat -c
 clear_dialogs() {
@@ -17,8 +19,8 @@ clear_dialogs() {
   for i in 1 2 3; do
     adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 </dev/null
     local xml; xml=$(adb exec-out cat /sdcard/ui.xml </dev/null 2>/dev/null)
-    echo "$xml" | grep -q "isn&apos;t responding\|isn't responding" || return 0
-    local b; b=$(echo "$xml" | grep -o 'text="Wait"[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' | grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]' | head -1)
+    echo "$xml" | grep -q "isn&apos;t responding\|isn't responding\|Viewing full screen" || return 0
+    local b; b=$(echo "$xml" | grep -o 'text="\(Wait\|Got it\)"[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' | grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]' | head -1)
     [ -z "$b" ] && return 0
     local n; n=$(echo "$b" | tr -c '0-9' ' ')
     set -- $n
