@@ -70,7 +70,7 @@ class ChatApp(private val h: PhoneHost) {
     fun refresh(animate: Boolean) {
         list.removeAllViews()
         // Only people whose number you have: someone new appears once they are introduced in a chat.
-        val shown = e.threadsByActivity().filter { com.rudi.game.story.Unlocks.contactOpen(e.w, it.id) && e.beats(it.id).isNotEmpty() && (filter.isEmpty() || it.name.contains(filter, ignoreCase = true)) }
+        val shown = e.threadsByActivity().filter { com.rudi.game.story.Unlocks.contactOpen(e.w, it.id) && e.beats(it.id).isNotEmpty() && (filter.isEmpty() || com.rudi.game.story.Persona.text(it.name).contains(filter, ignoreCase = true)) }
         if (shown.isEmpty()) list.addView(W.empty(c, "Tidak ada kontak bernama \"$filter\""))
         shown.forEachIndexed { i, ct ->
             val row = contactRow(ct)

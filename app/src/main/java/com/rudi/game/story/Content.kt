@@ -51,7 +51,7 @@ object Content {
             Msg(false, "Aku sudah di bukit, tempat biasa", "18.06"),
             Msg(true, "Wah, aku masih di jalan", "18.09"),
             Msg(false, "Lihat deh", "18.11", photo = 0),
-            Msg(false, "Kamu sudah sampai?", "18.12"),
+            Msg(false, "{nama}, kamu sudah sampai?", "18.12"),
         ), listOf(
             Reply("Sebentar lagi! Tunggu aku ya.", listOf(love(1)), listOf(
                 Msg(false, "Oke! Aku tunggu di bangku dekat pohon."),
@@ -68,20 +68,20 @@ object Content {
             Reply("Kayaknya aku nggak bisa", listOf(flag("futsal_tidak")), listOf(Msg(false, "Yah... ya udah, nanti aku cari pengganti."))),
         )),
         Beat("harun_1", "harun", Cond.ALWAYS, listOf(
-            Msg(false, "Selamat sore. Laporan mingguan sudah sampai mana?", "14.50"),
+            Msg(false, "Selamat sore, {nama}. Laporan mingguan sudah sampai mana?", "14.50"),
             Msg(true, "Sore, Pak. Masih saya kerjakan.", "14.58"),
             Msg(false, "Baik. Saya tunggu paling lambat hari ke-5, Jumat ini. Bisa dikerjakan lewat aplikasi Kerja.", "15.03"),
         ), effects = listOf(Effect.Note("Deadline: laporan mingguan", "Dari Pak Harun: laporan mingguan paling lambat hari ke-5 pukul 23.59.\nDikerjakan lewat aplikasi Kerja (tugas Laporan mingguan, pagi atau siang, hari 2 sampai 5)."))),
         Beat("ibu_1", "ibu", Cond.ALWAYS, listOf(
             Msg(false, "Nak, sudah makan?", "12.15"),
-            Msg(false, "Jangan lupa makan malam ya.", "12.20"),
+            Msg(false, "Jangan lupa makan malam ya, {nama}.", "12.20"),
         ), listOf(
             Reply("Iya Bu, nanti aku makan.", listOf(friend("ibu", 1)), listOf(Msg(false, "Bagus. Hati-hati di jalan ya."))),
             Reply("Lagi sibuk, Bu. Nanti saja.", emptyList(), listOf(Msg(false, "Sesibuk apa pun, makan tetap nomor satu."))),
         )),
         // Waits until Pak Harun shares Dita's number (see Unlocks).
         Beat("dita_1", "dita", Cond.ALWAYS, listOf(
-            Msg(false, "Halo! Ini Dita. Pak Harun bilang kita satu tim mulai minggu ini"),
+            Msg(false, "Halo, {nama}! Ini Dita. Pak Harun bilang kita satu tim mulai minggu ini"),
             Msg(true, "Halo Dita, salam kenal!"),
             Msg(false, "Salam kenal juga. Pak Harun malah bercanda terus waktu ngenalin kamu, jarang banget"),
             Msg(false, "Kalau ada waktu mampir ke Kafe Lentera ya, aku sering di sana."),
@@ -113,7 +113,7 @@ object Content {
             Msg(false, "Bawa air minum sendiri, kas tim lagi kosong"),
         )),
         Beat("bima_2b", "bima", Cond(all = setOf("futsal_main")), listOf(
-            Msg(false, "Gila, penyelamatan kamu tadi keren banget"),
+            Msg(false, "Gila, {nama}, penyelamatan kamu tadi keren banget"),
             Msg(false, "Kayaknya kamu lagi banyak pikiran ya? Cerita aja kalau mau"),
         ), listOf(
             Reply("Aira mau pindah kota.", listOf(friend("bima", 1), flag("cerita_bima")), listOf(
@@ -411,7 +411,7 @@ object Content {
     val scenes = listOf(
         Scene("bukit_1", "Bukit Senja", Cond(dayFrom = 1, dayTo = 1, at = "bukit"), listOf(
             Say("", "Angin sore membawa bau rumput basah. Aira duduk di bangku dekat pohon, menatap kota di bawah."),
-            Say("Aira", "Akhirnya datang juga. Lihat, lampu-lampu kota mulai menyala."),
+            Say("Aira", "Akhirnya datang juga, {nama}. Lihat, lampu-lampu kota mulai menyala."),
             Say("Aira", "Aku mau bilang sesuatu... Dua minggu lagi, pas bulan purnama, aku pindah ke Kota Pelabuhan.", Mood.SEDIH),
             Choose(listOf(
                 Option("\"Kenapa baru bilang sekarang?\"", listOf(love(-1)), listOf(
@@ -508,7 +508,7 @@ object Content {
 
         Scene("gym_3", "Gym Raga", Cond(dayFrom = Days.GYM, dayTo = Days.GYM, slots = setOf(Slot.SORE, Slot.MALAM), all = setOf("ajak_gym"), at = "gym"), listOf(
             Say("", "Musik berdentum dari pengeras suara. Bima sudah berkeringat di depan rak barbel."),
-            Say("Bima", "Akhirnya! Pelatih, ini temanku yang kiper itu."),
+            Say("Bima", "Akhirnya! Pelatih, ini {nama}, temanku yang kiper itu."),
             Say("Bima", "Jujur ya, aku ke sini biar nggak kepikiran seleksi tim kota terus."),
             Choose(listOf(
                 Option("Angkat beban bareng Bima", listOf(friend("bima", 1), Effect.Need(Needs.ENERGI, -15)), listOf(
@@ -604,7 +604,7 @@ object Content {
             )),
         )),
         Call("aira_call_4", "aira", true, Cond(dayFrom = Days.EVE, dayTo = Days.EVE, slots = setOf(Slot.MALAM)), listOf(
-            Say("Aira", "Halo... belum tidur?"),
+            Say("Aira", "Halo, {nama}... belum tidur?"),
             Say("Aira", "Aku nggak bisa tidur. Kepikiran besok malam."),
             Say("Aira", "Kalau aku sudah di sana, kamu bakal tetap chat aku kan?"),
             Choose(listOf(
@@ -840,7 +840,7 @@ object Content {
     fun festivalScene(w: World): Scene {
         val lines = mutableListOf<Line>(
             Say("", "Ratusan lentera kertas menyala di Bukit Senja. Bulan purnama bulat sempurna di atas kota."),
-            Say("Aira", "Kamu datang.", Mood.SENYUM),
+            Say("Aira", "Kamu datang, {nama}.", Mood.SENYUM),
         )
         if (w.has("gantungan_bulan")) lines += Say("", "Gantungan kunci bulan dari pasar malam bergoyang di tas Aira.")
         if (w.has("beli_pembatas")) lines += listOf(
@@ -874,7 +874,7 @@ object Content {
         } else {
             ending += Option("\"Terima kasih untuk dua minggu ini.\"", listOf(flag("final_pisah")), listOf(
                 Say("", "Kalian berdiri berdampingan tanpa banyak kata."),
-                Say("Aira", "Terima kasih untuk semuanya. Jaga dirimu ya.")))
+                Say("Aira", "Terima kasih untuk semuanya, {nama}. Jaga dirimu ya.")))
             ending += Option("\"Jangan pergi.\"", listOf(flag("final_tahan")), listOf(
                 Say("Aira", "...Maaf. Aku sudah memutuskan.", Mood.SEDIH),
                 Say("", "Lentera kalian terbang terpisah, ke arah yang berbeda.")))

@@ -373,7 +373,7 @@ class PhoneActivity : Activity(), PhoneHost {
             results.removeAllViews()
             if (q.isBlank()) { results.addView(W.empty(this, "Cari aplikasi, kontak, atau catatan.")); return }
             val apps = Apps.all.filter { it.name.contains(q, true) && Unlocks.appOpen(engine.w, it.id) }
-            val people = Unlocks.contacts(engine.w).filter { it.name.contains(q, true) }
+            val people = Unlocks.contacts(engine.w).filter { com.rudi.game.story.Persona.text(it.name).contains(q, true) }
             val memos = engine.w.memos.filter { it.title.contains(q, true) || it.text.contains(q, true) }
             fun item(title: String, sub: String, go: () -> Unit) {
                 val card = W.card(this)
@@ -617,10 +617,12 @@ class PhoneActivity : Activity(), PhoneHost {
             col.addView(ptext("EPILOG", 12f, 0xFFFFD696.toInt(), bold = true, gravity = Gravity.CENTER).apply { letterSpacing = 0.25f }, W.lp().apply { topMargin = dp(26) })
             for (line in epi) {
                 // "Bima: ..." shows the name in bold; lines read left-aligned.
+                // The name is found in the raw line; the line is shown fitted to the player (Aira may read Arya).
                 val name = Content.contacts.firstOrNull { line.startsWith(it.name) || line.startsWith("Pak " + it.name) }
-                val span = android.text.SpannableString(line)
+                val span = android.text.SpannableString(com.rudi.game.story.Persona.text(line))
                 if (name != null) {
-                    val n = if (line.startsWith(name.name)) name.name.length else "Pak ".length + name.name.length
+                    val shown = com.rudi.game.story.Persona.text(name.name).length
+                    val n = minOf(span.length, if (line.startsWith(name.name)) shown else "Pak ".length + shown)
                     span.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, n, 0)
                     span.setSpan(android.text.style.ForegroundColorSpan(0xFFFFF8EC.toInt()), 0, n, 0)
                 }

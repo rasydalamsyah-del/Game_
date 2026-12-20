@@ -103,10 +103,14 @@ class MainActivity : Activity() {
                 when (parts.getOrNull(1)) {
                     "settings" -> root.postDelayed({ SettingsPanel.open(host, this) { } }, 1800)
                     "load" -> root.postDelayed({ SaveLoadPanel.open(host, this, saving = false) }, 1800)
+                    // menu:create, or menu:create:P with Perempuan chosen.
+                    "create" -> root.postDelayed({ createCharacter(parts.getOrNull(2) ?: com.rudi.game.story.Persona.MALE) }, 1800)
                 }
             }
             "phone" -> {
-                if (!GameStore.started(this)) GameStore.newGame(this)
+                // --es player P photographs the story as a perempuan player; without it the default player.
+                val player = intent.getStringExtra("player") ?: com.rudi.game.story.Persona.MALE
+                if (!GameStore.started(this) || GameStore.engine(this).w.playerGender != player) GameStore.newGame(this, "", player)
                 startActivity(Intent(this, PhoneActivity::class.java)
                     .putExtra(DebugShots.EXTRA, parts.drop(1).joinToString(":"))
                     .putExtra("theme", intent.getIntExtra("theme", -1)))
@@ -233,11 +237,14 @@ class MainActivity : Activity() {
 
     private fun newGame() {
         if (GameStore.started(this)) {
-            host.confirm("Mulai cerita dari awal?\nSimpanan lama tetap ada di menu Muat.", "Mulai") {
-                GameStore.newGame(this); startPhone()
-            }
-        } else {
-            GameStore.newGame(this); startPhone()
+            host.confirm("Mulai cerita dari awal?\nSimpanan lama tetap ada di menu Muat.", "Mulai") { createCharacter() }
+        } else createCharacter()
+    }
+
+    /** Mulai Baru: make the player character (name, laki-laki or perempuan), then the story begins. */
+    private fun createCharacter(preset: String = com.rudi.game.story.Persona.MALE) {
+        com.rudi.game.ui.CreateCharacter.open(host, this, preset) { name, gender ->
+            GameStore.newGame(this, name, gender); startPhone()
         }
     }
 

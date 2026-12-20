@@ -4,15 +4,21 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.view.View
+import com.rudi.game.story.Persona
 import com.rudi.game.ui.Fonts
 
-/** A contact's round picture: their artwork if there is one, else a coloured circle with the initial. */
+/**
+ * A contact's round picture: their artwork if there is one, else a coloured circle with the initial.
+ * [name] is the contact's name as Content has it ("Aira"); it is shown fitted to the player.
+ */
 class Avatar(context: Context, private val name: String, private val color: Int) : View(context) {
-    private val art: android.graphics.Bitmap? = com.rudi.game.story.Content.contacts.firstOrNull { it.name == name }
+    private val contact = com.rudi.game.story.Content.contacts.firstOrNull { it.name == name }
+    // For a perempuan player the lead is Arya: Aira's artwork is not used, the drawn bust is.
+    private val art: android.graphics.Bitmap? = contact?.takeIf { Persona.ownArt(it.id) }
         ?.let { com.rudi.game.art.Art.bitmap(context, "avatar_${it.id}.png") }
     private val clip = android.graphics.Path()
     // Story characters without artwork get the drawn bust from the scenes, framed on the face.
-    private val bust: Portrait? = if (art == null && com.rudi.game.story.Content.contacts.any { it.name == name }) Portrait(context, color) else null
+    private val bust: Portrait? = if (art == null && contact != null) Portrait(context, color, short = Persona.genderOf(contact.id) == Persona.MALE) else null
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val t = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface = Fonts.medium; color = 0xFFFFFFFF.toInt(); textAlign = Paint.Align.CENTER
@@ -43,6 +49,6 @@ class Avatar(context: Context, private val name: String, private val color: Int)
         p.color = color
         canvas.drawCircle(width / 2f, height / 2f, r, p)
         t.textSize = r * 0.95f
-        canvas.drawText(name.take(1), width / 2f, height / 2f - (t.descent() + t.ascent()) / 2, t)
+        canvas.drawText(Persona.text(name).take(1), width / 2f, height / 2f - (t.descent() + t.ascent()) / 2, t)
     }
 }
