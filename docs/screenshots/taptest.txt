@@ -40,7 +40,9 @@ ketuk "Telepon|" di 826 2247
 ketuk Panggil di baris "Aira" di 932 451
 foto 88e-tap-tidak-diangkat
 ketuk "Tutup" di 539 2140
+foto 88g-tap-home-malam
 ketuk ikon "Kalender" di 665 602
+foto 88h-tap-kalender-malam
 GAGAL: tidak menemukan "Tunggu 1 jam"
 GAGAL: telepon Ibu tidak berdering jam 21.30
 ketuk ikon "Kalender" di 665 602
