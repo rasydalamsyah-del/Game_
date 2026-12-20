@@ -43,3 +43,11 @@
 69-scene-pasar    phone:scene:pasar_2   --ei theme 0
 70-chat-photo     phone:chatphoto       --ei theme 0
 71-profile-aira   phone:profile         --ei theme 0
+72-town-map       phone:town:map        --ei theme 0
+73-town-map-dark  phone:town:map        --ei theme 2
+74-belanja        phone:town:belanja    --ei theme 0
+75-tas            phone:town:bag        --ei theme 0
+76-kebutuhan      phone:town:needs      --ei theme 0
+77-home-town      phone:town:home       --ei theme 0
+78-rute           phone:route           --ei theme 0
+79-start-home     phone:fresh           --ei theme 0

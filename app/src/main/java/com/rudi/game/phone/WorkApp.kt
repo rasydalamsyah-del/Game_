@@ -84,7 +84,7 @@ class WorkApp(private val h: PhoneHost) {
         val action: View = when {
             done != null -> c.ptext("Selesai · nilai $done", 14f, W.ink(Apps.PAY.color), bold = true)
             e.canWork(j) -> W.button(c, "Mulai kerja", color = Apps.WORK.color) { start(j) }
-            else -> c.ptext("Bisa dikerjakan saat: $slots", 13f, t.textDim)
+            else -> c.ptext(com.rudi.game.story.Needs.workReason(e.w) ?: "Bisa dikerjakan saat: $slots", 13f, t.textDim)
         }
         card.addView(action, W.lp().apply { topMargin = c.dp(10) })
         return card

@@ -62,17 +62,18 @@ class PayApp(private val h: PhoneHost) {
 
     private fun sendPage() {
         val body = W.col(c)
-        var to = Content.contacts.first().id
+        val people0 = com.rudi.game.story.Unlocks.contacts(e.w)
+        var to = people0.first().id
         body.addView(W.header(c, "Kirim ke"))
         val people = W.row(c)
         val chips = ArrayList<android.widget.TextView>()
         fun paint() = chips.forEachIndexed { i, chip ->
-            val on = Content.contacts[i].id == to
+            val on = people0[i].id == to
             chip.background = roundRect(if (on) Apps.PAY.color else t.surface, c.dpf(18))
             chip.setTextColor(if (on) 0xFFFFFFFF.toInt() else t.text)
         }
         val scrollRow = android.widget.HorizontalScrollView(c).apply { isHorizontalScrollBarEnabled = false; addView(people) }
-        for (ct in Content.contacts) {
+        for (ct in people0) {
             val chip = c.ptext(ct.name, 14f, t.text, bold = true, gravity = Gravity.CENTER).apply {
                 setPadding(c.dp(16), c.dp(9), c.dp(16), c.dp(9))
                 setOnClickListener { to = ct.id; paint() }

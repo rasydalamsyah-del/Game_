@@ -839,6 +839,24 @@ class PhoneActivity : Activity(), PhoneHost {
                     openApp("chat", "aira")
                     root.postDelayed({ nav.openPage(com.rudi.game.phone.ProfilePage(this, Content.contact("aira")!!).build()) }, 900)
                 }
+                "fresh" -> { GameStore.newGame(this); refreshHome() }   // the home screen at the very start
+                "town" -> {
+                    // A game with the whole town known, for screenshots of the map, shops and bag.
+                    GameStore.newGame(this)
+                    val e = engine
+                    for (p in Content.places) e.w.unlocked += "place:" + p.id
+                    for (a in Apps.all) e.w.unlocked += "app:" + a.id
+                    e.w.unlocked += setOf("app:bag", "shop:gadgetku")
+                    e.w.bag["pizza"] = 1; e.w.bag["bunga"] = 1; e.w.bag["konsol"] = 1
+                    e.w.points = 42
+                    e.advance(4 * 60)
+                    refreshHome()
+                    when (val what = parts.getOrNull(1) ?: "map") {
+                        "needs" -> NeedsCard.open(this)
+                        "home" -> {}
+                        else -> openApp(what, parts.getOrNull(2) ?: "")
+                    }
+                }
                 "daysum" -> {
                     // Day 2 played the Dita way, then the summary before sleeping.
                     GameStore.newGame(this)

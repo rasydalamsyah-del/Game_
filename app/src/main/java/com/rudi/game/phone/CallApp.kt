@@ -104,7 +104,7 @@ class PhoneApp(private val h: PhoneHost) {
     fun build(): View {
         val body = W.col(c)
         body.addView(W.header(c, "Kontak"))
-        for (ct in Content.contacts) {
+        for (ct in com.rudi.game.story.Unlocks.contacts(h.engine.w)) {
             val row = W.row(c).apply { setPadding(c.dp(4), c.dp(10), c.dp(4), c.dp(10)) }
             row.addView(Avatar(c, ct.name, ct.color), LinearLayout.LayoutParams(c.dp(44), c.dp(44)))
             val mid = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; setPadding(c.dp(14), 0, 0, 0) }
