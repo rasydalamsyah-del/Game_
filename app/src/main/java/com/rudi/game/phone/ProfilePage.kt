@@ -37,6 +37,7 @@ class ProfilePage(private val h: PhoneHost, private val ct: Contact) {
         val info = W.card(c)
         info.addView(infoRow("Status", ct.status))
         info.addView(relationRow(), W.lp().apply { topMargin = c.dp(4) })
+        com.rudi.game.story.Romance.statusLine(w, ct.id)?.let { info.addView(infoRow("Asmara", it), W.lp().apply { topMargin = c.dp(4) }) }
         body.addView(info, W.lp().apply { bottomMargin = c.dp(6) })
 
         if (p != null) {
@@ -57,6 +58,8 @@ class ProfilePage(private val h: PhoneHost, private val ct: Contact) {
         row.addView(W.button(c, "Telepon", filled = false, color = Apps.PHONE.color) { CallFlow(h).outgoing(ct.id) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = c.dp(6) })
         row.addView(W.button(c, "Kirim uang", filled = false, color = Apps.PAY.color) { h.nav.home(); h.openApp("pay", ct.id) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = c.dp(6) })
         body.addView(row)
+        if (com.rudi.game.story.Romance.available(w, ct.id)) body.addView(W.button(c, "Ajak jalan", filled = false, color = ct.color) { DateSheet.open(h, ct) },
+            W.lp().apply { topMargin = c.dp(8) })
         return h.nav.page("Info kontak", ct.color, W.scroll(c, body))
     }
 
