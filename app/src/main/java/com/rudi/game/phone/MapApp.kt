@@ -24,6 +24,7 @@ import com.rudi.game.story.Content
 import com.rudi.game.story.Place
 import com.rudi.game.story.Slot
 import com.rudi.game.story.World
+import com.rudi.game.story.shopsAt
 import com.rudi.game.ui.bounceOnPress
 import com.rudi.game.ui.dp
 import com.rudi.game.ui.dpf
@@ -227,7 +228,8 @@ class MapApp(private val h: PhoneHost, private val focus: String = "") {
             }
         }
         sheet.addView(c.ptext(info, 13f, if (open) t.textDim else W.ink(red), bold = !open), W.lp().apply { topMargin = c.dp(2) })
-        if (!here) travelNote(p)?.let { sheet.addView(c.ptext(it, 13f, t.textDim), W.lp().apply { topMargin = c.dp(2) }) }
+        val tired = if (here) null else e.travelBlocked(p.id)
+        if (!here && open) travelNote(p)?.let { sheet.addView(c.ptext(it, 13f, if (tired != null) W.ink(red) else t.textDim, bold = tired != null), W.lp().apply { topMargin = c.dp(2) }) }
 
         val events = e.calendarFor(e.w.day).filter { it.place == p.id }
         for (ev in events) sheet.addView(c.ptext("Hari ini ${ev.time}: ${ev.title}", 13.5f, W.ink(Apps.CALENDAR.color), bold = true), W.lp().apply { topMargin = c.dp(4) })
@@ -235,7 +237,7 @@ class MapApp(private val h: PhoneHost, private val focus: String = "") {
         val hasScene = if (here) e.sceneHere() != null else false
         val actions = W.row(c)
         val go = W.button(c, if (here) (if (hasScene) "Lihat yang terjadi" else "Kamu sudah di sini") else "Pergi ke sini", color = Apps.MAP.color) { go(p) }
-        W.disable(go, !open || (here && !hasScene))
+        W.disable(go, !open || (here && !hasScene) || tired != null)
         actions.addView(go, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         for (b in extraActions(p)) actions.addView(b, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { leftMargin = c.dp(8) })
         sheet.addView(actions, W.lp().apply { topMargin = c.dp(12) })
@@ -244,16 +246,17 @@ class MapApp(private val h: PhoneHost, private val focus: String = "") {
     // Two spots that other parts of the game fill in; the sheet above lays them out.
 
     /** One extra line under the travel info for a trip to [p], e.g. "Energi -N". Null shows nothing. */
-    @Suppress("UNUSED_PARAMETER")
-    private fun travelNote(p: Place): String? = null
+    private fun travelNote(p: Place): String? =
+        "Energi -${e.travelEnergy(p)}" + (e.travelBlocked(p.id)?.let { "\n$it" } ?: "")
 
     /**
      * Extra buttons in the actions row beside "Pergi ke sini", each taking an
      * equal share of the width, e.g. "Belanja di sini" while a shop at [p] is open.
      * Call [showSheet] after anything they change.
      */
-    @Suppress("UNUSED_PARAMETER")
-    private fun extraActions(p: Place): List<View> = emptyList()
+    private fun extraActions(p: Place): List<View> =
+        if (e.shopsAt(p.id).isEmpty()) emptyList()
+        else listOf(W.button(c, "Lihat toko", filled = false, color = Apps.BELANJA.color) { openShopAt(h, p.id) })
 
     private fun go(p: Place) {
         val scene = if (p.id == e.w.location) e.sceneHere() else e.travel(p.id)

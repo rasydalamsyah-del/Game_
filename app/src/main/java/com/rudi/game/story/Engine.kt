@@ -8,6 +8,10 @@ class Engine(val w: World) {
 
     private val pendingNotices = ArrayList<Note>()
     val newCgs = ArrayList<Int>()
+    /** What the clock is being spent on, for the need bars: 0 everyday, 1 working, 2 on the road. */
+    private var doing = 0
+
+    init { if (w.needs.isEmpty()) Needs.init(w) }   // saves from before the need bars
 
     /** Notifications raised since the last call, newest last (the UI shows them as banners). */
     fun takeNotices(): List<Note> = pendingNotices.toList().also { pendingNotices.clear() }
@@ -62,7 +66,9 @@ class Engine(val w: World) {
 
     /** Move the clock forward, but never past midnight (sleep moves to the next day). */
     fun advance(minutes: Int) {
+        val before = w.minutes
         w.minutes = (w.minutes + minutes).coerceAtMost(23 * 60 + 59)
+        Needs.decay(w, w.minutes - before, atHome = doing == 0 && w.location == "rumah", working = doing == 1)
         refresh()
     }
 
@@ -77,6 +83,7 @@ class Engine(val w: World) {
             return
         }
         w.day += 1
+        Needs.sleep(w)
         w.minutes = 7 * 60
         w.location = "rumah"
         w.markDayStart()
@@ -207,11 +214,19 @@ class Engine(val w: World) {
 
     fun travelCost(p: Place): Int = if (p.id == w.location) 0 else p.travel
 
+    /** Energy the trip to [p] costs (0 when already there). */
+    fun travelEnergy(p: Place): Int = if (p.id == w.location) 0 else Needs.travelEnergy(p)
+
+    /** Why the trip to [placeId] can't be made right now (too tired for a far place), or null. */
+    fun travelBlocked(placeId: String): String? = Needs.travelReason(w, Content.place(placeId))
+
     /** Travel somewhere. Returns the scene that plays there, if any. */
     fun travel(placeId: String): Scene? {
         val p = Content.place(placeId)
-        if (!placeOpen(p)) return null
-        advance(travelCost(p))
+        if (!placeOpen(p) || travelBlocked(placeId) != null) return null
+        Needs.add(w, Needs.ENERGI, -travelEnergy(p))
+        doing = 2
+        try { advance(travelCost(p)) } finally { doing = 0 }
         w.location = placeId
         refresh()
         return sceneHere()
@@ -277,7 +292,7 @@ class Engine(val w: World) {
     fun jobsOn(day: Int): List<Job> = Content.jobs.filter { j ->
         day in j.cond.dayFrom..j.cond.dayTo && j.cond.all.all { w.has(it) } && j.cond.none.none { w.has(it) } && Unlocks.jobOpen(w, j.id)
     }
-    fun canWork(j: Job): Boolean = j.cond.ok(w) && Unlocks.jobOpen(w, j.id) && jobKey(j) !in w.jobsDone && w.location != "bukit"
+    fun canWork(j: Job): Boolean = j.cond.ok(w) && Unlocks.jobOpen(w, j.id) && jobKey(j) !in w.jobsDone && w.location != "bukit" && Needs.workReason(w) == null
 
     /** Finish a job with a score 0..100. Pay scales from 50% to 100%. */
     fun finishJob(j: Job, score: Int): Long {
@@ -287,7 +302,9 @@ class Engine(val w: World) {
         pay(earned, "Gaji: " + j.title)
         apply(j.effects)
         w.location = "kantor"
-        advance(j.minutes)
+        Needs.work(w, j.minutes)
+        doing = 1
+        try { advance(j.minutes) } finally { doing = 0 }
         return earned
     }
 
