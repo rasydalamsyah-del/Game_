@@ -87,6 +87,7 @@ class Engine(val w: World) {
         w.minutes = 7 * 60
         w.location = "rumah"
         w.markDayStart()
+        Romance.nightly(this)   // closeness fades with someone you have ignored for days
         refresh()
     }
 
@@ -189,6 +190,7 @@ class Engine(val w: World) {
     fun reply(beat: Beat, index: Int) {
         if (beat.id in w.choices || index !in beat.replies.indices) return
         w.choices[beat.id] = index
+        Romance.touch(w, beat.thread)
         apply(beat.replies[index].effects)
         refresh()
     }
@@ -245,6 +247,7 @@ class Engine(val w: World) {
 
     fun finishScene(s: Scene) {
         w.doneEvents += s.id
+        Romance.touchScene(w, s)
         apply(s.effects)
         if (s.id == "festival") Content.pickEnding(w).let { w.ending = it.id; newCgs += it.cg }
         refresh()
@@ -257,6 +260,7 @@ class Engine(val w: World) {
     fun answerCall(c: Call, answered: Boolean) {
         w.doneEvents += c.id
         w.calls += CallRecord(w.day, w.minutes, c.contact, incoming = true, answered = answered)
+        if (answered) Romance.touch(w, c.contact)
         if (answered) apply(c.effects) else {
             w.vars[c.contact] = w.v(c.contact) - 1
             notify("phone", "Panggilan tak terjawab", Content.contact(c.contact)?.name ?: c.contact, c.contact)
@@ -267,6 +271,7 @@ class Engine(val w: World) {
     /** Lines for a call the player makes. */
     fun outgoingCall(contact: String): List<Line> {
         w.calls += CallRecord(w.day, w.minutes, contact, incoming = false, answered = true)
+        Romance.touch(w, contact)
         val story = Content.calls.firstOrNull { !it.incoming && it.contact == contact && it.id !in w.doneEvents && it.cond.ok(w) }
         if (story != null) { w.doneEvents += story.id; return story.lines }
         return Content.idleCall(contact)

@@ -71,6 +71,12 @@ class World {
     val announced = LinkedHashSet<String>()
     /** Texts of the scene and call options the player picked (for the choice map). */
     val picked = LinkedHashSet<String>()
+    /** Romance (see Romance): the day of the last time you and each person did something together, */
+    val lastTouch = LinkedHashMap<String, Int>()
+    /** the committed stage with each person ("pacaran" or "tunangan"), */
+    val romance = LinkedHashMap<String, String>()
+    /** and days of romance events, keyed "<event>:<id>" (dates, declined confessions, notices). */
+    val romanceLog = LinkedHashMap<String, Int>()
     /** How things stood when the current day began, for the "Akhir Hari" summary. */
     var startMoney = START_MONEY
     val startVars = LinkedHashMap<String, Int>()
@@ -110,6 +116,7 @@ class World {
         "announced" to announced.toList(),
         "picked" to picked.toList(),
         "playerName" to playerName, "playerGender" to playerGender,
+        "lastTouch" to lastTouch, "romance" to romance, "romanceLog" to romanceLog,
         "startMoney" to startMoney, "startVars" to startVars, "startFlags" to startFlags.toList(), "startEvents" to startEvents.toList(),
     ))
 
@@ -140,6 +147,9 @@ class World {
             m["picked"].asList().forEach { w.picked += it.asStr() }
             (m["playerName"] as? String)?.let { w.playerName = it }
             (m["playerGender"] as? String)?.let { w.playerGender = it }
+            m["lastTouch"].asMap().forEach { (k, x) -> w.lastTouch[k] = x.asInt() }
+            m["romance"].asMap().forEach { (k, x) -> w.romance[k] = x.asStr() }
+            m["romanceLog"].asMap().forEach { (k, x) -> w.romanceLog[k] = x.asInt() }
             w.startMoney = m["startMoney"].asLong(w.money)
             m["startVars"].asMap().forEach { (k, x) -> w.startVars[k] = x.asInt() }
             m["startFlags"].asList().forEach { w.startFlags += it.asStr() }

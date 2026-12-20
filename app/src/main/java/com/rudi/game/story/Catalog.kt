@@ -27,6 +27,8 @@ object Catalog {
         Item("bunga", "Buket bunga", 45_000, "hadiah", "Mawar dan melati dibungkus kertas cokelat.", gift = true),
         Item("cokelat", "Cokelat batangan", 25_000, "hadiah", "Cokelat susu dengan pita kecil.", n(Needs.MAKAN to 5, Needs.WARAS to 5), gift = true),
         Item("pembatas", "Pembatas buku kayu", 35_000, "hadiah", "Ukiran tangan. Disimpan untuk Aira di malam festival.", gift = true),
+        // Only the mall sells it (its shop lists every item); "Lamar" in a chat's Ajak uses it.
+        Item("cincin", "Cincin perak", 300_000, "hadiah", "Cincin perak sederhana dalam kotak beludru. Untuk melamar orang yang kamu sayangi."),
         // Kebutuhan
         Item("obat_flu", "Obat flu", 18_000, "kebutuhan", "Meredakan pilek dan pusing.", n(Needs.SEHAT to 25)),
         Item("vitamin", "Vitamin C", 30_000, "kebutuhan", "Satu tablet sehari, badan lebih segar.", n(Needs.SEHAT to 10, Needs.ENERGI to 5), gift = true),

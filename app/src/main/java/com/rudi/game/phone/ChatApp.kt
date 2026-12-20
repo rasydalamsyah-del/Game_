@@ -254,6 +254,11 @@ class ChatApp(private val h: PhoneHost) {
                 // Send something from your bag as a gift; they answer here.
                 val gift = W.button(c, "Hadiah", filled = false) { pickGift() }.apply { contentDescription = "Kirim hadiah dari Tas" }
                 row.addView(gift, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = c.dp(8) })
+                // Ask someone you can date out to a place (and confess or propose there): see DatePage.
+                if (com.rudi.game.story.Romance.available(e.w, ct.id)) row.addView(W.button(c, "Ajak", filled = false, color = 0xFFEC628C.toInt()) {
+                    DateSheet(h, ct) { before, next -> bottom.removeAllViews(); playFresh(e.messages(ct.id).drop(before), 0L, next) }.open()
+                }.apply { contentDescription = "Ajak ${ct.name} jalan"; setPadding(c.dp(14), c.dp(12), c.dp(14), c.dp(12)) },
+                    LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = c.dp(8) })
                 box.addView(row, W.lp())
             }
             bottom.addView(box)
@@ -325,7 +330,7 @@ class ChatApp(private val h: PhoneHost) {
         }
 
         /** Shows new messages one by one: yours at once, theirs after a typing indicator. */
-        private fun playFresh(fresh: List<Msg>, first: Long) {
+        private fun playFresh(fresh: List<Msg>, first: Long, after: () -> Unit = {}) {
             val speed = GameSettings(c).textSpeed
             val typing = (2200 - speed * 16).toLong().coerceAtLeast(300)
             var delay = first
@@ -336,7 +341,7 @@ class ChatApp(private val h: PhoneHost) {
                 bubbles.postDelayed({ addBubble(m, animate = true); h.sfx(Sfx.POP); scrollToEnd(true) }, delay)
                 delay += 350
             }
-            bubbles.postDelayed({ e.markRead(ct.id); h.changed(); showBottom() }, delay + 200)
+            bubbles.postDelayed({ e.markRead(ct.id); h.changed(); showBottom(); after() }, delay + 200)
         }
 
         private fun pick(beat: Beat, i: Int) {

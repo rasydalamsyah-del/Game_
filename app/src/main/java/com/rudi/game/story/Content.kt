@@ -853,10 +853,11 @@ object Content {
             Say("Aira", "\"Semoga dia ikut.\" Itu tulisanku. Bodoh ya.", Mood.SEDIH))
         if (w.has("pesan_buku")) lines += Say("Aira", "Kalimatmu sudah aku salin di halaman pertama buku kenanganku.", Mood.SENYUM)
         if (w.has("pamit_11")) lines += Say("", "Bima dan Dita melambai dari kejauhan, lalu sengaja menjauh supaya kalian berdua saja.")
+        lines += Romance.festivalLines(w)   // a sweetheart's hand, a ring, or kind words for your partner
         val close = closeness(w)
         val ending = mutableListOf<Option>()
         if (close >= CLOSE_PROMISE) {
-            if (canFollow(w)) {
+            if (canFollow(w) && Romance.festivalFollowOk(w)) {
                 val how = when {
                     w.has("rekomendasi") -> "Pak Harun merekomendasikanku ke kantor cabang di sana."
                     w.has("lamaran") -> "Aku sudah melamar kerja di Kota Pelabuhan."
@@ -899,6 +900,7 @@ object Content {
         if (w.has("alamat_aira") && w.ending == "susul") out += "Alamat di Memo itu akhirnya kamu datangi sebulan kemudian."
         if (w.ending == "susul" && w.has("suka_laut")) out += "Akhir pekan pertama di Kota Pelabuhan, kamu dan Aira duduk di dermaga mendengar ombak."
         if (w.ending == "susul" && w.has("suka_hutan")) out += "Akhir pekan pertama di Kota Pelabuhan, kamu dan Aira mendaki hutan pinus di atas kota."
+        out += Romance.epilogue(w)   // dating on, or the wedding a few months later
         return out
     }
 
