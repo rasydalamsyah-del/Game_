@@ -370,6 +370,13 @@ class PhoneActivity : Activity(), PhoneHost {
         }
         view.onPick = { e.w.picked += it }
         root.addView(view, root.indexOfChild(fade), full())
+        // Each place has its own music during its scene; the phone's track comes back after.
+        if (!title.startsWith("Telepon")) {
+            val before = Audio.current
+            sfx(Sfx.SCENE)
+            Audio.play(Content.sceneTrack(place, e.w.slot, e.w.has("hujan")))
+            view.onEnd = { if (before != null && !endingShown) Audio.play(before) }
+        }
     }
 
     override fun sfx(kind: Sfx) = Audio.sfx(kind)
@@ -689,6 +696,12 @@ class PhoneActivity : Activity(), PhoneHost {
                 "call" -> Content.calls.firstOrNull { it.contact == parts.getOrNull(1) }?.let { CallFlow(this).incoming(it, root) }
                 "search" -> openSearch()
                 "tips" -> showTips()
+                "play" -> {
+                    // A whole week played by the engine on the device, then its ending screen.
+                    GameStore.newGame(this)
+                    com.rudi.game.story.AutoPlay.run(engine, parts.getOrNull(1) ?: "susul")
+                    changed()
+                }
                 "recap" -> {
                     // A sample game on day 3 for the screenshot.
                     val e = engine

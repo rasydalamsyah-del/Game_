@@ -145,6 +145,9 @@ class SceneView(
     /** Told the text of each option the player picks. */
     var onPick: ((String) -> Unit)? = null
 
+    /** Called once when the scene closes, before [onDone]. */
+    var onEnd: (() -> Unit)? = null
+
     private val queue = ArrayDeque(lines)
     private val nameTag: TextView
     private val body: TextView
@@ -359,6 +362,7 @@ class SceneView(
         if (finished) return
         finished = true
         typer.stop()
+        onEnd?.invoke()
         animate().alpha(0f).setDuration(450).withEndAction {
             (parent as? ViewGroup)?.removeView(this)
             onDone()

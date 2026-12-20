@@ -363,6 +363,9 @@ object Content {
         Track("pagi", "Pagi di Kota", "Ringan", 21, 96),
         Track("hujan", "Hari Hujan", "Tenang", 33, 64, unlock = "kafe_dita"),
         Track("lentera", "Lentera", "Hangat", 45, 84, unlock = "bukit_1"),
+        Track("taman", "Sore di Taman", "Ceria", 63, 104, unlock = "futsal_main"),
+        Track("kantor", "Jam Kantor", "Rapi", 71, 90, unlock = "laporan"),
+        Track("peron", "Peron Sore", "Sendu", 57, 60, unlock = "stasiun_4"),
     )
 
     // --------------------------------------------------------------------- web
@@ -430,6 +433,18 @@ object Content {
         if (w.has("laporan")) out += "Pak Harun menyimpan laporanmu sebagai contoh untuk karyawan baru."
         if (w.v("ibu") >= 1) out += "Ibu memasak opor kesukaanmu akhir pekan itu."
         return out
+    }
+
+    /** The music for a scene at [place]: each place has its own piece, rain has its own. */
+    fun sceneTrack(place: String, slot: Slot, rain: Boolean): String = when {
+        rain -> "hujan"
+        place == "bukit" -> if (slot == Slot.MALAM) "lentera" else "senja"
+        place == "taman" -> "taman"
+        place == "kantor" -> "kantor"
+        place == "stasiun" -> "peron"
+        place == "kafe" -> "hujan"
+        slot == Slot.PAGI -> "pagi"
+        else -> "senja"
     }
 
     /** Aira's feelings, counting a gift and the ice cream treat. */

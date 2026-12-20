@@ -1,5 +1,6 @@
 package com.rudi.game
 
+import com.rudi.game.story.AutoPlay
 import com.rudi.game.story.ChoiceMap
 import com.rudi.game.story.Content
 import com.rudi.game.story.Effect
@@ -306,5 +307,16 @@ class StoryEngineTest {
         assertTrue(lines[0].startsWith("Hari 2"))
         assertTrue(lines.any { it.startsWith("Pilihan terakhirmu") })
         assertTrue(lines.last().startsWith("Berikutnya"))
+    }
+
+    @Test
+    fun aWholeWeekReachesEachEnding() {
+        val expected = mapOf("susul" to "susul", "rekomendasi" to "susul", "janji" to "janji", "pisah" to "pisah", "terlambat" to "terlambat")
+        for (style in AutoPlay.styles) {
+            val e = Engine(Engine.newWorld())
+            assertEquals("style $style", expected[style], AutoPlay.run(e, style))
+            assertEquals(5, e.w.day)
+        }
+        assertEquals(Content.endings.map { it.id }.toSet(), expected.values.toSet())
     }
 }

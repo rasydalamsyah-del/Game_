@@ -179,6 +179,8 @@ object Audio {
             Sfx.SUCCESS -> tone(listOf(523.3 to 0.0, 659.3 to 0.08, 784.0 to 0.16, 1046.5 to 0.24), 6.0, 0.7)
             Sfx.ERROR -> tone(listOf(220.0 to 0.0, 196.0 to 0.08), 12.0, 0.25)
             Sfx.COIN -> tone(listOf(987.8 to 0.0, 1318.5 to 0.07), 10.0, 0.35)
+            // A soft chime with a breath of air as a scene opens.
+            Sfx.SCENE -> tone(listOf(392.0 to 0.0, 587.3 to 0.12, 784.0 to 0.24), 3.5, 1.2, noise = 0.12)
         }
     }
 }
