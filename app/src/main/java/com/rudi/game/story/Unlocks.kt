@@ -25,6 +25,7 @@ object Unlocks {
         "route" to "Setelah malam pertama di Bukit Senja",
         "belanja" to "Ibu menyarankan pesan makan lewat Belanja (hari 2)",
         "bag" to "Saat pertama kali punya barang",
+        Social.APP to "Aira mengajakmu follow di Jendela (hari 2)",
     )
 
     /** People whose number you already have. */
@@ -38,7 +39,7 @@ object Unlocks {
     /** Display names of apps, for the "Terbuka" notice (the phone's own names). */
     val appNames = mapOf(
         "pay" to "Pay", "mail" to "Surel", "news" to "Berita", "weather" to "Cuaca", "music" to "Musik",
-        "web" to "Jelajah", "route" to "Rute", "belanja" to "Belanja", "bag" to "Tas",
+        "web" to "Jelajah", "route" to "Rute", "belanja" to "Belanja", "bag" to "Tas", Social.APP to Social.NAME,
         "chat" to "ChatApp", "phone" to "Telepon", "calendar" to "Kalender", "map" to "Peta", "memo" to "Memo",
         "camera" to "Kamera", "gallery" to "Galeri", "settings" to "Pengaturan", "work" to "Kerja",
     )
@@ -129,5 +130,5 @@ object Unlocks {
         Beat("bima_gadget", "bima", d(3), listOf(
             Msg(false, "HP-mu itu casingnya udah retak, bro. Di toko Gadgetku lagi diskon, cek deh"),
         ), effects = listOf(unlock("shop:gadgetku"))),
-    )
+    ) + Social.beats
 }

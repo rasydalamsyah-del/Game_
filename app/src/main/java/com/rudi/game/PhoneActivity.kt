@@ -411,6 +411,7 @@ class PhoneActivity : Activity(), PhoneHost {
             "music" -> MusicApp(this).build()
             "settings" -> SettingsApp(this, onLook = { relook() }, onQuit = { leave() }).build()
             "route" -> RouteApp(this).build()
+            com.rudi.game.story.Social.APP -> com.rudi.game.phone.JendelaApp(this, ref).build()
             else -> return
         }
         nav.openApp(view, px, py)

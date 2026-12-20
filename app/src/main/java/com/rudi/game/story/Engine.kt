@@ -110,6 +110,7 @@ class Engine(val w: World) {
         announce("weather:" + w.day, Unlocks.appOpen(w, "weather")) { notify("weather", "Cuaca hari ke-" + w.day, weather.text + ", " + weather.temp + "°C") }
         Profiles.checkNew(this)   // "Profil X: hal baru" when something about someone opens
         Reminders.tick(this)      // "Pengingat" about an hour before today's appointments
+        Social.tick(this)         // Jendela: posts whose time has come, answers and reactions
     }
 
     private fun deliverBeats() {

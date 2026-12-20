@@ -1,7 +1,7 @@
 package com.rudi.game.phone
 
 /** The apps on the in-game phone. Names and icons are original to this game. */
-enum class Glyph { CHAT, GALLERY, PAY, MEMO, WORK, CALENDAR, WEATHER, MUSIC, MAP, PHONE, CAMERA, MAIL, NEWS, SETTINGS, WEB, ROUTE, SHOP, BAG, HOME }
+enum class Glyph { CHAT, GALLERY, PAY, MEMO, WORK, CALENDAR, WEATHER, MUSIC, MAP, PHONE, CAMERA, MAIL, NEWS, SETTINGS, WEB, ROUTE, SHOP, BAG, HOME, JENDELA }
 
 data class AppInfo(val id: String, val name: String, val color: Int, val glyph: Glyph, val blurb: String)
 
@@ -25,6 +25,8 @@ object Apps {
     val HOME = AppInfo("rumah", "Rumah", 0xFF6FA36B.toInt(), Glyph.HOME, "Kegiatan di rumah: tidur siang, masak, nonton TV, bersih-bersih.")
     val BAG = AppInfo("bag", "Tas", 0xFFB5793E.toInt(), Glyph.BAG, "Barang yang kamu punya: pakai, atau kirim jadi hadiah.")
     val BELANJA = AppInfo("belanja", "Belanja", 0xFFF2734B.toInt(), Glyph.SHOP, "Pesan makanan dan barang, diantar ke rumah.")
+    /** Jendela: the town's own photo and status feed (story/Social). */
+    val JENDELA = AppInfo(com.rudi.game.story.Social.APP, com.rudi.game.story.Social.NAME, 0xFF2B8C9E.toInt(), Glyph.JENDELA, "Foto dan kabar dari teman-temanmu di kota.")
 
     /**
      * Beside the clock widget (2 x 2). Apps that open later in the story (see
@@ -41,7 +43,7 @@ object Apps {
      * The home screen in reading order: the first four sit beside the clock, the rest
      * fill rows of four. Only opened apps are shown, packed with no gaps (see PhoneActivity).
      */
-    val home = listOf(CALENDAR, MAP, MEMO, WORK, HOME, CAMERA, WEB, SETTINGS, PAY, NEWS, WEATHER, MUSIC, MAIL, ROUTE, BELANJA, BAG)
+    val home = listOf(CALENDAR, MAP, MEMO, WORK, HOME, CAMERA, WEB, SETTINGS, PAY, NEWS, WEATHER, MUSIC, MAIL, ROUTE, BELANJA, BAG, JENDELA)
 
     /** Every app, in home-screen order. */
     val all: List<AppInfo> get() = home + dock

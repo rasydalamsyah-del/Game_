@@ -236,6 +236,16 @@ class AppIcon(context: Context, val app: AppInfo, private val showLabel: Boolean
                 p.color = bg; r.set(17f, 26f, 31f, 34f); c.drawRoundRect(r, 3f, 3f, p)
                 p.color = white; c.drawRect(13f, 20f, 35f, 22f, p)
             }
+            Glyph.JENDELA -> {
+                // An open window at dusk: a frame with a cross bar, a low sun in the bottom pane
+                // and the curtain tied to one side.
+                rr(10f, 11f, 38f, 37f, 5f)
+                rr(13.5f, 14.5f, 34.5f, 33.5f, 2.5f, bg)
+                p.color = white; c.save(); r.set(13.5f, 14.5f, 34.5f, 33.5f); c.clipRect(r)
+                c.drawCircle(27f, 33.5f, 6.5f, p); c.restore()
+                line(24f, 14.5f, 24f, 26f, 2.2f, soft); line(13.5f, 24f, 34.5f, 24f, 2.2f, soft)
+                poly(white, 13.5f, 14.5f, 20.5f, 14.5f, 16.5f, 24f, 18.5f, 33.5f, 13.5f, 33.5f)
+            }
             Glyph.SHOP -> {
                 // A shopping bag: handle on top, body below with two rivets.
                 s.color = white; s.strokeWidth = 2.5f

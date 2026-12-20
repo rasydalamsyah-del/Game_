@@ -86,3 +86,5 @@
 112-at-kafe-siang phone:at:kafe:13    --ei theme 0
 113-at-taman-hujan phone:at:taman:13:hujan --ei theme 0
 114-at-mall-pagi phone:at:mall:9      --ei theme 0
+115-jendela    phone:town:jendela    --ei theme 0
+116-jendela-neon phone:town:jendela  --ei theme 2

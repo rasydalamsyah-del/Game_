@@ -79,6 +79,10 @@ class World {
     val romance = LinkedHashMap<String, String>()
     /** and days of romance events, keyed "<event>:<id>" (dates, declined confessions, notices). */
     val romanceLog = LinkedHashMap<String, Int>()
+    /** Jendela (see Social): posts you liked, your comment on a post ([option, stamp, closeness given 0/1]) and your own posts. */
+    val socialLiked = LinkedHashSet<String>()
+    val socialComments = LinkedHashMap<String, List<Int>>()
+    val myPosts = ArrayList<Social.MyPost>()
     /** How things stood when the current day began, for the "Akhir Hari" summary. */
     var startMoney = START_MONEY
     val startVars = LinkedHashMap<String, Int>()
@@ -119,6 +123,7 @@ class World {
         "picked" to picked.toList(),
         "playerName" to playerName, "playerGender" to playerGender, "seen" to seen,
         "lastTouch" to lastTouch, "romance" to romance, "romanceLog" to romanceLog,
+        "socialLiked" to socialLiked.toList(), "socialComments" to socialComments, "myPosts" to Social.writeMine(this),
         "startMoney" to startMoney, "startVars" to startVars, "startFlags" to startFlags.toList(), "startEvents" to startEvents.toList(),
     ))
 
@@ -153,6 +158,9 @@ class World {
             m["lastTouch"].asMap().forEach { (k, x) -> w.lastTouch[k] = x.asInt() }
             m["romance"].asMap().forEach { (k, x) -> w.romance[k] = x.asStr() }
             m["romanceLog"].asMap().forEach { (k, x) -> w.romanceLog[k] = x.asInt() }
+            m["socialLiked"].asList().forEach { w.socialLiked += it.asStr() }
+            m["socialComments"].asMap().forEach { (k, x) -> w.socialComments[k] = x.asList().map { n -> n.asInt() } }
+            Social.readMine(w, m["myPosts"])
             w.startMoney = m["startMoney"].asLong(w.money)
             m["startVars"].asMap().forEach { (k, x) -> w.startVars[k] = x.asInt() }
             m["startFlags"].asList().forEach { w.startFlags += it.asStr() }
