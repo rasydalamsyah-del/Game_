@@ -252,8 +252,11 @@ class MainActivity : Activity() {
         host.confirm("Keluar dari game?", "Keluar") { finishAffinity() }
     }
 
+    private var dumpReceiver: android.content.BroadcastReceiver? = null
+
     override fun onResume() {
         super.onResume()
+        dumpReceiver = DebugShots.listen(this)
         Audio.init(this)
         Audio.play("senja")
         Audio.resume()
@@ -268,6 +271,7 @@ class MainActivity : Activity() {
     }
 
     override fun onPause() {
+        DebugShots.stop(this, dumpReceiver); dumpReceiver = null
         sky.running = false
         if (!isChangingConfigurations) Audio.pause()
         super.onPause()

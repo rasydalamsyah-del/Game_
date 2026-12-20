@@ -671,8 +671,11 @@ class PhoneActivity : Activity(), PhoneHost {
         }.start()
     }
 
+    private var dumpReceiver: android.content.BroadcastReceiver? = null
+
     override fun onResume() {
         super.onResume()
+        dumpReceiver = DebugShots.listen(this)
         (wallpaper as? SkyView)?.running = true
         (wallpaper as? WallpaperView)?.running = true
         rain?.running = true
@@ -685,6 +688,7 @@ class PhoneActivity : Activity(), PhoneHost {
     }
 
     override fun onPause() {
+        DebugShots.stop(this, dumpReceiver); dumpReceiver = null
         (wallpaper as? SkyView)?.running = false
         (wallpaper as? WallpaperView)?.running = false
         rain?.running = false

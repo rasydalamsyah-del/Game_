@@ -32,11 +32,14 @@ done < tools/screens.txt
 # splash, Mulai Baru, tips, ChatApp, a reply, Kalender to Peta, the hill scene.
 LOG="$OUT/taptest.txt"; : > "$LOG"
 center_of() {
-  # Prints the centre of the first element whose text or description matches $1.
-  adb shell uiautomator dump /sdcard/ui.xml </dev/null >/dev/null 2>&1
-  adb shell cat /sdcard/ui.xml </dev/null | tr '>' '\n' | grep -m1 -F -e "content-desc=\"$1" -e "text=\"$1" \
-    | sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/' \
-    | awk 'NF==4 { print int(($1+$3)/2), int(($2+$4)/2) }'
+  # Prints the centre of the first visible element whose text or label starts with $1.
+  # The game writes its own screen list (debug builds only): see DebugShots.kt.
+  adb shell am broadcast -a com.rudi.game.DUMP </dev/null >/dev/null 2>&1
+  sleep 1
+  adb shell run-as com.rudi.game cat files/ui.txt </dev/null 2>/dev/null \
+    | awk -F'|' -v want="$1" '
+        BEGIN { exact = 0; if (substr(want, length(want)) == "|") { exact = 1; want = substr(want, 1, length(want) - 1) } }
+        (exact && ($2 == want || $3 == want)) || (!exact && (index($2, want) == 1 || index($3, want) == 1)) { print $1; exit }'
 }
 tap() {
   local xy; xy=$(center_of "$1")
@@ -72,7 +75,7 @@ adb shell input swipe 540 1900 540 500 400 </dev/null; sleep 1
 tap "Tunggu 1 jam" 2
 adb shell input swipe 540 1900 540 500 400 </dev/null; sleep 1
 tap "Tidur sampai besok pagi" 3 && snap 88-tap-day-summary
-tap 'Tidur"' 6 && snap 89-tap-day2
+tap 'Tidur|' 6 && snap 89-tap-day2
 echo "selesai" >> "$LOG"
 
 adb logcat -d > "$OUT/logcat.txt"
