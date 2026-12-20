@@ -174,6 +174,26 @@ object Content {
             Msg(false, "Aku doakan lolos. Aira pasti senang dengar ini"),
         )),
 
+        // Callbacks: earlier choices come back in later chats.
+        Beat("aira_3t", "aira", Cond(dayFrom = 3, dayTo = 3, slots = setOf(Slot.SORE, Slot.MALAM), all = setOf("tekad")), listOf(
+            Msg(false, "Kamu masih serius soal cari cara supaya kita tetap dekat?"),
+        ), listOf(
+            Reply("Serius. Aku sudah mulai cari kerja di sana.", listOf(love(1)), listOf(Msg(false, "...Oke. Aku jadi berani berharap sedikit."))),
+            Reply("Aku masih bingung caranya.", emptyList(), listOf(Msg(false, "Nggak apa-apa. Pelan-pelan ya."))),
+        )),
+        Beat("aira_4g", "aira", Cond(dayFrom = 4, dayTo = 4, all = setOf("gantungan_bulan")), listOf(
+            Msg(false, "Gantungan bulannya sudah aku pasang di tas"),
+            Msg(false, "Tiap lihat itu aku ingat lempar gelangmu yang meleset empat kali, hehe"),
+        )),
+        Beat("bima_5", "bima", Cond(dayFrom = 5, dayTo = 5, all = setOf("dukungan_bima")), listOf(
+            Msg(false, "Sepupuku sudah beresin kamar di Kota Pelabuhan"),
+            Msg(false, "Tinggal kamu yang ngomong ke Aira malam ini. Jangan cemen"),
+        )),
+        Beat("dita_5", "dita", Cond(dayFrom = 5, dayTo = 5, all = setOf("rekomendasi")), listOf(
+            Msg(false, "Pak Harun sudah kirim rekomendasimu ke kantor cabang!"),
+            Msg(false, "Sana bilang ke Aira. Malam ini kan festivalnya"),
+        )),
+
         // Day 5.
         Beat("aira_5", "aira", Cond(dayFrom = 5, dayTo = 5), listOf(
             Msg(false, "Hari ini purnama"),
