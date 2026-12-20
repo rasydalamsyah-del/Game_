@@ -55,7 +55,7 @@ object HomeLife {
             w.minutes < a.from || w.minutes >= a.until -> "Bisa antara ${World.clockText(a.from)} dan ${World.clockText(a.until)}."
             w.minutes + a.minutes > 23 * 60 + 59 -> "Sudah terlalu malam."
             w.has(key(w, a)) -> if (a.perSlot) "Sudah tadi. Coba lagi nanti." else "Sudah hari ini. Besok lagi."
-            a.needs != null && (w.bag[a.needs] ?: 0) <= 0 -> "Perlu ${Catalog.item(a.needs)?.name ?: a.needs} di Tas."
+            a.needs != null && (w.bag[a.needs] ?: 0) <= 0 -> "Perlu ${(Catalog.item(a.needs)?.name ?: a.needs).lowercase()} di Tas."
             w.money < a.price -> "Uangmu tidak cukup."
             a.effects.any { it is Effect.Need && it.name == Needs.ENERGI && it.add < 0 && Needs.get(w, Needs.ENERGI) + it.add < 0 } -> "Kamu terlalu lelah."
             else -> null
