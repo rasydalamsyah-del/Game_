@@ -47,12 +47,20 @@ object DayGrade {
             // Lighter, and a touch of daylight blue in the sky.
             val lift = wy * (0.05f + 0.12f * purple + 0.10f * glow)
             rr += (1f - rr) * lift; gg += (1f - gg) * lift; bb += (1f - bb) * lift
-            val blue = wy * 0.22f * purple
-            rr += (0.62f - rr) * blue; gg += (0.76f - gg) * blue; bb += (0.93f - bb) * blue
+            // The sky takes the colour of a day sky of the same brightness: deep blue where it was
+            // dark, pale blue where it was light. This depends on brightness alone, so it is smooth.
+            val l2 = 0.2126f * rr + 0.7152f * gg + 0.0722f * bb
+            val t = smooth((l2 - 0.25f) / 0.7f)
+            val sr = 0.36f + (0.86f - 0.36f) * t; val sg = 0.56f + (0.92f - 0.56f) * t; val sb = 0.86f + (0.99f - 0.86f) * t
+            val blue = wy * 0.6f * purple
+            rr += (sr - rr) * blue; gg += (sg - gg) * blue; bb += (sb - bb) * blue
         }
-        // Plain daylight: a little less colour overall and a little brighter.
+        // Daylight white balance: the purple cast of dusk out (a little more green, less red and blue),
+        // a little less colour overall and a brighter middle.
+        rr *= 0.97f; gg *= 1.06f; bb *= 0.97f
         val lum = 0.2126f * rr + 0.7152f * gg + 0.0722f * bb
-        rr = lum + (rr - lum) * 0.9f + 0.02f; gg = lum + (gg - lum) * 0.9f + 0.02f; bb = lum + (bb - lum) * 0.9f + 0.02f
+        rr = lum + (rr - lum) * 0.9f; gg = lum + (gg - lum) * 0.9f; bb = lum + (bb - lum) * 0.9f
+        rr = Math.pow(rr.coerceIn(0f, 1f).toDouble(), 0.85).toFloat(); gg = Math.pow(gg.coerceIn(0f, 1f).toDouble(), 0.85).toFloat(); bb = Math.pow(bb.coerceIn(0f, 1f).toDouble(), 0.85).toFloat()
         return intArrayOf((rr * 255f).toInt().coerceIn(0, 255), (gg * 255f).toInt().coerceIn(0, 255), (bb * 255f).toInt().coerceIn(0, 255))
     }
 
