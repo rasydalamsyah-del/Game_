@@ -50,6 +50,9 @@ class CgView(context: Context, private val index: Int, private val locked: Boole
         10 -> Spec("bukit", Slot.MALAM)
         12 -> Spec("pasar", Slot.MALAM)
         13 -> Spec("stasiun", Slot.SORE)
+        // Pictures for news only (no people in them).
+        20 -> Spec("warung", Slot.PAGI)
+        21 -> Spec("stasiun", Slot.SIANG)
         else -> Spec("kantor", Slot.SIANG)
     }
 
