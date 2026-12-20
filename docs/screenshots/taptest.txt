@@ -68,7 +68,7 @@ ketuk "Peta|" di 917 694
 ketuk "Keterangan peta" di 990 574
 foto 99a-tap-peta-keterangan
 ketuk "Keterangan peta" di 717 669
-ketuk "Pin Warung Bu Sri" di 464 419
+ketuk "Pin Warung Bu Sri" di 464 817
 foto 99-tap-peta-warung
 ketuk "Pergi ke sini" di 301 2097
 foto 100-tap-tiba-warung
@@ -79,8 +79,10 @@ ketuk "Beli|" di 768 1236
 foto 102-tap-beli-keripik
 ketuk "Tas|" di 413 1690
 foto 103-tap-tas
-GAGAL: tidak menemukan Beri di baris "Keripik singkong"
-GAGAL: tidak menemukan "Aira|"
+ketuk Beri di baris "Keripik singkong" di 776 752
+foto 104-tap-beri-ke
+ketuk "Aira|" di 608 832
+foto 105-tap-hadiah-terkirim
 ketuk "ChatApp" di 754 2121
 ketuk "Aira" di 529 461
 lanjut obrolan Aira
