@@ -51,6 +51,8 @@ class CalendarApp(private val h: PhoneHost) {
             for (ev in events) {
                 val card = W.card(c)
                 val row = W.row(c)
+                // Earlier today: shown as past, so the list reads as what's still ahead.
+                if (d == e.w.day && ev.minutes < e.w.minutes - 30) card.alpha = 0.5f
                 row.addView(c.ptext(ev.time, 15f, W.ink(Apps.CALENDAR.color), bold = true), LinearLayout.LayoutParams(c.dp(64), ViewGroup.LayoutParams.WRAP_CONTENT))
                 row.addView(c.ptext(ev.title, 15f, t.text), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                 if (ev.open.isNotEmpty() && d == e.w.day) {
