@@ -28,6 +28,7 @@ import com.rudi.game.ui.SkyView
 import com.rudi.game.ui.dp
 import com.rudi.game.ui.dpf
 import com.rudi.game.ui.goImmersive
+import com.rudi.game.ui.keepClearOfSystemBars
 import com.rudi.game.ui.label
 
 /**
@@ -88,6 +89,7 @@ class MainActivity : Activity() {
 
         root.setOnClickListener { if (state == State.SPLASH) enterMenu() }
         setContentView(root)
+        keepClearOfSystemBars(root)
         root.post { startIntro() }
         intent.getStringExtra(DebugShots.EXTRA)?.let { if (DebugShots.allowed(this)) runShot(it) }
     }

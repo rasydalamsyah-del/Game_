@@ -107,12 +107,17 @@ class ChatApp(private val h: PhoneHost) {
         return row
     }
 
+    /** The conversation on screen right now, if any (its notifications need no banner). */
+    var openThread: String? = null
+        private set
+
     /** Open a conversation by contact id. */
     fun open(id: String) {
         val ct = Content.contact(id) ?: return
         e.markRead(id)
+        openThread = id
         h.changed()
-        h.nav.openPage(ChatPage(ct).view) { refresh(false); h.changed() }
+        h.nav.openPage(ChatPage(ct).view) { openThread = null; refresh(false); h.changed() }
     }
 
     private inner class ChatPage(private val ct: Contact) {

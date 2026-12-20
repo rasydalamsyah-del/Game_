@@ -63,6 +63,7 @@ import com.rudi.game.ui.dp
 import com.rudi.game.ui.pillButton
 import com.rudi.game.ui.dpf
 import com.rudi.game.ui.goImmersive
+import com.rudi.game.ui.keepClearOfSystemBars
 import com.rudi.game.ui.haptic
 import com.rudi.game.ui.roundRect
 
@@ -131,6 +132,7 @@ class PhoneActivity : Activity(), PhoneHost {
         fade = View(this).apply { setBackgroundColor(0xFF000000.toInt()) }
         root.addView(fade, full())
         setContentView(root)
+        keepClearOfSystemBars(root)
 
         refreshHome()
         root.post { intro() }
@@ -216,7 +218,7 @@ class PhoneActivity : Activity(), PhoneHost {
         hint.removeAllViews()
         val fg = if (t.dark) 0xFFFFFFFF.toInt() else t.text
         val top = W.row(this)
-        top.addView(ptext("Saran", 12f, t.accent, bold = true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        top.addView(ptext("SARAN", 12f, fg, bold = true).apply { letterSpacing = 0.12f }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         top.addView(ptext(SaveStore.money(e.w.money) + "  ·  " + Content.place(e.w.location).name, 12f, (fg and 0x00FFFFFF) or 0xBB000000.toInt()))
         hint.addView(top)
         val (text, app) = suggestion()
@@ -395,7 +397,9 @@ class PhoneActivity : Activity(), PhoneHost {
 
     private fun showNextBanner() {
         if (bannerShowing || busy) return
-        val n = bannerQueue.removeFirstOrNull() ?: return
+        var n = bannerQueue.removeFirstOrNull() ?: return
+        // A message from the conversation that's already open shows in the chat itself, not as a banner.
+        while (n.app == "chat" && n.ref == chatApp?.openThread && appLayer.childCount > 0) { n = bannerQueue.removeFirstOrNull() ?: return }
         bannerShowing = true
         sfx(Sfx.NOTIFY)
         val t = Themes.cur.t

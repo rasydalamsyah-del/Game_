@@ -122,3 +122,28 @@ fun TextView.setActivePill(active: Boolean) {
     background = roundRect(if (active) Palette.GOLD else 0x22FFFFFF, context.dpf(24), Palette.GOLD_SOFT, context.dp(1.5f))
     setTextColor(if (active) 0xFF1E1230.toInt() else Palette.TEXT)
 }
+
+/**
+ * Android 15 and later draw every app edge to edge. The game hides the system bars,
+ * but a camera cutout, or bars that come back for a moment after a swipe, must not
+ * cover its buttons: pad the screen by whatever the system still occupies.
+ */
+fun Activity.keepClearOfSystemBars(root: View) {
+    root.setOnApplyWindowInsetsListener { v, ins ->
+        val top: Int; val bottom: Int; val left: Int; val right: Int
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            val t = android.view.WindowInsets.Type.navigationBars() or android.view.WindowInsets.Type.displayCutout()
+            val i = ins.getInsets(t)
+            top = i.top; bottom = i.bottom; left = i.left; right = i.right
+        } else {
+            @Suppress("DEPRECATION")
+            val cut = if (android.os.Build.VERSION.SDK_INT >= 28) ins.displayCutout else null
+            @Suppress("DEPRECATION")
+            bottom = ins.systemWindowInsetBottom
+            top = cut?.safeInsetTop ?: 0; left = cut?.safeInsetLeft ?: 0; right = cut?.safeInsetRight ?: 0
+        }
+        v.setPadding(left, top, right, bottom)
+        ins
+    }
+    root.setBackgroundColor(0xFF000000.toInt())
+}

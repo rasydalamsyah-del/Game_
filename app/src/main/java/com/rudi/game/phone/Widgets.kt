@@ -31,9 +31,12 @@ object W {
 
     fun row(c: Context): LinearLayout = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
 
+    /** A scrolling page body. The bottom padding keeps the last line clear of the phone's home bar. */
     fun scroll(c: Context, child: View): ScrollView = ScrollView(c).apply {
         isVerticalScrollBarEnabled = false
         overScrollMode = View.OVER_SCROLL_NEVER
+        clipToPadding = false
+        setPadding(0, 0, 0, c.dp(40))
         addView(child)
     }
 

@@ -174,8 +174,16 @@ class PlaceView(context: Context) : View(context) {
                         val x0 = w * (0.02f + i * 0.25f); val x1 = x0 + w * 0.22f
                         p.color = (colors[i] and 0x00FFFFFF) or 0xCC000000.toInt()
                         path.reset(); path.moveTo(x0 - w * 0.01f, h * 0.56f); path.lineTo((x0 + x1) / 2, h * 0.5f); path.lineTo(x1 + w * 0.01f, h * 0.56f); path.close(); c.drawPath(path, p)
-                        p.color = 0xFF2A1E36.toInt(); c.drawRect(x0, h * 0.56f, x1, h * 0.74f, p)
-                        p.color = 0xFFFFD69A.toInt(); c.drawRect(x0 + w * 0.02f, h * 0.6f, x1 - w * 0.02f, h * 0.66f, p)
+                        p.shader = LinearGradient(0f, h * 0.56f, 0f, h * 0.74f, 0xFF3A2A4A.toInt(), 0xFF1C1428.toInt(), Shader.TileMode.CLAMP)
+                        c.drawRect(x0, h * 0.56f, x1, h * 0.74f, p); p.shader = null
+                        // Warm light spilling out of each stall.
+                        val cx = (x0 + x1) / 2
+                        p.shader = RadialGradient(cx, h * 0.63f, w * 0.16f, 0x88FFC070.toInt(), 0x00FFC070, Shader.TileMode.CLAMP)
+                        c.drawCircle(cx, h * 0.63f, w * 0.16f, p); p.shader = null
+                        p.shader = LinearGradient(0f, h * 0.6f, 0f, h * 0.66f, 0xFFFFE2B0.toInt(), 0xFFE8A860.toInt(), Shader.TileMode.CLAMP)
+                        c.drawRect(x0 + w * 0.02f, h * 0.6f, x1 - w * 0.02f, h * 0.66f, p); p.shader = null
+                        // Goods on the counter.
+                        for (k in 0 until 4) { p.color = colors[(i + k) % 4]; c.drawCircle(x0 + w * (0.04f + k * 0.045f), h * 0.655f, w * 0.012f, p) }
                         p.color = 0xFF5A3A2E.toInt(); c.drawRect(x0, h * 0.66f, x1, h * 0.68f, p)
                     }
                     p.style = Paint.Style.STROKE; p.strokeWidth = w / 260; p.color = 0x88FFFFFF.toInt()
