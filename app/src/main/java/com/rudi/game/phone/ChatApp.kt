@@ -65,7 +65,8 @@ class ChatApp(private val h: PhoneHost) {
 
     fun refresh(animate: Boolean) {
         list.removeAllViews()
-        val shown = e.threadsByActivity().filter { e.beats(it.id).isNotEmpty() && (filter.isEmpty() || it.name.contains(filter, ignoreCase = true)) }
+        // Only people whose number you have: someone new appears once they are introduced in a chat.
+        val shown = e.threadsByActivity().filter { com.rudi.game.story.Unlocks.contactOpen(e.w, it.id) && e.beats(it.id).isNotEmpty() && (filter.isEmpty() || it.name.contains(filter, ignoreCase = true)) }
         if (shown.isEmpty()) list.addView(W.empty(c, "Tidak ada kontak bernama \"$filter\""))
         shown.forEachIndexed { i, ct ->
             val row = contactRow(ct)
@@ -114,6 +115,7 @@ class ChatApp(private val h: PhoneHost) {
     /** Open a conversation by contact id. */
     fun open(id: String) {
         val ct = Content.contact(id) ?: return
+        if (!com.rudi.game.story.Unlocks.contactOpen(e.w, id)) return
         e.markRead(id)
         openThread = id
         h.changed()

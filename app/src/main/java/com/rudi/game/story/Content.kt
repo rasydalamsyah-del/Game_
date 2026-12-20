@@ -62,11 +62,12 @@ object Content {
             Reply("Iya Bu, nanti aku makan.", listOf(friend("ibu", 1)), listOf(Msg(false, "Bagus. Hati-hati di jalan ya."))),
             Reply("Lagi sibuk, Bu. Nanti saja.", emptyList(), listOf(Msg(false, "Sesibuk apa pun, makan tetap nomor satu."))),
         )),
+        // Waits until Pak Harun shares Dita's number (see Unlocks).
         Beat("dita_1", "dita", Cond.ALWAYS, listOf(
-            Msg(true, "Tadi rapatnya gimana?", "Kemarin"),
-            Msg(false, "Lancar kok. Pak Harun malah bercanda terus", "Kemarin"),
-            Msg(true, "Serius? Jarang banget", "Kemarin"),
-            Msg(false, "Haha iya. Eh, kalau ada waktu mampir ke Kafe Lentera ya, ada yang mau aku ceritain.", "Kemarin"),
+            Msg(false, "Halo! Ini Dita. Pak Harun bilang kita satu tim mulai minggu ini"),
+            Msg(true, "Halo Dita, salam kenal!"),
+            Msg(false, "Salam kenal juga. Pak Harun malah bercanda terus waktu ngenalin kamu, jarang banget"),
+            Msg(false, "Kalau ada waktu mampir ke Kafe Lentera ya, aku sering di sana."),
         )),
 
         // After the evening on the hill.
@@ -80,7 +81,7 @@ object Content {
         Beat("aira_1x", "aira", Cond(dayFrom = 2, none = setOf("bukit_1")), listOf(
             Msg(false, "Kemarin kamu nggak jadi datang ya"),
             Msg(false, "Nggak apa-apa. Cuma... ada yang mau aku omongin sebenarnya."),
-        ), effects = listOf(love(-1))),
+        ), effects = listOf(love(-1), unlock("app:route"))),
 
         // Day 2.
         Beat("aira_2", "aira", Cond(dayFrom = 2, dayTo = 2, slots = setOf(Slot.SIANG, Slot.SORE, Slot.MALAM)), listOf(
@@ -89,7 +90,7 @@ object Content {
         ), listOf(
             Reply("Kita datang bareng ya.", listOf(love(1), flag("janji_festival")), listOf(Msg(false, "Janji ya? Aku pegang lho"))),
             Reply("Nanti kita lihat dulu ya.", emptyList(), listOf(Msg(false, "Oh... oke."))),
-        )),
+        ), effects = listOf(unlock("app:news"))),
         Beat("bima_2", "bima", Cond(dayFrom = 2, dayTo = 2, slots = setOf(Slot.PAGI, Slot.SIANG), all = setOf("futsal_ya")), listOf(
             Msg(false, "Nanti sore jadi ya, lapangan taman"),
             Msg(false, "Bawa air minum sendiri, kas tim lagi kosong"),
@@ -109,7 +110,7 @@ object Content {
             Msg(false, "Pak Harun minta kita bikin presentasi bareng buat rapat besok"),
             Msg(false, "Bisa bantu susun datanya jam 4 sore nanti? Eh, kamu ada futsal ya..."),
         ), listOf(
-            Reply("Aku bantu kamu. Futsalnya aku izin.", listOf(flag("bantu_dita"), flag("batal_futsal"), friend("dita", 1)), listOf(Msg(false, "Serius? Makasih banyak! Nanti aku traktir"))),
+            Reply("Aku bantu kamu. Futsalnya aku izin.", listOf(flag("bantu_dita"), flag("batal_futsal"), friend("dita", 1), unlock("job:presentasi")), listOf(Msg(false, "Serius? Makasih banyak! Nanti aku traktir"))),
             Reply("Maaf, aku sudah janji sama Bima.", listOf(flag("pilih_futsal")), listOf(Msg(false, "Oke, nggak apa-apa. Aku kerjakan sendiri. Semangat mainnya!"))),
         )),
         Beat("bima_2x", "bima", Cond(dayFrom = 2, all = setOf("batal_futsal")), listOf(
@@ -120,7 +121,7 @@ object Content {
             Msg(false, "Pak Harun minta kita bikin presentasi bareng buat rapat besok"),
             Msg(false, "Bantu aku susun datanya sore ini? Ada di aplikasi Kerja"),
         ), listOf(
-            Reply("Siap, aku bantu.", listOf(flag("bantu_dita"), friend("dita", 1)), listOf(Msg(false, "Makasih banyak! Kamu penyelamatku"))),
+            Reply("Siap, aku bantu.", listOf(flag("bantu_dita"), friend("dita", 1), unlock("job:presentasi")), listOf(Msg(false, "Makasih banyak! Kamu penyelamatku"))),
             Reply("Maaf, sore ini aku ada janji.", emptyList(), listOf(Msg(false, "Oke, aku kerjakan sendiri deh"))),
         )),
 
@@ -222,7 +223,7 @@ object Content {
             Msg(false, "Nak, Ibu dengar dari tetangga, Aira mau pindah ya?"),
             Msg(false, "Kalau ada yang mau disampaikan, sampaikan. Ibu dukung kamu."),
         )),
-    )
+    ) + Unlocks.beats
 
     // ------------------------------------------------------------------ places
 
@@ -266,7 +267,7 @@ object Content {
                     Say("Aira", "Setuju! Besok malam ada pasar malam dekat stasiun. Temani aku ya?"),
                     Say("", "Aira tersenyum lebar untuk pertama kalinya malam itu."))),
             )),
-        ), listOf(flag("bukit_1"), Effect.Cg(1))),
+        ), listOf(flag("bukit_1"), Effect.Cg(1), unlock("app:route"))),
 
         // Day 2 night, only on the "nikmati" branch.
         Scene("pasar_2", "Pasar Malam", Cond(dayFrom = 2, dayTo = 2, slots = setOf(Slot.MALAM), all = setOf("nikmati"), at = "pasar"), listOf(

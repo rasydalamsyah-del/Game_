@@ -23,7 +23,7 @@ class Engine(val w: World) {
     fun badge(app: String): Int = when (app) {
         "chat" -> Content.contacts.count { unread(it.id) > 0 || pendingReply(it.id) != null }
         "mail" -> unreadMail()
-        "news" -> newsFeed().count { it.id !in w.readNews }
+        "news" -> if (Unlocks.appOpen(w, "news")) newsFeed().count { it.id !in w.readNews } else 0
         else -> w.notes.count { it.app == app && !it.seen }
     }
 
@@ -86,9 +86,27 @@ class Engine(val w: World) {
     /** Deliver new chat beats and record notices. Call after anything changes. */
     fun refresh() {
         syncWeatherFlags()
+        Unlocks.auto(this)
+        // A beat can open a contact whose own beats come earlier in the list, so look again.
+        var opened = -1
+        while (opened != w.unlocked.size) { opened = w.unlocked.size; deliverBeats() }
+        for (m in Content.mails) announce("mail:" + m.id, m.cond.ok(w) && Unlocks.appOpen(w, "mail")) { notify("mail", m.from, m.subject, m.id) }
+        for (n in Content.news) announce("news:" + n.id, n.cond.ok(w) && Unlocks.appOpen(w, "news")) { notify("news", "Berita · " + n.category, n.title, n.id) }
+        for (j in Content.jobs) announce("job:" + j.id + "@" + w.day, j.cond.copy(slots = emptySet()).ok(w) && Unlocks.jobOpen(w, j.id)) {
+            notify("work", "Pekerjaan hari ini", j.title + " · " + j.place, j.id)
+        }
+        for (e in Content.calendar) announce("cal:" + e.day + e.title, e.day == w.day && e.cond.ok(w)) {
+            notify("calendar", "Hari ini " + e.time, e.title, e.day.toString())
+        }
+        announce("weather:" + w.day, Unlocks.appOpen(w, "weather")) { notify("weather", "Cuaca hari ke-" + w.day, weather.text + ", " + weather.temp + "°C") }
+    }
+
+    private fun deliverBeats() {
         for (b in Content.beats) {
             if (b.id in w.delivered) continue
             if (!b.cond.ok(w)) continue
+            // Someone you don't have the number of yet can't write to you.
+            if (!Unlocks.contactOpen(w, b.thread)) continue
             // One conversation at a time: a question from someone else waits until the
             // open one is answered, so chats never pile up or jump between people.
             if (b.replies.isNotEmpty() && Content.contacts.any { it.id != b.thread && pendingReply(it.id) != null }) continue
@@ -98,15 +116,6 @@ class Engine(val w: World) {
             val last = b.msgs.lastOrNull { !it.fromMe }
             if (last != null) notify("chat", c?.name ?: b.thread, if (last.photo >= 0) "Mengirim foto" else last.text, b.thread)
         }
-        for (m in Content.mails) announce("mail:" + m.id, m.cond.ok(w)) { notify("mail", m.from, m.subject, m.id) }
-        for (n in Content.news) announce("news:" + n.id, n.cond.ok(w)) { notify("news", "Berita · " + n.category, n.title, n.id) }
-        for (j in Content.jobs) announce("job:" + j.id + "@" + w.day, j.cond.copy(slots = emptySet()).ok(w)) {
-            notify("work", "Pekerjaan hari ini", j.title + " · " + j.place, j.id)
-        }
-        for (e in Content.calendar) announce("cal:" + e.day + e.title, e.day == w.day && e.cond.ok(w)) {
-            notify("calendar", "Hari ini " + e.time, e.title, e.day.toString())
-        }
-        announce("weather:" + w.day, true) { notify("weather", "Cuaca hari ke-" + w.day, weather.text + ", " + weather.temp + "°C") }
     }
 
     private inline fun announce(key: String, ready: Boolean, raise: () -> Unit) {
@@ -115,7 +124,12 @@ class Engine(val w: World) {
 
     // ----------------------------------------------------------------- chats
 
-    fun beats(thread: String): List<Beat> = Content.beats.filter { it.thread == thread && it.id in w.delivered }
+    /** A thread's delivered beats, in the order they arrived. */
+    fun beats(thread: String): List<Beat> {
+        val order = HashMap<String, Int>()
+        for ((i, id) in w.delivered.keys.withIndex()) order[id] = i
+        return Content.beats.filter { it.thread == thread && it.id in w.delivered }.sortedBy { order[it.id] }
+    }
 
     /** Messages as shown in a conversation, with arrival times filled in. */
     fun messages(thread: String): List<Msg> {
@@ -187,16 +201,7 @@ class Engine(val w: World) {
     /** Open something that was locked, with a notice saying what appeared. */
     fun unlock(key: String) {
         if (!w.unlocked.add(key)) return
-        val (kind, id) = key.substringBefore(":") to key.substringAfter(":")
-        val label = when (kind) {
-            "contact" -> "Kontak baru: " + (Content.contact(id)?.name ?: id)
-            "place" -> "Tempat baru di Peta: " + (Content.places.firstOrNull { it.id == id }?.name ?: id)
-            "app" -> "Aplikasi baru di layar utama"
-            "job" -> "Pekerjaan baru di Kerja"
-            "shop" -> "Toko baru terbuka"
-            else -> "Sesuatu yang baru terbuka"
-        }
-        notify("unlock", "Terbuka", label, key)
+        notify("unlock", "Terbuka", Unlocks.label(key), key)
     }
 
     fun travelCost(p: Place): Int = if (p.id == w.location) 0 else p.travel
@@ -250,7 +255,7 @@ class Engine(val w: World) {
     // ------------------------------------------------------------- mail, news
 
     fun inbox(): List<Mail> = Content.mails.filter { it.cond.ok(w) && it.id !in w.deletedMail }.reversed()
-    fun unreadMail(): Int = inbox().count { it.id !in w.readMail }
+    fun unreadMail(): Int = if (!Unlocks.appOpen(w, "mail")) 0 else inbox().count { it.id !in w.readMail }
     fun mailDone(m: Mail): Boolean = "mail:" + m.id in w.doneEvents
 
     fun mailAction(m: Mail, a: MailAction) {
@@ -266,12 +271,12 @@ class Engine(val w: World) {
 
     fun jobKey(j: Job) = j.id + "@" + w.day
     /** Jobs offered today, whatever the time; [canWork] says which can be done right now. */
-    fun jobsToday(): List<Job> = Content.jobs.filter { it.cond.copy(slots = emptySet()).ok(w) || jobKey(it) in w.jobsDone }
+    fun jobsToday(): List<Job> = Content.jobs.filter { (it.cond.copy(slots = emptySet()).ok(w) && Unlocks.jobOpen(w, it.id)) || jobKey(it) in w.jobsDone }
     /** Jobs that will be offered on a later [day], as far as can be told now. */
     fun jobsOn(day: Int): List<Job> = Content.jobs.filter { j ->
-        day in j.cond.dayFrom..j.cond.dayTo && j.cond.all.all { w.has(it) } && j.cond.none.none { w.has(it) }
+        day in j.cond.dayFrom..j.cond.dayTo && j.cond.all.all { w.has(it) } && j.cond.none.none { w.has(it) } && Unlocks.jobOpen(w, j.id)
     }
-    fun canWork(j: Job): Boolean = j.cond.ok(w) && jobKey(j) !in w.jobsDone && w.location != "bukit"
+    fun canWork(j: Job): Boolean = j.cond.ok(w) && Unlocks.jobOpen(w, j.id) && jobKey(j) !in w.jobsDone && w.location != "bukit"
 
     /** Finish a job with a score 0..100. Pay scales from 50% to 100%. */
     fun finishJob(j: Job, score: Int): Long {
@@ -360,8 +365,9 @@ class Engine(val w: World) {
             e.addMemo("Belanja", "Roti, susu, kopi bubuk, baterai senter.")
             e.refresh()
             // Older conversations from before the story starts count as already read.
-            w.readBeats += setOf("harun_1", "dita_1")
-            w.notes.removeAll { it.app == "chat" && (it.ref == "harun" || it.ref == "dita") }
+            // (Dita's first chat waits until Pak Harun shares her number.)
+            w.readBeats += setOf("harun_1")
+            w.notes.removeAll { it.app == "chat" && it.ref == "harun" }
             e.takeNotices()
             return w
         }
