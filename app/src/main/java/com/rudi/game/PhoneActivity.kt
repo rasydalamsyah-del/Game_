@@ -328,7 +328,7 @@ class PhoneActivity : Activity(), PhoneHost {
         val fg = if (t.dark) 0xFFFFFFFF.toInt() else t.text
         val top = W.row(this)
         top.addView(ptext("SARAN", 12f, fg, bold = true).apply { letterSpacing = 0.12f }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        top.addView(ptext(SaveStore.money(e.w.money) + "  ·  " + Content.place(e.w.location).name, 12f, (fg and 0x00FFFFFF) or 0xBB000000.toInt()))
+        top.addView(ptext("Saldo " + SaveStore.money(e.w.money) + "  ·  Di " + Content.place(e.w.location).name, 12f, (fg and 0x00FFFFFF) or 0xBB000000.toInt()))
         hint.addView(top)
         val (text, app) = suggestion()
         hint.addView(ptext(text, 15f, fg, bold = true), W.lp().apply { topMargin = dp(4) })
