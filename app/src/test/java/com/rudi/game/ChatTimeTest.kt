@@ -36,7 +36,7 @@ class ChatTimeTest {
 
     @Test fun openingMessagesAreStaggeredInOrder() {
         val e = Engine(Engine.newWorld())
-        for (c in Content.contacts) {
+        for (c in Content.threads) {
             val times = e.messages(c.id).map { minutes(it) }
             assertTrue("${c.id}: $times", times == times.sorted())
         }

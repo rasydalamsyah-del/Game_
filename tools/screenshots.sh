@@ -101,19 +101,11 @@ tap "Mulai|" 6
 tap "Lewati" 2
 snap 80-tap-home
 tap "ChatApp" 3 && snap 81-tap-chat
+# Day 1 is only Aira (and Ibu's call later): one chat in the list.
 tap "Aira" 4
 cont "Aira"
 snap 82-tap-aira
-tap "Sebentar lagi! Tunggu aku ya." 4 && snap 83-tap-reply
-adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
-tap "Bima" 3
-cont "Bima"
-tap "Ikut! Jam berapa?" 3
-adb shell input keyevent KEYCODE_BACK </dev/null; sleep 1
-# Answer Ibu too: one question at a time, so Aira's message after the hill waits for it.
-tap "Ibu" 3
-cont "Ibu"
-tap "Iya Bu, nanti aku makan." 3
+tap "Pasti datang, tunggu aku ya." 4 && snap 83-tap-reply
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 1
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
 tap "Kalender" 3 && snap 84-tap-calendar
@@ -129,9 +121,13 @@ tap "\"Ayo kita nikmati" 3 && snap 88-tap-second-choice
 next_lines 5
 # The scene ends on the Peta page: one Back goes home (a second would ask to leave the game).
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
-# Photograph the hill and send it to Aira from the chat.
+# Photograph the hill, then wait an hour: Aira writes again at 20.30.
 tap "Kamera" 3
 tap "Ambil foto" 3
+adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
+tap "Kalender" 3
+adb shell input swipe 540 1900 540 500 400 </dev/null; sleep 1
+tap "Tunggu 1 jam" 3
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
 tap "ChatApp" 3
 tap "Aira" 3
@@ -144,19 +140,39 @@ if [ -n "$(center_of 'Kirim foto dari Galeri')" ]; then echo "GAGAL: tombol Foto
 tap "Info kontak Aira" 3 && snap 88d-tap-profile
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 1
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 1
+# Calling Aira now: nobody is waiting for a call, so she doesn't pick up and nothing happens.
+tap "Telepon|" 3
+tap_row "Aira" "Panggil" 4
+sleep 2 && snap 88e-tap-tidak-diangkat
+tap "Tutup" 2
+adb shell input keyevent KEYCODE_BACK </dev/null; sleep 1
+adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
+# 21.30: Ibu calls. Wait on the Kalender until the phone rings, and pick up.
+tap "Kalender" 3
+adb shell input swipe 540 1900 540 500 400 </dev/null; sleep 1
+tap "Tunggu 1 jam" 4
+if [ -n "$(center_of 'Angkat')" ]; then
+  snap 88f-tap-ibu-menelepon
+  tap "Angkat" 3
+  next_lines 3
+  tap "\"Sudah, Bu. Tadi kami ketemu di bukit." 3
+  next_lines 5
+  echo "telepon Ibu diangkat" >> "$LOG"
+else echo "GAGAL: telepon Ibu tidak berdering jam 21.30" >> "$LOG"; fi
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
 tap "Kalender" 3
 adb shell input swipe 540 1900 540 500 400 </dev/null; sleep 1
-tap "Tunggu 1 jam" 2
-adb shell input swipe 540 1900 540 500 400 </dev/null; sleep 1
 tap "Tidur sampai besok pagi" 3 && snap 89-tap-day-summary
 tap 'Tidur|' 6 && snap 90-tap-day2
-# Day 2: Dita asks for help at 16.00, the same hour as Bima's futsal. Pick futsal.
-tap "ChatApp" 3
-tap "Dita" 3
-cont "Dita"
-snap 91-tap-dita-fork
-tap "Maaf, aku sudah janji sama Bima." 3 && snap 92-tap-fork-note
+# Day 2, 07.15: Ibu sends pocket money (it opens Pay and Belanja). Wait for it, then answer her.
+tap "Kalender" 3
+adb shell input swipe 540 1900 540 500 400 </dev/null; sleep 1
+tap "Tunggu 1 jam" 3
+adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
+tap "ChatApp" 3 && snap 91-tap-chat-day2
+tap "Ibu" 3
+cont "Ibu"
+tap "Makasih banyak, Bu. Nanti aku sarapan." 3 && snap 92-tap-ibu-reply
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 1
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
 # Day 2 morning in town: the shopping app opened by Ibu's money, a shop, and the route.

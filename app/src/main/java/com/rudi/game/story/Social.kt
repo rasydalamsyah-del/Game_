@@ -66,12 +66,7 @@ object Social {
     // ------------------------------------------------------------- the opening
 
     /** Aira asks you to follow her: the app opens (listed among Unlocks.beats). */
-    val beats = listOf(
-        Beat("aira_jendela", "aira", Cond(dayFrom = 2), listOf(
-            Msg(false, "Eh iya, sekarang aku rajin unggah foto di Jendela"),
-            Msg(false, "Follow aku ya. Nanti dari Kota Pelabuhan aku tetap posting, biar kamu bisa lihat kabarku"),
-        ), effects = listOf(Effect.Flag("kenal_jendela"), Effect.Unlock("app:$APP"))),
-    )
+    val beats: List<Beat> = emptyList()   // Aira's invitation is now part of her day-2 evening chat (ChatWeek1.aira_d2d)
 
     // ------------------------------------------------------------------- posts
 
@@ -101,7 +96,7 @@ object Social {
         Post("ibu_d2", "ibu", 2, "07.15", "rumah", "Sarapan nasi uduk. Selamat beraktivitas, semuanya", 12, listOf(
             o("Selamat pagi, Bu!", "Pagi, Nak. Sudah sarapan belum?"),
             o("Bagi satu dong, Bu", "Sini pulang, Ibu bungkusin"))),
-        Post("dita_d2", "dita", 2, "10.30", "kantor", "Rapat besok, datanya masih berantakan. Semangat, Dita!", 20, listOf(
+        Post("dita_d2", "dita", 2, "10.30", "kantor", "Besok mulai pegang tim baru di kantor. Semoga orangnya asyik", 20, listOf(
             o("Semangat! Kita beresin bareng", "Makasih, rekan setim!"),
             o("Pasti bisa kok", "Aamiin. Doakan ya"),
             o("Kerjain sendiri dulu aja", "...Oke deh", fits = false))),
@@ -128,7 +123,7 @@ object Social {
         Post("dita_d3", "dita", 3, "12.30", "kafe", "Makan siang di Kafe Lentera. Tempat paling enak buat mikir", 16, listOf(
             o("Presentasinya kemarin keren", "Berkat kerja tim, dong"),
             o("Pesan apa hari ini?", "Nasi ayam sambal matah. Wajib coba"))),
-        Post("aira_d3", "aira", 3, "16.30", "rumah", "Kardus pertama. Ternyata barang kecil-kecil itu yang paling susah dibungkus", 29, listOf(
+        Post("aira_d3", "aira", 3, "16.30", "rumah", "Pulang dari kelurahan, lanjut kardus pertama. Ternyata barang kecil-kecil itu yang paling susah dibungkus", 29, listOf(
             o("Butuh bantuan? Bilang aja", "Nanti aku tagih lho"),
             o("Jangan sampai ada yang ketinggalan", "Hatiku mungkin, hehe"),
             o("Buang aja yang nggak penting", "Semuanya penting, tahu", fits = false))),
@@ -174,17 +169,17 @@ object Social {
             none = setOf("bioskop_5")),
 
         // Day 6: the weekend, the beach.
-        Post("bima_d6", "bima", 6, "11.00", "rumah", "Mode weekend: main game seharian. Jangan ganggu", 17, listOf(
+        Post("bima_d6", "bima", 6, "11.00", "rumah", "Libur shift: main game seharian. Jangan ganggu", 17, listOf(
             o("Mabar nanti malam?", "Gas! Aku kirim undangan"),
             o("Jangan lupa makan, bro", "Makan sambil main, tenang"))),
-        Post("dita_d6", "dita", 6, "15.00", "mall", "Jalan-jalan ke mal baru. Toko bukunya bahaya buat dompet", 24, listOf(
+        Post("dita_d6", "dita", 6, "17.30", "mall", "Pulang kantor mampir ke mal baru. Toko bukunya bahaya buat dompet", 24, listOf(
             o("Beli buku apa?", "Novel tentang kota pelabuhan, hehe"),
             o("Dompetnya selamat?", "Luka ringan"))),
         Post("aira_d6", "aira", 6, "17.30", "pantai", "Pantai Senja sore ini. Ombaknya masih sama kayak waktu kita kecil", 52, listOf(
             o("Sore terbaik minggu ini", "Buatku juga"),
             o("Tikarnya jangan lupa dibawa pulang", "Hahaha, sudah aman")),
             chatter = listOf("ibu" to "Cantik pantainya. Hati-hati pulangnya ya"), all = setOf("pantai_6")),
-        Post("aira_d6b", "aira", 6, "19.10", "rumah", "Weekend beres-beres. Lagu lama, kardus baru", 26, listOf(
+        Post("aira_d6b", "aira", 6, "19.10", "rumah", "Kamis malam beres-beres. Lagu lama, kardus baru", 26, listOf(
             o("Semangat beres-beresnya", "Makasih. Tinggal setengah lagi"),
             o("Lagu apa yang diputar?", "Lagu yang dulu sering kita dengar")),
             none = setOf("pantai_6")),

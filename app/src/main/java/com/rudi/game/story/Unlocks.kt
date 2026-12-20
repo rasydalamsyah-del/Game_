@@ -16,16 +16,16 @@ object Unlocks {
 
     /** Apps that appear during the story, and the moment that opens each. */
     val lockedApps = linkedMapOf(
-        "pay" to "Ibu mengirim uang jajan lewat chat (hari 2)",
-        "mail" to "Pak Harun mengirim format laporan lewat surel (hari 2)",
+        "pay" to "Ibu mengirim uang jajan lewat chat (hari 2 pagi)",
+        "mail" to "Pak Harun mengaktifkan surel kantor (hari 2)",
         "news" to "Aira bertanya soal berita festival (hari 2)",
-        "weather" to "Ibu mengingatkan soal hujan (hari 2)",
-        "music" to "Bima mengirim lagu penyemangat (hari 2)",
-        "web" to "Bima bercerita soal Forum Warga (hari 2)",
+        "weather" to "Ibu menyuruh cek Cuaca (hari 2 pagi)",
+        "music" to "Bima mengirim lagu setelah futsal (hari 2 sore)",
+        "web" to "Bima membuat grup teman SD dan menyebut Forum Warga (hari 2 malam)",
         "route" to "Setelah malam pertama di Bukit Senja",
-        "belanja" to "Ibu menyarankan pesan makan lewat Belanja (hari 2)",
+        "belanja" to "Ibu menyarankan pesan makan lewat Belanja (hari 2 pagi)",
         "bag" to "Saat pertama kali punya barang",
-        Social.APP to "Aira mengajakmu follow di Jendela (hari 2)",
+        Social.APP to "Aira mengajakmu follow di Jendela (hari 2 malam)",
     )
 
     /** People whose number you already have. */
@@ -58,8 +58,20 @@ object Unlocks {
         // Games saved before things could be locked: keep what they already reached.
         if ("bukit_1" in w.doneEvents) e.unlock("app:route")
         if (w.has("bantu_dita")) e.unlock("job:presentasi")
-        if ("dita_1" in w.delivered) e.unlock("contact:dita")
+        // A chat that was missed (asleep, or busy past its hour) still opens what it would have opened
+        // the next day, so no app, person or place stays locked for good.
+        for ((day, keys) in fallback) if (w.day > day) for (k in keys) if (k !in w.unlocked) e.unlock(k)
     }
+
+    /** What each day's chats open, by day: opened anyway once that day is over. */
+    private val fallback = listOf(
+        1 to listOf("app:route"),
+        2 to listOf("app:pay", "app:belanja", "app:weather", "app:news", "app:mail", "job:lembur", "app:music", "app:web", "app:jendela", "contact:grup_sd"),
+        3 to listOf("contact:dita", "contact:grup_kantor", "place:gym", "place:sekolah"),
+        4 to listOf("place:bioskop", "place:mall"),
+        5 to listOf("place:pantai"),
+        6 to listOf("shop:gadgetku"),
+    )
 
     /** The words of the "Terbuka" notice for [key]. */
     fun label(key: String): String {
@@ -75,60 +87,6 @@ object Unlocks {
         }
     }
 
-    private fun d(day: Int, vararg slots: Slot) = Cond(dayFrom = day, slots = slots.toSet())
-
-    /**
-     * Short chat beats whose job is to open things. None asks a question, so they
-     * never hold up a conversation. Their conditions are open-ended (from a day on)
-     * so a skipped evening still delivers them the next time the phone looks.
-     */
-    val beats = listOf(
-        // Day 1 evening: Pak Harun introduces Dita. If the evening was skipped, the next morning.
-        Beat("harun_dita", "harun", Cond(dayFrom = 1, slots = setOf(Slot.MALAM), none = setOf("kenal_dita")), listOf(
-            Msg(false, "Satu lagi. Mulai minggu ini kamu satu tim dengan Dita."),
-            Msg(false, "Ini nomor Dita, rekan satu timmu: 0857-1212-3434. Tolong saling bantu ya."),
-        ), effects = listOf(flag("kenal_dita"), unlock("contact:dita"))),
-        Beat("harun_dita2", "harun", Cond(dayFrom = 2, none = setOf("kenal_dita")), listOf(
-            Msg(false, "Kemarin saya lupa. Mulai minggu ini kamu satu tim dengan Dita."),
-            Msg(false, "Ini nomor Dita, rekan satu timmu: 0857-1212-3434. Tolong saling bantu ya."),
-        ), effects = listOf(flag("kenal_dita"), unlock("contact:dita"))),
-
-        // Day 2 morning: the apps of an ordinary day.
-        Beat("ibu_uang", "ibu", d(2), listOf(
-            Msg(false, "Nak, Ibu kirim sedikit uang jajan ya. Sudah masuk ke Pay."),
-            Msg(false, "Kalau malas masak, pesan makan lewat Belanja saja. Jangan sampai telat makan."),
-        ), effects = listOf(unlock("app:pay"), unlock("app:belanja"), Effect.Money(50_000, "Kiriman dari Ibu"))),
-        Beat("harun_surel", "harun", d(2), listOf(
-            Msg(false, "Pagi. Format laporan yang baru saya kirim lewat surel, cek aplikasi Surel ya."),
-            Msg(false, "Kalau butuh tambahan, sore hari ada lembur input data di kantor."),
-        ), effects = listOf(unlock("app:mail"), unlock("job:lembur"))),
-        Beat("bima_lagu", "bima", d(2), listOf(
-            Msg(false, "Bro, dengerin lagu ini biar semangat. Udah aku kirim ke aplikasi Musik-mu"),
-        ), effects = listOf(unlock("app:music"))),
-        Beat("bima_forum", "bima", d(2, Slot.SIANG, Slot.SORE, Slot.MALAM), listOf(
-            Msg(false, "Eh, Forum Warga lagi rame bahas festival lentera. Buka aja di Jelajah, forum.sj"),
-        ), effects = listOf(unlock("app:web"))),
-        Beat("ibu_hujan", "ibu", d(2, Slot.SORE, Slot.MALAM), listOf(
-            Msg(false, "Ibu lihat di Cuaca, besok hujan seharian. Bawa payung ya, Nak."),
-        ), effects = listOf(unlock("app:weather"))),
-
-        // Places, mentioned in passing.
-        Beat("bima_gym", "bima", d(2, Slot.SORE, Slot.MALAM), listOf(
-            Msg(false, "Btw aku baru daftar gym dekat taman. Kapan-kapan ikut, biar refleks kiper makin tajam"),
-        ), effects = listOf(unlock("place:gym"), flag("kenal_gym"))),
-        Beat("aira_sekolah", "aira", d(2, Slot.PAGI, Slot.SIANG), listOf(
-            Msg(false, "Tadi lewat depan SD kita. Ayunan di halamannya masih ada lho"),
-            Msg(false, "Kapan-kapan mampir ke sana yuk, sebelum aku pergi"),
-        ), effects = listOf(unlock("place:sekolah"), flag("kenal_sekolah"))),
-        Beat("dita_mall", "dita", d(2, Slot.SORE, Slot.MALAM), listOf(
-            Msg(false, "Mall baru dekat stasiun sudah buka. Bioskopnya juga, filmnya lagi bagus-bagus"),
-        ), effects = listOf(unlock("place:mall"), unlock("place:bioskop"), flag("kenal_mall"))),
-        Beat("aira_pantai", "aira", d(3, Slot.SORE, Slot.MALAM), listOf(
-            Msg(false, "Aku baru sadar, sudah lama banget nggak ke Pantai Senja"),
-            Msg(false, "Sebelum pindah aku pengin ke sana sekali lagi. Lihat ombak sambil makan jagung bakar"),
-        ), effects = listOf(unlock("place:pantai"), flag("kenal_pantai"))),
-        Beat("bima_gadget", "bima", d(3), listOf(
-            Msg(false, "HP-mu itu casingnya udah retak, bro. Di toko Gadgetku lagi diskon, cek deh"),
-        ), effects = listOf(unlock("shop:gadgetku"))),
-    ) + Social.beats
+    /** Chats that open things now live in the story chats themselves (ChatWeek1, GroupChats). */
+    val beats: List<Beat> = emptyList()
 }

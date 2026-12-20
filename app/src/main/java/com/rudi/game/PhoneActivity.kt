@@ -980,6 +980,23 @@ class PhoneActivity : Activity(), PhoneHost {
                     root.postDelayed({ nav.openPage(com.rudi.game.phone.ProfilePage(this, who).build()) }, 900)
                 }
                 "fresh" -> { GameStore.newGame(this); refreshHome() }   // the home screen at the very start
+                "played" -> {
+                    // played:<day>[@<hour>]:<app>[:<ref>]: a game played the "janji" way up to that day (and hour),
+                    // so chats, groups and calls show as the story has them by then.
+                    GameStore.newGame(this)
+                    val e = engine
+                    val (dayText, hourText) = (parts.getOrNull(1) ?: "2").split("@").let { it[0] to it.getOrNull(1) }
+                    val day = dayText.toIntOrNull() ?: 2
+                    if (hourText == null) com.rudi.game.story.AutoPlay.run(e, "janji", day)
+                    else {
+                        com.rudi.game.story.AutoPlay.run(e, "janji", day - 1)
+                        e.sleep()
+                        com.rudi.game.story.AutoPlay.passTo(e, (hourText.toIntOrNull() ?: 12) * 60 + 5)
+                    }
+                    e.takeNotices()
+                    refreshHome()
+                    parts.getOrNull(2)?.let { openApp(it, parts.getOrNull(3) ?: "") }
+                }
                 "at" -> {
                     // Standing at a place at a given hour, with the camera open: shows its background.
                     GameStore.newGame(this)

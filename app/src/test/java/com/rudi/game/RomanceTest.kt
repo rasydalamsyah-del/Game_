@@ -36,7 +36,7 @@ class RomanceTest {
         var again = true
         while (again) {
             again = false
-            for (c in Content.contacts) { val b = e.pendingReply(c.id) ?: continue; e.reply(b, 0); again = true }
+            for (c in Content.threads) { val b = e.pendingReply(c.id) ?: continue; e.reply(b, 0); again = true }
         }
     }
 

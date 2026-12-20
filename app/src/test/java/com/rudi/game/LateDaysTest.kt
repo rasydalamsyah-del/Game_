@@ -26,7 +26,7 @@ class LateDaysTest {
         var again = true
         while (again) {
             again = false
-            for (c in Content.contacts) {
+            for (c in Content.threads) {
                 val b = e.pendingReply(c.id) ?: continue
                 e.reply(b, pick(b.id).coerceAtMost(b.replies.lastIndex)); again = true
             }
@@ -36,8 +36,13 @@ class LateDaysTest {
     /** Plays day by day to the morning of [day], answering every chat with the first reply. */
     private fun reach(day: Int, pick: (String) -> Int = { 0 }): Engine {
         val e = Engine(Engine.newWorld())
-        replyAll(e, pick)
-        while (e.w.day < day) { e.sleep(); replyAll(e, pick) }
+        // Live each day to bedtime, as a player would, so chats of every hour arrive and are answered.
+        fun live() { replyAll(e, pick); var g = 0; while (e.w.minutes < 22 * 60 + 30 && g++ < 60) { e.advance(30); replyAll(e, pick); while (e.incomingCall()?.also { e.answerCall(it, true) } != null) Unit } }
+        live()
+        while (e.w.day < day - 1) { e.sleep(); live() }
+        if (e.w.day < day) { e.sleep(); replyAll(e, pick) }
+        // The morning of [day]: until 10.00, so its first chats have come.
+        var g = 0; while (e.w.minutes < 10 * 60 && g++ < 10) { e.advance(30); replyAll(e, pick) }
         return e
     }
 

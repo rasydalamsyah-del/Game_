@@ -145,6 +145,7 @@ class NeedsTest {
     @Test
     fun homeActionsFeedYou() {
         val e = morning()
+        com.rudi.game.story.AutoPlay.passTo(e, 8 * 60)   // after Ibu's morning allowance
         Needs.set(e.w, Needs.MINUM, 10); Needs.set(e.w, Needs.MAKAN, 10)
         val money = e.w.money
         for (a in Needs.HOME_ACTIONS) { assertTrue(Needs.canDo(e.w, a)); e.apply(a.effects) }

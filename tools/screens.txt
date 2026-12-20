@@ -60,11 +60,11 @@
 86-create-p       menu:create:P         --ei theme 0
 87-scene-bukit-p  phone:scene:bukit_1   --ei theme 0 --es player P
 88-chat-arya      phone:chat:aira       --ei theme 0 --es player P
-89-chat-bima-p    phone:chat:bima       --ei theme 0 --es player P
+89-chat-bima-p    phone:played:2:chat:bima --ei theme 0 --es player P
 90-rumah       phone:town:rumah      --ei theme 0
-91-chat-dita    phone:chat:dita       --ei theme 0
-92-chat-ibu     phone:chat:ibu        --ei theme 0
-93-chat-harun   phone:chat:harun      --ei theme 0
+91-chat-dita    phone:played:4:chat:dita --ei theme 0
+92-chat-ibu     phone:played:2:chat:ibu --ei theme 0
+93-chat-harun   phone:played:3:chat:harun --ei theme 0
 94-scene-dita   phone:scene:kafe_dita --ei theme 0
 95-scene-sarapan phone:scene:warung_sarapan --ei theme 0
 96-profile-ibu  phone:profile:ibu     --ei theme 0
@@ -88,3 +88,8 @@
 114-at-mall-pagi phone:at:mall:9      --ei theme 0
 115-jendela    phone:town:jendela    --ei theme 0
 116-jendela-neon phone:town:jendela  --ei theme 2
+117-chat-list-hari3 phone:played:3:chat  --ei theme 0
+118-grup-sd     phone:played:2:chat:grup_sd --ei theme 0
+119-grup-kantor phone:played:3:chat:grup_kantor --ei theme 0
+120-telepon-menunggu phone:played:8@20:phone --ei theme 0
+121-saran-telepon phone:played:8@20     --ei theme 0

@@ -40,7 +40,7 @@ class StoryEngineTest {
         var again = true
         while (again) {
             again = false
-            for (c in Content.contacts) {
+            for (c in Content.threads) {
                 val b = e.pendingReply(c.id) ?: continue
                 e.reply(b, pick.coerceAtMost(b.replies.lastIndex)); again = true
             }
@@ -59,12 +59,12 @@ class StoryEngineTest {
     @Test
     fun messagesKnowTheDayTheyArrived() {
         val e = Engine(Engine.newWorld())
-        replyAll(e, 0)
-        untilEvening(e); replyAll(e, 0)    // Pak Harun shares Dita's number in the evening
-        e.sleep(); replyAll(e, 0)
+        AutoPlay.passTo(e, 22 * 60 + 30)
+        AutoPlay.nextDay(e); AutoPlay.nextDay(e)          // day 3: Dita introduces herself
+        AutoPlay.nextDay(e)                               // day 4: she asks for help
         val dita = e.messages("dita")
-        assertEquals("Dita's hello came on day 1", 1, dita.first().day)
-        assertTrue("and her day-2 question on day 2", dita.any { it.day == 2 })
+        assertEquals("Dita's hello came on day 3, the first work day", 3, dita.first().day)
+        assertTrue("and her day-4 question on day 4", dita.any { it.day == 4 })
         val back = World.fromJson(e.w.toJson())
         assertEquals(e.w.deliveredDay, back.deliveredDay)
     }
@@ -116,20 +116,21 @@ class StoryEngineTest {
     @Test
     fun bestEndingNeedsCareAndTheApplication() {
         val e = Engine(Engine.newWorld())
-        replyAll(e, 0)
+        AutoPlay.answer(e)
         goTo(e, "bukit", 2)               // hold her hand: +2
-        replyAll(e, 0)
+        AutoPlay.passTo(e, 22 * 60 + 30)
         e.sleep()                          // day 2
-        e.advance(5 * 60)                  // midday
-        replyAll(e, 0)
+        AutoPlay.passTo(e, 12 * 60)
         assertTrue(e.buy("pembatas", 35_000, "Pembatas buku kayu"))
-        while (e.w.day < Days.RAIN) { e.sleep(); replyAll(e, 0) }   // the rainy day
-        e.advance(5 * 60)
+        AutoPlay.passTo(e, 22 * 60 + 30)
+        while (e.w.day < Days.RAIN - 1) AutoPlay.nextDay(e)
+        e.sleep()                          // the rainy day
+        AutoPlay.passTo(e, 12 * 60)
         goTo(e, "kafe")
         val mail = e.inbox().first { it.id == "m_lowongan" }
         e.mailAction(mail, mail.actions.first())
-        while (e.w.day < World.LAST_DAY) e.sleep()
-        replyAll(e, 0)
+        while (e.w.day < World.LAST_DAY) AutoPlay.nextDay(e)
+        AutoPlay.answer(e)
         untilEvening(e)
         val festival = e.travel("bukit")
         assertNotNull(festival)
@@ -170,7 +171,7 @@ class StoryEngineTest {
     @Test
     fun jobsPayAndTakeTime() {
         val e = Engine(Engine.newWorld())
-        e.sleep()
+        e.sleep(); e.sleep()               // day 3, Monday: the first work day
         val job = Content.jobs.first { it.id == "laporan" }
         assertTrue(e.canWork(job))
         val before = e.w.money
@@ -200,12 +201,22 @@ class StoryEngineTest {
     @Test
     fun contentReferencesAreValid() {
         val contacts = Content.contacts.map { it.id }.toSet()
+        val threads = Content.threads.map { it.id }.toSet()
+        val writers = contacts + Content.people.map { it.id }
         val places = Content.places.map { it.id }.toSet()
         val beatIds = Content.beats.map { it.id }
         assertEquals("beat ids unique", beatIds.size, beatIds.toSet().size)
         for (b in Content.beats) {
-            assertTrue("unknown thread ${b.thread}", b.thread in contacts)
-            for (m in b.msgs) assertTrue(m.photo < 14)
+            assertTrue("unknown thread ${b.thread}", b.thread in threads)
+            val group = Content.contact(b.thread)!!.isGroup
+            for (m in b.msgs + b.replies.flatMap { it.answer }) {
+                assertTrue(m.photo < 14)
+                // In a group every message from someone else says who wrote it, and they are in the group.
+                if (group && !m.fromMe) assertTrue("${b.id}: '${m.text}' needs a writer", m.from in Content.contact(b.thread)!!.members)
+                if (!group) assertTrue("${b.id}: a writer only in groups", m.from.isEmpty())
+                if (m.from.isNotEmpty()) assertTrue(m.from in writers)
+            }
+            b.cond.after?.let { assertNotNull("${b.id} follows ${it}", Content.beatById(it)) }
         }
         for (s in Content.scenes) assertTrue("scene ${s.id} place", s.cond.at == null || s.cond.at in places)
         for (c in Content.calls) assertTrue(c.contact in contacts)
@@ -221,7 +232,7 @@ class StoryEngineTest {
     fun stationSceneNeedsTheAgreement() {
         val e = Engine(Engine.newWorld())
         repeat(Days.TICKET - 1) { e.sleep() }   // the ticket day, morning
-        replyAll(e, 0)                     // agree to go to the station
+        AutoPlay.passTo(e, 10 * 60)        // agree to go to the station when Aira asks at 09.00
         assertTrue(e.w.has("temani"))
         while (e.w.slot != Slot.SORE) e.advance(60)
         val s = e.travel("stasiun")
@@ -242,37 +253,53 @@ class StoryEngineTest {
     @Test
     fun helpingDitaCostsTheFutsal() {
         val e = Engine(Engine.newWorld())
-        replyAll(e, 0)                     // join futsal: bima +1
-        e.sleep(); replyAll(e, 0)          // help Dita instead: futsal cancelled, Bima disappointed
+        AutoPlay.passTo(e, 22 * 60 + 30)
+        AutoPlay.nextDay(e)                // day 2: say yes to futsal
+        assertTrue(e.w.has("futsal_ya"))
+        AutoPlay.nextDay(e)                // day 3
+        e.sleep()                          // day 4: Bima asks to practise at 16.00, then Dita asks for help at 16.00
+        AutoPlay.passTo(e, 9 * 60)
+        assertTrue(e.w.has("latihan_ya"))
         assertTrue(e.w.has("batal_futsal"))
-        assertEquals(0, e.w.v("bima"))
+        val before = e.w.v("bima")
+        AutoPlay.passTo(e, 13 * 60)
+        assertTrue("Bima says he is disappointed", "bima_d4x" in e.w.delivered)
+        assertEquals(before - 1, e.w.v("bima"))
         while (e.w.slot != Slot.SORE) e.advance(60)
-        assertNull(e.travel("taman"))
+        assertNull("no practice for you today", e.travel("taman"))
     }
 
     @Test
     fun ditaRouteGivesTheRecommendation() {
         val e = Engine(Engine.newWorld())
-        replyAll(e, 0)
+        AutoPlay.answer(e)
         goTo(e, "bukit", 2)
-        replyAll(e, 0)
-        e.sleep(); replyAll(e, 0)          // day 2: agree to help Dita
-        assertTrue(e.w.has("bantu_dita"))
+        AutoPlay.passTo(e, 22 * 60 + 30)
+        AutoPlay.nextDay(e)                // day 2
+        assertTrue(e.buy("pembatas", 35_000, "Pembatas buku kayu"))
+        e.sleep()                          // day 3: the weekly report
+        AutoPlay.passTo(e, 9 * 60)
         val laporan = e.jobsToday().first { it.id == "laporan" }
         assertTrue(e.canWork(laporan))
         e.finishJob(laporan, 100)
+        AutoPlay.passTo(e, 22 * 60 + 30)
+        e.sleep()                          // day 4: agree to help Dita
+        AutoPlay.passTo(e, 9 * 60)
+        assertTrue(e.w.has("bantu_dita"))
         val pres = e.jobsToday().first { it.id == "presentasi" }
         var guard = 0
-        while (!e.canWork(pres) && guard++ < 12) e.advance(60)
+        while (!e.canWork(pres) && guard++ < 12) { e.advance(60); AutoPlay.answer(e) }
         assertTrue(e.canWork(pres))
         e.finishJob(pres, 100)
         assertTrue(e.w.has("presentasi"))
-        assertTrue(e.buy("pembatas", 35_000, "Pembatas buku kayu"))
-        while (e.w.day < Days.LIST) { e.sleep(); replyAll(e, 0) }   // the recommendation mail comes
+        AutoPlay.passTo(e, 22 * 60 + 30)
+        while (e.w.day < Days.LIST) AutoPlay.nextDay(e)   // Pak Harun calls on day 9
+        assertTrue(e.w.has("minat_cabang"))
+        AutoPlay.nextDay(e)                // the recommendation mail comes the next day
         val mail = e.inbox().first { it.id == "m_rekomendasi" }
         e.mailAction(mail, mail.actions.first())
         assertTrue(e.w.has("rekomendasi"))
-        while (e.w.day < World.LAST_DAY) { e.sleep(); replyAll(e, 0) }
+        while (e.w.day < World.LAST_DAY) AutoPlay.nextDay(e)
         untilEvening(e)
         play(e, e.travel("bukit")!!)
         assertEquals("susul", e.w.ending)
@@ -281,13 +308,13 @@ class StoryEngineTest {
     @Test
     fun closenessWithoutMovingEndsInAPromise() {
         val e = Engine(Engine.newWorld())
-        replyAll(e, 0)
+        AutoPlay.answer(e)
         goTo(e, "bukit", 2)                // +2
-        replyAll(e, 0)
-        e.sleep(); replyAll(e, 0)
+        AutoPlay.passTo(e, 22 * 60 + 30)
+        AutoPlay.nextDay(e)
         assertTrue(e.buy("pembatas", 35_000, "Pembatas buku kayu"))   // +1
-        while (e.w.day < World.LAST_DAY) { e.sleep(); replyAll(e, 0) }
-        assertFalse(e.w.has("lamaran") || e.w.has("rekomendasi"))
+        while (e.w.day < World.LAST_DAY) AutoPlay.nextDay(e)
+        assertFalse(e.w.has("lamaran") || e.w.has("rekomendasi") || e.w.has("dukungan_bima"))
         untilEvening(e)
         play(e, e.travel("bukit")!!)
         assertEquals("janji", e.w.ending)
@@ -331,7 +358,8 @@ class StoryEngineTest {
         assertEquals(ev.minutes - 10, e.w.minutes)
         assertNotNull(e.sceneAt("bukit"))
         assertEquals("rumah", e.w.location)
-        assertTrue(e.jobsOn(2).any { it.id == "laporan" })
+        assertTrue(e.jobsOn(3).any { it.id == "laporan" })
+        assertTrue("no office work on Sunday", e.jobsOn(2).isEmpty())
     }
 
     @Test
@@ -366,13 +394,13 @@ class StoryEngineTest {
             AutoPlay.run(e, st.id)
             found += ChoiceMap.keysTaken(e.w)
         }
-        val forks = listOf("bukit_1#1", "c:dita_2f", "pasar_2#0", "c:aira_4", "c:dita_2q", "festival#final")
+        val forks = listOf("bukit_1#1", "c:dita_d4a", "pasar_2#0", "c:dita_d5b", "bima_call_8#0", "festival#final")
         for (id in forks) {
             val f = ChoiceMap.forks.first { it.id == id }
             for (b in f.branches) assertTrue("$id: ${b.label}", b.key in found)
         }
         // The rainy day and the ticket day each offer two places, and each is visited in some game.
-        for (visit in listOf("v:kafe_dita", "v:rumah_bantu", "v:stasiun_4", "v:bima_4", "v:pasar_2", "v:taman_futsal")) assertTrue(visit, visit in found)
+        for (visit in listOf("v:kafe_dita", "v:rumah_bantu", "v:stasiun_4", "v:bima_4", "v:pasar_2", "v:taman_futsal", "v:taman_latihan")) assertTrue(visit, visit in found)
         // The places of the town days are each visited in some game.
         for (visit in listOf("v:gym_3", "v:sekolah_4", "v:bioskop_5", "v:pantai_6", "v:lapangan_10", "v:kafe_pamit")) assertTrue(visit, visit in found)
     }
@@ -380,14 +408,16 @@ class StoryEngineTest {
     @Test
     fun dayEndSummaryShowsWhatTheChoicesDid() {
         val e = Engine(Engine.newWorld())
-        replyAll(e, 0)                     // futsal yes
-        e.sleep(); replyAll(e, 0)          // help Dita: futsal cancelled
+        AutoPlay.passTo(e, 22 * 60 + 30)
+        AutoPlay.nextDay(e); AutoPlay.nextDay(e)   // futsal yes on day 2
+        e.sleep()                          // day 4: practice yes, then help Dita: practice cancelled
+        AutoPlay.passTo(e, 9 * 60)
         val j = e.jobsToday().first { it.id == "presentasi" }
-        while (!e.canWork(j)) e.advance(60)
+        while (!e.canWork(j)) { e.advance(60); AutoPlay.answer(e) }
         e.finishJob(j, 100)
         val lines = DaySummary.lines(e)
         assertTrue(lines.toString(), lines.any { "Dita" in it })
-        assertEquals(lines.toString(), 1, lines.count { "Bima" in it })
+        assertTrue(lines.toString(), lines.any { "Bima" in it })
         assertTrue(lines.toString(), lines.any { it.startsWith("Uang hari ini: +Rp") })
         assertTrue(lines.toString(), lines.any { it.contains("Bima kecewa") || it.contains("Dita terbantu") })
         val back = World.fromJson(e.w.toJson())
@@ -397,11 +427,21 @@ class StoryEngineTest {
     @Test
     fun oneQuestionAtATime() {
         val e = Engine(Engine.newWorld())
-        val waiting = Content.contacts.filter { e.pendingReply(it.id) != null }
+        val waiting = Content.threads.filter { e.pendingReply(it.id) != null }
         assertEquals(listOf("aira"), waiting.map { it.id })
         e.reply(e.pendingReply("aira")!!, 0)
-        assertNotNull("the next question comes after the answer", e.pendingReply("bima") ?: e.pendingReply("ibu"))
-        assertTrue(e.w.memos.any { it.title.startsWith("Deadline") })
+        e.sleep()                          // day 2: Ibu writes at 07.15 and asks something
+        e.pendingReply("aira")?.let { e.reply(it, 0) }   // Aira's note about the missed evening
+        e.advance(20)                      // 07.20: Ibu
+        e.advance(70)                      // 08.30: Aira's news would be due at 08.00
+        assertNotNull(e.pendingReply("ibu"))
+        assertFalse("Aira waits until Ibu is answered", "aira_d2a" in e.w.delivered)
+        e.reply(e.pendingReply("ibu")!!, 0)
+        assertTrue("then Aira writes", "aira_d2a" in e.w.delivered)
+        e.reply(e.pendingReply("aira")!!, 0)
+        assertFalse("Bima, who is right behind Aira, waits a while", "bima_d2a" in e.w.delivered)
+        AutoPlay.passTo(e, 9 * 60 + 30)
+        assertTrue("and then he writes", "bima_d2a" in e.w.delivered)
     }
 
     @Test
@@ -473,7 +513,7 @@ class StoryEngineTest {
         val e = Engine(Engine.newWorld())
         while (e.w.day < call.cond.dayFrom) { replyAll(e, 0); e.sleep() }
         call.cond.all.forEach { e.w.flags += it }
-        if (call.cond.slots.isNotEmpty()) e.w.minutes = call.cond.slots.first().start + 30
+        e.w.minutes = maxOf(call.cond.from, call.cond.slots.firstOrNull()?.start ?: 0) + 5
         assertNotNull(e.callWaiting(call.contact))
         assertTrue(call.contact in e.callsWaiting())
         assertTrue(e.badge("phone") >= 1)

@@ -19,11 +19,12 @@ class SocialTest {
 
     @After fun back() = Persona.reset()
 
-    /** A new game on the morning of day 2, with Jendela opened by Aira's chat. */
+    /** A new game on the morning of day 2, with Jendela open (Aira's chat opens it that evening). */
     private fun day2(): Engine {
         val e = Engine(Engine.newWorld())
         e.sleep()
-        assertTrue("Aira's chat opens Jendela", Unlocks.appOpen(e.w, Social.APP))
+        e.unlock("app:" + Social.APP)
+        assertTrue(Unlocks.appOpen(e.w, Social.APP))
         return e
     }
 
@@ -36,8 +37,9 @@ class SocialTest {
         assertTrue("posts made before you follow are there once you do", "aira_d1" in ids(e.w))
         assertTrue("no notices while the app is locked", e.w.notes.none { it.app == Social.APP })
         e.sleep()
+        AutoPlay.passTo(e, 22 * 60 + 30)
         assertTrue(Unlocks.appOpen(e.w, Social.APP))
-        assertTrue("aira_jendela" in e.w.delivered)
+        assertTrue("Aira's evening chat asks you to follow her", "aira_d2d" in e.w.delivered)
     }
 
     @Test
@@ -48,14 +50,17 @@ class SocialTest {
         assertTrue("ibu_d1" in feed && "bima_d1" in feed && "aira_d1" in feed)
         assertFalse("Dita's evening post waits for its time and her number", "dita_d1" in feed)
         for (p in Social.posts) if (p.id in feed) assertTrue(p.id, p.stamp <= Social.now(w))
-        e.advance(3 * 60)   // 21.10: Pak Harun has shared Dita's number
-        assertTrue("dita_d1" in ids(w))
+        e.advance(3 * 60)   // 21.10: you don't know Dita yet, she joins your team on Monday
+        assertFalse("dita_d1" in ids(w))
         assertFalse("nothing from tomorrow", ids(w).any { id -> Social.post(id)!!.day > 1 })
         e.sleep()
         assertTrue("ibu_d2" !in ids(w))   // 07.15, the clock says 07.00
         e.advance(20)
         assertTrue("ibu_d2" in ids(w))
         assertTrue("dita_d2" !in ids(w))
+        // Once Dita introduces herself on the first work day, her earlier posts are there too.
+        AutoPlay.passTo(e, 22 * 60 + 30); e.sleep(); AutoPlay.passTo(e, 9 * 60)
+        assertTrue("dita_d1" in ids(w))
         // A post shown stays shown; the feed is newest first.
         val stamps = Social.feed(w).map { it.stamp }
         assertEquals(stamps.sortedDescending(), stamps)
@@ -79,7 +84,7 @@ class SocialTest {
         assertTrue("nothing old is announced when the app opens", w.notes.none { it.app == Social.APP })
         while (w.minutes < 14 * 60) e.advance(30)
         assertTrue("Aira's post comes with a notice", w.notes.any { it.app == Social.APP && it.ref == "aira_d2" })
-        assertTrue("someone not close yet posts quietly", "dita_d2" in ids(w) && w.notes.none { it.ref == "dita_d2" })
+        assertTrue("someone you don't know yet isn't in your feed", "dita_d2" !in ids(w) && w.notes.none { it.ref == "dita_d2" })
         assertTrue(e.badge(Social.APP) > 0)
         e.markSeen(Social.APP)
         assertEquals(0, e.badge(Social.APP))
@@ -148,7 +153,8 @@ class SocialTest {
         val who = Social.commentsNow(w, mp).map { it.who }
         assertTrue("close people comment", "aira" in who && "ibu" in who)
         assertFalse("someone upset with you doesn't react", mp.reacts.any { it.who == "bima" })
-        assertTrue(mp.reacts.first { it.who == "aira" }.likeAt < mp.reacts.first { it.who == "dita" }.likeAt)
+        assertTrue(mp.reacts.first { it.who == "aira" }.likeAt < mp.reacts.first { it.who == "ibu" }.likeAt)
+        assertFalse("someone you haven't met yet doesn't see it", mp.reacts.any { it.who == "dita" })
         assertTrue(w.notes.any { it.app == Social.APP && it.ref == "me:${mp.id}" })
         assertTrue(Social.feed(w).any { it is Social.Item.Mine && it.post.id == mp.id })
     }

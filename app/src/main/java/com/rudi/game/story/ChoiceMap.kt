@@ -33,7 +33,8 @@ object ChoiceMap {
 
     val forks: List<Fork> by lazy {
         val out = ArrayList<Fork>()
-        for (b in Content.beats) if (b.replies.size >= 2) {
+        // Only chats whose answer changes the story (a reply sets a flag): small talk is no fork.
+        for (b in Content.beats) if (b.replies.size >= 2 && b.replies.any { r -> r.effects.any { it is Effect.Flag } }) {
             val name = Content.contact(b.thread)?.name ?: b.thread
             out += Fork("c:" + b.id, b.cond.dayFrom, name, short(b.msgs.last().text),
                 b.replies.mapIndexed { i, r -> Branch("c:${b.id}:$i", r.text, { w -> w.choices[b.id] == i }, Content.consequence(r.effects)) })

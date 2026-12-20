@@ -83,7 +83,7 @@ class ProfileTest {
         val pizza = Profiles.all.getValue("bima").facts.first { it.item == "pizza" }
         assertFalse(Profiles.isOpen(e.w, "bima", pizza))
         assertEquals(0, Profiles.talks(e.w, "bima"))
-        answer(e, "bima_1", 0)
+        answer(e, "bima_d2c", 0)
         assertEquals(1, Profiles.talks(e.w, "bima"))
         assertTrue(Profiles.isOpen(e.w, "bima", pizza))
         // A call nobody picks up is not a talk; an answered one counts once a day.
@@ -113,14 +113,14 @@ class ProfileTest {
     @Test fun likedRepliesAreLearned() {
         val e = fresh()
         assertFalse(open(e, "ibu", "Senang kalau kamu mengabari"))
-        answer(e, "ibu_1", 0)        // "Iya Bu, nanti aku makan."
+        answer(e, "ibu_d2a", 0)      // "Makasih banyak, Bu. Nanti aku sarapan."
         assertEquals(1, Profiles.liked(e.w, "ibu"))
         assertTrue(open(e, "ibu", "Senang kalau kamu mengabari"))
         // A cold answer is remembered too.
         val b = fresh()
-        answer(b, "ibu_1", 1)        // "Lagi sibuk, Bu. Nanti saja."
-        assertEquals(1, Profiles.disliked(b.w, "ibu"))
-        assertEquals(-1, b.w.v("ibu"))
+        answer(b, "aira_d2a", 1)     // "Nanti kita lihat dulu ya." about the festival
+        assertEquals(1, Profiles.disliked(b.w, "aira"))
+        assertEquals(-1, b.w.v("aira"))
     }
 
     @Test fun noticeOncePerFact() {
