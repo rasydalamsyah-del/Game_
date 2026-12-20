@@ -86,6 +86,7 @@ class Engine(val w: World) {
     /** Deliver new chat beats and record notices. Call after anything changes. */
     fun refresh() {
         syncWeatherFlags()
+        checkDeliveries()   // online orders whose time has come (Shopping.kt)
         for (b in Content.beats) {
             if (b.id in w.delivered) continue
             if (!b.cond.ok(w)) continue

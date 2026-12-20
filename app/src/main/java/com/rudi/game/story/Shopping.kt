@@ -1,0 +1,192 @@
+package com.rudi.game.story
+
+/**
+ * Shopping rules: buying in a shop on the map, ordering online in the Belanja app
+ * (delivery time and points), and using or giving what is in the bag.
+ * Kept as Engine extensions so the engine itself stays small.
+ */
+
+/** What a shop action did, with a short message for the player. */
+data class ShopResult(val ok: Boolean, val message: String)
+
+/** The price of an online order: [discount] comes from [pointsUsed] (1 point = Rp 100). */
+data class Quote(
+    val price: Long, val discount: Long, val pointsUsed: Int, val total: Long,
+    val pointsEarned: Int, val arriveDay: Int, val arriveMinutes: Int,
+)
+
+const val POINT_VALUE = 100L
+
+private fun fail(msg: String) = ShopResult(false, msg)
+
+// ------------------------------------------------------------------ shops
+
+fun Engine.shopsAt(placeId: String): List<Shop> = Catalog.shops.filter { it.place == placeId }
+
+fun Engine.onlineShops(): List<Shop> = Catalog.shops.filter { it.place == null }
+
+fun Engine.shopUnlocked(s: Shop): Boolean = isUnlocked("shop:" + s.id, s.locked)
+
+/** Online shops take orders when unlocked (some only at set hours); shops on the map follow their place. */
+fun Engine.isShopOpen(s: Shop): Boolean {
+    if (!shopUnlocked(s)) return false
+    val placeId = s.place ?: return Catalog.onlineHours[s.id]?.let { w.minutes in it } ?: true
+    val p = Content.places.firstOrNull { it.id == placeId } ?: return false
+    return placeOpen(p)
+}
+
+fun Engine.isShopOpen(shopId: String): Boolean = Catalog.shop(shopId)?.let { isShopOpen(it) } ?: false
+
+private fun range(r: IntRange): String = World.clockText(r.first) + "–" + World.clockText((r.last + 1).coerceAtMost(24 * 60 - 1))
+
+/** Opening hours as the player reads them, e.g. "07.00–22.00" or "Malam". */
+fun Engine.shopHoursText(s: Shop): String {
+    val placeId = s.place ?: return Catalog.onlineHours[s.id]?.let { range(it) } ?: "24 jam"
+    val p = Content.places.firstOrNull { it.id == placeId } ?: return "-"
+    if (p.hours != null) return range(p.hours)
+    return if (p.open.size == Slot.values().size) "24 jam" else p.open.sortedBy { it.ordinal }.joinToString(", ") { it.label }
+}
+
+fun Engine.shopItems(s: Shop): List<Item> = s.items.mapNotNull { Catalog.item(it) }
+
+/** Whether a story item (see Catalog.story) was already bought. */
+fun Engine.ownedStoryItem(itemId: String): Boolean = itemId in Catalog.story && w.has("beli_$itemId")
+
+private fun Engine.receive(itemId: String) {
+    if (itemId in Catalog.story) w.flags += "beli_$itemId" else apply(listOf(Effect.Item(itemId, 1)))
+}
+
+// --------------------------------------------------------------- in person
+
+/** Buy at a shop on the map: you must be there and it must be open. No wait, no points. */
+fun Engine.buyInPerson(shopId: String, itemId: String): ShopResult {
+    val s = Catalog.shop(shopId) ?: return fail("Toko tidak ditemukan.")
+    val placeId = s.place ?: return fail("${s.name} hanya melayani pesanan online.")
+    val item = Catalog.item(itemId)?.takeIf { it.id in s.items } ?: return fail("Barang ini tidak dijual di ${s.name}.")
+    if (w.location != placeId) {
+        val where = Content.places.firstOrNull { it.id == placeId }?.name ?: s.name
+        return fail("Kamu harus ke $where dulu.")
+    }
+    if (!isShopOpen(s)) return fail("${s.name} sedang tutup. Jam buka: ${shopHoursText(s)}.")
+    if (ownedStoryItem(item.id)) return fail("${item.name} sudah kamu beli.")
+    if (item.price > w.money) return fail("Uangmu tidak cukup untuk ${item.name}.")
+    pay(-item.price, "Beli: ${item.name} · ${s.name}")
+    receive(item.id)
+    advance(5)
+    return ShopResult(true, if (item.id in Catalog.story) "${item.name} sudah kamu simpan." else "${item.name} masuk ke tas.")
+}
+
+// ------------------------------------------------------------------ online
+
+/** When an order placed now would arrive. Next-day shops arrive at Catalog.NEXT_DAY_AT. */
+fun Engine.arrivalOf(s: Shop): Pair<Int, Int> {
+    if (s.delivery >= 24 * 60) return (w.day + s.delivery / (24 * 60)) to Catalog.NEXT_DAY_AT
+    val m = w.minutes + s.delivery
+    return (w.day + m / (24 * 60)) to (m % (24 * 60))
+}
+
+fun Engine.quote(s: Shop, item: Item, usePoints: Boolean): Quote {
+    val used = if (usePoints) minOf(w.points.toLong(), item.price / POINT_VALUE).toInt() else 0
+    val discount = used * POINT_VALUE
+    val total = item.price - discount
+    val earned = (total / 10_000L).toInt() * s.pointsPer10k
+    val (d, m) = arrivalOf(s)
+    return Quote(item.price, discount, used, total, earned, d, m)
+}
+
+/** Order from an online shop: pay now (less a points discount), earn points, and wait for delivery. */
+fun Engine.orderOnline(shopId: String, itemId: String, usePoints: Boolean = false): ShopResult {
+    val s = Catalog.shop(shopId) ?: return fail("Toko tidak ditemukan.")
+    if (s.place != null) return fail("${s.name} tidak menerima pesanan online.")
+    if (!shopUnlocked(s)) return fail("${s.name} belum terbuka.")
+    if (!isShopOpen(s)) return fail("${s.name} hanya menerima pesanan ${shopHoursText(s)}.")
+    val item = Catalog.item(itemId)?.takeIf { it.id in s.items } ?: return fail("Barang ini tidak dijual di ${s.name}.")
+    if (ownedStoryItem(item.id)) return fail("${item.name} sudah kamu beli.")
+    val q = quote(s, item, usePoints)
+    if (q.total > w.money) return fail("Uangmu tidak cukup untuk ${item.name}.")
+    if (q.total > 0) pay(-q.total, "Belanja online: ${item.name} · ${s.name}")
+    w.points += q.pointsEarned - q.pointsUsed
+    w.orders += Order(w.nextId++, item.id, s.id, q.arriveDay, q.arriveMinutes)
+    val whenText = (if (q.arriveDay == w.day) "hari ini" else "hari ke-${q.arriveDay}") + " pukul " + World.clockText(q.arriveMinutes)
+    return ShopResult(true, "Pesanan dibuat. Tiba $whenText.")
+}
+
+fun Order.isDue(w: World): Boolean = w.day > day || (w.day == day && w.minutes >= minutes)
+
+/** Orders on their way, soonest first. */
+fun Engine.pendingOrders(): List<Order> = w.orders.filter { !it.arrived }.sortedWith(compareBy({ it.day }, { it.minutes }))
+
+/** Hand over every order whose time has come: into the bag, with a notice. Called from Engine.refresh. */
+fun Engine.checkDeliveries() {
+    for (o in w.orders) {
+        if (o.arrived || !o.isDue(w)) continue
+        o.arrived = true
+        receive(o.item)
+        val name = Catalog.item(o.item)?.name ?: o.item
+        val shop = Catalog.shop(o.shop)?.name ?: o.shop
+        notify("belanja", "Pesanan tiba", "$name dari $shop sudah di tas", "bag")
+    }
+    // Keep the save small: forget old arrived orders beyond the last 30.
+    val done = w.orders.filter { it.arrived }
+    if (done.size > 30) w.orders.removeAll(done.take(done.size - 30).toSet())
+}
+
+// --------------------------------------------------------------------- bag
+
+/** Items in the bag with their counts, in catalog order. */
+fun Engine.bagItems(): List<Pair<Item, Int>> = Catalog.items.mapNotNull { i -> w.bag[i.id]?.takeIf { it > 0 }?.let { i to it } }
+
+fun Engine.canUse(item: Item): Boolean = item.needs.isNotEmpty()
+
+fun Engine.usedToday(itemId: String): Boolean = itemId in Catalog.durable && w.has("pakai_${itemId}@${w.day}")
+
+/** Eat, drink, play or take something from the bag. Durable things stay and work once a day. */
+fun Engine.useItem(itemId: String): ShopResult {
+    val item = Catalog.item(itemId) ?: return fail("Barang tidak dikenal.")
+    if ((w.bag[itemId] ?: 0) <= 0) return fail("${item.name} tidak ada di tas.")
+    if (!canUse(item)) return fail("${item.name} tidak bisa dipakai sendiri. Mungkin cocok jadi hadiah.")
+    if (usedToday(itemId)) return fail("${item.name} sudah dipakai hari ini. Besok lagi ya.")
+    apply(item.needs.map { (k, v) -> Effect.Need(k, v) })
+    if (itemId in Catalog.durable) w.flags += "pakai_${itemId}@${w.day}" else apply(listOf(Effect.Item(itemId, -1)))
+    advance(Catalog.useMinutes(itemId))
+    val verb = when (item.kind) {
+        "makanan" -> "Kamu makan"
+        "minuman" -> "Kamu minum"
+        "hiburan" -> if (itemId == "buku") "Kamu membaca" else if (itemId == "konsol") "Kamu bermain dengan" else "Kamu memakai"
+        else -> "Kamu memakai"
+    }
+    return ShopResult(true, "$verb ${item.name.replaceFirstChar { it.lowercase() }}.")
+}
+
+/** The people a gift can go to: the first five, plus anyone unlocked or already chatting. */
+fun Engine.giftContacts(): List<Contact> = Content.contacts.filter {
+    it.id in BASE_CONTACTS || "contact:" + it.id in w.unlocked || beats(it.id).isNotEmpty()
+}
+
+private val BASE_CONTACTS = setOf("aira", "bima", "harun", "ibu", "dita")
+
+fun Engine.giftFits(itemId: String, contactId: String): Boolean = itemId in (Catalog.giftFits[contactId] ?: emptySet())
+
+/** Whether this gift already brought the two of you closer once. */
+fun Engine.giftGiven(itemId: String, contactId: String): Boolean = w.has("hadiah_${itemId}_$contactId")
+
+/** Give one item to a contact. A gift that suits them brings you closer, once per item per person. */
+fun Engine.giveItem(itemId: String, contactId: String): ShopResult {
+    val item = Catalog.item(itemId) ?: return fail("Barang tidak dikenal.")
+    val c = Content.contact(contactId) ?: return fail("Kontak tidak dikenal.")
+    if ((w.bag[itemId] ?: 0) <= 0) return fail("${item.name} tidak ada di tas.")
+    if (!item.gift) return fail("${item.name} kurang pas jadi hadiah.")
+    apply(listOf(Effect.Item(itemId, -1)))
+    val thing = item.name.replaceFirstChar { it.lowercase() }
+    val msg = when {
+        giftFits(itemId, contactId) && !giftGiven(itemId, contactId) -> {
+            w.flags += "hadiah_${itemId}_$contactId"
+            apply(listOf(Effect.Var(contactId, 1)))
+            "${c.name} senang sekali dengan $thing darimu."
+        }
+        giftFits(itemId, contactId) -> "${c.name} berterima kasih lagi untuk $thing."
+        else -> "${c.name} menerima $thing dengan sopan."
+    }
+    refresh()
+    return ShopResult(true, msg)
+}

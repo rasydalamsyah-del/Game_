@@ -38,6 +38,7 @@ import com.rudi.game.phone.PhoneNav
 import com.rudi.game.phone.RainView
 import com.rudi.game.phone.SceneView
 import com.rudi.game.phone.SettingsApp
+import com.rudi.game.phone.ShopApp
 import com.rudi.game.phone.Sfx
 import com.rudi.game.phone.StatusBar
 import com.rudi.game.phone.Themes
@@ -256,6 +257,7 @@ class PhoneActivity : Activity(), PhoneHost {
 
     override fun openApp(id: String, ref: String) {
         if (busy) return
+        if (id == "bag") { openApp("belanja", "bag"); return }   // the bag lives inside Belanja
         val info = (Apps.besideClock + Apps.grid.flatten() + Apps.dock).firstOrNull { it.id == id } ?: return
         closeShade()
         nav.home()
@@ -281,6 +283,7 @@ class PhoneActivity : Activity(), PhoneHost {
             "gallery" -> GalleryApp(this).build()
             "memo" -> MemoApp(this).build()
             "web" -> WebApp(this).build()
+            "belanja" -> ShopApp(this).also { a -> if (ref == "bag") appLayer.post { a.openBag() } }.build()
             "music" -> MusicApp(this).build()
             "settings" -> SettingsApp(this, onLook = { relook() }, onQuit = { leave() }).build()
             else -> return

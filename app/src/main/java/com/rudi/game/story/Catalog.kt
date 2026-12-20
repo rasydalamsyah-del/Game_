@@ -2,8 +2,97 @@ package com.rudi.game.story
 
 /** Items and shops of the town. Filled in by the shops part; kept apart from Content so parts don't collide. */
 object Catalog {
-    val items: List<Item> = emptyList()
-    val shops: List<Shop> = emptyList()
+    private fun n(vararg p: Pair<String, Int>) = mapOf(*p)
+
+    val items: List<Item> = listOf(
+        // Makanan
+        Item("nasi_goreng", "Nasi goreng", 18_000, "makanan", "Nasi goreng telur, pedasnya pas.", n(Needs.MAKAN to 35)),
+        Item("roti", "Roti tawar", 8_000, "makanan", "Roti lembut untuk sarapan.", n(Needs.MAKAN to 15)),
+        Item("pizza", "Pizza keju", 65_000, "makanan", "Satu loyang hangat, kejunya meleleh.", n(Needs.MAKAN to 45, Needs.WARAS to 5), gift = true),
+        Item("mi_instan", "Mi instan", 4_000, "makanan", "Cepat dan murah. Jangan tiap hari.", n(Needs.MAKAN to 15, Needs.SEHAT to -2)),
+        Item("sate", "Sate ayam", 25_000, "makanan", "Sepuluh tusuk dengan bumbu kacang.", n(Needs.MAKAN to 30)),
+        Item("kue", "Kue cokelat", 22_000, "makanan", "Sepotong kue lembap dari etalase.", n(Needs.MAKAN to 10, Needs.WARAS to 5), gift = true),
+        Item("keripik", "Keripik singkong", 6_000, "makanan", "Camilan renyah, gurih pedas.", n(Needs.MAKAN to 8, Needs.WARAS to 2), gift = true),
+        // Minuman
+        Item("air_mineral", "Air mineral", 4_000, "minuman", "Botol dingin 600 ml.", n(Needs.MINUM to 30)),
+        Item("kopi", "Kopi susu", 15_000, "minuman", "Bikin melek sampai sore.", n(Needs.MINUM to 10, Needs.ENERGI to 15), gift = true),
+        Item("teh", "Teh manis", 8_000, "minuman", "Teh hangat, manisnya pas.", n(Needs.MINUM to 20)),
+        Item("jus", "Jus jeruk", 14_000, "minuman", "Segar dan penuh vitamin.", n(Needs.MINUM to 20, Needs.SEHAT to 3)),
+        Item("susu", "Susu kotak", 9_000, "minuman", "Susu dingin untuk menutup hari.", n(Needs.MINUM to 15, Needs.SEHAT to 3)),
+        // Hiburan
+        Item("konsol", "Konsol game genggam", 350_000, "hiburan", "Main sebentar tiap hari supaya pikiran tetap waras.", n(Needs.WARAS to 25, Needs.ENERGI to -5), gift = true),
+        Item("buku", "Novel", 55_000, "hiburan", "Novel tentang kota pelabuhan. Bisa dibaca tiap malam.", n(Needs.WARAS to 12), gift = true),
+        Item("tiket_bioskop", "Tiket bioskop", 50_000, "hiburan", "Satu tiket film malam ini.", n(Needs.WARAS to 20), gift = true),
+        // Hadiah
+        Item("bunga", "Buket bunga", 45_000, "hadiah", "Mawar dan melati dibungkus kertas cokelat.", gift = true),
+        Item("cokelat", "Cokelat batangan", 25_000, "hadiah", "Cokelat susu dengan pita kecil.", n(Needs.MAKAN to 5, Needs.WARAS to 5), gift = true),
+        Item("pembatas", "Pembatas buku kayu", 35_000, "hadiah", "Ukiran tangan. Disimpan untuk Aira di malam festival.", gift = true),
+        // Kebutuhan
+        Item("obat_flu", "Obat flu", 18_000, "kebutuhan", "Meredakan pilek dan pusing.", n(Needs.SEHAT to 25)),
+        Item("vitamin", "Vitamin C", 30_000, "kebutuhan", "Satu tablet sehari, badan lebih segar.", n(Needs.SEHAT to 10, Needs.ENERGI to 5), gift = true),
+        Item("baterai", "Baterai senter", 12_000, "kebutuhan", "Dua baterai untuk senter di rumah."),
+    )
+
+    val KINDS = listOf("makanan", "minuman", "hiburan", "hadiah", "kebutuhan")
+    val KIND_LABEL = mapOf("makanan" to "Makanan", "minuman" to "Minuman", "hiburan" to "Hiburan", "hadiah" to "Hadiah", "kebutuhan" to "Kebutuhan")
+
+    /** Items that stay in the bag after use (played or read); each can be used once a day. */
+    val durable = setOf("konsol", "buku")
+
+    /**
+     * Story items: buying one sets the flag "beli_<id>" (like the web shop's Engine.buy)
+     * instead of going into the bag, because a scene hands it over later.
+     */
+    val story = setOf("pembatas")
+
+    /** Minutes it takes to use an item (eating, playing, reading). */
+    fun useMinutes(id: String): Int = when (id) {
+        "konsol" -> 60; "buku" -> 45; "tiket_bioskop" -> 120
+        else -> if (item(id)?.kind == "makanan") 15 else 5
+    }
+
+    /** Which gifts each person is glad to get (closeness +1, once per item). */
+    val giftFits: Map<String, Set<String>> = mapOf(
+        "aira" to setOf("bunga", "cokelat", "buku", "kue"),
+        "bima" to setOf("konsol", "tiket_bioskop", "pizza", "keripik"),
+        "ibu" to setOf("bunga", "vitamin", "kue"),
+        "dita" to setOf("kopi", "buku", "cokelat"),
+        "harun" to setOf("kopi", "buku"),
+    )
+
+    val shops: List<Shop> = listOf(
+        // In person: shops in places on the map.
+        Shop("warung", "Warung Bu Sri", "warung", listOf("nasi_goreng", "mi_instan", "teh", "air_mineral", "keripik", "roti")),
+        Shop("minimarket", "Minimarket 24 Jam", "minimarket", listOf("roti", "mi_instan", "keripik", "air_mineral", "teh", "susu", "jus", "cokelat", "obat_flu", "vitamin", "baterai")),
+        Shop("mall", "Mal Pelabuhan Senja", "mall", items.map { it.id }),
+        Shop("toko_bunga", "Toko Bunga Melati", "toko_bunga", listOf("bunga", "cokelat")),
+        Shop("kafe", "Kafe Lentera", "kafe", listOf("kopi", "teh", "jus", "kue")),
+        Shop("pasar", "Lapak Pasar Malam", "pasar", listOf("sate", "keripik", "teh", "air_mineral")),
+        // Online: the Belanja app.
+        Shop("senjamart", "SenjaMart", null, listOf("roti", "mi_instan", "keripik", "air_mineral", "teh", "susu", "jus", "cokelat", "vitamin", "obat_flu", "baterai"),
+            delivery = 60, pointsPer10k = 2),
+        Shop("kirimcepat", "KirimCepat Makan", null, listOf("nasi_goreng", "pizza", "sate", "kue", "kopi", "teh"),
+            delivery = 35, pointsPer10k = 1),
+        Shop("gadgetku", "GadgetKu", null, listOf("konsol", "buku", "tiket_bioskop", "baterai"),
+            delivery = 24 * 60, pointsPer10k = 3, locked = true),
+    )
+
+    /** Online shops that take orders only at some hours (minutes of the day). The rest take orders all day. */
+    val onlineHours: Map<String, IntRange> = mapOf("kirimcepat" to (7 * 60 until 22 * 60))
+
+    /** A short line about each online shop. */
+    val blurb: Map<String, String> = mapOf(
+        "senjamart" to "Belanja harian diantar ke rumah",
+        "kirimcepat" to "Makanan hangat dari dapur kota",
+        "gadgetku" to "Konsol, buku, dan tiket. Tiba besok",
+    )
+
+    /** A clue shown on a locked online shop. */
+    val lockedHint: Map<String, String> = mapOf("gadgetku" to "Bima tahu toko gawai yang bagus. Ngobrol dengannya dulu.")
+
+    /** Next-day deliveries arrive at this time. */
+    const val NEXT_DAY_AT = 10 * 60
+
     fun item(id: String): Item? = items.firstOrNull { it.id == id }
     fun shop(id: String): Shop? = shops.firstOrNull { it.id == id }
 }

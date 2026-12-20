@@ -1,7 +1,7 @@
 package com.rudi.game.phone
 
 /** The apps on the in-game phone. Names and icons are original to this game. */
-enum class Glyph { CHAT, GALLERY, PAY, MEMO, WORK, CALENDAR, WEATHER, MUSIC, MAP, PHONE, CAMERA, MAIL, NEWS, SETTINGS, WEB }
+enum class Glyph { CHAT, GALLERY, PAY, MEMO, WORK, CALENDAR, WEATHER, MUSIC, MAP, PHONE, CAMERA, MAIL, NEWS, SETTINGS, WEB, SHOP }
 
 data class AppInfo(val id: String, val name: String, val color: Int, val glyph: Glyph, val blurb: String)
 
@@ -21,11 +21,12 @@ object Apps {
     val NEWS = AppInfo("news", "Berita", 0xFFC8783C.toInt(), Glyph.NEWS, "Kabar terbaru dari kota kecil ini.")
     val SETTINGS = AppInfo("settings", "Pengaturan", 0xFF787896.toInt(), Glyph.SETTINGS, "")
     val WEB = AppInfo("web", "Jelajah", 0xFF4696DC.toInt(), Glyph.WEB, "Peramban internet di dalam cerita.")
+    val BELANJA = AppInfo("belanja", "Belanja", 0xFFF2734B.toInt(), Glyph.SHOP, "Pesan makanan dan barang, diantar ke rumah.")
 
     /** Beside the clock widget (2 x 2). */
     val besideClock = listOf(CALENDAR, WEATHER, MUSIC, MAP)
     /** The two rows of the grid. */
     val grid = listOf(listOf(MEMO, WORK, PAY, NEWS), listOf(CAMERA, MAIL, GALLERY, SETTINGS))
     /** The dock at the bottom. */
-    val dock = listOf(PHONE, CHAT, WEB)
+    val dock = listOf(PHONE, CHAT, BELANJA, WEB)
 }
