@@ -165,7 +165,7 @@ class MusicApp(private val h: PhoneHost) {
 
     fun build(): View {
         val body = W.col(c)
-        val now = Content.tracks.firstOrNull { it.id == Audio.current }
+        val now = Content.tracks.firstOrNull { it.id == Audio.current?.substringBefore('+') }
         val hero = W.card(c, 24f).apply { gravity = Gravity.CENTER_HORIZONTAL }
         hero.addView(Equalizer(c), LinearLayout.LayoutParams(c.dp(160), c.dp(80)))
         hero.addView(c.ptext(now?.title ?: "Tidak ada lagu", 22f, t.text, bold = true, gravity = Gravity.CENTER), W.lp().apply { topMargin = c.dp(10) })
@@ -178,7 +178,7 @@ class MusicApp(private val h: PhoneHost) {
         controls.addView(play)
         controls.addView(W.button(c, "Berikutnya", filled = false, color = Apps.MUSIC.color) {
             val open = Content.tracks.filter { e.trackUnlocked(it) }
-            val i = open.indexOfFirst { it.id == Audio.current }
+            val i = open.indexOfFirst { it.id == Audio.current?.substringBefore('+') }
             Audio.play(open[(i + 1) % open.size].id); refresh()
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = c.dp(10) })
         hero.addView(controls)
@@ -188,7 +188,7 @@ class MusicApp(private val h: PhoneHost) {
         for (tr in Content.tracks) {
             val open = e.trackUnlocked(tr)
             val row = W.row(c).apply { setPadding(c.dp(12), c.dp(12), c.dp(12), c.dp(12)) }
-            val playingThis = tr.id == Audio.current
+            val playingThis = tr.id == Audio.current?.substringBefore('+')
             row.addView(c.ptext(if (playingThis && Audio.playing) "♪" else if (open) "▶" else "🔒", 18f, if (open) W.ink(Apps.MUSIC.color, t.bg) else t.textDim, gravity = Gravity.CENTER), LinearLayout.LayoutParams(c.dp(36), ViewGroup.LayoutParams.WRAP_CONTENT))
             val mid = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
             mid.addView(c.ptext(tr.title, 16f, if (open) t.text else t.textDim, bold = playingThis))

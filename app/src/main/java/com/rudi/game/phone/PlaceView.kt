@@ -1,6 +1,7 @@
 package com.rudi.game.phone
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Paint
@@ -47,9 +48,7 @@ class PlaceView(context: Context) : View(context) {
             val dw = art.width * scale; val dh = art.height * scale
             p.shader = null; p.alpha = 255
             r.set((w - dw) / 2, h - dh, (w + dw) / 2, h)
-            c.drawBitmap(art, null, r, p)
-            if (rain) { c.drawColor(0x8C2C3446.toInt()); rainOver(c, w, h, p) }
-            else if (found.second) com.rudi.game.art.Art.placeTint(slot.name.lowercase()).let { if (it != 0) c.drawColor(it) }
+            drawArt(c, this, art, found.second, place, slot, rain, w, h, r, p)
             if (festival) lanterns(c, w, h, p, RectF(), r.left + dw * 0.73f, r.top + dh * 0.74f)
             return
         }
@@ -97,6 +96,42 @@ class PlaceView(context: Context) : View(context) {
             if (indoor) interior(c, w, h, place, slot, rain, sky, p, r)
             else exterior(c, w, h, place, slot, rain, festival, sky, p, path, r)
             if (rain) rainOver(c, w, h, p)
+        }
+
+        /**
+         * Draw a place painting into [r] with the light of [slot]: a whole-day (dusk) painting gets its
+         * daytime look in the morning and at noon, and is darkened at night. Rain greys it, falling
+         * outdoors and running down the window glass indoors.
+         */
+        fun drawArt(c: Canvas, view: View, art: Bitmap, wholeDay: Boolean, place: String, slot: Slot, rain: Boolean,
+                    w: Float, h: Float, r: RectF, p: Paint) {
+            val slotName = slot.name.lowercase()
+            val day = wholeDay && !rain && (slot == Slot.PAGI || slot == Slot.SIANG)
+            val graded = if (day) com.rudi.game.art.Art.daylight(art, view) else null
+            p.shader = null; p.alpha = 255
+            c.drawBitmap(graded ?: art, null, r, p)
+            when {
+                rain && place in com.rudi.game.art.Art.indoor -> { c.drawColor(0x5A2C3446); rainOnGlass(c, w, h, p) }
+                rain -> { c.drawColor(0x8C2C3446.toInt()); rainOver(c, w, h, p) }
+                wholeDay && graded == null -> com.rudi.game.art.Art.placeTint(slotName).let { if (it != 0) c.drawColor(it) }
+                wholeDay && slotName == "malam" -> c.drawColor(com.rudi.game.art.Art.placeTint(slotName))
+            }
+        }
+
+        /** Rain seen from inside: drops beaded on the window glass, a few running down, in the upper part. */
+        fun rainOnGlass(c: Canvas, w: Float, h: Float, p: Paint) {
+            p.shader = null; p.style = Paint.Style.FILL
+            val rnd = Random(11)
+            repeat(55) {
+                val x = rnd.nextFloat() * w; val y = rnd.nextFloat() * h * 0.62f
+                val rad = w * (0.004f + rnd.nextFloat() * 0.007f)
+                if (rnd.nextFloat() < 0.35f) {
+                    p.color = 0x2EDCE8FF; p.strokeWidth = rad * 0.7f
+                    c.drawLine(x, y, x + rad * 0.3f, y + rad * (4f + rnd.nextFloat() * 8f), p)
+                }
+                p.color = 0x45DCE8FF; c.drawCircle(x, y, rad, p)
+                p.color = 0x99FFFFFF.toInt(); c.drawCircle(x - rad * 0.35f, y - rad * 0.35f, rad * 0.28f, p)
+            }
         }
 
         /** Slanted rain streaks over the whole picture. */

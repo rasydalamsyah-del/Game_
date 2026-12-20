@@ -101,6 +101,7 @@ object Audio {
 
     /** Render a gentle looping piece: pad chords, plucked arpeggio, soft bass, light hats on faster tracks. */
     fun render(id: String): ShortArray {
+        if (id.endsWith(Content.RAIN_LAYER)) return withRain(render(id.removeSuffix(Content.RAIN_LAYER)))
         val tr = Content.tracks.firstOrNull { it.id == id } ?: Content.tracks.first()
         val rnd = Random(tr.seed)
         val progressions = listOf(intArrayOf(0, 7, 9, 5), intArrayOf(0, 9, 5, 7), intArrayOf(9, 5, 0, 7), intArrayOf(0, 5, 9, 7))
@@ -157,6 +158,28 @@ object Audio {
         for (i in buf.indices) { y += 0.35 * (buf[i] - y); buf[i] = y; if (kotlin.math.abs(y) > peak) peak = kotlin.math.abs(y) }
         val gain = if (peak > 0) 0.75 / peak else 1.0
         return ShortArray(total) { (buf[it] * gain * 32767).toInt().coerceIn(-32767, 32767).toShort() }
+    }
+
+    /** Soft rain under the music: filtered noise that swells a little, and now and then a drip. It loops with the track. */
+    private fun withRain(music: ShortArray): ShortArray {
+        val rnd = Random(97)
+        val n = music.size
+        val out = ShortArray(n)
+        var lp = 0.0; var lp2 = 0.0
+        val drips = DoubleArray(n)
+        repeat(n / (RATE / 3)) {
+            val s0 = rnd.nextInt(n); val f = 1400.0 + rnd.nextDouble() * 1600.0
+            for (i in 0 until 900) { if (s0 + i >= n) break
+                drips[s0 + i] += 0.05 * exp(-i / 140.0) * sin(2 * PI * f * i / RATE * (1 - i / 2500.0)) }
+        }
+        for (i in 0 until n) {
+            val white = rnd.nextDouble() * 2 - 1
+            lp += 0.25 * (white - lp); lp2 += 0.08 * (lp - lp2)
+            val swell = 0.8 + 0.2 * sin(2 * PI * i / n * 3)        // whole cycles, so the loop is seamless
+            val rain = (lp - lp2) * 0.55 * swell + drips[i]
+            out[i] = (music[i] * 0.85 + rain * 32767 * 0.5).toInt().coerceIn(-32767, 32767).toShort()
+        }
+        return out
     }
 
     private fun renderSfx(kind: Sfx): ShortArray {

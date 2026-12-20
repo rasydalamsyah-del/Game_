@@ -422,4 +422,12 @@ class StoryEngineTest {
         assertEquals("only the first photo of a place counts", before + 1, e.w.v("aira"))
         assertEquals(e.w.toJson(), World.fromJson(e.w.toJson()).toJson())
     }
+
+    @Test
+    fun rainAddsRainUnderTheMusic() {
+        assertTrue(Content.sceneTrack("kafe", Slot.SIANG, rain = true).endsWith(Content.RAIN_LAYER))
+        assertFalse(Content.sceneTrack("kafe", Slot.SIANG, rain = false).contains(Content.RAIN_LAYER))
+        // The base track exists, so the music app can show what is playing.
+        assertTrue(Content.tracks.any { it.id == Content.sceneTrack("taman", Slot.SORE, rain = true).substringBefore('+') })
+    }
 }

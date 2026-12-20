@@ -90,10 +90,7 @@ class CgView(context: Context, private val index: Int, private val locked: Boole
                 val dw = place.width * sc; val dh = place.height * sc
                 // Keep the horizon (lower part of the painting) in frame.
                 r2.set((w - dw) / 2, h - dh + dh * 0.12f, (w + dw) / 2, h + dh * 0.12f)
-                paint.shader = null
-                canvas.drawBitmap(place, null, r2, paint)
-                if (sp.rain) { canvas.drawColor(0x8C2C3446.toInt()); PlaceView.rainOver(canvas, w, h, paint) }
-                else if (found.second) com.rudi.game.art.Art.placeTint(sp.slot.name.lowercase()).let { if (it != 0) canvas.drawColor(it) }
+                PlaceView.drawArt(canvas, this, place, found.second, sp.place, sp.slot, sp.rain, w, h, r2, paint)
                 if (sp.festival) PlaceView.lanterns(canvas, w, h, paint, RectF(), r2.left + dw * 0.73f, r2.top + dh * 0.74f)
             } else PlaceView.paint(canvas, w, h, sp.place, sp.slot, sp.rain, sp.festival, paint, path.also { it.reset() }, r2)
             paint.shader = null

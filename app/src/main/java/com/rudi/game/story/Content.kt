@@ -978,8 +978,11 @@ object Content {
     }
 
     /** The music for a scene at [place]: each place has its own piece, rain has its own. */
+    /** Added to a track id: the same music with rain under it. */
+    const val RAIN_LAYER = "+rintik"
+
     fun sceneTrack(place: String, slot: Slot, rain: Boolean): String = when {
-        rain -> "hujan"
+        rain -> "hujan$RAIN_LAYER"
         place == "bukit" -> if (slot == Slot.MALAM) "lentera" else "senja"
         place == "taman" -> "taman"
         place == "kantor" -> "kantor"
