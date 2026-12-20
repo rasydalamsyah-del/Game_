@@ -1,6 +1,7 @@
 package com.rudi.game
 
 import com.rudi.game.story.AutoPlay
+import com.rudi.game.story.CallRecord
 import com.rudi.game.story.Catalog
 import com.rudi.game.story.Content
 import com.rudi.game.story.Engine
@@ -85,8 +86,11 @@ class ProfileTest {
         answer(e, "bima_1", 0)
         assertEquals(1, Profiles.talks(e.w, "bima"))
         assertTrue(Profiles.isOpen(e.w, "bima", pizza))
-        // Calls count once a day.
-        e.outgoingCall("bima"); e.outgoingCall("bima")
+        // A call nobody picks up is not a talk; an answered one counts once a day.
+        e.outgoingCall("bima")
+        assertEquals(1, Profiles.talks(e.w, "bima"))
+        e.w.calls += CallRecord(e.w.day, e.w.minutes, "bima", incoming = true, answered = true)
+        e.w.calls += CallRecord(e.w.day, e.w.minutes, "bima", incoming = true, answered = true)
         assertEquals(2, Profiles.talks(e.w, "bima"))
     }
 

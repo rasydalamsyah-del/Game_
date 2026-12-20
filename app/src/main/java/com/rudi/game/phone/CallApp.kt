@@ -80,7 +80,7 @@ class CallFlow(private val h: PhoneHost) {
     fun outgoing(contact: String) {
         val ct = Content.contact(contact) ?: return
         val container = (h.nav.layerView)
-        val (root, _) = screen(ct.name, ct.color, "Memanggil...")
+        val (root, col) = screen(ct.name, ct.color, "Memanggil...")
         root.addView(roundButton("Tutup", 0xFFE5484D.toInt(), "✕") {
             container.removeView(root)
         }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = c.dp(90) })
@@ -89,10 +89,18 @@ class CallFlow(private val h: PhoneHost) {
         root.animate().alpha(1f).setDuration(250).start()
         root.postDelayed({
             if (root.parent == null) return@postDelayed
-            container.removeView(root)
             val lines = h.engine.outgoingCall(contact)
+            if (h.engine.w.calls.lastOrNull()?.answered == false) {
+                // Not picked up: say why on the calling screen and let the player hang up.
+                (col.getChildAt(2) as? android.widget.TextView)?.text = "Tidak diangkat"
+                col.addView(c.ptext((lines.firstOrNull() as? com.rudi.game.story.Line.Say)?.text ?: "", 15f, 0xE6FFFFFF.toInt(), gravity = Gravity.CENTER),
+                    W.lp(ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = c.dp(22); leftMargin = c.dp(32); rightMargin = c.dp(32) })
+                h.changed()
+                return@postDelayed
+            }
+            container.removeView(root)
             h.playScene("Telepon · ${ct.name}", h.engine.w.location, lines) { h.changed() }
-        }, 1800)
+        }, 2600)
     }
 }
 
@@ -106,12 +114,17 @@ class PhoneApp(private val h: PhoneHost) {
         body.addView(W.header(c, "Kontak"))
         for (ct in com.rudi.game.story.Unlocks.contacts(h.engine.w)) {
             val row = W.row(c).apply { setPadding(c.dp(4), c.dp(10), c.dp(4), c.dp(10)) }
-            row.addView(Avatar(c, ct.name, ct.color), LinearLayout.LayoutParams(c.dp(44), c.dp(44)))
+            val waiting = h.engine.callWaiting(ct.id) != null
+            val face = FrameLayout(c)
+            face.addView(Avatar(c, ct.name, ct.color), FrameLayout.LayoutParams(c.dp(44), c.dp(44), Gravity.TOP or Gravity.START))
+            if (waiting) face.addView(LitPhone(c), FrameLayout.LayoutParams(c.dp(22), c.dp(22), Gravity.BOTTOM or Gravity.END))
+            row.addView(face, LinearLayout.LayoutParams(c.dp(52), c.dp(50)))
             val mid = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; setPadding(c.dp(14), 0, 0, 0) }
             mid.addView(c.ptext(ct.name, 16f, t.text, bold = true))
-            mid.addView(c.ptext(ct.phone, 13f, t.textDim))
+            if (waiting) mid.addView(c.ptext("Menunggu teleponmu", 13f, 0xFF3DD68C.toInt(), bold = true))
+            else mid.addView(c.ptext(ct.phone, 13f, t.textDim))
             row.addView(mid, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            row.addView(W.button(c, "Panggil", filled = false) { CallFlow(h).outgoing(ct.id) }.apply { textSize = 13f; setPadding(c.dp(14), c.dp(8), c.dp(14), c.dp(8)) })
+            row.addView(W.button(c, "Panggil", filled = waiting) { CallFlow(h).outgoing(ct.id) }.apply { textSize = 13f; setPadding(c.dp(14), c.dp(8), c.dp(14), c.dp(8)) })
             body.addView(row)
         }
         body.addView(W.header(c, "Riwayat panggilan"))
@@ -131,5 +144,27 @@ class PhoneApp(private val h: PhoneHost) {
         }
         h.engine.markSeen("phone")
         return h.nav.page(Apps.PHONE.name, Apps.PHONE.color, W.scroll(c, body))
+    }
+}
+
+/** A small lit phone on a contact the story is waiting for the player to call. It pulses gently. */
+class LitPhone(ctx: Context) : View(ctx) {
+    private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    private val path = android.graphics.Path()
+    init {
+        ObjectAnimator.ofFloat(this, "alpha", 1f, 0.55f).apply { duration = 800; repeatMode = ValueAnimator.REVERSE; repeatCount = ValueAnimator.INFINITE; start() }
+    }
+    override fun onDraw(c: android.graphics.Canvas) {
+        val r = width / 2f
+        p.color = 0xFF3DD68C.toInt(); c.drawCircle(r, r, r, p)
+        p.color = 0xFF0A0818.toInt(); p.style = android.graphics.Paint.Style.STROKE; p.strokeWidth = r * 0.16f
+        c.drawCircle(r, r, r - p.strokeWidth / 2, p); p.style = android.graphics.Paint.Style.FILL
+        c.save(); val k = width / 48f; c.scale(k, k)
+        path.reset()
+        path.moveTo(15f, 11f); path.lineTo(20f, 11f); path.lineTo(22f, 18f); path.lineTo(19f, 21f)
+        path.quadTo(22f, 27f, 27f, 29f); path.lineTo(30f, 26f); path.lineTo(37f, 28f); path.lineTo(37f, 33f)
+        path.quadTo(36f, 37f, 32f, 37f); path.quadTo(12f, 34f, 11f, 15f); path.quadTo(11f, 11f, 15f, 11f); path.close()
+        p.color = 0xFFFFFFFF.toInt(); c.drawPath(path, p)
+        c.restore()
     }
 }

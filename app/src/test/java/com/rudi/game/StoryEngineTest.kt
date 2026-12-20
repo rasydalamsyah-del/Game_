@@ -445,25 +445,40 @@ class StoryEngineTest {
     }
 
     @Test
-    fun idleCallsCantBeSpammed() {
+    fun callsOutsideTheStoryAreNotPickedUp() {
         val e = Engine(Engine.newWorld())
         e.sleep()                                   // day 2, 07.00
         replyAll(e, 0)
-        // Use up any call the story has waiting for Bima, so the next ones are plain chats.
-        while (Content.calls.any { !it.incoming && it.contact == "bima" && it.id !in e.w.doneEvents && it.cond.ok(e.w) }) e.outgoingCall("bima")
+        assertNull("nothing waits for a call to Bima now", e.callWaiting("bima"))
         val t0 = e.w.minutes
-        val first = e.outgoingCall("bima")
-        assertEquals("a chat takes a few minutes", t0 + Engine.IDLE_CALL, e.w.minutes)
-        assertTrue(first.isNotEmpty())
-        val again = e.outgoingCall("bima")
-        assertEquals("no time for an unanswered call", t0 + Engine.IDLE_CALL, e.w.minutes)
-        assertTrue((again.first() as Line.Say).text.contains("tidak mengangkat"))
-        assertFalse(e.w.calls.last().answered)
-        // Later in the day they pick up again.
-        e.advance(5 * 60)
-        assertNull(e.idleCallBlocked("bima"))
-        // Late at night nobody answers a call with nothing to say.
-        e.w.minutes = 22 * 60 + 30
-        assertNotNull(e.idleCallBlocked("bima"))
+        val near = e.w.vars.toMap()
+        repeat(5) {
+            val lines = e.outgoingCall("bima")
+            assertTrue((lines.single() as Line.Say).text.contains("tidak mengangkat"))
+            assertFalse(e.w.calls.last().answered)
+        }
+        assertEquals("an unanswered call takes no time", t0, e.w.minutes)
+        assertEquals("and changes nothing", near, e.w.vars.toMap())
+        // Every contact has a reason that fits the hour, late at night too.
+        for (h in listOf(8, 13, 17, 20, 23)) {
+            e.w.minutes = h * 60
+            for (ct in Content.contacts) assertTrue(Content.busyReason(ct.id, e.w).isNotBlank())
+        }
+        assertTrue(Content.busyReason("harun", e.w).contains("Pak Harun"))
+    }
+
+    @Test
+    fun aStoryCallIsMarkedAndGoesThrough() {
+        val call = Content.calls.firstOrNull { !it.incoming } ?: return
+        val e = Engine(Engine.newWorld())
+        while (e.w.day < call.cond.dayFrom) { replyAll(e, 0); e.sleep() }
+        call.cond.all.forEach { e.w.flags += it }
+        if (call.cond.slots.isNotEmpty()) e.w.minutes = call.cond.slots.first().start + 30
+        assertNotNull(e.callWaiting(call.contact))
+        assertTrue(call.contact in e.callsWaiting())
+        assertTrue(e.badge("phone") >= 1)
+        e.outgoingCall(call.contact)
+        assertTrue(e.w.calls.last().answered)
+        assertNull("only once", e.callWaiting(call.contact))
     }
 }

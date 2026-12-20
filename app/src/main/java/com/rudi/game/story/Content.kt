@@ -667,14 +667,47 @@ object Content {
         )),
     )
 
-    /** What a contact says when the player calls them and no story call is waiting. */
-    fun idleCall(contact: String): List<Line> = when (contact) {
-        "aira" -> listOf(Say("Aira", "Halo? Aku lagi di jalan, nanti aku chat ya!"))
-        "bima" -> listOf(Say("Bima", "Bro! Lagi nonton bola nih. Nanti aku telepon balik."))
-        "harun" -> listOf(Say("Pak Harun", "Ya, halo. Kalau soal pekerjaan, kirim lewat surel saja ya."))
-        "ibu" -> listOf(Say("Ibu", "Halo, Nak. Sudah makan? Ibu lagi di pasar, nanti Ibu telepon lagi."))
-        "dita" -> listOf(Say("Dita", "Halo! Aku lagi rapat, chat aja ya."))
-        else -> listOf(Say("", "Nomor yang Anda tuju tidak menjawab."))
+    /**
+     * Why [contact] does not pick up a call the story has not asked for. It fits the person and the
+     * hour: at work, on the road, in a meeting, asleep. Nothing else happens.
+     */
+    fun busyReason(contact: String, w: World): String {
+        val name = contact(contact)?.name ?: return "Nomor yang kamu tuju tidak menjawab."
+        val m = w.minutes
+        if (m >= 22 * 60 || m < 6 * 60) return when (contact) {
+            "harun" -> "Pak Harun tidak mengangkat. Di luar jam kantor beliau tidak menerima telepon."
+            "ibu" -> "Ibu tidak mengangkat. Ibu biasa tidur sebelum jam sepuluh."
+            else -> "$name tidak mengangkat. Sudah larut, mungkin sudah tidur."
+        }
+        val pick = (w.day + m / 90) % 2
+        return when (contact) {
+            "aira" -> when (w.slot) {
+                Slot.PAGI -> if (pick == 0) "Aira tidak mengangkat. Pagi begini dia sedang mengepak kardus di rumah." else "Aira tidak mengangkat. Mungkin dia sedang di jalan ke kantor pos."
+                Slot.SIANG -> if (pick == 0) "Aira tidak mengangkat. Dia sedang mengurus surat pindah, nanti dia chat." else "Aira tidak mengangkat. Mungkin sedang membantu ibunya memilah barang."
+                Slot.SORE -> "Aira tidak mengangkat. Sore begini dia suka jalan sendiri tanpa melihat HP."
+                Slot.MALAM -> "Aira tidak mengangkat. Mungkin dia sedang makan malam bersama keluarganya."
+            }
+            "bima" -> when (w.slot) {
+                Slot.PAGI, Slot.SIANG, Slot.SORE -> if (pick == 0) "Bima tidak mengangkat. Jam segini dia latihan di lapangan." else "Bima tidak mengangkat. HP-nya pasti di dalam tas, dia sedang latihan."
+                Slot.MALAM -> "Bima tidak mengangkat. Mungkin dia masih di gym."
+            }
+            "dita" -> when (w.slot) {
+                Slot.PAGI, Slot.SIANG -> if (pick == 0) "Dita menolak panggilan. Dia sedang rapat dengan tim." else "Dita tidak mengangkat. Mungkin sedang di depan klien."
+                Slot.SORE -> "Dita tidak mengangkat. Dia sedang mengejar tenggat sebelum jam pulang."
+                Slot.MALAM -> "Dita tidak mengangkat. Mungkin dia masih di jalan pulang."
+            }
+            "harun" -> when (w.slot) {
+                Slot.PAGI, Slot.SIANG, Slot.SORE -> "Pak Harun tidak mengangkat. Beliau sedang rapat. Urusan kerja lebih baik lewat surel."
+                Slot.MALAM -> "Pak Harun tidak mengangkat. Di luar jam kantor beliau tidak menerima telepon."
+            }
+            "ibu" -> when (w.slot) {
+                Slot.PAGI -> "Ibu tidak mengangkat. Pagi begini Ibu biasanya ke pasar."
+                Slot.SIANG -> "Ibu tidak mengangkat. Mungkin Ibu sedang tidur siang."
+                Slot.SORE -> "Ibu tidak mengangkat. Sore begini Ibu biasanya menyiram tanaman di halaman."
+                Slot.MALAM -> "Ibu tidak mengangkat. Mungkin Ibu sedang di rumah tetangga."
+            }
+            else -> "$name tidak mengangkat."
+        }
     }
 
     // -------------------------------------------------------------------- mail

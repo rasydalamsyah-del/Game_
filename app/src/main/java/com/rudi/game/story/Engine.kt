@@ -27,6 +27,7 @@ class Engine(val w: World) {
     fun badge(app: String): Int = when (app) {
         "chat" -> Content.contacts.count { unread(it.id) > 0 || pendingReply(it.id) != null }
         "mail" -> unreadMail()
+        "phone" -> w.notes.count { it.app == "phone" && !it.seen } + callsWaiting().size
         "news" -> if (Unlocks.appOpen(w, "news")) newsFeed().count { it.id !in w.readNews } else 0
         else -> w.notes.count { it.app == app && !it.seen }
     }
@@ -318,42 +319,30 @@ class Engine(val w: World) {
         refresh()
     }
 
-    /** Lines for a call the player makes. */
+    /** A call the story has waiting for the player to make to [contact] right now, if any. */
+    fun callWaiting(contact: String): Call? =
+        Content.calls.firstOrNull { !it.incoming && it.contact == contact && it.id !in w.doneEvents && it.cond.ok(w) }
+
+    /** People the story is waiting for the player to call right now. */
+    fun callsWaiting(): List<String> = Content.calls.filter { !it.incoming && it.id !in w.doneEvents && it.cond.ok(w) }.map { it.contact }.distinct()
+
     /**
-     * Call [contact]. A call the story has waiting always goes through and takes [STORY_CALL] minutes.
-     * Otherwise it is a short chat ([IDLE_CALL] minutes), once per part of the day for each person;
-     * calling again then, or late at night, goes unanswered and changes nothing.
+     * Call [contact]. Only a call the story has waiting goes through; it takes [STORY_CALL] minutes.
+     * Any other call is not picked up, with a reason that fits the person and the hour, and
+     * changes nothing: no time passes and nobody grows closer.
      */
     fun outgoingCall(contact: String): List<Line> {
-        val story = Content.calls.firstOrNull { !it.incoming && it.contact == contact && it.id !in w.doneEvents && it.cond.ok(w) }
+        val story = callWaiting(contact)
         if (story != null) {
             w.calls += CallRecord(w.day, w.minutes, contact, incoming = false, answered = true)
             Romance.touch(w, contact)
             w.doneEvents += story.id
+            apply(story.effects)
             advance(STORY_CALL)
             return story.lines
         }
-        idleCallBlocked(contact)?.let { why ->
-            w.calls += CallRecord(w.day, w.minutes, contact, incoming = false, answered = false)
-            return listOf(Line.Say("", why))
-        }
-        w.calls += CallRecord(w.day, w.minutes, contact, incoming = false, answered = true)
-        w.flags += idleKey(contact)
-        Romance.touch(w, contact)
-        advance(IDLE_CALL)
-        return Content.idleCall(contact)
-    }
-
-    private fun idleKey(contact: String) = "telepon_${contact}@${w.day}_${w.slot.name}"
-
-    /** Why a call to [contact] with nothing to say would go unanswered now, or null. */
-    fun idleCallBlocked(contact: String): String? {
-        val name = Content.contact(contact)?.name ?: "Nomor ini"
-        return when {
-            w.minutes >= LATE_CALL || w.minutes < 6 * 60 -> "$name tidak mengangkat. Sudah larut, mungkin sudah tidur."
-            w.has(idleKey(contact)) -> "$name tidak mengangkat. Kalian baru saja bicara, mungkin sedang sibuk."
-            else -> null
-        }
+        w.calls += CallRecord(w.day, w.minutes, contact, incoming = false, answered = false)
+        return listOf(Line.Say("", Content.busyReason(contact, w)))
     }
 
     // ------------------------------------------------------------- mail, news
@@ -463,9 +452,7 @@ class Engine(val w: World) {
     companion object {
         /** Minutes a phone call takes: one the story has waiting, and a short chat. */
         const val STORY_CALL = 10
-        const val IDLE_CALL = 3
         /** From this time on, a call with nothing to say goes unanswered. */
-        const val LATE_CALL = 22 * 60
         /** A new game: starter memos and the first deliveries. */
         fun newWorld(): World {
             val w = World()
