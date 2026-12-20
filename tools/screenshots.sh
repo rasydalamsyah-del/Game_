@@ -79,6 +79,14 @@ tap_row() {
   echo "GAGAL: tidak menemukan $2 di baris \"$1\"" >> "$LOG"; return 1
 }
 # Back to the home screen: press Back until no page is open (never into the "leave game" question).
+# Taps a home-screen app icon: its label is the app name, or "<name>, N baru" with a badge.
+# (A plain prefix match could hit the Saran card, whose text can start with the same word.)
+icon() {
+  local xy; xy=$(center_of "$1|"); [ -z "$xy" ] && xy=$(center_of "$1, ")
+  if [ -z "$xy" ]; then echo "GAGAL: tidak menemukan ikon \"$1\"" | tee -a "$LOG"; return 1; fi
+  # shellcheck disable=SC2086
+  adb shell input tap $xy </dev/null; echo "ketuk ikon \"$1\" di $xy" >> "$LOG"; sleep "${2:-2}"
+}
 home() {
   local i
   for i in 1 2 3 4 5; do
@@ -108,7 +116,7 @@ snap 82-tap-aira
 tap "Pasti datang, tunggu aku ya." 4 && snap 83-tap-reply
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 1
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
-tap "Kalender" 3 && snap 84-tap-calendar
+icon "Kalender" 3 && snap 84-tap-calendar
 tap "19.00 Ketemu Aira" 4 && snap 85-tap-map
 tap "Pergi ke sini" 6 && snap 86-tap-scene
 # Tap through the lines; at each choice, tap the option by its words.
@@ -125,7 +133,7 @@ adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
 tap "Kamera" 3
 tap "Ambil foto" 3
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
-tap "Kalender" 3
+icon "Kalender" 3
 adb shell input swipe 540 1900 540 500 400 </dev/null; sleep 1
 tap "Tunggu 1 jam" 3
 adb shell input swipe 540 1900 540 500 400 </dev/null; sleep 1
@@ -148,7 +156,7 @@ sleep 2 && snap 88e-tap-tidak-diangkat
 tap "Tutup" 2
 home; sleep 1
 # 21.30: Ibu calls. Wait on the Kalender until the phone rings, and pick up.
-tap "Kalender" 3
+icon "Kalender" 3
 adb shell input swipe 540 1900 540 500 400 </dev/null; sleep 1
 tap "Tunggu 1 jam" 4
 if [ -n "$(center_of 'Angkat')" ]; then
@@ -160,12 +168,12 @@ if [ -n "$(center_of 'Angkat')" ]; then
   echo "telepon Ibu diangkat" >> "$LOG"
 else echo "GAGAL: telepon Ibu tidak berdering jam 21.30" >> "$LOG"; fi
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
-tap "Kalender" 3
+icon "Kalender" 3
 adb shell input swipe 540 1900 540 500 400 </dev/null; sleep 1
 tap "Tidur sampai besok pagi" 3 && snap 89-tap-day-summary
 tap 'Tidur|' 6 && snap 90-tap-day2
 # Day 2, 07.15: Ibu sends pocket money (it opens Pay and Belanja). Wait for it, then answer her.
-tap "Kalender" 3
+icon "Kalender" 3
 adb shell input swipe 540 1900 540 500 400 </dev/null; sleep 1
 tap "Tunggu 1 jam" 3
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
