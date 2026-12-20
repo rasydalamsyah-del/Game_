@@ -14,8 +14,13 @@ foto 85-tap-map
 ketuk "Pergi ke sini" di 540 2223
 foto 86-tap-scene
 foto 87-tap-choice
+ketuk "Diam dan menggenggam tangannya" di 540 2225
+ketuk ""Ayo kita nikmati" di 540 2225
+foto 88-tap-second-choice
 ketuk "Kalender" di 665 423
-GAGAL: tidak menemukan "Tunggu 1 jam"
-GAGAL: tidak menemukan "Tidur sampai besok pagi"
-GAGAL: tidak menemukan "Tidur|"
+ketuk "Tunggu 1 jam" di 540 1990
+ketuk "Tidur sampai besok pagi" di 540 2132
+foto 89-tap-day-summary
+ketuk "Tidur|" di 757 1487
+foto 90-tap-day2
 selesai
