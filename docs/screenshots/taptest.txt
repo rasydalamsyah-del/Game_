@@ -10,7 +10,7 @@ lanjut obrolan Aira
 foto 82-tap-aira
 ketuk "Pasti datang, tunggu aku ya." di 540 2008
 foto 83-tap-reply
-ketuk "Kalender" di 665 560
+ketuk ikon "Kalender" di 665 560
 foto 84-tap-calendar
 ketuk "19.00 Ketemu Aira" di 540 991
 foto 85-tap-map
@@ -22,7 +22,7 @@ ketuk ""Ayo kita nikmati" di 540 2225
 foto 88-tap-second-choice
 ketuk "Kamera" di 413 1060
 ketuk "Ambil foto" di 540 2163
-ketuk "Kalender" di 665 560
+ketuk ikon "Kalender" di 665 560
 ketuk "Tunggu 1 jam" di 540 1933
 ketuk "Tunggu 1 jam" di 540 1992
 ketuk "ChatApp" di 540 2247
@@ -40,13 +40,13 @@ ketuk "Telepon|" di 826 2247
 ketuk Panggil di baris "Aira" di 932 451
 foto 88e-tap-tidak-diangkat
 ketuk "Tutup" di 539 2140
-ketuk "Kalender" di 665 602
+ketuk ikon "Kalender" di 665 602
 GAGAL: tidak menemukan "Tunggu 1 jam"
 GAGAL: telepon Ibu tidak berdering jam 21.30
-ketuk "Kalender" di 665 602
+ketuk ikon "Kalender" di 665 602
 GAGAL: tidak menemukan "Tidur sampai besok pagi"
 GAGAL: tidak menemukan "Tidur|"
-ketuk "Kalender" di 665 602
+ketuk ikon "Kalender" di 665 602
 GAGAL: tidak menemukan "Tunggu 1 jam"
 ketuk "ChatApp" di 540 2247
 foto 91-tap-chat-day2
