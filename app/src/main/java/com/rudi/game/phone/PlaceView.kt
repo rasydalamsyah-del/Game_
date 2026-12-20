@@ -39,13 +39,15 @@ class PlaceView(context: Context) : View(context) {
     override fun onDraw(c: Canvas) {
         val w = width.toFloat(); val h = height.toFloat()
         // Painted artwork for this place and time of day, when the game ships one.
-        val art = if (!rain) com.rudi.game.art.Art.bitmap(context, "place_${place}_${slot.name.lowercase()}.png") else null
+        val found = if (!rain) com.rudi.game.art.Art.place(context, place, slot.name.lowercase()) else null
+        val art = found?.first
         if (art != null) {
             val scale = maxOf(w / art.width, h / art.height)
             val dw = art.width * scale; val dh = art.height * scale
             p.shader = null; p.alpha = 255
             r.set((w - dw) / 2, h - dh, (w + dw) / 2, h)
             c.drawBitmap(art, null, r, p)
+            if (found.second) com.rudi.game.art.Art.placeTint(slot.name.lowercase()).let { if (it != 0) c.drawColor(it) }
             if (festival) lanterns(c, w, h, p, RectF(), r.left + dw * 0.73f, r.top + dh * 0.74f)
             return
         }

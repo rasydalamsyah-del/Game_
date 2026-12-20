@@ -972,10 +972,19 @@ class PhoneActivity : Activity(), PhoneHost {
                 }
                 "profile" -> {
                     GameStore.newGame(this)
-                    openApp("chat", "aira")
-                    root.postDelayed({ nav.openPage(com.rudi.game.phone.ProfilePage(this, Content.contact("aira")!!).build()) }, 900)
+                    val who = Content.contact(parts.getOrNull(1) ?: "aira") ?: Content.contact("aira")!!
+                    openApp("chat", who.id)
+                    root.postDelayed({ nav.openPage(com.rudi.game.phone.ProfilePage(this, who).build()) }, 900)
                 }
                 "fresh" -> { GameStore.newGame(this); refreshHome() }   // the home screen at the very start
+                "at" -> {
+                    // Standing at a place at a given hour, with the camera open: shows its background.
+                    GameStore.newGame(this)
+                    engine.w.location = parts.getOrNull(1) ?: "rumah"
+                    engine.w.minutes = (parts.getOrNull(2)?.toIntOrNull() ?: 17) * 60
+                    refreshHome()
+                    openApp("camera", "")
+                }
                 "town" -> {
                     // A game with the whole town known, for screenshots of the map, shops and bag.
                     GameStore.newGame(this)

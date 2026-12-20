@@ -62,3 +62,17 @@
 88-chat-arya      phone:chat:aira       --ei theme 0 --es player P
 89-chat-bima-p    phone:chat:bima       --ei theme 0 --es player P
 90-rumah       phone:town:rumah      --ei theme 0
+91-chat-dita    phone:chat:dita       --ei theme 0
+92-chat-ibu     phone:chat:ibu        --ei theme 0
+93-chat-harun   phone:chat:harun      --ei theme 0
+94-scene-dita   phone:scene:kafe_dita --ei theme 0
+95-scene-sarapan phone:scene:warung_sarapan --ei theme 0
+96-profile-ibu  phone:profile:ibu     --ei theme 0
+97-scene-bioskop phone:scene:bioskop_5 --ei theme 0
+98-scene-lapangan phone:scene:lapangan_10 --ei theme 0
+99-at-masjid    phone:at:masjid:17    --ei theme 0
+100-at-gereja   phone:at:gereja:17    --ei theme 0
+101-at-rumahsakit phone:at:rumah_sakit:17 --ei theme 0
+102-at-taman-pagi phone:at:taman:9    --ei theme 0
+103-at-kafe-malam phone:at:kafe:21    --ei theme 0
+104-at-bioskop  phone:at:bioskop:17   --ei theme 0

@@ -5,3 +5,12 @@ wall_senja.jpg                          wallpaper tema Senja
 place_bukit_sore.jpg                    latar adegan Bukit Senja sore
 place_bukit_malam.jpg                   latar Bukit Senja malam dan festival
 Gambar lain masih digambar dengan kode.
+
+Ditambahkan 20 Des 2026:
+- portrait_/avatar_ dita, harun, ibu: SpriteCook.
+- place_gym.jpg, place_pantai.jpg: SpriteCook.
+- place_kafe.png, place_rumah_sakit.png, place_masjid.png, place_gereja.png, place_sekolah.png:
+  Bing Image Creator (akun Rudi). Disalin apa adanya supaya tanda asal (content credentials) tetap ada.
+- place_pasar.jpg, place_stasiun.jpg: dari situs AI gratis, diperkecil ke 720x1280.
+- place_taman.jpg, place_lapangan.jpg, place_bioskop.jpg: dari situs AI gratis (persegi), diberi langit tambahan di atas.
+place_<id>.* dipakai untuk semua waktu (malam digelapkan); place_<id>_<waktu>.* menang bila ada.
