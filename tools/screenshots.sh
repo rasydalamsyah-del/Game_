@@ -83,6 +83,7 @@ tap "Ambil foto" 3
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
 tap "ChatApp" 3
 tap "Aira" 3
+tap "Aku senang kamu cerita." 5
 tap "Kirim foto dari Galeri" 3 && snap 88b-tap-photo-picker
 tap "Foto Bukit Senja" 6 && snap 88c-tap-photo-sent
 tap "Info kontak Aira" 3 && snap 88d-tap-profile
