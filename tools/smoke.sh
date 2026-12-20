@@ -39,7 +39,8 @@ shot() {
   echo "captured $name"
 }
 shot a15-01-menu menu
-shot a15-02-home phone --ei theme 0
+shot a15-02-home phone --ei theme 0 --ei clock 0
+shot a15-02b-jam-analog phone:played:4@10 --ei theme 0 --ei clock 0
 shot a15-03-chat phone:played:3:chat --ei theme 0
 shot a15-04-grup phone:played:3:chat:grup_kantor --ei theme 0
 shot a15-05-scene phone:scene:bukit_1 --ei theme 0
@@ -48,6 +49,12 @@ shot a15-07-peta phone:town:map --ei theme 0
 shot a15-08-hari14 phone:played:14@18 --ei theme 0
 shot a15-09-akhir phone:ending --ei theme 0
 shot a15-10-create menu:create
+# The home clock both ways, and analog in the other themes.
+shot a15-11-jam-digital phone:played:4@10 --ei theme 0 --ei clock 1
+shot a15-12-jam-fajar phone:played:4@10 --ei theme 1 --ei clock 0
+shot a15-13-jam-neon phone:played:4@10 --ei theme 2 --ei clock 0
+shot a15-14-jam-kertas phone:played:4@10 --ei theme 3 --ei clock 0
+shot a15-15-jam-digital-kertas phone:played:4@10 --ei theme 3 --ei clock 1
 adb logcat -d > "$OUT/logcat.txt"
 grep -A 30 "FATAL EXCEPTION" "$OUT/logcat.txt" > "$OUT/crashes.txt" || true
 if [ -s "$OUT/crashes.txt" ]; then echo "App crashed on Android 15:"; cat "$OUT/crashes.txt"; exit 1; fi

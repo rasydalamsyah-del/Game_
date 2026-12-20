@@ -120,6 +120,7 @@ class PhoneActivity : Activity(), PhoneHost {
         Audio.init(this)
         com.rudi.game.art.Art.warm()
         if (DebugShots.allowed(this)) intent.getIntExtra("theme", -1).let { if (it >= 0) GameSettings(this).theme = it }
+        if (DebugShots.allowed(this)) intent.getIntExtra("clock", -1).let { if (it >= 0) GameSettings(this).clockDigital = it == 1 }
         Themes.load(this)
         val t = Themes.cur.t
         root = FrameLayout(this)

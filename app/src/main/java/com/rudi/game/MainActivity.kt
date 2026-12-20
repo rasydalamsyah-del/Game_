@@ -113,7 +113,8 @@ class MainActivity : Activity() {
                 if (!GameStore.started(this) || GameStore.engine(this).w.playerGender != player) GameStore.newGame(this, "", player)
                 startActivity(Intent(this, PhoneActivity::class.java)
                     .putExtra(DebugShots.EXTRA, parts.drop(1).joinToString(":"))
-                    .putExtra("theme", intent.getIntExtra("theme", -1)))
+                    .putExtra("theme", intent.getIntExtra("theme", -1))
+                    .putExtra("clock", intent.getIntExtra("clock", -1)))
             }
         }
     }

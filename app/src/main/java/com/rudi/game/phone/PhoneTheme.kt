@@ -10,7 +10,6 @@ import com.rudi.game.data.GameSettings
 enum class Wallpaper { SENJA, FAJAR, NEON, KERTAS }
 enum class IconShape(val label: String) { CIRCLE("Bulat"), SQUIRCLE("Squircle"), ROUNDED("Kotak"), DROP("Tetes") }
 enum class IconStyle { COLOR, LIGHT, GLASS, INK }
-enum class ClockStyle { SCALLOP, DIGITAL, RING, MINIMAL }
 
 /** A complete look for the in-game phone. Picked in Pengaturan > Tema. */
 data class PhoneTheme(
@@ -21,7 +20,6 @@ data class PhoneTheme(
     val wallpaper: Wallpaper,
     val shape: IconShape,
     val style: IconStyle,
-    val clock: ClockStyle,
     val font: Typeface,
     val titleFont: Typeface,
     val bg: Int,
@@ -55,28 +53,28 @@ object Themes {
 
     val all = listOf(
         PhoneTheme(0, "Senja", "Langit jingga keunguan, ikon bulat penuh warna.", true,
-            Wallpaper.SENJA, IconShape.CIRCLE, IconStyle.COLOR, ClockStyle.SCALLOP, sans, medium,
+            Wallpaper.SENJA, IconShape.CIRCLE, IconStyle.COLOR, sans, medium,
             bg = 0xFF15112A.toInt(), surface = 0xFF221C3E.toInt(), surface2 = 0xFF2C2550.toInt(),
             text = 0xFFFFFFFF.toInt(), textDim = 0x99FFFFFF.toInt(), accent = 0xFF8C6CF0.toInt(), onAccent = 0xFFFFFFFF.toInt(),
             bar = 0xFF1E1640.toInt(), barText = 0xFFFFFFFF.toInt(), tintBars = true,
             bubbleMe = 0xFF7C5CE0.toInt(), bubbleMeText = 0xFFFFFFFF.toInt(), bubbleThem = 0xFF221C3E.toInt(), bubbleThemText = 0xFFFFFFFF.toInt(),
             homeText = 0xFFFFFFFF.toInt(), homeShadow = 0x99000000.toInt(), widget = 0xF5FFF0E6.toInt(), widgetText = 0xFF5A3C78.toInt(), dock = 0x33FFFFFF),
         PhoneTheme(1, "Fajar", "Pagi yang terang, ikon putih bersih dengan simbol berwarna.", false,
-            Wallpaper.FAJAR, IconShape.SQUIRCLE, IconStyle.LIGHT, ClockStyle.DIGITAL, sans, medium,
+            Wallpaper.FAJAR, IconShape.SQUIRCLE, IconStyle.LIGHT, sans, medium,
             bg = 0xFFF7F4EF.toInt(), surface = 0xFFFFFFFF.toInt(), surface2 = 0xFFEFEAE2.toInt(),
             text = 0xFF2A2433.toInt(), textDim = 0xBB2A2433.toInt(), accent = 0xFFC2552E.toInt(), onAccent = 0xFFFFFFFF.toInt(),
             bar = 0xFFFFFFFF.toInt(), barText = 0xFF2A2433.toInt(), tintBars = false,
             bubbleMe = 0xFFC2552E.toInt(), bubbleMeText = 0xFFFFFFFF.toInt(), bubbleThem = 0xFFFFFFFF.toInt(), bubbleThemText = 0xFF2A2433.toInt(),
             homeText = 0xFF2A2433.toInt(), homeShadow = 0x55FFFFFF, widget = 0xE6FFFFFF.toInt(), widgetText = 0xFF2A2433.toInt(), dock = 0x66FFFFFF),
         PhoneTheme(2, "Neon Malam", "Kota malam dengan cahaya neon, ikon kaca gelap.", true,
-            Wallpaper.NEON, IconShape.ROUNDED, IconStyle.GLASS, ClockStyle.RING, condensed, condensedBold,
+            Wallpaper.NEON, IconShape.ROUNDED, IconStyle.GLASS, condensed, condensedBold,
             bg = 0xFF07080F.toInt(), surface = 0xFF111427.toInt(), surface2 = 0xFF1A1E38.toInt(),
             text = 0xFFE8F6FF.toInt(), textDim = 0x99E8F6FF.toInt(), accent = 0xFF2EF2D0.toInt(), onAccent = 0xFF061015.toInt(),
             bar = 0xFF0B0D1C.toInt(), barText = 0xFF2EF2D0.toInt(), tintBars = false,
             bubbleMe = 0xFF1C5E70.toInt(), bubbleMeText = 0xFFE8F6FF.toInt(), bubbleThem = 0xFF1A1E38.toInt(), bubbleThemText = 0xFFE8F6FF.toInt(),
             homeText = 0xFFE8F6FF.toInt(), homeShadow = 0xCC000000.toInt(), widget = 0xCC0B0D1C.toInt(), widgetText = 0xFF2EF2D0.toInt(), dock = 0x2A2EF2D0),
         PhoneTheme(3, "Kertas", "Tenang dan klasik seperti buku catatan, huruf serif, ikon tinta.", false,
-            Wallpaper.KERTAS, IconShape.DROP, IconStyle.INK, ClockStyle.MINIMAL, serif, serifBold,
+            Wallpaper.KERTAS, IconShape.DROP, IconStyle.INK, serif, serifBold,
             bg = 0xFFF3EBDD.toInt(), surface = 0xFFFBF6EC.toInt(), surface2 = 0xFFE9DFCC.toInt(),
             text = 0xFF2E2A24.toInt(), textDim = 0xBB2E2A24.toInt(), accent = 0xFF9C3B2E.toInt(), onAccent = 0xFFFBF6EC.toInt(),
             bar = 0xFFF3EBDD.toInt(), barText = 0xFF2E2A24.toInt(), tintBars = false,

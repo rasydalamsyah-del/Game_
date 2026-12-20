@@ -260,6 +260,7 @@ class SettingsApp(private val h: PhoneHost, private val onLook: () -> Unit, priv
         chooser("Ukuran ikon", Themes.SIZE_NAMES, s.iconSize) { s.iconSize = it }
         chooser("Ukuran teks", Themes.SIZE_NAMES, s.textScale) { s.textScale = it }
         chooser("Bentuk ikon", listOf("Tema") + IconShape.values().map { it.label }, s.iconShape + 1) { s.iconShape = it - 1 }
+        chooser("Jam layar utama", listOf("Analog", "Digital"), if (s.clockDigital) 1 else 0) { s.clockDigital = it == 1 }
 
         body.addView(W.header(c, "Pencapaian"))
         val store = SaveStore(c)

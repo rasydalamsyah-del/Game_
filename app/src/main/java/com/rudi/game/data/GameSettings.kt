@@ -38,6 +38,11 @@ class GameSettings(context: Context) {
         get() = p.getInt("chatMode", 3)
         set(v) = p.edit().putInt("chatMode", v.coerceIn(0, 3)).apply()
 
+    /** The home-screen clock: analog (the default) or digital. */
+    var clockDigital: Boolean
+        get() = p.getBoolean("clockDigital", false)
+        set(v) = p.edit().putBoolean("clockDigital", v).apply()
+
     var skipRead: Boolean
         get() = p.getBoolean("skipRead", false)
         set(v) = p.edit().putBoolean("skipRead", v).apply()
