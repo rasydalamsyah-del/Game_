@@ -65,11 +65,16 @@ tap_row() {
   local xy
   xy=$(adb shell run-as com.rudi.game cat files/ui.txt </dev/null 2>/dev/null \
     | awk -F'|' -v row="$1" -v btn="$2" '
+        BEGIN { m = 0; n = 0 }   # mawk: an unset counter used as an index is "", not 0
         { split($1, p, " ") }
-        index($2, row) == 1 && ry == "" { ry = p[2] }
-        $2 == btn { bx[n] = p[1]; by[n] = p[2]; n++ }
-        END { best = -1; for (i = 0; i < n; i++) if (ry != "" && by[i] >= ry && (best < 0 || by[i] < by[best])) best = i
-              if (best >= 0) print bx[best], by[best] }')
+        index($2, row) == 1 { ry[m++] = p[2] }
+        $2 == btn || $3 == btn { bx[n] = p[1]; by[n] = p[2]; n++ }
+        END {
+          # Pages under the top one stay in the view tree, so the row text can appear more than once:
+          # take the button that sits closest below any copy of it.
+          best = -1; gap = 1e9
+          for (j = 0; j < m; j++) for (i = 0; i < n; i++) { d = by[i] - ry[j]; if (d >= 0 && d < gap) { gap = d; best = i } }
+          if (best >= 0) print bx[best], by[best] }')
   if [ -n "$xy" ]; then adb shell input tap $xy </dev/null; echo "ketuk $2 di baris \"$1\" di $xy" >> "$LOG"; sleep "${3:-2}"; return 0; fi
   echo "GAGAL: tidak menemukan $2 di baris \"$1\"" >> "$LOG"; return 1
 }
