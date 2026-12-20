@@ -85,7 +85,7 @@ class ChatApp(private val h: PhoneHost) {
         }
     }
 
-    private fun chatAvatar(ct: Contact): View = c.chatAvatarOf(ct)
+    private fun chatAvatar(ct: Contact, last: Msg? = null): View = c.chatAvatarOf(ct, last)
 
     private fun contactRow(ct: Contact): View {
         val msgs = e.messages(ct.id)
@@ -95,7 +95,7 @@ class ChatApp(private val h: PhoneHost) {
         val waiting = e.pendingReply(ct.id) != null
         val row = W.row(c).apply { setPadding(c.dp(16), 0, c.dp(16), 0) }
         W.tappable(row) { open(ct.id) }
-        row.addView(chatAvatar(ct), LinearLayout.LayoutParams(c.dp(50), c.dp(50)))
+        row.addView(chatAvatar(ct, last), LinearLayout.LayoutParams(c.dp(50), c.dp(50)))
         val mid = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; setPadding(c.dp(14), 0, c.dp(8), 0) }
         mid.addView(c.ptext(ct.name, 16f, t.text, bold = true))
         // In a group the preview says who wrote it, as messaging apps do.
@@ -158,6 +158,8 @@ class ChatApp(private val h: PhoneHost) {
         /** Who wrote the bubble above, in a group (their name shows only when the writer changes). */
         private var lastFrom = ""
         private val queue = ArrayDeque<Msg>()
+        /** The person's picture in the top bar; its face follows what they just wrote. */
+        private var headFace: Avatar? = null
         private var running = false
         /** What the bottom status bar says right now (null: something else is there), so a repeat doesn't rebuild it. */
         private var status: String? = null
@@ -165,7 +167,7 @@ class ChatApp(private val h: PhoneHost) {
 
         init {
             val page = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(t.bg); isClickable = true }
-            val bar = h.nav.bar(c, Apps.CHAT.color, ct.name, lead = chatAvatar(ct).apply {
+            val bar = h.nav.bar(c, Apps.CHAT.color, ct.name, lead = chatAvatar(ct, e.messages(ct.id).take(e.seen(ct.id)).lastOrNull { !it.fromMe }).also { headFace = it as? Avatar }.apply {
                 layoutParams = LinearLayout.LayoutParams(c.dp(40), c.dp(40)).apply { marginEnd = c.dp(12) }
             })
             if (ct.isGroup) {
@@ -277,6 +279,7 @@ class ChatApp(private val h: PhoneHost) {
         }
 
         private fun addBubble(m: Msg, animate: Boolean) {
+            if (!m.fromMe && m.text.isNotBlank()) headFace?.mood = com.rudi.game.story.Mood.read(m.text)
             // Group by the day each message arrived; a message whose day isn't known keeps the last label.
             val today = h.engine.w.day
             val day = when {
@@ -546,8 +549,11 @@ private class GiftBox(context: android.content.Context) : View(context) {
 }
 
 /** A chat's picture: the person's own, or for a group two of its members, overlapping. */
-fun android.content.Context.chatAvatarOf(ct: Contact): View =
-    if (!ct.isGroup) Avatar(this, ct.name, ct.color) else GroupAvatar(this, ct)
+fun android.content.Context.chatAvatarOf(ct: Contact, last: Msg? = null): View =
+    if (!ct.isGroup) Avatar(this, ct.name, ct.color).apply {
+        // The face follows their latest message to you: glad, sad or surprised.
+        if (last != null && !last.fromMe && last.text.isNotBlank()) mood = com.rudi.game.story.Mood.read(last.text)
+    } else GroupAvatar(this, ct)
 
 /** Two members of a group, the first in front at the top left, the second behind at the bottom right. */
 class GroupAvatar(ctx: android.content.Context, ct: Contact) : FrameLayout(ctx) {

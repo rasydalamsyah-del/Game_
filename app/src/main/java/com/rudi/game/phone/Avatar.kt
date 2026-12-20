@@ -16,6 +16,9 @@ class Avatar(context: Context, private val name: String, private val color: Int)
     // For a perempuan player the lead is Arya: Aira's artwork is not used, the drawn bust is.
     private val art: android.graphics.Bitmap? = contact?.takeIf { Persona.ownArt(it.id) }
         ?.let { com.rudi.game.art.Art.bitmap(context, "avatar_${it.id}.png") }
+    /** The face to show where artwork was made for it (senyum, sedih, kaget); BIASA is the usual picture. */
+    var mood: com.rudi.game.story.Mood = com.rudi.game.story.Mood.BIASA
+        set(v) { if (field != v) { field = v; invalidate() } }
     private val clip = android.graphics.Path()
     // Story characters without artwork get the drawn bust from the scenes, framed on the face.
     private val bust: Portrait? = if (art == null && contact != null) Portrait(context, color, short = Persona.genderOf(contact.id) == Persona.MALE) else null
@@ -24,8 +27,14 @@ class Avatar(context: Context, private val name: String, private val color: Int)
         typeface = Fonts.medium; color = 0xFFFFFFFF.toInt(); textAlign = Paint.Align.CENTER
     }
 
+    private fun moodArt(): android.graphics.Bitmap? {
+        if (art == null || contact == null || mood == com.rudi.game.story.Mood.BIASA || mood == com.rudi.game.story.Mood.AUTO) return null
+        return com.rudi.game.art.Art.bitmap(context, "avatar_${contact.id}_${mood.name.lowercase()}.png")
+    }
+
     override fun onDraw(canvas: Canvas) {
         val r = minOf(width, height) / 2f
+        val art = moodArt() ?: art
         if (art != null) {
             clip.reset(); clip.addCircle(width / 2f, height / 2f, r, android.graphics.Path.Direction.CW)
             canvas.save(); canvas.clipPath(clip)

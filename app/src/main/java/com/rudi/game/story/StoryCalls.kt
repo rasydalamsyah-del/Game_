@@ -69,8 +69,8 @@ object StoryCalls {
         Call("bima_call_8", "bima", false, Cond(dayFrom = Days.AFTER_RAIN, dayTo = Days.AFTER_RAIN, from = 20 * 60, all = setOf("bima_minta_telepon")), listOf(
             Say("Bima", "Halo, bro. Makasih udah nelepon."),
             Say("Bima", "Maaf ya tadi siang aku curhat panjang di chat."),
-            Say("Bima", "Dua tahun aku latihan buat seleksi ini. Pelatihnya bilang refleksku kurang cepat."),
-            Say("Bima", "Rasanya kayak semua usaha itu nggak dihitung."),
+            Say("Bima", "Dua tahun aku latihan buat seleksi ini. Pelatihnya bilang refleksku kurang cepat.", Mood.SEDIH),
+            Say("Bima", "Rasanya kayak semua usaha itu nggak dihitung.", Mood.SEDIH),
             Say("", "Suara Bima pelan, tidak seperti biasanya."),
             Choose(listOf(
                 Option("\"Kamu jago kok. Aku lihat sendiri di lapangan.\"", listOf(friend("bima", 1), flag("hibur_bima")), listOf(
@@ -78,10 +78,10 @@ object StoryCalls {
                     Say("Bima", "Makasih, bro. Itu berarti banget."),
                     Say("Bima", "Sebenarnya ada seleksi ulang, Senin, hari ke-10. Jam 4 sore di Lapangan Kota."),
                     Say("Bima", "Datang ya? Aku mau latihan penalti dulu sebelum mulai. Kamu jaga gawang, aku yang nendang. Kiper harus ngerti cara penendang mikir."),
-                    Say("Bima", "Wkwk. Oke, aku semangat lagi."),
+                    Say("Bima", "Wkwk. Oke, aku semangat lagi.", Mood.SENYUM),
                 )),
                 Option("\"Coba lagi tahun depan.\"", listOf(friend("bima", -1)), listOf(
-                    Say("Bima", "Iya... mungkin."),
+                    Say("Bima", "Iya... mungkin.", Mood.SEDIH),
                     Say("Bima", "Ya udah, bro. Aku tidur dulu."),
                 )),
             )),
@@ -167,16 +167,16 @@ object StoryCalls {
         // Day 13, Thursday: the last night
         Call("aira_call_4", "aira", true, Cond(dayFrom = Days.EVE, dayTo = Days.EVE, from = 21 * 60 + 30), listOf(
             Say("Aira", "Halo, {nama}... belum tidur?"),
-            Say("Aira", "Aku nggak bisa tidur. Kepikiran besok malam."),
+            Say("Aira", "Aku nggak bisa tidur. Kepikiran besok malam.", Mood.SEDIH),
             Say("Aira", "Kamarku tinggal kasur sama satu tas. Kalau aku ngomong, suaranya jadi bergema, hehe."),
             Say("Aira", "Dari tadi aku baca buku kenanganku. Isinya tulisan teman-teman, foto langit, tiket bioskop zaman sekolah..."),
             Say("Aira", "Ada tulisan yang bikin aku senyum sendiri. Aku bacanya pelan-pelan, biar nggak cepat habis."),
             Say("Aira", "{nama}..."),
-            Say("Aira", "Kalau aku sudah di sana, kamu bakal tetap chat aku kan?"),
+            Say("Aira", "Kalau aku sudah di sana, kamu bakal tetap chat aku kan?", Mood.SEDIH),
             Choose(listOf(
-                Option("\"Setiap hari.\"", listOf(love(1)), listOf(Say("Aira", "Aku tagih ya. Setiap hari."))),
+                Option("\"Setiap hari.\"", listOf(love(1)), listOf(Say("Aira", "Aku tagih ya. Setiap hari.", Mood.SENYUM))),
                 Option("\"Mungkin aku bakal menyusul.\"", listOf(love(1), flag("bilang_susul")), listOf(Say("Aira", "Eh? Serius? ...Jangan bercanda soal itu."))),
-                Option("\"Kita lihat nanti.\"", listOf(love(-1)), listOf(Say("Aira", "Oh. Iya, kita lihat nanti."))),
+                Option("\"Kita lihat nanti.\"", listOf(love(-1)), listOf(Say("Aira", "Oh. Iya, kita lihat nanti.", Mood.SEDIH))),
             )),
             Say("Aira", "Sampai besok di bukit ya."),
         )),

@@ -144,11 +144,11 @@ object Content {
         // Day 2 night, only on the "nikmati" branch.
         Scene("pasar_2", "Pasar Malam", Cond(dayFrom = 2, dayTo = 2, slots = setOf(Slot.MALAM), all = setOf("janji_pasar"), at = "pasar"), listOf(
             Say("", "Lampu warna-warni bergantungan di atas lapak. Bau jagung bakar dan gulali memenuhi udara."),
-            Say("Aira", "Lihat, ada lempar gelang! Hadiahnya gantungan kunci bulan."),
+            Say("Aira", "Lihat, ada lempar gelang! Hadiahnya gantungan kunci bulan.", Mood.SENYUM),
             Choose(listOf(
                 Option("Mencoba sampai dapat (Rp 20.000)", listOf(Effect.Money(-20_000, "Pasar malam: lempar gelang"), flag("gantungan_bulan"), love(1)), listOf(
                     Say("", "Gelang kelima masuk tepat di leher botol. Penjaga lapak memberikan gantungan kunci bulan sabit."),
-                    Say("Aira", "Buat aku? Aku pasang di tas, biar ikut ke Kota Pelabuhan."))),
+                    Say("Aira", "Buat aku? Aku pasang di tas, biar ikut ke Kota Pelabuhan.", Mood.SENYUM))),
                 Option("Membelikan dua gulali (Rp 10.000)", listOf(Effect.Money(-10_000, "Pasar malam: gulali"), love(1)), listOf(
                     Say("Aira", "Manis banget. Kayak waktu kita kecil dulu, ya."))),
             )),
@@ -173,7 +173,7 @@ object Content {
                     Say("", "Bola demi bola menghantam sarung tanganmu. Di tendangan terakhir kamu menangkapnya bersih, dan Bima bertepuk tangan."),
                     Say("Bima", "Gitu! Kalau aku dipanggil seleksi, kamu yang aku ajak latihan."))),
                 Option("Duduk dan ngobrol di pinggir lapangan", listOf(Effect.Need(Needs.WARAS, 8)), listOf(
-                    Say("Bima", "Jujur ya, aku deg-degan soal seleksi tim kota. Sabtu ini pengumumannya."),
+                    Say("Bima", "Jujur ya, aku deg-degan soal seleksi tim kota. Sabtu ini pengumumannya.", Mood.SEDIH),
                     Say("", "Kalian duduk sampai lampu taman menyala, membicarakan apa saja selain sepak bola."))),
             )),
         ), listOf(flag("latihan_4"), Effect.Time(75))),
@@ -190,7 +190,7 @@ object Content {
 
         Scene("rumah_bantu", "Rumah Aira", Cond(dayFrom = Days.RAIN, dayTo = Days.RAIN, slots = setOf(Slot.SIANG, Slot.SORE), all = setOf("bantu_aira"), none = setOf("kafe_dita"), at = "rumah"), listOf(
             Say("", "Kamu membantu Aira menempelkan label di kardus-kardus. Di salah satu kardus ada surat lama."),
-            Say("Aira", "Ini surat yang kamu tulis waktu kita SD. Aku simpan terus."),
+            Say("Aira", "Ini surat yang kamu tulis waktu kita SD. Aku simpan terus.", Mood.SENYUM),
             Choose(listOf(
                 Option("\"Masih kamu simpan?\"", listOf(love(1)), listOf(Say("Aira", "Tentu. Ini salah satu hal paling berharga yang aku punya."))),
                 Option("Tertawa malu", emptyList(), listOf(Say("Aira", "Tulisanmu jelek banget waktu itu, hehe."))),
@@ -284,11 +284,11 @@ object Content {
 
         Scene("lapangan_10", "Lapangan Kota", Cond(dayFrom = Days.TRIAL, dayTo = Days.TRIAL, slots = setOf(Slot.SORE), all = setOf("hibur_bima"), at = "lapangan"), listOf(
             Say("", "Lapangan Kota ramai calon pemain. Bima memantul-mantulkan bola, wajahnya tegang."),
-            Say("Bima", "Kamu datang! Tolong jaga gawang, aku mau latihan tendangan penalti."),
+            Say("Bima", "Kamu datang! Tolong jaga gawang, aku mau latihan tendangan penalti.", Mood.SENYUM),
             Choose(listOf(
                 Option("Jaga gawang sampai Bima yakin", listOf(friend("bima", 1), Effect.Need(Needs.ENERGI, -12)), listOf(
                     Say("", "Tendangan kesepuluh menghujam sudut atas. Kamu tidak bisa menjangkaunya, dan Bima berteriak kegirangan."),
-                    Say("Bima", "Itu dia! Sekarang aku siap."))),
+                    Say("Bima", "Itu dia! Sekarang aku siap.", Mood.SENYUM))),
                 Option("Semangati dari pinggir lapangan", emptyList(), listOf(
                     Say("Bima", "Oke, oke. Kalau aku gagal, kamu traktir bakso ya."))),
             )),

@@ -18,3 +18,6 @@ place_<id>.* dipakai untuk semua waktu (malam digelapkan); place_<id>_<waktu>.* 
   ditangkap dari halaman hasil lalu tepinya dipotong 30 piksel.
 - place_taman.jpg, place_taman_pagi.jpg, place_lapangan.jpg, place_bioskop.jpg: Bing Image Creator (akun Rudi),
   dibuat tegak 2:3 sehingga tidak perlu langit tambahan; versi _pagi juga dipakai untuk siang.
+- portrait_aira_*/portrait_bima_* dan avatar_aira_*/avatar_bima_* (senyum, sedih, kaget): ekspresi SpriteCook (20 Des malam).
+  portrait_aira.webp, portrait_bima.webp dan avatar-nya dibuat ulang dari aira-sprite/bima-sprite dengan potongan yang sama,
+  sehingga wajah bisa berganti tanpa badan bergeser.

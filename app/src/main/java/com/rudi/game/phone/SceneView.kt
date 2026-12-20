@@ -35,14 +35,15 @@ import com.rudi.game.ui.roundRect
 fun remembers(effects: List<Effect>): String? = Content.consequence(effects)
 
 /** A stylised bust of a character, coloured per character, standing in for character art. */
-class Portrait(context: Context, private val color: Int, private val art: android.graphics.Bitmap? = null, private val short: Boolean = false) : View(context) {
+class Portrait(context: Context, private val color: Int, private val art: android.graphics.Bitmap? = null, private val short: Boolean = false,
+               private val moodArt: Map<Mood, android.graphics.Bitmap> = emptyMap()) : View(context) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
     private val fade = Paint().apply { xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_IN) }
     private val shade = Paint().apply { xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_ATOP) }
     private val path = Path()
 
-    /** The face to show (ignored when real artwork is used). */
+    /** The face to show: the artwork painted for it when there is one, else the drawn face. */
     var mood: Mood = Mood.BIASA
         set(v) { if (field != v) { field = v; invalidate() } }
 
@@ -58,6 +59,7 @@ class Portrait(context: Context, private val color: Int, private val art: androi
         val w = width.toFloat(); val h = height.toFloat()
         @Suppress("DEPRECATION")
         val layer = c.saveLayer(0f, 0f, w, h, null, Canvas.ALL_SAVE_FLAG)
+        val art = moodArt[mood] ?: art
         if (art != null) {
             // Fit the artwork to the bottom of the view, keeping its proportions.
             val scale = minOf(w / art.width, h / art.height)
@@ -343,7 +345,10 @@ class SceneView(
         val contact = Content.contacts.firstOrNull { it.name == who } ?: return
         // Who matches the raw Content name (Say.who "Aira"); for a perempuan player the lead is Arya, drawn, never Aira's art.
         val art = if (Persona.ownArt(contact.id)) com.rudi.game.art.Art.bitmap(context, "portrait_${contact.id}.png") else null
-        val pv = Portrait(context, contact.color, art, short = Persona.genderOf(contact.id) == Persona.MALE).apply {
+        // The same painting with another face (senyum, sedih, kaget), where one was made.
+        val faces = if (art == null) emptyMap() else listOf(Mood.SENYUM, Mood.SEDIH, Mood.KAGET)
+            .mapNotNull { m -> com.rudi.game.art.Art.bitmap(context, "portrait_${contact.id}_${m.name.lowercase()}.png")?.let { m to it } }.toMap()
+        val pv = Portrait(context, contact.color, art, short = Persona.genderOf(contact.id) == Persona.MALE, moodArt = faces).apply {
             alpha = 0f; translationY = context.dpf(20)
             tint = when (sceneSlot) { Slot.MALAM -> 0x40141E58; Slot.SORE -> 0x1AFF7A3A; else -> 0 }
         }

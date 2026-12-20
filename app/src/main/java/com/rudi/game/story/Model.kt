@@ -173,9 +173,11 @@ enum class Mood {
         private val happy = listOf("hehe", "akhirnya", "makasih", "mantap", "janji", "tersenyum", "tertawa", "ayo", "nah gitu", "oke!", "pas banget", "siap", "kamu datang", "bagus", "senang")
 
         /** The face for a line: its own mood, or one read from its words. */
-        fun of(line: Line.Say): Mood {
-            if (line.mood != AUTO) return line.mood
-            val t = line.text.lowercase()
+        fun of(line: Line.Say): Mood = if (line.mood != AUTO) line.mood else read(line.text)
+
+        /** The face that words like these call for (a chat message, a line without its own mood). */
+        fun read(text: String): Mood {
+            val t = text.lowercase()
             return when {
                 sad.any { it in t } -> SEDIH
                 surprised.any { it in t } -> KAGET
