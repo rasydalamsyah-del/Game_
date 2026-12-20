@@ -118,6 +118,7 @@ class PhoneActivity : Activity(), PhoneHost {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Audio.init(this)
+        com.rudi.game.art.Art.warm()
         if (DebugShots.allowed(this)) intent.getIntExtra("theme", -1).let { if (it >= 0) GameSettings(this).theme = it }
         Themes.load(this)
         val t = Themes.cur.t
