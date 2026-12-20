@@ -17,6 +17,7 @@ import com.rudi.game.story.onlineShops
 import com.rudi.game.story.orderOnline
 import com.rudi.game.story.ownedStoryItem
 import com.rudi.game.story.pendingOrders
+import com.rudi.game.story.cancelOrder
 import com.rudi.game.story.quote
 import com.rudi.game.story.shopHoursText
 import com.rudi.game.story.shopItems
@@ -156,6 +157,13 @@ class ShopApp(private val h: PhoneHost) {
                 val late = o.day > World.LAST_DAY
                 r.addView(W.pill(c, "Tiba " + ShopUi.arrival(o.day, o.minutes, e.w.day), if (late) 0xFFE5484D.toInt() else accent), ShopUi.wrap())
                 box.addView(r)
+                // Changed your mind, or tapped by mistake: cancel while it's still on its way.
+                box.addView(W.button(c, "Batalkan pesanan" + if (o.paid > 0) " (uang kembali ${SaveStore.money(o.paid)})" else "", filled = false, color = accent) {
+                    h.overlay.confirm("Batalkan pesanan ${Catalog.item(o.item)?.name ?: o.item}?", "Batalkan", "Tidak") {
+                        val res = e.cancelOrder(o.id)
+                        h.toast(res.message); if (res.ok) { h.sfx(Sfx.COIN); h.changed(); fillMain() }
+                    }
+                }, W.lp().apply { topMargin = c.dp(8) })
             }
             main.addView(box)
         }

@@ -140,10 +140,13 @@ fun openShopAt(h: PhoneHost, placeId: String) {
             for (i in e.shopItems(s)) {
                 val owned = e.ownedStoryItem(i.id)
                 body.addView(ShopUi.itemCard(h, i, SaveStore.money(i.price), accent, if (owned) "Sudah" else "Beli", here && open && !owned && i.price <= e.w.money) {
-                    val r = e.buyInPerson(s.id, i.id)
-                    h.sfx(if (r.ok) Sfx.COIN else Sfx.ERROR)
-                    h.toast(r.message)
-                    if (r.ok) { h.changed(); fill() }
+                    // One tap more before money changes hands, like the online order sheet.
+                    h.overlay.confirm("Beli ${i.name} seharga ${SaveStore.money(i.price)}?\nSaldo Pay: ${SaveStore.money(e.w.money)}", "Beli") {
+                        val r = e.buyInPerson(s.id, i.id)
+                        h.sfx(if (r.ok) Sfx.COIN else Sfx.ERROR)
+                        h.toast(r.message)
+                        if (r.ok) { h.changed(); fill() }
+                    }
                 }, W.lp().apply { topMargin = c.dp(8) })
             }
         }

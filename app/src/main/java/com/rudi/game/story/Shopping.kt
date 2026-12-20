@@ -106,9 +106,21 @@ fun Engine.orderOnline(shopId: String, itemId: String, usePoints: Boolean = fals
     if (q.total > w.money) return fail("Uangmu tidak cukup untuk ${item.name}.")
     if (q.total > 0) pay(-q.total, "Belanja online: ${item.name} · ${s.name}")
     w.points += q.pointsEarned - q.pointsUsed
-    w.orders += Order(w.nextId++, item.id, s.id, q.arriveDay, q.arriveMinutes)
+    w.orders += Order(w.nextId++, item.id, s.id, q.arriveDay, q.arriveMinutes, paid = q.total, pointsUsed = q.pointsUsed, pointsEarned = q.pointsEarned)
     val whenText = (if (q.arriveDay == w.day) "hari ini" else "hari ke-${q.arriveDay}") + " pukul " + World.clockText(q.arriveMinutes)
     return ShopResult(true, "Pesanan dibuat. Tiba $whenText.")
+}
+
+/**
+ * Cancel an order that hasn't arrived yet: the money and the points used come back,
+ * the points it earned go. Returns false when it already arrived or doesn't exist.
+ */
+fun Engine.cancelOrder(orderId: Int): ShopResult {
+    val o = w.orders.firstOrNull { it.id == orderId && !it.arrived } ?: return fail("Pesanan ini sudah tiba atau tidak ada.")
+    w.orders.remove(o)
+    if (o.paid > 0) pay(o.paid, "Pengembalian: " + (Catalog.item(o.item)?.name ?: o.item))
+    w.points = (w.points - o.pointsEarned + o.pointsUsed).coerceAtLeast(0)
+    return ShopResult(true, "Pesanan dibatalkan. Uangmu kembali.")
 }
 
 fun Order.isDue(w: World): Boolean = w.day > day || (w.day == day && w.minutes >= minutes)

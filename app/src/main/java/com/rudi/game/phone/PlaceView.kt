@@ -255,7 +255,19 @@ class PlaceView(context: Context) : View(context) {
                         p.color = accent; c.drawCircle(lx, h * 0.2f, w * 0.025f, p)
                     }
                     p.color = shade(0xFF7A4E3A.toInt()); c.drawRect(0f, h * 0.6f, w * 0.45f, h * 0.76f, p)
-                    p.color = shade(0xFFF2E6D8.toInt()); c.drawCircle(w * 0.2f, h * 0.585f, w * 0.03f, p); c.drawCircle(w * 0.32f, h * 0.585f, w * 0.03f, p)
+                    // Two cups of coffee on the counter: saucer, cup, handle and a curl of steam.
+                    for (cx in floatArrayOf(w * 0.2f, w * 0.32f)) {
+                        val cw = w * 0.05f; val top = h * 0.555f; val bottom = h * 0.598f
+                        p.color = shade(0xFFE8D6C2.toInt()); r.set(cx - cw * 0.9f, bottom - h * 0.004f, cx + cw * 0.9f, bottom + h * 0.006f); c.drawOval(r, p)
+                        p.color = shade(0xFFF7EDE2.toInt()); r.set(cx - cw / 2, top, cx + cw / 2, bottom); c.drawRoundRect(r, cw * 0.18f, cw * 0.18f, p)
+                        p.color = shade(0xFF6B3E2A.toInt()); r.set(cx - cw / 2 + cw * 0.08f, top, cx + cw / 2 - cw * 0.08f, top + h * 0.006f); c.drawRect(r, p)
+                        p.style = Paint.Style.STROKE; p.strokeWidth = w / 160; p.color = shade(0xFFF7EDE2.toInt())
+                        r.set(cx + cw / 2 - cw * 0.05f, top + h * 0.008f, cx + cw / 2 + cw * 0.3f, top + h * 0.028f); c.drawArc(r, -90f, 180f, false, p)
+                        p.color = 0x66FFFFFF; p.strokeWidth = w / 220
+                        val steam = Path(); steam.moveTo(cx, top - h * 0.004f)
+                        steam.cubicTo(cx - cw * 0.3f, top - h * 0.015f, cx + cw * 0.3f, top - h * 0.025f, cx, top - h * 0.04f)
+                        c.drawPath(steam, p); p.style = Paint.Style.FILL
+                    }
                 }
                 else -> {
                     p.color = shade(0xFF7A5C4A.toInt()); c.drawRect(w * 0.04f, h * 0.62f, w * 0.46f, h * 0.76f, p)

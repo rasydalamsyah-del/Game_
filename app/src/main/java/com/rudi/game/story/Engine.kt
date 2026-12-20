@@ -147,16 +147,17 @@ class Engine(val w: World) {
         val out = ArrayList<Msg>()
         fun sentAfter(k: Int) {
             for (s in w.sent) if (s.thread == thread && s.after == k) {
-                out += Msg(true, "", s.time, snap = s.photo)
-                out += s.reply.map { Msg(false, it, s.time) }
+                out += Msg(true, "", s.time, snap = s.photo, day = s.day)
+                out += s.reply.map { Msg(false, it, s.time, day = s.day) }
             }
         }
         sentAfter(0)
         for ((i, b) in beats(thread).withIndex()) {
             val t = w.delivered[b.id] ?: ""
-            out += b.msgs.map { if (it.time.isEmpty()) it.copy(time = t) else it }
+            val d = w.deliveredDay[b.id] ?: 0
+            out += b.msgs.map { (if (it.time.isEmpty()) it.copy(time = t) else it).copy(day = d) }
             val pick = w.choices[b.id]
-            if (pick != null && pick in b.replies.indices) { out += Msg(true, b.replies[pick].text, t); out += b.replies[pick].answer.map { it.copy(time = t) } }
+            if (pick != null && pick in b.replies.indices) { out += Msg(true, b.replies[pick].text, t, day = d); out += b.replies[pick].answer.map { it.copy(time = t, day = d) } }
             sentAfter(i + 1)
         }
         return out
@@ -172,7 +173,7 @@ class Engine(val w: World) {
         val (lines, fx) = Content.photoReply(thread, ph, w)
         val key = "foto_${thread}_${ph.location}"
         if (key !in w.flags) { w.flags += key; apply(fx) }
-        w.sent += SentPhoto(thread, ph.id, beats(thread).size, w.clock, lines)
+        w.sent += SentPhoto(thread, ph.id, beats(thread).size, w.clock, lines, w.day)
         refresh()
         return true
     }

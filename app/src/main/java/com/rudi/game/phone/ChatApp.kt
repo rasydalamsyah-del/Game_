@@ -159,7 +159,15 @@ class ChatApp(private val h: PhoneHost) {
         }
 
         private fun addBubble(m: Msg, animate: Boolean) {
-            val day = if (m.time == "Kemarin") "Kemarin" else "Hari ini"
+            // Group by the day each message arrived; a message whose day isn't known keeps the last label.
+            val today = h.engine.w.day
+            val day = when {
+                m.time == "Kemarin" -> "Kemarin"
+                m.day == 0 -> lastDay.ifEmpty { "Hari ini" }
+                m.day == today -> "Hari ini"
+                m.day == today - 1 -> "Kemarin"
+                else -> "Hari ${m.day}"
+            }
             if (day != lastDay) { bubbles.addView(dayChip(day)); lastDay = day }
             val wrap = FrameLayout(c)
             val bubble = LinearLayout(c).apply {

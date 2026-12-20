@@ -99,6 +99,7 @@ Antrean kerja. Yang selesai pindah ke Catatan proses; temuan baru masuk di sini.
 
 | Tanggal | Hal | Catatan |
 | --- | --- | --- |
+| 20 Des 2026 | Temuan tinjauan jam-an | Pesanan online bisa dibatalkan selama belum tiba (uang dan poin kembali), beli langsung di toko minta konfirmasi dulu, chat diberi label hari yang benar (Kemarin, Hari 1), cangkir kopi di Kafe Lentera digambar ulang, banyak kabar sekaligus (pagi hari) jadi satu banner "Pagi ini". 69 tes. |
 | 20 Des 2026 | Cerita 14 hari | Minggu pertama mengenal kota (gym, SD, bioskop, pantai), minggu kedua hari terakhir Aira (hujan, seleksi ulang Bima, daftar Aira, pamitan di kafe, tiket, telepon, festival). 6 adegan baru, chat, berita, acara Kalender, langkah Rute; festival mengingat momen baru. Ambang kedekatan naik (janji 5, menyusul 8). 67 tes. |
 | 20 Des 2026 | Hidup di kota | Dikerjakan empat bagian sekaligus lalu digabung: bar kebutuhan dan energi perjalanan, 21 barang dan 9 toko (dekat, jauh, online) dengan poin, 12 tempat baru dan peta yang bisa digeser dan diperbesar, aplikasi dan kontak terkunci di awal dan terbuka lewat obrolan, aplikasi Rute. |
 | 20 Des 2026 | Ide chat Rudi | Satu pertanyaan pada satu waktu (pertanyaan orang lain ditahan sampai dijawab), deadline Pak Harun otomatis ke Memo, profil tokoh dari judul obrolan, pertanyaan Dita laut atau hutan dengan kelanjutan dan epilog, kirim foto dari Galeri dan tokoh menanggapi tempatnya. 25 tes. |

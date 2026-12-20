@@ -399,7 +399,14 @@ class PhoneActivity : Activity(), PhoneHost {
     override fun changed() {
         val fresh = GameStore.commit(this)
         if (fresh.isNotEmpty()) bannerQueue += Note(0, "gallery", "Galeri", "Kenangan baru: " + fresh.joinToString { CgView.titles[it] }, "", 0, 0)
-        for (n in engine.takeNotices()) bannerQueue += n
+        val news = engine.takeNotices()
+        if (news.size >= 4) {
+            // A burst (e.g. the morning after sleeping): one summary banner instead of a stream.
+            val who = news.map { if (it.app == "unlock") "Terbuka" else it.title }.distinct()
+            val names = if (who.size <= 3) who.joinToString(", ") else who.take(3).joinToString(", ") + " dan lainnya"
+            val head = if (engine.w.slot == Slot.PAGI) "Pagi ini" else "Kabar baru"
+            bannerQueue += Note(0, "summary", head, "${news.size} kabar dari $names. Ketuk untuk melihat semua.", "", 0, 0)
+        } else for (n in news) bannerQueue += n
         if (nav.isHome) refreshHome() else { for (i in icons) i.badge = engine.badge(i.app.id); status.invalidate() }
         showNextBanner()
         if (!busy) checkEvents()
@@ -473,7 +480,7 @@ class PhoneActivity : Activity(), PhoneHost {
         if (app != null) card.addView(AppIcon(this, app, showLabel = false, sizeDp = 34).apply { isClickable = false; setOnTouchListener(null) },
             LinearLayout.LayoutParams(dp(50), dp(46)))
         val texts = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(8), 0, 0, 0) }
-        texts.addView(ptext(if (n.app == "unlock") n.title else noteTitle(app?.name, n.title), 12.5f, t.accent, bold = true).apply { maxLines = 1 })
+        texts.addView(ptext(if (n.app == "unlock" || n.app == "summary") n.title else noteTitle(app?.name, n.title), 12.5f, t.accent, bold = true).apply { maxLines = 1 })
         texts.addView(ptext(n.text, 14.5f, t.text).apply { maxLines = 2 })
         card.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         root.addView(card, root.indexOfChild(fade), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP).apply {
@@ -485,7 +492,7 @@ class PhoneActivity : Activity(), PhoneHost {
                 root.removeView(card); bannerShowing = false; after(); showNextBanner()
             }.start()
         }
-        card.setOnClickListener { card.haptic(); n.seen = true; hide { openApp(n.app, n.ref) } }
+        card.setOnClickListener { card.haptic(); n.seen = true; hide { if (n.app == "summary") openShade() else openApp(n.app, n.ref) } }
         card.translationY = -dpf(160)
         card.animate().translationY(0f).setDuration(380).setInterpolator(DecelerateInterpolator(2f)).start()
         card.postDelayed({ hide() }, 2600)
@@ -493,7 +500,7 @@ class PhoneActivity : Activity(), PhoneHost {
 
     /** The app whose icon a notice shows; a "Terbuka" notice shows what it opened. */
     private fun noteApp(n: Note): AppInfo? {
-        val id = if (n.app != "unlock") n.app else when (n.ref.substringBefore(":")) {
+        val id = if (n.app == "summary") "chat" else if (n.app != "unlock") n.app else when (n.ref.substringBefore(":")) {
             "app" -> n.ref.substringAfter(":")
             "contact" -> "chat"
             "place" -> "map"

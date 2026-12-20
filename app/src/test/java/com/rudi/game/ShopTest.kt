@@ -6,6 +6,7 @@ import com.rudi.game.story.Needs
 import com.rudi.game.story.World
 import com.rudi.game.story.bagItems
 import com.rudi.game.story.buyInPerson
+import com.rudi.game.story.cancelOrder
 import com.rudi.game.story.giftContacts
 import com.rudi.game.story.giveItem
 import com.rudi.game.story.isShopOpen
@@ -66,6 +67,26 @@ class ShopTest {
         e.w.money = 1_000
         assertFalse(e.buyInPerson("pasar", "sate").ok)
         assertEquals(1, e.w.bag["sate"])
+    }
+
+    @Test fun anOrderOnItsWayCanBeCancelled() {
+        val e = fresh()
+        e.w.minutes = 12 * 60
+        e.w.points = 30
+        val start = e.w.money
+        assertTrue(e.orderOnline("kirimcepat", "pizza", usePoints = true).ok)
+        val o = e.pendingOrders().single()
+        assertTrue(e.w.money < start)
+        val c = e.cancelOrder(o.id)
+        assertTrue(c.message, c.ok)
+        assertEquals("money back", start, e.w.money)
+        assertEquals("points back, earned ones gone", 30, e.w.points)
+        assertTrue(e.pendingOrders().isEmpty())
+        e.advance(60)
+        assertEquals("nothing arrives", null, e.w.bag["pizza"])
+        assertFalse(e.cancelOrder(o.id).ok)
+        val back = World.fromJson(e.w.toJson())
+        assertEquals(e.w.points, back.points)
     }
 
     @Test fun onlineOrderArrivesAfterDeliveryAndEarnsPoints() {

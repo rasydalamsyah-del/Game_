@@ -57,6 +57,19 @@ class StoryEngineTest {
     }
 
     @Test
+    fun messagesKnowTheDayTheyArrived() {
+        val e = Engine(Engine.newWorld())
+        replyAll(e, 0)
+        untilEvening(e); replyAll(e, 0)    // Pak Harun shares Dita's number in the evening
+        e.sleep(); replyAll(e, 0)
+        val dita = e.messages("dita")
+        assertEquals("Dita's hello came on day 1", 1, dita.first().day)
+        assertTrue("and her day-2 question on day 2", dita.any { it.day == 2 })
+        val back = World.fromJson(e.w.toJson())
+        assertEquals(e.w.deliveredDay, back.deliveredDay)
+    }
+
+    @Test
     fun jsonRoundTrip() {
         val v = mapOf("a" to listOf(1L, 2L, "x\"y\n"), "b" to true, "c" to null, "d" to mapOf("e" to 1.5))
         assertEquals(v, Json.parse(Json.write(v)))
