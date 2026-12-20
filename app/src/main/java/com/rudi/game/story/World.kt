@@ -39,6 +39,8 @@ class World {
     val choices = LinkedHashMap<String, Int>()
     /** Chat beat id -> clock text when it arrived. */
     val delivered = LinkedHashMap<String, String>()
+    /** The day each beat arrived, so an old unanswered question stops holding back new ones. */
+    val deliveredDay = LinkedHashMap<String, Int>()
     val readBeats = LinkedHashSet<String>()
     val doneEvents = LinkedHashSet<String>()   // scenes, calls, one-off events
     val readMail = LinkedHashSet<String>()
@@ -87,7 +89,7 @@ class World {
         "v" to 1,
         "day" to day, "minutes" to minutes, "money" to money, "location" to location,
         "ending" to ending, "nextId" to nextId,
-        "flags" to flags.toList(), "vars" to vars, "choices" to choices, "delivered" to delivered,
+        "flags" to flags.toList(), "vars" to vars, "choices" to choices, "delivered" to delivered, "deliveredDay" to deliveredDay,
         "readBeats" to readBeats.toList(), "doneEvents" to doneEvents.toList(),
         "readMail" to readMail.toList(), "deletedMail" to deletedMail.toList(), "readNews" to readNews.toList(),
         "jobsDone" to jobsDone,
@@ -122,6 +124,7 @@ class World {
             m["vars"].asMap().forEach { (k, x) -> w.vars[k] = x.asInt() }
             m["choices"].asMap().forEach { (k, x) -> w.choices[k] = x.asInt() }
             m["delivered"].asMap().forEach { (k, x) -> w.delivered[k] = x.asStr() }
+            m["deliveredDay"].asMap().forEach { (k, x) -> w.deliveredDay[k] = x.asInt() }
             m["readBeats"].asList().forEach { w.readBeats += it.asStr() }
             m["doneEvents"].asList().forEach { w.doneEvents += it.asStr() }
             m["readMail"].asList().forEach { w.readMail += it.asStr() }

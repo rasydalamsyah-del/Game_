@@ -116,9 +116,12 @@ class Engine(val w: World) {
             // Someone you don't have the number of yet can't write to you.
             if (!Unlocks.contactOpen(w, b.thread)) continue
             // One conversation at a time: a question from someone else waits until the
-            // open one is answered, so chats never pile up or jump between people.
-            if (b.replies.isNotEmpty() && Content.contacts.any { it.id != b.thread && pendingReply(it.id) != null }) continue
+            // open one is answered, so chats never pile up or jump between people. A question
+            // left unanswered from an earlier day stops holding the others back.
+            if (b.replies.isNotEmpty() && Content.contacts.any { c ->
+                    c.id != b.thread && pendingReply(c.id)?.let { (w.deliveredDay[it.id] ?: w.day) >= w.day } == true }) continue
             w.delivered[b.id] = w.clock
+            w.deliveredDay[b.id] = w.day
             apply(b.effects)
             val c = Content.contact(b.thread)
             val last = b.msgs.lastOrNull { !it.fromMe }

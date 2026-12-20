@@ -79,7 +79,8 @@ class NeedsView(
             val label = Needs.SHORT[n] ?: n
             val withValue = "$label $v"
             val room = cw - icon - context.dpf(4)
-            val shown = if (txt.measureText(withValue) <= room) withValue else label
+            // The number matters most; the icon already says which bar it is.
+            val shown = if (txt.measureText(withValue) <= room) withValue else "$v"
             cv.drawText(fit(shown, room), x + icon + context.dpf(4), textY, txt)
             val by = top + context.dpf(14 * scale + 5)
             bar(cv, x, by, x + cw, by + context.dpf(6), n, v)
