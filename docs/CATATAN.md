@@ -92,18 +92,16 @@ Jalan ke Kota Pelabuhan ada tiga: lamaran (Kafe atau lowongan awal), rekomendasi
 
 Antrean kerja. Yang selesai pindah ke Catatan proses; temuan baru masuk di sini.
 
-1. Tinjau foto emulator hidup di kota: peta besar, Belanja, Tas, kartu kebutuhan, Rute, layar awal yang masih terkunci, Kalender dua minggu.
-2. Keseimbangan bar: kewarasan cenderung penuh, minum cepat habis; atur angka setelah dicoba di emulator.
-3. Belanja langsung di toko lewat Peta (tombol "Lihat toko") dan hadiah lewat Tas: uji ketuk.
-4. Hari 12 dan 13 masih tipis; tambah satu momen kecil (mis. Ibu berkunjung, menulis surat untuk Aira).
-5. Tinjau foto Android 15 bila ada emulator API 35 di Actions (sekarang API 30).
-6. Latar gambar asli untuk tempat baru, Pasar Malam dan Stasiun, dan ekspresi untuk potret asli, bila ada kredit SpriteCook (perlu persetujuan Rudi).
-7. Tinjau apakah catatan akibat di Peta Pilihan terlalu membocorkan.
+1. Hari 12 dan 13 masih tipis; tambah satu momen kecil (mis. Ibu berkunjung, menulis surat untuk Aira).
+2. Ekspresi untuk potret asli (senang, sedih, kaget) dan latar pagi asli untuk tempat lain: perlu SpriteCook (belum tersambung di sesi ini, perlu persetujuan kredit Rudi) atau Bing.
+3. Tinjau apakah catatan akibat di Peta Pilihan terlalu membocorkan.
+4. Tinjau foto Android 15 berikutnya: dialog "Pixel Launcher isn't responding" dari emulator kini ditutup otomatis.
 
 ## Catatan proses
 
 | Tanggal | Hal | Catatan |
 | --- | --- | --- |
+| 20 Des 2026 | "Kerjakan semuanya" (Rudi) | Ikon bawah: ChatApp, Galeri, Telepon. Ajak: sekali sehari per orang meski ditolak, hanya saat orangnya luang (jam kerja Dita, shift Bima, Aira berkemas, janji yang sudah ada), alasannya tampil di tempat tombol. Latar pagi dan siang memakai langit biru yang setara terangnya. Menu mulai memakai lukisan senja. Uji Android 15 (API 35) di CI. Rute menyembunyikan Dita sampai hari kerja pertama. Layar Tokohmu memakai potret lukisan laki-laki dan perempuan (Bing). Taman (sore dan pagi), Lapangan dan Bioskop dilukis ulang tegak tanpa langit tambahan. Bar: kesehatan pulih 3 per malam dan turun pelan saat energi hampir habis atau pikiran penat. Aksesibilitas: status bar dan ikon terbaca TalkBack, kartu pilihan tokoh menandai yang terpilih, teks samar lebih kontras (sekitar 5,5:1). 152 tes. |
 | 20 Des 2026 | Tokoh pemain, asmara, profil (ide Rudi) | Dikerjakan tiga bagian sekaligus lalu digabung. Mulai Baru membuka layar "Tokohmu": nama dan laki-laki atau perempuan; untuk pemain perempuan teman masa kecil yang pindah menjadi Arya. Asmara hanya dengan tokoh dewasa lawan jenis yang bukan keluarga atau atasan: ajak jalan, nyatakan perasaan, pacaran, lamaran dengan cincin dari mal, pernikahan di epilog; kedekatan memudar bila orang yang didekati dicuekin 3 hari. Profil tokoh berisi kesukaan, hobi, tidak suka, latar belakang, ulang tahun, terbuka bertahap. 98 tes. |
 | 20 Des 2026 | Permintaan tampilan Rudi | Pencarian dan tombol menu pindah ke atas jam, bar kondisi muncul dari tombol menu (titik merah bila ada yang rendah), ikon dirapatkan tanpa celah. Peta menampilkan penanda berjalan ke tujuan (ketuk untuk langsung tiba). Chat: sebelum dibuka hanya satu bubble yang tampil; di dalam chat tempo diatur di Pengaturan > Obrolan (Otomatis, Ketuk tiap pesan, Ketuk sampai pesanku, Ketuk sampai pilihan). |
 | 20 Des 2026 | Tas dan hadiah (pertanyaan Rudi) | Ikon Tas di layar utama (muncul setelah punya barang pertama). Hadiah dikirim lewat kurir dari Tas atau tombol Hadiah di chat; muncul sebagai pesan di ChatApp dan tokoh membalas. Hanya kontak yang sudah dikenal yang bisa diberi. |

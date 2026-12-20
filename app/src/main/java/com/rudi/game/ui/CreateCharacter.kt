@@ -75,6 +75,7 @@ object CreateCharacter {
                 val on = k == g
                 v.first.background = roundRect(if (on) 0x3DFFD696 else Palette.CARD, c.dpf(20), if (on) Palette.GOLD else Palette.GOLD_FAINT, c.dp(if (on) 2f else 1f))
                 v.second.on = on
+                v.first.isSelected = on
                 (v.first.getChildAt(1) as TextView).setTextColor(if (on) Palette.GOLD else Palette.TEXT)
             }
             // Set directly: label() would fit the line to the last game's player.

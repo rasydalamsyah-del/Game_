@@ -12,8 +12,9 @@ Ditambahkan 20 Des 2026:
 - place_kafe.png, place_rumah_sakit.png, place_masjid.png, place_gereja.png, place_sekolah.png:
   Bing Image Creator (akun Rudi). Disalin apa adanya supaya tanda asal (content credentials) tetap ada.
 - place_pasar.jpg, place_stasiun.jpg: dari situs AI gratis, diperkecil ke 720x1280.
-- place_taman.jpg, place_lapangan.jpg, place_bioskop.jpg: dari situs AI gratis (persegi), diberi langit tambahan di atas.
 place_<id>.* dipakai untuk semua waktu (malam digelapkan); place_<id>_<waktu>.* menang bila ada.
 - place_rumah, place_kantor, place_warung, place_minimarket, place_toko_bunga, place_mall (.jpg): SpriteCook.
 - create_male.webp, create_female.webp: potret pilihan tokoh di layar "Tokohmu", Bing Image Creator (akun Rudi),
   ditangkap dari halaman hasil lalu tepinya dipotong 30 piksel.
+- place_taman.jpg, place_taman_pagi.jpg, place_lapangan.jpg, place_bioskop.jpg: Bing Image Creator (akun Rudi),
+  dibuat tegak 2:3 sehingga tidak perlu langit tambahan; versi _pagi juga dipakai untuk siang.

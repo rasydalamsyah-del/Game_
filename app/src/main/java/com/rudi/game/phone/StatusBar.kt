@@ -33,6 +33,9 @@ class StatusBar(context: Context, private val info: () -> Triple<String, Int, In
         val cy = height / 2f + context.dpf(2)
         val pad = context.dpf(20)
         val (time, notes, day) = info()
+        // Read out by TalkBack: the clock, the day, and what a tap opens.
+        val say = "$time. " + (if (notes > 0) "$notes notifikasi baru. " else "") + "Ketuk untuk membuka notifikasi"
+        if (contentDescription != say) contentDescription = say
         t.textSize = context.spf(14)
         canvas.drawText(time, pad, cy - (t.descent() + t.ascent()) / 2, t)
         var lx = pad + t.measureText(time) + context.dpf(12)

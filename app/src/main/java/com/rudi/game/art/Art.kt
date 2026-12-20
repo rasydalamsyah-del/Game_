@@ -36,10 +36,13 @@ object Art {
 
     /**
      * The painting for [place] at [slot] ("pagi", "siang", "sore", "malam"): one made for that time of day,
-     * else one for the whole day. The flag says whether it is the whole-day one, to be tinted with [placeTint].
+     * else (morning and noon) one for the other daylight slot, else one for the whole day. The flag says whether it is the whole-day one, to be tinted with [placeTint].
      */
     fun place(c: Context, place: String, slot: String): Pair<Bitmap, Boolean>? {
         bitmap(c, "place_${place}_$slot.png")?.let { return it to false }
+        // One daylight painting serves both morning and noon.
+        val twin = when (slot) { "pagi" -> "siang"; "siang" -> "pagi"; else -> null }
+        if (twin != null) bitmap(c, "place_${place}_$twin.png")?.let { return it to false }
         return bitmap(c, "place_$place.png")?.let { it to true }
     }
 

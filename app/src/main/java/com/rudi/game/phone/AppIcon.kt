@@ -28,6 +28,8 @@ class AppIcon(context: Context, val app: AppInfo, private val showLabel: Boolean
     var badge = 0
         set(v) { field = v; contentDescription = if (v > 0) "${app.name}, $v baru" else app.name; invalidate() }
 
+    init { contentDescription = app.name }
+
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val s = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {

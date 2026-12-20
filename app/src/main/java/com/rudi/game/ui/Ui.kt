@@ -21,7 +21,7 @@ object Palette {
     val GOLD_FAINT = 0x50FFD696.toInt()
     val TEXT = 0xFFFFF8EC.toInt()
     val TEXT_DIM = 0x99FFFFFF.toInt()
-    val TEXT_FAINT = 0x66FFFFFF.toInt()
+    val TEXT_FAINT = 0x85FFFFFF.toInt()  // about 5.5:1 on the night purple, readable as small print
     val PANEL = 0xFF181030.toInt()   // solid: the menu behind must not show through
     val CARD = 0x1EFFFFFF.toInt()
     val CARD_EMPTY = 0x0EFFFFFF.toInt()
