@@ -3,17 +3,19 @@
 Salinan di repo dari Claude Doc "Catatan Pengembangan Langit Senja". Diperbarui setiap tahap.
 Sesi berikutnya: baca bagian **Berikutnya** dulu.
 
-## Status (19 Des 2026)
+## Status (20 Des 2026)
 
 | Bagian | Status |
 | --- | --- |
 | Menu awal (Mulai Baru, Lanjutkan, Muat, Pengaturan, Keluar) | Berfungsi, ada musik tema |
-| Mesin cerita (waktu, uang, tanda, 5 hari, 4 akhir, rute Aira, Bima, Dita) | Berfungsi, percabangan per hari, 25 unit test |
+| Mesin cerita (waktu, uang, tanda, 14 hari, 4 akhir, rute Aira, Bima, Dita) | Berfungsi, percabangan per hari, 67 unit test |
+| Hidup di kota (bar kebutuhan, energi perjalanan, belanja, poin, tas, jam buka) | Berfungsi, 19 tempat di peta besar yang bisa digeser |
+| Serba terkunci di awal (aplikasi, kontak, tempat, pekerjaan terbuka lewat obrolan) | Berfungsi, aplikasi Rute menunjukkan arah cerita |
 | Peta Pilihan (semua keputusan per hari, ulangi dari awal hari) | Berfungsi, terbuka penuh setelah akhir pertama |
-| 12 ilustrasi kenangan (digambar dalam kode, tiap adegan berbeda) | Berfungsi, bisa diganti gambar asli |
+| 14 ilustrasi kenangan (digambar dalam kode, tiap adegan berbeda) | Berfungsi, bisa diganti gambar asli |
 | Layar HP (jam, saran, ikon, dock, cari) | Berfungsi |
 | Notifikasi (banner, panel, badge, ketuk membuka aplikasi) | Berfungsi |
-| 15 aplikasi | Semua berfungsi (lihat tabel di bawah) |
+| 18 aplikasi | Semua berfungsi (lihat tabel di bawah) |
 | 4 tema + ukuran ikon/teks + bentuk ikon | Berfungsi |
 | Musik dan efek suara (synth dalam kode) | Berfungsi |
 | Uji emulator (foto layar asli di docs/screenshots) | Berjalan di setiap push |
@@ -27,7 +29,7 @@ Sesi berikutnya: baca bagian **Berikutnya** dulu.
 | Telepon | Panggilan masuk dari tokoh (angkat atau tolak), menelepon kontak, riwayat |
 | Pay | Saldo, kirim uang ke kontak (mis. traktir es krim Aira), riwayat transaksi |
 | Kerja | Pekerjaan kantor per hari: mini-game urut angka dan cocokkan dokumen, gaji masuk Pay, memakan waktu |
-| Kalender | 5 hari sampai purnama, acara, cuaca, tunggu 1 jam, tidur ke hari berikutnya |
+| Kalender | 14 hari sampai purnama (dua baris minggu), acara, cuaca, tunggu 1 jam, tidur ke hari berikutnya |
 | Surel | Kotak masuk, baca, balas dengan aksi (mis. kirim lamaran), hapus |
 | Berita | Kabar kota per hari, ada gambar |
 | Cuaca | Cuaca hari ini dan prakiraan; hujan menutup jalan ke bukit |
@@ -38,13 +40,16 @@ Sesi berikutnya: baca bagian **Berikutnya** dulu.
 | Jelajah | Peramban dengan situs dalam game, tautan, toko (beli hadiah dengan Pay) |
 | Musik | Pemutar lagu game, lagu baru terbuka lewat cerita |
 | Pengaturan | Tema, ukuran, bentuk ikon, pengaturan game, simpan, kredit, menu utama |
+| Belanja | Toko online (antar sesuai jarak), poin yang memotong harga, pesanan, Tas untuk memakai atau memberi hadiah |
+| Rute | Arah cerita: jalur Aira menuju purnama dan rute Bima, Dita, lamaran; langkah berikutnya bisa diketuk |
+| Bar kebutuhan | Di layar utama: kesehatan, makan, minum, energi, kewarasan. Ketuk untuk penjelasan dan aksi di rumah |
 
 ## Akhir cerita
 
 | Akhir | Syarat |
 | --- | --- |
-| Menyusul | Kirim lamaran ATAU terima rekomendasi Pak Harun (rute Dita) + kedekatan dengan Aira 4 atau lebih |
-| Janji di Bawah Bulan | Kedekatan 3 atau lebih |
+| Menyusul | Kirim lamaran ATAU terima rekomendasi Pak Harun (rute Dita) ATAU tawaran Bima + kedekatan dengan Aira 8 atau lebih |
+| Janji di Bawah Bulan | Kedekatan 5 atau lebih |
 | Perpisahan | Datang ke festival tapi kedekatan rendah |
 | Terlambat | Tidur di malam purnama tanpa datang ke festival |
 
@@ -52,37 +57,50 @@ Setiap akhir diikuti epilog singkat untuk Bima, Dita, Pak Harun dan Ibu, tergant
 
 ## Rute teman
 
-- **Bima (persahabatan):** ikut futsal hari 1, hibur dia hari 3 sore, datang ke Taman Kota hari 4 sore. Bima menawarkan tempat menumpang di Kota Pelabuhan.
-- **Dita (pekerjaan):** bantu presentasi hari 2 (tugas Kerja "Presentasi bersama Dita"), selesaikan Laporan mingguan, lalu hari 4 Pak Harun mengirim surel rekomendasi ke kantor cabang Kota Pelabuhan.
+- **Bima (persahabatan):** ikut futsal hari 2, ke Gym Raga hari 3, hibur dia setelah ditolak seleksi hari 8, temani latihan seleksi ulang di Lapangan Kota hari 10 (Bima lolos), datang ke Taman Kota hari 12 sore. Bima menawarkan tempat menumpang di Kota Pelabuhan.
+- **Dita (pekerjaan):** dapat nomornya dari Pak Harun hari 1, bantu presentasi hari 2, nonton di Bioskop Lentera hari 5 (Dita menjelaskan cara dapat rekomendasi), selesaikan Laporan mingguan sebelum hari 5, lalu mulai hari 9 Pak Harun mengirim surel rekomendasi ke kantor cabang.
 
-## Peta cabang cerita (hari 1 sampai 5)
+## Peta cabang cerita (14 hari, bulan sabit sampai purnama)
 
-Setiap hari ada satu pilihan besar. Tiap cabang punya adegan, hadiah dan akibat sendiri, dan pilihan lama muncul lagi di festival dan epilog.
+Minggu pertama: mengenal kota lagi. Minggu kedua: hari-hari terakhir Aira. Tiap cabang punya adegan, hadiah dan akibat sendiri, dan pilihan lama muncul lagi di festival dan epilog.
 
-| Hari | Pilihan | Cabang A | Cabang B |
-| --- | --- | --- | --- |
-| 1 | Di Bukit Senja, setelah Aira bilang akan pindah | "Aku cari cara supaya kita tetap dekat": catatan Rencana di Memo, surel lowongan datang hari 2 | "Ayo nikmati minggu ini": Aira +1, adegan Pasar Malam hari 2 malam (gantungan kunci bulan, kenangan Pasar Malam) |
-| 2 | Jam 16.00: Dita minta bantuan presentasi, padahal ada janji futsal | Bantu Dita: tugas Presentasi (gaji), jalan rekomendasi Pak Harun, Bima kecewa (-1, rute Bima tertutup) | Futsal dengan Bima: adegan futsal, Bima cerita, rute Bima terbuka |
-| 3 | Siang hujan: Aira berkemas, Dita di Kafe Lentera | Bantu Aira: surat lama, alamat baru Aira di Memo | Ke Kafe: info lowongan, niat melamar |
-| 4 | Jam 16.00: Stasiun bersama Aira atau latihan Bima | Stasiun: tiket peron, kenangan Tiket Peron, epilog mengantar di peron | Taman dengan Bima: tawaran tempat tinggal di Kota Pelabuhan |
-| 5 | Festival, sebelum lentera terbang | "Aku akan menyusulmu" (perlu kedekatan 4 dan satu jalan: lamaran, rekomendasi, atau tawaran Bima) | "Purnama berikutnya" (janji), atau saat kedekatan rendah: "Terima kasih" / "Jangan pergi" |
+| Hari | Yang terjadi | Pilihan |
+| --- | --- | --- |
+| 1 | Bukit Senja: Aira bilang akan pindah dua minggu lagi | "Cari cara supaya tetap dekat" (Rencana di Memo, lowongan awal) atau "Nikmati dua minggu ini" (Pasar Malam hari 2) |
+| 2 | Jam 16.00 presentasi Dita atau futsal Bima; Pasar Malam; Dita tanya laut atau hutan | Bantu Dita (rute Dita) atau futsal (rute Bima) |
+| 3 | Gym Raga bersama Bima | Ajakan Bima, angkat beban atau lari santai |
+| 4 | SD Tunas Senja bersama Aira | Gali kotak kenangan atau duduk di ayunan |
+| 5 | Bioskop Lentera bersama Dita; batas laporan mingguan | Tanya cara dapat rekomendasi atau tidak |
+| 6 | Akhir pekan: Pantai Senja bersama Aira | "Aku takut kehilangan kamu" (Aira membuka tulisannya di festival) |
+| 7 | Hujan: Aira berkemas atau Dita di Kafe Lentera | Surat lama dan alamat Aira, atau info lowongan |
+| 8 | Bima ditolak seleksi; Dita ingat jawaban laut/hutan | Hibur Bima (membuka latihan hari 10) |
+| 9 | Daftar terakhir Aira; surel rekomendasi | |
+| 10 | Seleksi ulang Bima di Lapangan Kota; undangan pamitan | Jaga gawang untuk Bima |
+| 11 | Pamitan Aira di Kafe Lentera bersama Bima dan Dita | Bersulang atau cerita lucu masa kecil |
+| 12 | Jam 16.00 Stasiun bersama Aira atau Bima di Taman | Tiket peron, atau tawaran tempat tinggal dari Bima |
+| 13 | Malam sebelum purnama: telepon Aira | "Setiap hari", "Mungkin aku menyusul", "Kita lihat nanti" |
+| 14 | Festival Lentera | Menyusul (kedekatan 8 dan satu jalan), janji (kedekatan 5), atau "Terima kasih" / "Jangan pergi" |
 
-Jalan ke Kota Pelabuhan ada tiga: lamaran (Kafe atau lowongan awal), rekomendasi Pak Harun (rute Dita), atau tempat tinggal dari Bima. Semua cabang dan keempat akhir dites dengan main otomatis satu minggu penuh (AutoPlay, 8 gaya main).
+Jalan ke Kota Pelabuhan ada tiga: lamaran (Kafe atau lowongan awal), rekomendasi Pak Harun (rute Dita), atau tempat tinggal dari Bima. Semua cabang, keenam adegan baru dan keempat akhir dites dengan main otomatis 14 hari penuh (AutoPlay, 8 gaya main).
 
 ## Berikutnya
 
 Antrean kerja. Yang selesai pindah ke Catatan proses; temuan baru masuk di sini.
 
-1. Uji ketuk: kirim foto ke Aira lewat Kamera dan Galeri, buka profil, lalu futsal sore Hari 2.
-2. Banner aplikasi lain (mis. Kerja) masih menutupi judul obrolan sebentar; pertimbangkan menunda banner non-chat saat obrolan terbuka.
-3. Tinjau foto Android 15 bila ada emulator API 35 di Actions (sekarang API 30).
-4. Latar gambar asli untuk Pasar Malam dan Stasiun, dan ekspresi untuk potret asli, bila ada kredit SpriteCook.
-5. Petunjuk "???" sudah ada; tinjau apakah catatan akibat di Peta Pilihan terlalu membocorkan.
+1. Tinjau foto emulator hidup di kota: peta besar, Belanja, Tas, kartu kebutuhan, Rute, layar awal yang masih terkunci, Kalender dua minggu.
+2. Keseimbangan bar: kewarasan cenderung penuh, minum cepat habis; atur angka setelah dicoba di emulator.
+3. Belanja langsung di toko lewat Peta (tombol "Lihat toko") dan hadiah lewat Tas: uji ketuk.
+4. Hari 12 dan 13 masih tipis; tambah satu momen kecil (mis. Ibu berkunjung, menulis surat untuk Aira).
+5. Tinjau foto Android 15 bila ada emulator API 35 di Actions (sekarang API 30).
+6. Latar gambar asli untuk tempat baru, Pasar Malam dan Stasiun, dan ekspresi untuk potret asli, bila ada kredit SpriteCook (perlu persetujuan Rudi).
+7. Tinjau apakah catatan akibat di Peta Pilihan terlalu membocorkan.
 
 ## Catatan proses
 
 | Tanggal | Hal | Catatan |
 | --- | --- | --- |
+| 20 Des 2026 | Cerita 14 hari | Minggu pertama mengenal kota (gym, SD, bioskop, pantai), minggu kedua hari terakhir Aira (hujan, seleksi ulang Bima, daftar Aira, pamitan di kafe, tiket, telepon, festival). 6 adegan baru, chat, berita, acara Kalender, langkah Rute; festival mengingat momen baru. Ambang kedekatan naik (janji 5, menyusul 8). 67 tes. |
+| 20 Des 2026 | Hidup di kota | Dikerjakan empat bagian sekaligus lalu digabung: bar kebutuhan dan energi perjalanan, 21 barang dan 9 toko (dekat, jauh, online) dengan poin, 12 tempat baru dan peta yang bisa digeser dan diperbesar, aplikasi dan kontak terkunci di awal dan terbuka lewat obrolan, aplikasi Rute. |
 | 20 Des 2026 | Ide chat Rudi | Satu pertanyaan pada satu waktu (pertanyaan orang lain ditahan sampai dijawab), deadline Pak Harun otomatis ke Memo, profil tokoh dari judul obrolan, pertanyaan Dita laut atau hutan dengan kelanjutan dan epilog, kirim foto dari Galeri dan tokoh menanggapi tempatnya. 25 tes. |
 | 20 Des 2026 | Uji ketuk dan tinjauan rutin | Emulator memainkan game seperti pemain dari menu sampai pagi Hari 2 (game versi debug menulis daftar tombolnya sendiri karena dump UI Android tidak pernah selesai saat ada animasi). Ringkasan Akhir Hari, Simpan di adegan, kepekatan kotak teks, Saran saat ada percabangan, pilihan lama kembali di chat, foto profil wajah untuk Dita, Pak Harun, Ibu. Aman dari cutout dan bilah navigasi Android 15. |
 | 20 Des 2026 | Percabangan cerita | Satu pilihan besar per hari dengan adegan dan hadiah sendiri, pilihan akhir di festival, Pasar Malam, kenangan Pasar Malam dan Tiket Peron, catatan akibat setelah memilih. Gambar SpriteCook untuk potret, foto profil, wallpaper Senja dan latar bukit. Potret digelapkan saat diam (tidak tembus pandang), 4 ekspresi wajah, kartu akhir dengan petunjuk, Kalender bisa diketuk, Tunggu sampai acara, penanda di Peta, pratinjau Kerja, kartu Sebelumnya di Langit Senja, musik per tempat. 22 tes lolos. |
