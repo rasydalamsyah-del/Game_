@@ -83,7 +83,9 @@ class WorkApp(private val h: PhoneHost) {
         val done = e.w.jobsDone[e.jobKey(j)]
         val action: View = when {
             done != null -> c.ptext("Selesai · nilai $done", 14f, W.ink(Apps.PAY.color), bold = true)
-            e.canWork(j) -> W.button(c, "Mulai kerja", color = Apps.WORK.color) { start(j) }
+            e.canWork(j) -> W.button(c, "Mulai kerja", color = Apps.WORK.color) {
+                h.unlessSkipping(j.minutes, "bekerja " + com.rudi.game.story.Reminders.duration(j.minutes), dest = "kantor") { start(j) }
+            }
             else -> c.ptext(com.rudi.game.story.Needs.workReason(e.w) ?: "Bisa dikerjakan saat: $slots", 13f, t.textDim)
         }
         card.addView(action, W.lp().apply { topMargin = c.dp(10) })

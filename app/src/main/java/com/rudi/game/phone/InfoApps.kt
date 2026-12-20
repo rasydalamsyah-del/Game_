@@ -77,22 +77,27 @@ class CalendarApp(private val h: PhoneHost) {
         body.addView(W.header(c, "Waktu"))
         e.nextEvent()?.let { ev ->
             val until = W.button(c, "Tunggu sampai ${ev.time} (${ev.title.substringBefore(" (")})", color = Apps.CALENDAR.color) {
-                h.overlay.confirm("Tunggu sampai pukul ${World.clockText(ev.minutes - 10)}, 10 menit sebelum acara?", "Tunggu") {
+                // One question: about the appointment it would skip, or else the usual one.
+                val skip = com.rudi.game.story.Reminders.wouldSkip(e, ev.minutes - 10 - e.w.minutes)
+                if (skip != null) h.unlessSkipping(ev.minutes - 10 - e.w.minutes, "menunggu sampai pukul ${World.clockText(ev.minutes - 10)}") { e.waitFor(ev); h.changed(); refresh() }
+                else h.overlay.confirm("Tunggu sampai pukul ${World.clockText(ev.minutes - 10)}, 10 menit sebelum acara?", "Tunggu") {
                     e.waitFor(ev); h.changed(); refresh()
                 }
             }
             body.addView(until, W.lp().apply { bottomMargin = c.dp(8) })
         }
         val wait = W.button(c, "Tunggu 1 jam", filled = false, color = Apps.CALENDAR.color) {
-            e.advance(60); h.changed(); refresh()
+            h.unlessSkipping(60, "menunggu 1 jam") { e.advance(60); h.changed(); refresh() }
         }
         W.disable(wait, e.w.minutes >= 23 * 60)
         body.addView(wait, W.lp().apply { bottomMargin = c.dp(8) })
         val sleep = W.button(c, if (e.w.day >= World.LAST_DAY) "Tidur (malam terakhir)" else "Tidur sampai besok pagi", color = Apps.CALENDAR.color) {
             val msg = if (e.w.day >= World.LAST_DAY && e.w.ending == null) "Ini malam bulan purnama. Kalau tidur sekarang, kamu melewatkan Festival Lentera. Tetap tidur?" else "Tidur dan lanjut ke hari ${e.w.day + 1}?"
             if (e.w.day >= World.LAST_DAY && e.w.ending == null) h.overlay.confirm(msg, "Tidur") { h.nav.back(); e.sleep(); h.changed() }
-            else (h as? com.rudi.game.PhoneActivity)?.showDaySummary { h.nav.back(); e.sleep(); h.changed() }
-                ?: h.overlay.confirm(msg, "Tidur") { h.nav.back(); e.sleep(); h.changed() }
+            else h.unlessSkippingSleep {
+                (h as? com.rudi.game.PhoneActivity)?.showDaySummary { h.nav.back(); e.sleep(); h.changed() }
+                    ?: h.overlay.confirm(msg, "Tidur") { h.nav.back(); e.sleep(); h.changed() }
+            }
         }
         W.disable(sleep, !e.canSleep)
         body.addView(sleep, W.lp())

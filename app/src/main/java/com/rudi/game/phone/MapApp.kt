@@ -260,8 +260,10 @@ class MapApp(private val h: PhoneHost, private val focus: String = "") {
         // Things to do here (e.g. a workout at the gym), once you are there.
         if (p.id == e.w.location) for (a in com.rudi.game.story.HomeLife.at(p.id)) {
             val b = W.button(c, a.label.removeSuffix(" di gym"), filled = false, color = Apps.HOME.color) {
-                val r = com.rudi.game.story.HomeLife.doIt(e, a)
-                h.toast(r ?: com.rudi.game.story.HomeLife.blocked(e, a) ?: ""); h.changed(); showSheet()
+                h.unlessSkipping(a.minutes, a.label.replaceFirstChar { it.lowercase() } + " (" + com.rudi.game.story.Reminders.duration(a.minutes) + ")", dest = a.place) {
+                    val r = com.rudi.game.story.HomeLife.doIt(e, a)
+                    h.toast(r ?: com.rudi.game.story.HomeLife.blocked(e, a) ?: ""); h.changed(); showSheet()
+                }
             }
             W.disable(b, com.rudi.game.story.HomeLife.blocked(e, a) != null)
             out += b
@@ -270,6 +272,13 @@ class MapApp(private val h: PhoneHost, private val focus: String = "") {
     }
 
     private fun go(p: Place) {
+        // A trip that would make you miss one of today's appointments asks first.
+        if (p.id != e.w.location && e.placeOpen(p) && e.travelBlocked(p.id) == null) {
+            h.unlessSkipping(e.travelCost(p), "pergi ke ${p.name} (${com.rudi.game.story.Reminders.duration(e.travelCost(p))})", dest = p.id) { trip(p) }
+        } else trip(p)
+    }
+
+    private fun trip(p: Place) {
         val from = Content.places.firstOrNull { it.id == e.w.location }
         if (from != null && p.id != e.w.location && e.placeOpen(p) && e.travelBlocked(p.id) == null) {
             // Show the trip first: your marker moves across the town, then you arrive.

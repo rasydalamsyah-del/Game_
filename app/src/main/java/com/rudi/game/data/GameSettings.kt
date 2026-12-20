@@ -50,6 +50,11 @@ class GameSettings(context: Context) {
         get() = p.getBoolean("bgMotion", true)
         set(v) = p.edit().putBoolean("bgMotion", v).apply()
 
+    /** "Pengingat acara": a notice before today's appointments and a question before skipping one. */
+    var reminders: Boolean
+        get() = p.getBoolean("reminders", true)
+        set(v) = p.edit().putBoolean("reminders", v).apply()
+
     /** Phone theme index (see phone.Themes). */
     var theme: Int
         get() = p.getInt("theme", 0)

@@ -51,6 +51,7 @@ object SettingsPanel {
         val sfx = SliderView(c, "Volume efek suara", 0, 100, s.sfxVolume, { "$it%" }) { s.sfxVolume = it; com.rudi.game.audio.Audio.sfx(com.rudi.game.phone.Sfx.TAP) }
         val vibrate = ToggleView(c, "Getar saat ketuk", s.vibrate) { s.vibrate = it }
         val motion = ToggleView(c, "Gerakan latar", s.backgroundMotion) { s.backgroundMotion = it; onMotionChanged(it) }
+        val reminders = ToggleView(c, "Pengingat acara", s.reminders) { s.reminders = it; com.rudi.game.story.Reminders.enabled = it }
 
         body.addView(section(c, "Teks"))
         body.addView(textSpeed, full)
@@ -91,6 +92,9 @@ object SettingsPanel {
         body.addView(section(c, "Lainnya"))
         body.addView(vibrate, full)
         body.addView(motion, full)
+        body.addView(reminders, full)
+        body.addView(c.label("Kabar sejam sebelum janji di Kalender, dan pertanyaan dulu kalau kerja, jalan, menunggu atau tidur akan melewatkannya.", 12.5f, Palette.TEXT_DIM, Fonts.body),
+            LinearLayout.LayoutParams(full).apply { bottomMargin = c.dp(6) })
 
         val reset = c.pillButton("Kembalikan bawaan") {
             host.confirm("Kembalikan semua pengaturan ke bawaan?", "Ya") {
@@ -99,6 +103,7 @@ object SettingsPanel {
                 textSpeed.setValue(s.textSpeed); auto.setValue(s.autoDelay); skip.set(s.skipRead); box.setValue(s.boxOpacity)
                 music.setValue(s.musicVolume); sfx.setValue(s.sfxVolume)
                 vibrate.set(s.vibrate); motion.set(s.backgroundMotion)
+                reminders.set(s.reminders); com.rudi.game.story.Reminders.enabled = s.reminders
                 onMotionChanged(s.backgroundMotion)
                 replay()
                 host.toast("Pengaturan dikembalikan")

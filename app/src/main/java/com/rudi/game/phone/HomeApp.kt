@@ -43,8 +43,10 @@ class HomeApp(private val h: PhoneHost) {
         val why = HomeLife.blocked(e, a)
         if (why != null) box.addView(c.ptext(why, 12.5f, W.ink(0xFFE5484D.toInt())), W.lp().apply { topMargin = c.dp(4) })
         val go = W.button(c, "Lakukan", color = Apps.HOME.color) {
-            val r = HomeLife.doIt(e, a) ?: return@button
-            h.sfx(Sfx.POP); h.toast(r); h.changed(); fill()
+            h.unlessSkipping(a.minutes, a.label.replaceFirstChar { it.lowercase() } + " (" + com.rudi.game.story.Reminders.duration(a.minutes) + ")", dest = a.place) {
+                val r = HomeLife.doIt(e, a) ?: return@unlessSkipping
+                h.sfx(Sfx.POP); h.toast(r); h.changed(); fill()
+            }
         }
         W.disable(go, why != null)
         box.addView(go, W.lp().apply { topMargin = c.dp(8) })

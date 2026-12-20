@@ -18,6 +18,7 @@ object GameStore {
     fun started(c: Context): Boolean = prefs(c).contains("world")
 
     fun engine(c: Context): Engine {
+        com.rudi.game.story.Reminders.enabled = GameSettings(c).reminders   // the "Pengingat acara" setting
         engine?.let { return it }
         val json = prefs(c).getString("world", null)
         val e = Engine(if (json != null) World.fromJson(json) else Engine.newWorld())
