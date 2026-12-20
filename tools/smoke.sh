@@ -7,12 +7,32 @@ mkdir -p "$OUT"
 adb install -r "$APK"
 adb shell settings put system screen_off_timeout 1800000
 adb shell input keyevent KEYCODE_WAKEUP
+# The emulator's own launcher is slow to start on a cold Android 15 and shows "isn't responding"
+# over everything: let it settle, hide such dialogs for apps in the back, and close any that still show.
+adb shell settings put global anr_show_background 0
+sleep 30
 adb logcat -c
+clear_dialogs() {
+  local i
+  for i in 1 2 3; do
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 </dev/null
+    local xml; xml=$(adb exec-out cat /sdcard/ui.xml </dev/null 2>/dev/null)
+    echo "$xml" | grep -q "isn&apos;t responding\|isn't responding" || return 0
+    local b; b=$(echo "$xml" | grep -o 'text="Wait"[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' | grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]' | head -1)
+    [ -z "$b" ] && return 0
+    local n; n=$(echo "$b" | tr -c '0-9' ' ')
+    set -- $n
+    adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 )) </dev/null
+    echo "closed a not-responding dialog"
+    sleep 2
+  done
+}
 shot() {
   local name="$1"; shift
   adb shell am force-stop com.rudi.game </dev/null
   adb shell am start -W -n com.rudi.game/.MainActivity --es shot "$@" </dev/null >/dev/null
   sleep "${WAIT:-8}"
+  clear_dialogs
   adb exec-out screencap -p </dev/null > "$OUT/$name.png"
   echo "captured $name"
 }
