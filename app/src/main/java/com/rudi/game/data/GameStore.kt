@@ -2,6 +2,7 @@ package com.rudi.game.data
 
 import android.content.Context
 import com.rudi.game.story.Engine
+import com.rudi.game.story.Persona
 import com.rudi.game.story.World
 
 /**
@@ -22,19 +23,29 @@ object GameStore {
         val e = Engine(if (json != null) World.fromJson(json) else Engine.newWorld())
         e.refresh()
         e.takeNotices()
+        Persona.use(e.w)
         engine = e
         return e
     }
 
-    fun newGame(c: Context) {
-        engine = Engine(Engine.newWorld())
+    /**
+     * Start a new story for the player made on Mulai Baru ([gender] "L" or "P"; an empty
+     * name gives that gender's default). Left out, they stay those of the current game.
+     */
+    fun newGame(c: Context, name: String? = null, gender: String? = null) {
+        val old = if (engine != null || started(c)) engine(c).w else null
+        val w = Engine.newWorld()
+        w.playerGender = Persona.cleanGender(gender ?: old?.playerGender ?: Persona.MALE)
+        w.playerName = Persona.cleanName(name ?: old?.playerName?.takeIf { gender == null } ?: "", w.playerGender)
+        Persona.use(w)
+        engine = Engine(w)
         clearDayStarts(c, 0)
         commit(c)
     }
 
     /** Load a saved game. Day-start points after [keepDaysUpTo] belong to another game and are dropped. */
     fun restore(c: Context, json: String, keepDaysUpTo: Int = 0) {
-        engine = Engine(World.fromJson(json)).also { it.refresh(); it.takeNotices() }
+        engine = Engine(World.fromJson(json)).also { it.refresh(); it.takeNotices(); Persona.use(it.w) }
         clearDayStarts(c, keepDaysUpTo)
         commit(c)
     }

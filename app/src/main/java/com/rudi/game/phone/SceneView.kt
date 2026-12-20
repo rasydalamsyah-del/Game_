@@ -19,6 +19,7 @@ import com.rudi.game.story.Content
 import com.rudi.game.story.Mood
 import com.rudi.game.story.Effect
 import com.rudi.game.story.Line
+import com.rudi.game.story.Persona
 import com.rudi.game.story.Slot
 import com.rudi.game.ui.Fonts
 import com.rudi.game.ui.Palette
@@ -34,7 +35,7 @@ import com.rudi.game.ui.roundRect
 fun remembers(effects: List<Effect>): String? = Content.consequence(effects)
 
 /** A stylised bust of a character, coloured per character, standing in for character art. */
-class Portrait(context: Context, private val color: Int, private val art: android.graphics.Bitmap? = null) : View(context) {
+class Portrait(context: Context, private val color: Int, private val art: android.graphics.Bitmap? = null, private val short: Boolean = false) : View(context) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
     private val fade = Paint().apply { xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_IN) }
@@ -82,13 +83,22 @@ class Portrait(context: Context, private val color: Int, private val art: androi
         path.reset(); path.moveTo(w * 0.1f, h); path.quadTo(w * 0.12f, h * 0.68f, w * 0.5f, h * 0.64f); path.quadTo(w * 0.88f, h * 0.68f, w * 0.9f, h); path.close()
         c.drawPath(path, p); p.shader = null
         p.color = skin; c.drawRect(w * 0.44f, h * 0.52f, w * 0.56f, h * 0.66f, p)
-        // Hair behind, face, hair fringe.
-        p.color = hair; c.drawOval(w * 0.28f, h * 0.14f, w * 0.72f, h * 0.66f, p)
+        // Hair behind, face, hair fringe. [short]: a short cut that ends above the ears.
+        p.color = hair
+        if (short) c.drawOval(w * 0.315f, h * 0.15f, w * 0.685f, h * 0.45f, p) else c.drawOval(w * 0.28f, h * 0.14f, w * 0.72f, h * 0.66f, p)
         p.color = skin; c.drawOval(w * 0.33f, h * 0.2f, w * 0.67f, h * 0.58f, p)
         face(c, w, h)
         p.color = hair
-        path.reset(); path.moveTo(w * 0.31f, h * 0.36f); path.quadTo(w * 0.36f, h * 0.12f, w * 0.6f, h * 0.15f)
-        path.quadTo(w * 0.72f, h * 0.22f, w * 0.69f, h * 0.38f); path.quadTo(w * 0.55f, h * 0.24f, w * 0.31f, h * 0.36f); c.drawPath(path, p)
+        path.reset()
+        if (short) {
+            path.moveTo(w * 0.325f, h * 0.34f); path.quadTo(w * 0.35f, h * 0.13f, w * 0.56f, h * 0.145f)
+            path.quadTo(w * 0.7f, h * 0.18f, w * 0.68f, h * 0.33f); path.quadTo(w * 0.6f, h * 0.23f, w * 0.47f, h * 0.25f)
+            path.quadTo(w * 0.38f, h * 0.26f, w * 0.325f, h * 0.34f)
+        } else {
+            path.moveTo(w * 0.31f, h * 0.36f); path.quadTo(w * 0.36f, h * 0.12f, w * 0.6f, h * 0.15f)
+            path.quadTo(w * 0.72f, h * 0.22f, w * 0.69f, h * 0.38f); path.quadTo(w * 0.55f, h * 0.24f, w * 0.31f, h * 0.36f)
+        }
+        c.drawPath(path, p)
         // Soft rim light.
         p.color = 0x33FFFFFF; c.drawOval(w * 0.33f, h * 0.2f, w * 0.45f, h * 0.5f, p)
     }
@@ -186,7 +196,7 @@ class SceneView(
         portraitHolder = FrameLayout(context)
         // Drawn busts are raised so the face sits clear of the text box; painted artwork
         // goes down behind the box, where its faded waist disappears.
-        val hasArt = lines.any { it is Line.Say && it.who.isNotEmpty() && Content.contacts.firstOrNull { c -> c.name == it.who }?.let { c -> com.rudi.game.art.Art.has(context, "portrait_${c.id}.webp") || com.rudi.game.art.Art.has(context, "portrait_${c.id}.png") } == true }
+        val hasArt = lines.any { it is Line.Say && it.who.isNotEmpty() && Content.contacts.firstOrNull { c -> c.name == it.who }?.let { c -> Persona.ownArt(c.id) && (com.rudi.game.art.Art.has(context, "portrait_${c.id}.webp") || com.rudi.game.art.Art.has(context, "portrait_${c.id}.png")) } == true }
         val lift = if (hasArt) -context.dp(40) else (resources.displayMetrics.heightPixels * 0.11f).toInt()
         addView(portraitHolder, LayoutParams(context.dp(320), context.dp(420), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = context.dp(150) + lift })
 
@@ -292,7 +302,7 @@ class SceneView(
 
     private fun say(l: Line.Say) {
         nameTag.visibility = if (l.who.isEmpty()) View.INVISIBLE else View.VISIBLE
-        nameTag.text = l.who
+        nameTag.text = Persona.text(l.who)
         // Narration keeps the last (or the coming) speaker on screen, dimmed; a speaker steps forward.
         val who = l.who.ifEmpty { portraitFor.ifEmpty { firstSpeaker } }
         showPortrait(who)
@@ -312,7 +322,7 @@ class SceneView(
         if (skip && settings.skipRead && !wasSeen) setSkip(false)
         arrow.animate().cancel(); arrow.alpha = 0f
         val cps = if (skip) Float.POSITIVE_INFINITY else GameSettings.charsPerSecond(settings.textSpeed)
-        typer.type(l.text, cps) { lineDone() }
+        typer.type(Persona.text(l.text), cps) { lineDone() }
     }
 
     private fun lineDone() {
@@ -331,7 +341,9 @@ class SceneView(
         val old = if (portraitHolder.childCount > 0) portraitHolder.getChildAt(0) else null
         old?.animate()?.alpha(0f)?.setDuration(200)?.withEndAction { portraitHolder.removeView(old) }?.start()
         val contact = Content.contacts.firstOrNull { it.name == who } ?: return
-        val pv = Portrait(context, contact.color, com.rudi.game.art.Art.bitmap(context, "portrait_${contact.id}.png")).apply {
+        // Who matches the raw Content name (Say.who "Aira"); for a perempuan player the lead is Arya, drawn, never Aira's art.
+        val art = if (Persona.ownArt(contact.id)) com.rudi.game.art.Art.bitmap(context, "portrait_${contact.id}.png") else null
+        val pv = Portrait(context, contact.color, art, short = Persona.genderOf(contact.id) == Persona.MALE).apply {
             alpha = 0f; translationY = context.dpf(20)
             tint = when (sceneSlot) { Slot.MALAM -> 0x40141E58; Slot.SORE -> 0x1AFF7A3A; else -> 0 }
         }

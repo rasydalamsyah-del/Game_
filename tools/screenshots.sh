@@ -29,7 +29,7 @@ done < tools/screens.txt
 
 # ---------------------------------------------------------------- tap test
 # Plays the opening like a player would, by tapping what is on screen:
-# splash, Mulai Baru, tips, ChatApp, a reply, Kalender to Peta, the hill scene.
+# splash, Mulai Baru, the player character, tips, ChatApp, a reply, Kalender to Peta, the hill scene.
 LOG="$OUT/taptest.txt"; : > "$LOG"
 center_of() {
   # Prints the centre of the first visible element whose text or label starts with $1.
@@ -53,7 +53,9 @@ adb shell pm clear com.rudi.game </dev/null >/dev/null
 adb shell am start -W -n com.rudi.game/.MainActivity </dev/null >/dev/null
 sleep 6
 adb shell input tap 540 1200 </dev/null; sleep 4
-tap "Mulai Baru" 6
+tap "Mulai Baru" 3 && snap 79-tap-create
+# Tokohmu: keep the default player (Raka, laki-laki) and start.
+tap "Mulai|" 6
 tap "Lewati" 2
 snap 80-tap-home
 tap "ChatApp" 3 && snap 81-tap-chat

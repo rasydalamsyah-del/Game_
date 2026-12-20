@@ -50,7 +50,8 @@ fun Context.label(
     typeface: Typeface = Fonts.body,
     gravity: Int = Gravity.START,
 ): TextView = TextView(this).apply {
-    text = str
+    // Story words (names, {nama}) fitted to the player; unchanged for menu text.
+    text = com.rudi.game.story.Persona.text(str)
     setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
     setTextColor(color)
     this.typeface = typeface

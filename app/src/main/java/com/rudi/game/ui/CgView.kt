@@ -108,8 +108,11 @@ class CgView(context: Context, private val index: Int, private val locked: Boole
         val aira = 0xFF5A2A48.toInt()
         // A person seen from behind: legs, a body that narrows to the waist (a skirt for
         // Aira), arms, neck, head and hair, with a thin warm rim where the light catches it.
+        // The lead mirrors the player: for a perempuan player the player wears the bob and
+        // skirt and the lead (Arya) the short hair and trousers.
+        val female = com.rudi.game.story.Persona.female
         fun person(x: Float, base: Float, size: Float, color: Int) {
-            val girl = color == aira
+            val girl = if (female) color == ink else color == aira
             val p2 = Path()
             val sh = base - size * 1.06f          // shoulders
             val waist = base - size * 0.52f

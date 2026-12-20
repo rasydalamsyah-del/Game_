@@ -103,10 +103,10 @@ object Themes {
     val SIZE_NAMES = listOf("Kecil", "Sedang", "Besar")
 }
 
-/** Phone text: theme font, player's text size. */
+/** Phone text: theme font, player's text size. Story words are fitted to the player (see Persona). */
 fun Context.ptext(str: String, sp: Float, color: Int = Themes.cur.t.text, bold: Boolean = false, gravity: Int = Gravity.START): TextView =
     TextView(this).apply {
-        text = str
+        text = com.rudi.game.story.Persona.text(str)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, sp * Themes.cur.textScale)
         setTextColor(color)
         typeface = if (bold) Themes.cur.t.titleFont else Themes.cur.t.font
