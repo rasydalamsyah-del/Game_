@@ -7,6 +7,8 @@ ketuk "Aira" di 529 461
 foto 82-tap-aira
 ketuk "Sebentar lagi! Tunggu aku ya." di 540 2103
 foto 83-tap-reply
+ketuk "Bima" di 529 461
+ketuk "Ikut! Jam berapa?" di 540 2103
 ketuk "Kalender" di 665 423
 foto 84-tap-calendar
 ketuk "19.00 Ketemu Aira" di 540 865
@@ -18,9 +20,14 @@ ketuk "Diam dan menggenggam tangannya" di 540 2225
 ketuk ""Ayo kita nikmati" di 540 2225
 foto 88-tap-second-choice
 ketuk "Kalender" di 665 423
-ketuk "Tunggu 1 jam" di 540 1990
-ketuk "Tidur sampai besok pagi" di 540 2132
+ketuk "Tunggu 1 jam" di 540 1933
+ketuk "Tidur sampai besok pagi" di 540 2134
 foto 89-tap-day-summary
-ketuk "Tidur|" di 757 1487
+ketuk "Tidur|" di 757 1472
 foto 90-tap-day2
+ketuk "ChatApp" di 540 2069
+ketuk "Dita" di 529 461
+foto 91-tap-dita-fork
+ketuk "Maaf, aku sudah janji sama Bima." di 540 2241
+foto 92-tap-fork-note
 selesai
