@@ -30,11 +30,8 @@ import com.rudi.game.ui.haptic
 import com.rudi.game.ui.label
 import com.rudi.game.ui.roundRect
 
-/** If a choice changes how a character feels, returns their name (for "... akan mengingat ini"). */
-fun remembers(effects: List<Effect>): String? {
-    val v = effects.filterIsInstance<Effect.Var>().firstOrNull { it.add != 0 } ?: return null
-    return Content.contact(v.name)?.name
-}
+/** What a choice changes, as one line for the player (see Content.consequence). */
+fun remembers(effects: List<Effect>): String? = Content.consequence(effects)
 
 /** A stylised bust of a character, coloured per character, standing in for character art. */
 class Portrait(context: Context, private val color: Int, private val art: android.graphics.Bitmap? = null) : View(context) {
@@ -338,7 +335,7 @@ class SceneView(
                     waitingChoice = false
                     onPick?.invoke(o.text)
                     onEffects(o.effects)
-                    remembers(o.effects)?.let { who -> body.text = ""; showNote("$who akan mengingat ini") }
+                    remembers(o.effects)?.let { note -> body.text = ""; showNote(note) }
                     o.then.asReversed().forEach { queue.addFirst(it) }
                     next()
                 }

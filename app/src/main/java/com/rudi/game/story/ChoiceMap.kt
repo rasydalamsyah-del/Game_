@@ -9,7 +9,8 @@ package com.rudi.game.story
  */
 object ChoiceMap {
 
-    class Branch(val key: String, val label: String, val taken: (World) -> Boolean)
+    /** [note] says what the branch opens up, shown once the branch has been found. */
+    class Branch(val key: String, val label: String, val taken: (World) -> Boolean, val note: String? = null)
     class Fork(val id: String, val day: Int, val who: String, val title: String, val branches: List<Branch>)
 
     private fun short(t: String, n: Int = 70) = if (t.length <= n) t else t.take(n - 1).trimEnd() + "…"
@@ -21,7 +22,7 @@ object ChoiceMap {
             for (l in ls) if (l is Line.Choose) {
                 val k = n++
                 out += Fork("$id#$k", day, who, title, l.options.map { o ->
-                    Branch("s:$id:${o.text.hashCode()}", o.text.trim('"'), { w -> o.text in w.picked })
+                    Branch("s:$id:${o.text.hashCode()}", o.text.trim('"'), { w -> o.text in w.picked }, Content.consequence(o.effects))
                 })
                 l.options.forEach { walk(it.then) }
             }
@@ -35,7 +36,7 @@ object ChoiceMap {
         for (b in Content.beats) if (b.replies.size >= 2) {
             val name = Content.contact(b.thread)?.name ?: b.thread
             out += Fork("c:" + b.id, b.cond.dayFrom, name, short(b.msgs.last().text),
-                b.replies.mapIndexed { i, r -> Branch("c:${b.id}:$i", r.text, { w -> w.choices[b.id] == i }) })
+                b.replies.mapIndexed { i, r -> Branch("c:${b.id}:$i", r.text, { w -> w.choices[b.id] == i }, Content.consequence(r.effects)) })
         }
         for (s in Content.scenes + Content.moreScenes) {
             out += Fork("v:" + s.id, s.cond.dayFrom, s.title, "Datang ke ${s.title}", listOf(
@@ -56,6 +57,12 @@ object ChoiceMap {
         }
         out += Fork("festival", World.LAST_DAY, "Bukit Senja", "Festival Lentera di malam purnama", listOf(
             Branch("festival", "Datang ke festival", { w -> "festival" in w.doneEvents })))
+        out += Fork("festival#final", World.LAST_DAY, "Bukit Senja", "Yang kamu katakan sebelum lentera terbang", listOf(
+            Branch("f:susul", "Aku akan menyusulmu ke Kota Pelabuhan.", { w -> w.has("final_susul") }, "Butuh kedekatan dan jalan ke Kota Pelabuhan"),
+            Branch("f:janji", "Purnama berikutnya, kita lihat bulan lagi.", { w -> w.has("final_janji") }, "Butuh kedekatan dengan Aira"),
+            Branch("f:pisah", "Terima kasih untuk minggu ini.", { w -> w.has("final_pisah") }),
+            Branch("f:tahan", "Jangan pergi.", { w -> w.has("final_tahan") }),
+        ))
         out.sortedBy { it.day }
     }
 

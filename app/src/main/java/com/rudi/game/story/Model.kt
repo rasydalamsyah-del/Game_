@@ -29,6 +29,8 @@ sealed class Effect {
     data class Cg(val index: Int) : Effect()
     data class Track(val id: String) : Effect()
     data class Time(val minutes: Int) : Effect()
+    /** A note that appears in Memo, e.g. a plan or something a character told you. */
+    data class Note(val title: String, val text: String) : Effect()
 }
 
 fun flag(n: String) = Effect.Flag(n)

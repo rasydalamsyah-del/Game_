@@ -58,7 +58,7 @@ class SaveStore(context: Context) {
     companion object {
         const val AUTOSAVE = 0
         const val SLOT_COUNT = 5
-        const val GALLERY_SIZE = 12
+        const val GALLERY_SIZE = 14
 
         fun money(v: Long): String = "Rp " + NumberFormat.getIntegerInstance(Locale("id", "ID")).format(v)
 

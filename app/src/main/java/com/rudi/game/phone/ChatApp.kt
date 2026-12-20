@@ -231,7 +231,7 @@ class ChatApp(private val h: PhoneHost) {
             e.reply(beat, i)
             e.markRead(ct.id)
             h.sfx(Sfx.POP)
-            remembers(r.effects)?.let { who -> h.toast("$who akan mengingat ini") }
+            remembers(r.effects)?.let { note -> h.toast(note) }
             bottom.removeAllViews()
             addBubble(Msg(true, r.text, e.w.clock), animate = true)
             scrollToEnd(true)

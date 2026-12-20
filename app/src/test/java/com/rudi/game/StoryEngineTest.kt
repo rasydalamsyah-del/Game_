@@ -169,12 +169,12 @@ class StoryEngineTest {
         assertEquals("beat ids unique", beatIds.size, beatIds.toSet().size)
         for (b in Content.beats) {
             assertTrue("unknown thread ${b.thread}", b.thread in contacts)
-            for (m in b.msgs) assertTrue(m.photo < 12)
+            for (m in b.msgs) assertTrue(m.photo < 14)
         }
         for (s in Content.scenes) assertTrue("scene ${s.id} place", s.cond.at == null || s.cond.at in places)
         for (c in Content.calls) assertTrue(c.contact in contacts)
         val allEffects = Content.scenes.flatMap { it.effects } + Content.endings.map { Effect.Cg(it.cg) }
-        for (fx in allEffects) if (fx is Effect.Cg) assertTrue(fx.index in 0 until 12)
+        for (fx in allEffects) if (fx is Effect.Cg) assertTrue(fx.index in 0 until 14)
         val urls = Content.pages.map { it.url }.toSet()
         for (p in Content.pages) {
             Regex("\\]\\(([^)]+)\\)").findAll(p.body).forEach { assertTrue("dead link ${it.groupValues[1]}", it.groupValues[1] in urls) }
@@ -196,20 +196,22 @@ class StoryEngineTest {
     @Test
     fun bimaRouteOpensTheTrainingScene() {
         val e = Engine(Engine.newWorld())
-        replyAll(e, 0)                     // join futsal: bima +1
-        e.sleep(); replyAll(e, 0)          // day 2
-        e.sleep()                          // day 3
-        while (e.w.slot != Slot.SORE) e.advance(60)
-        replyAll(e, 0)                     // cheer him up: bima +1
-        assertTrue(e.w.v("bima") >= 2)
-        e.sleep(); replyAll(e, 0)          // day 4
-        while (e.w.slot != Slot.SORE) e.advance(60)
-        var s = e.travel("taman")
-        while (s != null && s.id != "bima_4") { play(e, s); s = e.sceneHere() }
-        assertNotNull(s)
-        play(e, s!!)
+        assertEquals("susul", AutoPlay.run(e, "bima"))
+        assertTrue("bima_4" in e.w.doneEvents)
         assertTrue(e.w.has("dukungan_bima"))
+        assertFalse(e.w.has("lamaran") || e.w.has("rekomendasi"))
         assertTrue(Content.epilogue(e.w).any { it.startsWith("Bima") })
+    }
+
+    @Test
+    fun helpingDitaCostsTheFutsal() {
+        val e = Engine(Engine.newWorld())
+        replyAll(e, 0)                     // join futsal: bima +1
+        e.sleep(); replyAll(e, 0)          // help Dita instead: futsal cancelled, Bima disappointed
+        assertTrue(e.w.has("batal_futsal"))
+        assertEquals(0, e.w.v("bima"))
+        while (e.w.slot != Slot.SORE) e.advance(60)
+        assertNull(e.travel("taman"))
     }
 
     @Test
@@ -311,12 +313,30 @@ class StoryEngineTest {
 
     @Test
     fun aWholeWeekReachesEachEnding() {
-        val expected = mapOf("susul" to "susul", "rekomendasi" to "susul", "janji" to "janji", "pisah" to "pisah", "terlambat" to "terlambat")
-        for (style in AutoPlay.styles) {
+        val reached = HashSet<String>()
+        for (st in AutoPlay.styles) {
             val e = Engine(Engine.newWorld())
-            assertEquals("style $style", expected[style], AutoPlay.run(e, style))
+            assertEquals("style ${st.id}", st.ending, AutoPlay.run(e, st.id))
             assertEquals(5, e.w.day)
+            reached += st.ending
         }
-        assertEquals(Content.endings.map { it.id }.toSet(), expected.values.toSet())
+        assertEquals(Content.endings.map { it.id }.toSet(), reached)
+    }
+
+    @Test
+    fun everyMajorForkHasEachBranchPlayed() {
+        val found = HashSet<String>()
+        for (st in AutoPlay.styles) {
+            val e = Engine(Engine.newWorld())
+            AutoPlay.run(e, st.id)
+            found += ChoiceMap.keysTaken(e.w)
+        }
+        val forks = listOf("bukit_1#1", "c:dita_2f", "pasar_2#0", "c:aira_4", "festival#final")
+        for (id in forks) {
+            val f = ChoiceMap.forks.first { it.id == id }
+            for (b in f.branches) assertTrue("$id: ${b.label}", b.key in found)
+        }
+        // Day 3 and day 4 each offer two places, and each is visited in some week.
+        for (visit in listOf("v:kafe_dita", "v:rumah_bantu", "v:stasiun_4", "v:bima_4", "v:pasar_2", "v:taman_futsal")) assertTrue(visit, visit in found)
     }
 }

@@ -61,6 +61,8 @@ class ChoiceMapPage(private val h: PhoneHost, private val onJump: () -> Unit) {
                             else -> "○  ???" to t.textDim
                         }
                         card.addView(c.ptext(mark, 14f, color, bold = i == taken), W.lp().apply { topMargin = c.dp(4) })
+                        val note = b.note
+                        if (note != null && (i == taken || store.found(b.key))) card.addView(c.ptext("     → $note", 12.5f, t.textDim))
                     }
                 }
                 body.addView(card, W.lp().apply { topMargin = c.dp(6) })

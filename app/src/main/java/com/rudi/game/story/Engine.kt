@@ -39,6 +39,7 @@ class Engine(val w: World) {
             is Effect.Cg -> newCgs += e.index
             is Effect.Track -> w.flags += "track_" + e.id
             is Effect.Time -> advance(e.minutes)
+            is Effect.Note -> { addMemo(e.title, e.text); notify("memo", "Catatan baru", e.title, "") }
         }
     }
 
@@ -165,7 +166,7 @@ class Engine(val w: World) {
     fun finishScene(s: Scene) {
         w.doneEvents += s.id
         apply(s.effects)
-        if (s.id == "festival") w.ending = Content.pickEnding(w).id
+        if (s.id == "festival") Content.pickEnding(w).let { w.ending = it.id; newCgs += it.cg }
         refresh()
     }
 

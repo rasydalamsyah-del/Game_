@@ -34,7 +34,19 @@ class PlaceView(context: Context) : View(context) {
     }
 
     override fun onDraw(c: Canvas) {
-        paint(c, width.toFloat(), height.toFloat(), place, slot, rain, festival, p, path, r)
+        val w = width.toFloat(); val h = height.toFloat()
+        // Painted artwork for this place and time of day, when the game ships one.
+        val art = if (!rain) com.rudi.game.art.Art.bitmap(context, "place_${place}_${slot.name.lowercase()}.png") else null
+        if (art != null) {
+            val scale = maxOf(w / art.width, h / art.height)
+            val dw = art.width * scale; val dh = art.height * scale
+            p.shader = null; p.alpha = 255
+            r.set((w - dw) / 2, h - dh, (w + dw) / 2, h)
+            c.drawBitmap(art, null, r, p)
+            if (festival) lanterns(c, w, h, p, RectF(), r.left + dw * 0.73f, r.top + dh * 0.74f)
+            return
+        }
+        paint(c, w, h, place, slot, rain, festival, p, path, r)
     }
 
     companion object {
@@ -47,6 +59,28 @@ class PlaceView(context: Context) : View(context) {
         }
 
         private fun dark(slot: Slot) = slot == Slot.MALAM
+
+        /** Paper lanterns rising over the hill on the festival night, keeping clear of the moon at ([mx], [my]). */
+        fun lanterns(c: Canvas, w: Float, h: Float, p: Paint, r: RectF, mx: Float, my: Float) {
+            val rnd = Random(7)
+            var placed = 0; var tries = 0
+            while (placed < 30 && tries++ < 200) {
+                val lx = rnd.nextFloat() * w; val ly = h * (0.1f + rnd.nextFloat() * 0.55f); val s = w * (0.008f + rnd.nextFloat() * 0.012f)
+                // Keep the full moon clear.
+                val dx = lx - mx; val dy = ly - my
+                if (dx * dx + dy * dy < (w * 0.13f) * (w * 0.13f)) continue
+                placed++
+                p.shader = RadialGradient(lx, ly, s * 4, 0x88FFB060.toInt(), 0x00FFB060, Shader.TileMode.CLAMP)
+                c.drawCircle(lx, ly, s * 4, p); p.shader = null
+                // A paper lantern: rounded body, darker rims top and bottom, a short string.
+                p.color = 0x99FFE0A0.toInt(); c.drawLine(lx, ly + s * 1.3f, lx, ly + s * 2.1f, p)
+                p.color = 0xFFFFC870.toInt(); r.set(lx - s, ly - s * 1.3f, lx + s, ly + s * 1.3f); c.drawRoundRect(r, s * 0.9f, s * 0.9f, p)
+                p.color = 0xFFD9893A.toInt()
+                c.drawRect(lx - s * 0.6f, ly - s * 1.35f, lx + s * 0.6f, ly - s * 1.05f, p)
+                c.drawRect(lx - s * 0.6f, ly + s * 1.05f, lx + s * 0.6f, ly + s * 1.35f, p)
+                p.color = 0x66FFF6DA; c.drawOval(lx - s * 0.45f, ly - s * 0.8f, lx + s * 0.15f, ly + s * 0.6f, p)
+            }
+        }
 
         /** Shared painter so photos and scenes look the same. */
         fun paint(c: Canvas, w: Float, h: Float, place: String, slot: Slot, rain: Boolean, festival: Boolean,
@@ -102,23 +136,7 @@ class PlaceView(context: Context) : View(context) {
                     c.drawRect(w * 0.55f, h * 0.73f, w * 0.75f, h * 0.745f, p)
                     c.drawRect(w * 0.57f, h * 0.745f, w * 0.58f, h * 0.77f, p); c.drawRect(w * 0.72f, h * 0.745f, w * 0.73f, h * 0.77f, p)
                     if (festival) {
-                        var placed = 0; var tries = 0
-                        while (placed < 30 && tries++ < 200) {
-                            val lx = rnd.nextFloat() * w; val ly = h * (0.1f + rnd.nextFloat() * 0.55f); val s = w * (0.008f + rnd.nextFloat() * 0.012f)
-                            // Keep the full moon clear.
-                            val dx = lx - w * 0.75f; val dy = ly - h * 0.18f
-                            if (dx * dx + dy * dy < (w * 0.13f) * (w * 0.13f)) continue
-                            placed++
-                            p.shader = RadialGradient(lx, ly, s * 4, 0x88FFB060.toInt(), 0x00FFB060, Shader.TileMode.CLAMP)
-                            c.drawCircle(lx, ly, s * 4, p); p.shader = null
-                            // A paper lantern: rounded body, darker rims top and bottom, a short string.
-                            p.color = 0x99FFE0A0.toInt(); c.drawLine(lx, ly + s * 1.3f, lx, ly + s * 2.1f, p)
-                            p.color = 0xFFFFC870.toInt(); r.set(lx - s, ly - s * 1.3f, lx + s, ly + s * 1.3f); c.drawRoundRect(r, s * 0.9f, s * 0.9f, p)
-                            p.color = 0xFFD9893A.toInt()
-                            c.drawRect(lx - s * 0.6f, ly - s * 1.35f, lx + s * 0.6f, ly - s * 1.05f, p)
-                            c.drawRect(lx - s * 0.6f, ly + s * 1.05f, lx + s * 0.6f, ly + s * 1.35f, p)
-                            p.color = 0x66FFF6DA; c.drawOval(lx - s * 0.45f, ly - s * 0.8f, lx + s * 0.15f, ly + s * 0.6f, p)
-                        }
+                        lanterns(c, w, h, p, r, w * 0.75f, h * 0.18f)
                     }
                 }
                 "taman" -> {
@@ -139,6 +157,30 @@ class PlaceView(context: Context) : View(context) {
                             p.shader = RadialGradient(lx, h * 0.55f, w * 0.12f, 0xAAFFD890.toInt(), 0x00FFD890, Shader.TileMode.CLAMP)
                             c.drawCircle(lx, h * 0.55f, w * 0.12f, p); p.shader = null; p.color = ink
                         }
+                    }
+                }
+                "pasar" -> {
+                    // Night market: a row of stalls under strings of coloured bulbs.
+                    p.color = ink; c.drawRect(0f, h * 0.74f, w, h, p)
+                    val colors = intArrayOf(0xFFE5484D.toInt(), 0xFFFFC870.toInt(), 0xFF46A0E6.toInt(), 0xFF7BC86C.toInt())
+                    for (i in 0 until 4) {
+                        val x0 = w * (0.02f + i * 0.25f); val x1 = x0 + w * 0.22f
+                        p.color = (colors[i] and 0x00FFFFFF) or 0xCC000000.toInt()
+                        path.reset(); path.moveTo(x0 - w * 0.01f, h * 0.56f); path.lineTo((x0 + x1) / 2, h * 0.5f); path.lineTo(x1 + w * 0.01f, h * 0.56f); path.close(); c.drawPath(path, p)
+                        p.color = 0xFF2A1E36.toInt(); c.drawRect(x0, h * 0.56f, x1, h * 0.74f, p)
+                        p.color = 0xFFFFD69A.toInt(); c.drawRect(x0 + w * 0.02f, h * 0.6f, x1 - w * 0.02f, h * 0.66f, p)
+                        p.color = 0xFF5A3A2E.toInt(); c.drawRect(x0, h * 0.66f, x1, h * 0.68f, p)
+                    }
+                    p.style = Paint.Style.STROKE; p.strokeWidth = w / 260; p.color = 0x88FFFFFF.toInt()
+                    path.reset(); path.moveTo(0f, h * 0.36f); path.quadTo(w * 0.5f, h * 0.48f, w, h * 0.36f); c.drawPath(path, p)
+                    p.style = Paint.Style.FILL
+                    for (k in 0..20) {
+                        val tt = k / 20f; val bx = w * tt
+                        val by = (1 - tt) * (1 - tt) * h * 0.36f + 2 * (1 - tt) * tt * h * 0.48f + tt * tt * h * 0.36f
+                        val col = colors[k % 4]
+                        p.shader = RadialGradient(bx, by + w * 0.012f, w * 0.04f, (col and 0x00FFFFFF) or 0x66000000, col and 0x00FFFFFF, Shader.TileMode.CLAMP)
+                        c.drawCircle(bx, by + w * 0.012f, w * 0.04f, p); p.shader = null
+                        p.color = col; c.drawCircle(bx, by + w * 0.012f, w * 0.011f, p)
                     }
                 }
                 else -> { // stasiun

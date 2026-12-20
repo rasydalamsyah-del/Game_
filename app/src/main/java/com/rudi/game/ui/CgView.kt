@@ -15,8 +15,8 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 /**
- * A memory picture for the gallery (or its locked placeholder). Each of the
- * twelve is its own drawn scene; real artwork in assets/art/cg_<n>.png replaces it.
+ * A memory picture for the gallery (or its locked placeholder). Each
+ * memory is its own drawn scene; real artwork in assets/art/cg_<n>.png replaces it.
  */
 class CgView(context: Context, private val index: Int, private val locked: Boolean) : View(context) {
 
@@ -48,6 +48,8 @@ class CgView(context: Context, private val index: Int, private val locked: Boole
         8 -> Spec("stasiun", Slot.SORE)
         9 -> Spec("bukit", Slot.MALAM, festival = true)
         10 -> Spec("bukit", Slot.MALAM)
+        12 -> Spec("pasar", Slot.MALAM)
+        13 -> Spec("stasiun", Slot.SORE)
         else -> Spec("kantor", Slot.SIANG)
     }
 
@@ -118,6 +120,15 @@ class CgView(context: Context, private val index: Int, private val locked: Boole
             9 -> { person(w * 0.5f, h * 0.73f, s, ink); person(w * 0.555f, h * 0.73f, s * 0.92f, aira); lantern(c, w * 0.53f, h * 0.38f, w * 0.035f) }
             10 -> fireworks(c, w, h)
             11 -> { person(w * 0.2f, h * 0.76f, s * 1.05f, 0xFF2A2A3A.toInt()); person(w * 0.3f, h * 0.76f, s, 0xFF4A2A5A.toInt()) }
+            12 -> { person(w * 0.44f, h * 0.9f, s, ink); person(w * 0.54f, h * 0.9f, s * 0.92f, aira) }
+            13 -> { // A platform ticket held up against the evening light.
+                paint.color = 0xFFF6EBD4.toInt(); c.save(); c.rotate(-6f, w * 0.5f, h * 0.62f)
+                r2.set(w * 0.3f, h * 0.52f, w * 0.7f, h * 0.72f); c.drawRoundRect(r2, w * 0.02f, w * 0.02f, paint)
+                paint.color = 0xFFC2552E.toInt(); c.drawRect(w * 0.3f, h * 0.52f, w * 0.7f, h * 0.56f, paint)
+                paint.color = 0x553A2A20
+                for (k in 0 until 3) c.drawRect(w * 0.34f, h * (0.6f + k * 0.035f), w * (0.62f - k * 0.05f), h * (0.61f + k * 0.035f), paint)
+                c.restore()
+            }
         }
     }
 
@@ -147,6 +158,7 @@ class CgView(context: Context, private val index: Int, private val locked: Boole
             "Senja Pertama", "Janji di Bukit", "Lampu Kota", "Hari Hujan",
             "Jalan Pulang", "Surat Lama", "Festival Lentera", "Pagi yang Sepi",
             "Stasiun Kecil", "Bulan Penuh", "Kembang Api", "Rekan Kerja",
+            "Pasar Malam", "Tiket Peron",
         )
     }
 }
