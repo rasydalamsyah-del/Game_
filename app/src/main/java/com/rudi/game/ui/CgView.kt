@@ -82,7 +82,17 @@ class CgView(context: Context, private val index: Int, private val locked: Boole
             canvas.drawBitmap(art, null, RectF((w - dw) / 2, (h - dh) / 2, (w + dw) / 2, (h + dh) / 2), paint)
         } else {
             val sp = spec(index)
-            PlaceView.paint(canvas, w, h, sp.place, sp.slot, sp.rain, sp.festival, paint, path.also { it.reset() }, r2)
+            // Painted place artwork when the game has it, else the drawn place.
+            val place = if (!sp.rain) com.rudi.game.art.Art.bitmap(context, "place_${sp.place}_${sp.slot.name.lowercase()}.png") else null
+            if (place != null) {
+                val sc = maxOf(w / place.width, h / place.height)
+                val dw = place.width * sc; val dh = place.height * sc
+                // Keep the horizon (lower part of the painting) in frame.
+                r2.set((w - dw) / 2, h - dh + dh * 0.12f, (w + dw) / 2, h + dh * 0.12f)
+                paint.shader = null
+                canvas.drawBitmap(place, null, r2, paint)
+                if (sp.festival) PlaceView.lanterns(canvas, w, h, paint, RectF(), r2.left + dw * 0.73f, r2.top + dh * 0.74f)
+            } else PlaceView.paint(canvas, w, h, sp.place, sp.slot, sp.rain, sp.festival, paint, path.also { it.reset() }, r2)
             paint.shader = null
             figures(canvas, w, h)
             path.reset(); path.addRoundRect(rect, r, r, Path.Direction.CW)

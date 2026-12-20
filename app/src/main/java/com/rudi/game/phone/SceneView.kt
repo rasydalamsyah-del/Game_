@@ -37,6 +37,7 @@ fun remembers(effects: List<Effect>): String? = Content.consequence(effects)
 class Portrait(context: Context, private val color: Int, private val art: android.graphics.Bitmap? = null) : View(context) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
+    private val fade = Paint().apply { xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_IN) }
     private val shade = Paint().apply { xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_ATOP) }
     private val path = Path()
 
@@ -57,6 +58,9 @@ class Portrait(context: Context, private val color: Int, private val art: androi
             val scale = minOf(w / art.width, h / art.height)
             val dw = art.width * scale; val dh = art.height * scale
             c.drawBitmap(art, null, android.graphics.RectF((w - dw) / 2, h - dh, (w + dw) / 2, h), p)
+            // The artwork is cut at the waist: fade the cut so it melts behind the text box.
+            fade.shader = LinearGradient(0f, h * 0.8f, 0f, h, 0xFF000000.toInt(), 0x00000000, Shader.TileMode.CLAMP)
+            c.drawRect(0f, h * 0.8f, w, h, fade)
         } else bust(c, w, h)
         if (dim > 0f) {
             shade.color = ((dim * 0.42f * 255).toInt() shl 24) or 0x0A0618
@@ -174,9 +178,11 @@ class SceneView(
         addView(PlaceView(context).also { it.place = place; it.slot = slot; it.rain = rain; it.festival = festival },
             LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         portraitHolder = FrameLayout(context)
-        // Raised by about a tenth of the screen so the face sits clear of the text box.
-        val lift = (resources.displayMetrics.heightPixels * 0.11f).toInt()
-        addView(portraitHolder, LayoutParams(context.dp(300), context.dp(380), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = context.dp(150) + lift })
+        // Drawn busts are raised so the face sits clear of the text box; painted artwork
+        // goes down behind the box, where its faded waist disappears.
+        val hasArt = lines.any { it is Line.Say && it.who.isNotEmpty() && Content.contacts.firstOrNull { c -> c.name == it.who }?.let { c -> com.rudi.game.art.Art.has(context, "portrait_${c.id}.webp") || com.rudi.game.art.Art.has(context, "portrait_${c.id}.png") } == true }
+        val lift = if (hasArt) -context.dp(40) else (resources.displayMetrics.heightPixels * 0.11f).toInt()
+        addView(portraitHolder, LayoutParams(context.dp(320), context.dp(420), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = context.dp(150) + lift })
 
         val chip = context.label(title, 13f, Palette.TEXT, Fonts.medium).apply {
             background = roundRect(0x99140C28.toInt(), context.dpf(16)); setPadding(context.dp(14), context.dp(6), context.dp(14), context.dp(6))

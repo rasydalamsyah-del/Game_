@@ -22,13 +22,15 @@ class ChoiceMapPage(private val h: PhoneHost, private val onJump: () -> Unit) {
         val store = SaveStore(c)
         val w = h.engine.w
         val canJump = store.anyEndingSeen()
+        // After two endings, hidden branches hint at what they open (never their words).
+        val hints = com.rudi.game.story.Content.endings.count { store.endingSeen(it.id) } >= 2
         val body = W.col(c)
 
         val keys = ChoiceMap.forks.flatMap { f -> f.branches.map { it.key } }
         val found = keys.count { store.found(it) }
         val intro = W.card(c)
         intro.addView(c.ptext("Pilihan ditemukan: $found / ${keys.size}", 16f, t.text, bold = true))
-        intro.addView(c.ptext("● pilihanmu di permainan ini\n○ pernah kamu pilih di permainan lain\n??? belum pernah ditemukan", 13.5f, t.textDim).apply { setLineSpacing(0f, 1.25f) }, W.lp().apply { topMargin = c.dp(6) })
+        intro.addView(c.ptext("● pilihanmu di permainan ini\n○ pernah kamu pilih di permainan lain\n??? belum pernah ditemukan" + if (hints) "\nSetelah dua akhir cerita, ??? memberi sedikit petunjuk." else "", 13.5f, t.textDim).apply { setLineSpacing(0f, 1.25f) }, W.lp().apply { topMargin = c.dp(6) })
         intro.addView(c.ptext(if (canJump) "Ketuk \"Mulai dari Hari ...\" untuk kembali ke awal hari itu dan mencoba jalan lain." else "Temukan satu akhir cerita untuk bisa mengulang dari awal hari tertentu.", 13.5f, t.textDim), W.lp().apply { topMargin = c.dp(8) })
         body.addView(intro, W.lp().apply { bottomMargin = c.dp(6) })
 
@@ -58,7 +60,7 @@ class ChoiceMapPage(private val h: PhoneHost, private val onJump: () -> Unit) {
                         val (mark, color) = when {
                             i == taken -> "●  " + b.label to W.ink(t.accent)
                             store.found(b.key) -> "○  " + b.label to t.text
-                            else -> "○  ???" to t.textDim
+                            else -> (if (hints && b.note != null) "○  ???  · ${b.note}" else "○  ???") to t.textDim
                         }
                         card.addView(c.ptext(mark, 14f, color, bold = i == taken), W.lp().apply { topMargin = c.dp(4) })
                         val note = b.note
