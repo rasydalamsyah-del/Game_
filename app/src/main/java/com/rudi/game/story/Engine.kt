@@ -266,10 +266,17 @@ class Engine(val w: World) {
         refresh()
     }
 
+    /** When [thread] last had a message, as day * 1440 + minutes of arrival; -1 for none. */
+    private fun lastActivity(thread: String): Int = beats(thread).maxOfOrNull { b ->
+        val t = w.delivered[b.id] ?: ""
+        val m = if (t.length == 5) (t.substring(0, 2).toIntOrNull() ?: 0) * 60 + (t.substring(3).toIntOrNull() ?: 0) else 0
+        (w.deliveredDay[b.id] ?: 0) * 1440 + m
+    } ?: -1
+
     /** Threads in the order the contact list shows them: newest activity first. */
     fun threadsByActivity(): List<Contact> = Content.threads.sortedWith(
         compareByDescending<Contact> { if (pendingReply(it.id) != null) 2 else if (unread(it.id) > 0) 1 else 0 }
-            .thenByDescending { c -> beats(c.id).maxOfOrNull { b -> if (b.msgs.first().time.isEmpty()) Content.beats.indexOf(b) else -1 } ?: -2 }
+            .thenByDescending { c -> lastActivity(c.id) }
             .thenBy { Content.threads.indexOf(it) }
     )
 
