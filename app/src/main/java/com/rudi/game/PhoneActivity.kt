@@ -106,6 +106,7 @@ class PhoneActivity : Activity(), PhoneHost {
     private val bannerQueue = ArrayDeque<Note>()
     private var bannerShowing = false
     private var busy = false          // a scene, call or ending is on screen
+    private var holdBanners = false   // a card (end of day, recap) is open: banners wait until it closes
     private var endingShown = false
     private var shade: View? = null
 
@@ -402,10 +403,21 @@ class PhoneActivity : Activity(), PhoneHost {
         val news = engine.takeNotices()
         if (news.size >= 4) {
             // A burst (e.g. the morning after sleeping): one summary banner instead of a stream.
-            val who = news.map { if (it.app == "unlock") "Terbuka" else it.title }.distinct()
-            val names = if (who.size <= 3) who.joinToString(", ") else who.take(3).joinToString(", ") + " dan lainnya"
+            // People's messages first by name, then what opened, then the rest as a count.
+            val chats = news.filter { it.app == "chat" }.map { it.title }.distinct()
+            val opened = news.count { it.app == "unlock" }
+            val other = news.count { it.app != "chat" && it.app != "unlock" }
+            val parts = ArrayList<String>()
+            if (chats.isNotEmpty()) parts += "Pesan dari " + when (chats.size) {
+                1 -> chats[0]
+                2 -> chats[0] + " dan " + chats[1]
+                3 -> chats[0] + ", " + chats[1] + " dan " + chats[2]
+                else -> chats.take(2).joinToString(", ") + " dan ${chats.size - 2} lainnya"
+            }
+            if (opened > 0) parts += "$opened hal baru terbuka"
+            if (other > 0) parts += "$other kabar lain"
             val head = if (engine.w.slot == Slot.PAGI) "Pagi ini" else "Kabar baru"
-            bannerQueue += Note(0, "summary", head, "${news.size} kabar dari $names. Ketuk untuk melihat semua.", "", 0, 0)
+            bannerQueue += Note(0, "summary", head, parts.joinToString(" · ") + ". Ketuk untuk melihat.", "", 0, 0)
         } else for (n in news) bannerQueue += n
         if (nav.isHome) refreshHome() else { for (i in icons) i.badge = engine.badge(i.app.id); status.invalidate() }
         showNextBanner()
@@ -458,7 +470,7 @@ class PhoneActivity : Activity(), PhoneHost {
     // ------------------------------------------------------------ notifications
 
     private fun showNextBanner() {
-        if (bannerShowing || busy) return
+        if (bannerShowing || busy || holdBanners) return
         // Inside a conversation: its own messages show in the chat, not as banners, and other
         // apps' notices wait until you leave it. Messages from other people still come through.
         val open = chatApp?.openThread?.takeIf { appLayer.childCount > 0 }
@@ -693,7 +705,8 @@ class PhoneActivity : Activity(), PhoneHost {
         card.addView(ptext("AKHIR HARI ${engine.w.day}", 12f, W.ink(t.accent), bold = true).apply { letterSpacing = 0.2f })
         card.addView(ptext("Yang terjadi hari ini", 20f, t.text, bold = true), W.lp().apply { topMargin = dp(6) })
         for (l in lines) card.addView(ptext("•  $l", 15f, if (l.startsWith("Besok")) t.textDim else t.text).apply { setLineSpacing(0f, 1.25f) }, W.lp().apply { topMargin = dp(8) })
-        fun close(after: () -> Unit) { wrap.animate().alpha(0f).setDuration(200).withEndAction { root.removeView(wrap); after() }.start() }
+        holdBanners = true
+        fun close(after: () -> Unit) { wrap.animate().alpha(0f).setDuration(200).withEndAction { root.removeView(wrap); holdBanners = false; after(); showNextBanner() }.start() }
         val row = W.row(this).apply { setPadding(0, dp(18), 0, 0) }
         row.addView(W.button(this, "Nanti dulu", filled = false) { close {} }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(6) })
         row.addView(W.button(this, "Tidur") { close(onSleep) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(6) })
@@ -714,7 +727,8 @@ class PhoneActivity : Activity(), PhoneHost {
         }
         card.addView(ptext("SEBELUMNYA DI LANGIT SENJA", 12f, W.ink(t.accent), bold = true).apply { letterSpacing = 0.15f })
         for ((i, l) in lines.withIndex()) card.addView(ptext(l, if (i == 0) 17f else 15f, t.text, bold = i == 0).apply { setLineSpacing(0f, 1.25f) }, W.lp().apply { topMargin = dp(if (i == 0) 8 else 10) })
-        fun close() { wrap.animate().alpha(0f).setDuration(200).withEndAction { root.removeView(wrap) }.start() }
+        holdBanners = true
+        fun close() { wrap.animate().alpha(0f).setDuration(200).withEndAction { root.removeView(wrap); holdBanners = false; showNextBanner() }.start() }
         card.addView(W.button(this, "Lanjutkan cerita") { close() }, W.lp().apply { topMargin = dp(18) })
         wrap.addView(card, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER).apply { setMargins(dp(24), 0, dp(24), 0) })
         wrap.setOnClickListener { close() }

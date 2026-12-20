@@ -106,10 +106,46 @@ class CgView(context: Context, private val index: Int, private val locked: Boole
     private fun figures(c: Canvas, w: Float, h: Float) {
         val ink = 0xFF140E26.toInt()
         val aira = 0xFF5A2A48.toInt()
+        // A person seen from behind: legs, a body that narrows to the waist (a skirt for
+        // Aira), arms, neck, head and hair, with a thin warm rim where the light catches it.
         fun person(x: Float, base: Float, size: Float, color: Int) {
+            val girl = color == aira
+            val p2 = Path()
+            val sh = base - size * 1.06f          // shoulders
+            val waist = base - size * 0.52f
+            val hip = base - size * 0.4f
+            // Body and skirt or trousers.
+            p2.moveTo(x - size * 0.36f, sh + size * 0.06f)
+            p2.quadTo(x - size * 0.38f, sh - size * 0.04f, x - size * 0.2f, sh - size * 0.06f)
+            p2.lineTo(x + size * 0.2f, sh - size * 0.06f)
+            p2.quadTo(x + size * 0.38f, sh - size * 0.04f, x + size * 0.36f, sh + size * 0.06f)
+            p2.lineTo(x + size * 0.25f, waist)
+            if (girl) { p2.lineTo(x + size * 0.36f, hip + size * 0.1f); p2.lineTo(x - size * 0.36f, hip + size * 0.1f) }
+            else { p2.lineTo(x + size * 0.27f, hip); p2.lineTo(x - size * 0.27f, hip) }
+            p2.lineTo(x - size * 0.25f, waist); p2.close()
+            // Legs.
+            val legTop = if (girl) hip + size * 0.06f else hip - size * 0.02f
+            p2.addRoundRect(RectF(x - size * 0.19f, legTop, x - size * 0.04f, base), size * 0.06f, size * 0.06f, Path.Direction.CW)
+            p2.addRoundRect(RectF(x + size * 0.04f, legTop, x + size * 0.19f, base), size * 0.06f, size * 0.06f, Path.Direction.CW)
+            // Arms.
+            p2.addRoundRect(RectF(x - size * 0.44f, sh, x - size * 0.31f, waist + size * 0.12f), size * 0.07f, size * 0.07f, Path.Direction.CW)
+            p2.addRoundRect(RectF(x + size * 0.31f, sh, x + size * 0.44f, waist + size * 0.12f), size * 0.07f, size * 0.07f, Path.Direction.CW)
+            // Neck and head.
+            p2.addRect(x - size * 0.08f, sh - size * 0.16f, x + size * 0.08f, sh, Path.Direction.CW)
+            p2.addCircle(x, sh - size * 0.34f, size * 0.25f, Path.Direction.CW)
+            // Hair: a bob to the jaw for Aira, short and a little tousled otherwise.
+            if (girl) p2.addRoundRect(RectF(x - size * 0.31f, sh - size * 0.62f, x + size * 0.31f, sh - size * 0.04f), size * 0.28f, size * 0.22f, Path.Direction.CW)
+            else p2.addOval(RectF(x - size * 0.28f, sh - size * 0.64f, x + size * 0.28f, sh - size * 0.26f), Path.Direction.CW)
             paint.color = color
-            c.drawCircle(x, base - size * 1.45f, size * 0.36f, paint)
-            r2.set(x - size * 0.38f, base - size * 1.08f, x + size * 0.38f, base); c.drawRoundRect(r2, size * 0.3f, size * 0.3f, paint)
+            c.drawPath(p2, paint)
+            stroke.color = 0x55FFC88A; stroke.strokeWidth = size * 0.025f
+            c.drawPath(p2, stroke)
+        }
+        // Two people side by side holding hands at the hip.
+        fun hands(x1: Float, x2: Float, base: Float, size: Float) {
+            paint.color = ink
+            r2.set(x1 + size * 0.36f, base - size * 0.5f, x2 - size * 0.32f, base - size * 0.42f)
+            if (r2.width() > 0) c.drawRoundRect(r2, size * 0.04f, size * 0.04f, paint)
         }
         val s = h * 0.13f
         when (index) {
@@ -124,10 +160,11 @@ class CgView(context: Context, private val index: Int, private val locked: Boole
                 for (k in 0 until 4) c.drawRect(w * 0.19f, h * (0.63f + k * 0.035f), w * (0.41f - k * 0.03f), h * (0.64f + k * 0.035f), paint)
                 c.restore()
             }
-            6 -> { person(w * 0.48f, h * 0.73f, s, ink); person(w * 0.56f, h * 0.73f, s * 0.92f, aira); lantern(c, w * 0.52f, h * 0.45f, w * 0.03f) }
+            6 -> { person(w * 0.45f, h * 0.73f, s, ink); person(w * 0.56f, h * 0.73f, s * 0.92f, aira); hands(w * 0.45f, w * 0.56f, h * 0.73f, s); lantern(c, w * 0.52f, h * 0.42f, w * 0.03f) }
             7 -> person(w * 0.7f, h * 0.72f, s * 0.9f, 0xFF2A2A3A.toInt())
             8 -> { person(w * 0.38f, h * 0.72f, s, ink); person(w * 0.62f, h * 0.72f, s * 0.92f, aira) }
-            9 -> { person(w * 0.5f, h * 0.73f, s, ink); person(w * 0.555f, h * 0.73f, s * 0.92f, aira); lantern(c, w * 0.53f, h * 0.38f, w * 0.035f) }
+            9 -> { person(w * 0.44f, h * 0.76f, s, ink); person(w * 0.56f, h * 0.76f, s * 0.92f, aira); hands(w * 0.44f, w * 0.56f, h * 0.76f, s)
+                lantern(c, w * 0.5f, h * 0.34f, w * 0.035f); lantern(c, w * 0.66f, h * 0.24f, w * 0.022f); lantern(c, w * 0.34f, h * 0.2f, w * 0.018f) }
             10 -> fireworks(c, w, h)
             11 -> { person(w * 0.2f, h * 0.76f, s * 1.05f, 0xFF2A2A3A.toInt()); person(w * 0.3f, h * 0.76f, s, 0xFF4A2A5A.toInt()) }
             12 -> { person(w * 0.44f, h * 0.9f, s, ink); person(w * 0.54f, h * 0.9f, s * 0.92f, aira) }
