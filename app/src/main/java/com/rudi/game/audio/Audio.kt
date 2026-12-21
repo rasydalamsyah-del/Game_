@@ -38,10 +38,22 @@ object Audio {
     private fun musicVol(): Float = (app?.let { GameSettings(it).musicVolume } ?: 70) / 100f * 0.8f
     private fun sfxVol(): Float = (app?.let { GameSettings(it).sfxVolume } ?: 80) / 100f
 
-    /** Start (or switch to) a looping track. Generating it may take a moment the first time. */
-    /** A track the player picked in Musik: the phone's own music for the time of day waits until the next part of the day. */
+    /**
+     * A track the player picked in Musik. It keeps playing until they pick another or choose
+     * "Ikut waktu" again; until then the phone does not switch music for the time of day.
+     */
     var chosen: String? = null
 
+    /** False while the game is in the background: no sound effects then (a ringing phone stays quiet). */
+    var foreground = true
+
+    /** Music turned down (a phone ringing), restored by [duck] false. */
+    private var ducked = false
+    /** How far the current track has faded in, 0..1. */
+    private var fadeGain = 1f
+    private var fadeRun: Runnable? = null
+
+    /** Start (or switch to) a looping track, fading the old one out and the new one in. Generating it may take a moment the first time. */
     fun play(id: String) {
         if (id == current && playing) return
         wanted = id
@@ -49,16 +61,45 @@ object Audio {
             val pcm = cache.getOrPut(id) { render(id) }
             main.post {
                 if (wanted != id) return@post
-                stopTrack()
-                @Suppress("DEPRECATION")
-                val t = AudioTrack(AudioManager.STREAM_MUSIC, RATE, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT, pcm.size * 2, AudioTrack.MODE_STATIC)
-                t.write(pcm, 0, pcm.size)
-                t.setLoopPoints(0, pcm.size, -1)
-                applyVolume(t)
-                t.play()
-                track = t; current = id; playing = true
+                val old = track
+                if (old != null && playing && id != current) {
+                    // Fade the old track out, then let the new one rise.
+                    ramp(1f, 0f, 700) { if (wanted == id) start(id, pcm, fadeIn = true) }
+                    return@post
+                }
+                start(id, pcm, fadeIn = old != null)
             }
         }
+    }
+
+    private fun start(id: String, pcm: ShortArray, fadeIn: Boolean) {
+        stopTrack()
+        @Suppress("DEPRECATION")
+        val t = AudioTrack(AudioManager.STREAM_MUSIC, RATE, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT, pcm.size * 2, AudioTrack.MODE_STATIC)
+        t.write(pcm, 0, pcm.size)
+        t.setLoopPoints(0, pcm.size, -1)
+        track = t; current = id; playing = true
+        fadeGain = if (fadeIn) 0f else 1f
+        applyVolume(t)
+        t.play()
+        if (fadeIn) ramp(0f, 1f, 900) {}
+    }
+
+    /** Moves the current track's fade from [from] to [to] over [ms], then runs [done]. */
+    private fun ramp(from: Float, to: Float, ms: Long, done: () -> Unit) {
+        fadeRun?.let { main.removeCallbacks(it) }
+        val steps = (ms / 40).coerceAtLeast(1)
+        var i = 0
+        val r = object : Runnable {
+            override fun run() {
+                i++
+                fadeGain = from + (to - from) * (i.toFloat() / steps)
+                track?.let { applyVolume(it) }
+                if (i < steps) main.postDelayed(this, 40) else { fadeRun = null; done() }
+            }
+        }
+        fadeRun = r
+        main.post(r)
     }
 
     fun pause() { track?.pause(); playing = false }
@@ -67,8 +108,11 @@ object Audio {
 
     fun refreshVolume() { track?.let { applyVolume(it) } }
 
+    /** Turn the music down to a quarter while the phone rings, and back up after. */
+    fun duck(on: Boolean) { ducked = on; track?.let { applyVolume(it) } }
+
     @Suppress("DEPRECATION")
-    private fun applyVolume(t: AudioTrack) { val v = musicVol(); t.setStereoVolume(v, v) }
+    private fun applyVolume(t: AudioTrack) { val v = musicVol() * fadeGain * (if (ducked) 0.25f else 1f); t.setStereoVolume(v, v) }
 
     private fun stopTrack() {
         track?.let { runCatching { it.stop() }; it.release() }
@@ -84,7 +128,7 @@ object Audio {
 
     fun sfx(kind: Sfx) {
         val vol = sfxVol()
-        if (vol <= 0f) return
+        if (vol <= 0f || !foreground) return
         worker.execute {
             val pcm = sfxCache.getOrPut(kind) { renderSfx(kind) }
             main.post {

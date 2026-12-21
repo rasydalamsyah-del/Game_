@@ -547,15 +547,12 @@ class PhoneActivity : Activity(), PhoneHost {
 
     /** True while a scene or call plays its own music. */
     private var inScene = false
-    /** The part of the day the phone's music was last chosen for. */
-    private var musicSlot: Slot? = null
 
-    /** The phone's music follows the time of day: pagi, siang, senja, malam (rain has its own). A song picked in Musik plays until the day moves on. */
+    /** The phone's music follows the time of day: pagi, siang, senja, malam (rain has its own). A song picked in Musik keeps playing instead. */
     private fun homeMusic() {
         if (inScene || endingShown) return
         val slot = engine.w.slot
-        if (slot != musicSlot) { musicSlot = slot; Audio.chosen = null }
-        if (Audio.chosen == null) Audio.play(Content.homeTrack(slot, engine.w.has("hujan")))
+        Audio.play(Audio.chosen ?: Content.homeTrack(slot, engine.w.has("hujan")))
     }
 
     // ------------------------------------------------------------ notifications
@@ -914,6 +911,7 @@ class PhoneActivity : Activity(), PhoneHost {
         (wallpaper as? SkyView)?.motion = motion
         (wallpaper as? WallpaperView)?.motion = motion
         clock.animating = motion; clock.invalidate()
+        Audio.foreground = true
         if (Audio.current == null || !inScene) homeMusic() else Audio.resume()
         if (!Audio.playing) Audio.resume()
         Audio.refreshVolume()
@@ -926,6 +924,7 @@ class PhoneActivity : Activity(), PhoneHost {
         rain?.running = false
         SaveStore(this).put(SaveStore.AUTOSAVE, engine.w)
         GameStore.commit(this)
+        Audio.foreground = false
         Audio.pause()
         super.onPause()
     }

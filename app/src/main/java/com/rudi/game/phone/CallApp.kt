@@ -19,6 +19,11 @@ import com.rudi.game.ui.roundRect
 
 /** Incoming and outgoing phone calls: ringing screen, then the conversation as a scene. */
 class CallFlow(private val h: PhoneHost) {
+    companion object {
+        /** Rings (one every two seconds) before an unanswered call is missed: about 24 seconds. */
+        const val RINGS = 12
+    }
+
     private val c: Context = h.ctx
 
     private fun screen(name: String, color: Int, status: String): Pair<FrameLayout, LinearLayout> {
@@ -63,7 +68,7 @@ class CallFlow(private val h: PhoneHost) {
         val (root, _) = screen(ct.name, ct.color, "Panggilan masuk · ChatApp")
         val row = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
         var ringing = true
-        fun close(after: () -> Unit) { ringing = false; h.sfx(Sfx.TAP); root.animate().alpha(0f).setDuration(250).withEndAction { container.removeView(root); after() }.start() }
+        fun close(after: () -> Unit) { ringing = false; com.rudi.game.audio.Audio.duck(false); h.sfx(Sfx.TAP); root.animate().alpha(0f).setDuration(250).withEndAction { container.removeView(root); after() }.start() }
         row.addView(roundButton("Tolak", 0xFFE5484D.toInt(), "✕") {
             close { h.engine.answerCall(call, false); h.changed() }
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
@@ -78,9 +83,24 @@ class CallFlow(private val h: PhoneHost) {
         container.addView(root, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         root.translationY = -c.dpf(60); root.alpha = 0f
         root.animate().translationY(0f).alpha(1f).setDuration(350).start()
-        // The ringtone repeats until the call is picked up or turned down (the screen leaves).
+        // The ringtone repeats, with the music turned down, until the call is picked up or turned
+        // down. Unanswered after [RINGS] rings, it becomes a missed call. While the game is in the
+        // background the phone stays quiet and the rings are not counted.
+        com.rudi.game.audio.Audio.duck(true)
+        var rings = 1
         val ring = object : Runnable {
-            override fun run() { if (ringing && root.parent != null) { h.sfx(Sfx.RING); root.postDelayed(this, 2000) } }
+            override fun run() {
+                if (!ringing || root.parent == null) { com.rudi.game.audio.Audio.duck(false); return }
+                if (com.rudi.game.audio.Audio.foreground) {
+                    if (rings >= RINGS) {
+                        close { h.engine.answerCall(call, false); h.toast("Panggilan tak terjawab dari ${ct.name}"); h.changed() }
+                        return
+                    }
+                    rings++
+                    h.sfx(Sfx.RING)
+                }
+                root.postDelayed(this, 2000)
+            }
         }
         h.sfx(Sfx.RING)
         root.postDelayed(ring, 2000)

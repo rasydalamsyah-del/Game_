@@ -185,6 +185,19 @@ class MusicApp(private val h: PhoneHost) {
         body.addView(hero)
         body.addView(c.ptext("Volume musik: ${GameSettings(c).musicVolume}% (ubah di Pengaturan)", 12f, t.textDim, gravity = Gravity.CENTER), W.lp().apply { topMargin = c.dp(8) })
         body.addView(W.header(c, "Daftar lagu"))
+        // Back to the phone's own music, which follows the time of day.
+        val auto = W.row(c).apply { setPadding(c.dp(12), c.dp(12), c.dp(12), c.dp(12)) }
+        auto.addView(c.ptext(if (Audio.chosen == null) "♪" else "◷", 18f, W.ink(Apps.MUSIC.color, t.bg), gravity = Gravity.CENTER), LinearLayout.LayoutParams(c.dp(36), ViewGroup.LayoutParams.WRAP_CONTENT))
+        val autoText = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
+        autoText.addView(c.ptext("Ikut waktu", 16f, t.text, bold = Audio.chosen == null))
+        autoText.addView(c.ptext("Lagu berganti sendiri: pagi, siang, senja, malam", 12f, t.textDim))
+        auto.addView(autoText, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        W.tappable(auto) {
+            Audio.chosen = null
+            Audio.play(Content.homeTrack(e.w.slot, e.w.has("hujan")))
+            h.toast("Musik ikut waktu"); auto.postDelayed({ refresh() }, 300)
+        }
+        body.addView(auto)
         for (tr in Content.tracks) {
             val open = e.trackUnlocked(tr)
             val row = W.row(c).apply { setPadding(c.dp(12), c.dp(12), c.dp(12), c.dp(12)) }
