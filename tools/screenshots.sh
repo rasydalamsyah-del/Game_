@@ -214,7 +214,8 @@ tap 'Beli|' 3 && snap 102-tap-beli-keripik
 home; sleep 1
 tap 'Tas|' 3 && snap 103-tap-tas
 tap_row "Keripik singkong" "Beri" 2 && snap 104-tap-beri-ke
-tap 'Aira|' 4 && snap 105-tap-hadiah-terkirim
+tap 'Aira|' 2 && snap 104b-tap-hadiah-konfirmasi
+tap 'Kirim|' 4 && snap 105-tap-hadiah-terkirim
 home; sleep 1
 tap "ChatApp" 3
 tap "Aira" 3
