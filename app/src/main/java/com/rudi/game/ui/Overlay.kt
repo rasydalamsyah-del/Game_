@@ -92,8 +92,11 @@ class OverlayHost(private val root: FrameLayout) {
         return box
     }
 
-    /** A small yes/no dialog. */
-    fun confirm(message: String, yes: String, no: String = "Batal", onYes: () -> Unit) {
+    /**
+     * A small yes/no dialog. With [safeNo] the "no" button is the bright main one, for a "yes"
+     * that costs the player something (leaving a job halfway), so a quick tap keeps them safe.
+     */
+    fun confirm(message: String, yes: String, no: String = "Batal", safeNo: Boolean = false, onYes: () -> Unit) {
         val c = ctx
         val box = LinearLayout(c).apply {
             orientation = LinearLayout.VERTICAL
@@ -105,8 +108,8 @@ class OverlayHost(private val root: FrameLayout) {
             setLineSpacing(0f, 1.2f)
         })
         val row = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-        row.addView(c.pillButton(no) { pop() }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = c.dp(8) })
-        row.addView(c.pillButton(yes, filled = true) { pop(); onYes() }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = c.dp(8) })
+        row.addView(c.pillButton(no, filled = safeNo) { pop() }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = c.dp(8) })
+        row.addView(c.pillButton(yes, filled = !safeNo) { pop(); onYes() }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = c.dp(8) })
         box.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = c.dp(22) })
         push(box, fullHeight = false)
     }

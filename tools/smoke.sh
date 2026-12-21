@@ -94,6 +94,15 @@ shot a15-12-jam-fajar phone:played:4@10 --ei theme 1 --ei clock 0
 shot a15-13-jam-neon phone:played:4@10 --ei theme 2 --ei clock 0
 shot a15-14-jam-kertas phone:played:4@10 --ei theme 3 --ei clock 0
 shot a15-15-jam-digital-kertas phone:played:4@10 --ei theme 3 --ei clock 1
+# Text size Besar with the readable typeface and high contrast: a story scene, the Kerja rules and Pengaturan game.
+shot a15-23-teks-besar-cerita phone:scene:kafe_dita --ei theme 0 --ei look 112
+shot a15-24-teks-besar-kerja phone:played:3@9:work --ei theme 0 --ei look 112
+shot a15-25-teks-besar-pengaturan phone:played:3@9:settings --ei theme 0 --ei look 112
+if tap_text "Pengaturan game"; then
+  adb exec-out screencap -p </dev/null > "$OUT/a15-26-pengaturan-game.png"; echo "captured a15-26-pengaturan-game"
+fi
+# Back to the usual look for anything that runs after.
+shot a15-27-teks-biasa phone --ei theme 0 --ei look 1
 adb logcat -d > "$OUT/logcat.txt"
 grep -A 30 "FATAL EXCEPTION" "$OUT/logcat.txt" > "$OUT/crashes.txt" || true
 if [ -s "$OUT/crashes.txt" ]; then echo "App crashed on Android 15:"; cat "$OUT/crashes.txt"; exit 1; fi

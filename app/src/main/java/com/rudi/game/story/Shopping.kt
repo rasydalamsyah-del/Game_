@@ -142,11 +142,15 @@ fun Engine.cancelOrder(orderId: Int): ShopResult {
     return ShopResult(true, "Pesanan dibatalkan. Uangmu kembali.")
 }
 
+/** The soonest order still on its way that raises [need], or null. */
+fun Engine.onTheWayFor(need: String): Order? =
+    pendingOrders().firstOrNull { o -> (Catalog.item(o.item)?.needs?.get(need) ?: 0) > 0 }
+
 /**
  * What to order again for [need] (Catalog's Needs.MAKAN or MINUM): the newest online order of
  * an item that raises it, at a shop that takes orders now and would deliver before the story ends.
  */
-fun Engine.reorderFor(need: String): Pair<Shop, Item>? = w.orders.asReversed().asSequence()
+fun Engine.reorderFor(need: String): Pair<Shop, Item>? = if (onTheWayFor(need) != null) null else w.orders.asReversed().asSequence()
     .mapNotNull { o -> val s = Catalog.shop(o.shop); val i = Catalog.item(o.item); if (s != null && i != null) s to i else null }
     .firstOrNull { (s, i) -> (i.needs[need] ?: 0) > 0 && i.id !in Catalog.story && s.place == null && isShopOpen(s) && !quote(s, i, false).tooLate }
 

@@ -17,6 +17,7 @@ import com.rudi.game.story.orderOnline
 import com.rudi.game.story.pendingOrders
 import com.rudi.game.story.quote
 import com.rudi.game.story.reorderFor
+import com.rudi.game.story.onTheWayFor
 import com.rudi.game.story.shopsAt
 import com.rudi.game.story.useItem
 import org.junit.Assert.assertEquals
@@ -339,10 +340,26 @@ class ShopTest {
         assertEquals(null, e.reorderFor(Needs.MAKAN))
         assertTrue(e.orderOnline("kirimcepat", "pizza").ok)
         assertTrue(e.orderOnline("senjamart", "teh").ok)
+        e.advance(60)                                  // both have arrived
         assertEquals("pizza", e.reorderFor(Needs.MAKAN)?.second?.id)
         assertEquals("teh", e.reorderFor(Needs.MINUM)?.second?.id)
         // KirimCepat stops taking orders at night: no offer for food then.
-        e.w.minutes = 23 * 60
+        e.w.minutes = 23 * 60 + 10
         assertEquals(null, e.reorderFor(Needs.MAKAN))
+    }
+
+    @Test fun noSecondOrderWhileTheFirstIsOnItsWay() {
+        val e = fresh()
+        e.w.minutes = 12 * 60
+        assertTrue(e.orderOnline("senjamart", "mi_instan", qty = 2).ok)
+        e.advance(60)                                  // arrived
+        assertEquals(null, e.onTheWayFor(Needs.MAKAN))
+        assertEquals("mi_instan", e.reorderFor(Needs.MAKAN)?.second?.id)
+        assertTrue(e.orderOnline("senjamart", "mi_instan").ok)
+        // On its way now: the card says when it comes and offers no second order.
+        assertEquals("mi_instan", e.onTheWayFor(Needs.MAKAN)?.item)
+        assertEquals(null, e.reorderFor(Needs.MAKAN))
+        e.advance(60)
+        assertEquals("mi_instan", e.reorderFor(Needs.MAKAN)?.second?.id)
     }
 }

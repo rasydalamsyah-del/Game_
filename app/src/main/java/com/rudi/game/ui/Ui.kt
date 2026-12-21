@@ -38,6 +38,39 @@ object Fonts {
     val medium: Typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
 }
 
+/**
+ * The player's reading choices for the whole game (Pengaturan game > Teks): one text size for
+ * every screen, the "Huruf mudah dibaca" typeface, and "Teks kontras tinggi".
+ */
+object TextLook {
+    /** Kecil, Sedang, Besar. */
+    val SCALES = floatArrayOf(0.9f, 1f, 1.2f)
+    val SIZE_NAMES = listOf("Kecil", "Sedang", "Besar")
+
+    var scale = 1f; private set
+    var readable = false; private set
+    var contrast = false; private set
+    private var regular: Typeface? = null
+    private var bold: Typeface? = null
+
+    fun load(c: Context) {
+        val s = GameSettings(c)
+        scale = SCALES[s.textScale.coerceIn(0, 2)]
+        readable = s.readableFont
+        contrast = s.highContrast
+        if (readable && regular == null) runCatching {
+            regular = Typeface.createFromAsset(c.assets, "fonts/AtkinsonHyperlegible-Regular.ttf")
+            bold = Typeface.createFromAsset(c.assets, "fonts/AtkinsonHyperlegible-Bold.ttf")
+        }
+    }
+
+    /** [face] as the player wants it: the readable typeface when chosen (bold for any bold or medium face). */
+    fun face(face: Typeface, strong: Boolean = face.isBold || face == Fonts.medium || face == Fonts.title): Typeface {
+        if (!readable) return face
+        return (if (strong) bold else regular) ?: face
+    }
+}
+
 fun Context.dp(v: Number): Int = (v.toFloat() * resources.displayMetrics.density + 0.5f).toInt()
 fun Context.dpf(v: Number): Float = v.toFloat() * resources.displayMetrics.density
 fun Context.spf(v: Number): Float =
@@ -52,9 +85,9 @@ fun Context.label(
 ): TextView = TextView(this).apply {
     // Story words (names, {nama}) fitted to the player; unchanged for menu text.
     text = com.rudi.game.story.Persona.text(str)
-    setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
-    setTextColor(color)
-    this.typeface = typeface
+    setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp * TextLook.scale)
+    setTextColor(if (TextLook.contrast && android.graphics.Color.alpha(color) < 0xF0) (color or 0xFF000000.toInt()) else color)
+    this.typeface = TextLook.face(typeface)
     this.gravity = gravity
 }
 

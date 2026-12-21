@@ -442,6 +442,15 @@ class Engine(val w: World) {
     /** The best score [j] can still get today: 100, less 20 for each try left halfway, at least 50. */
     fun jobCap(j: Job): Int = (100 - 20 * (jobTries(j) - 1).coerceAtLeast(0)).coerceAtLeast(50)
 
+    /**
+     * Whether to offer "Mini game santai": the last two jobs both scored under 50 and it was
+     * never offered before (once is enough; the player can still turn it on in Pengaturan).
+     */
+    fun shouldOfferRelaxed(): Boolean =
+        !w.has(RELAXED_OFFERED) && w.jobsDone.values.toList().takeLast(2).let { it.size == 2 && it.all { s -> s < 50 } }
+
+    fun markRelaxedOffered() { w.flags += RELAXED_OFFERED }
+
     /** The pay for [score]: 50% plus half the score, so 55% at the lowest score and 100% at 100. */
     fun jobPay(j: Job, score: Int): Long = j.pay * (50 + score.coerceIn(0, 100) / 2) / 100
 
@@ -554,3 +563,6 @@ class Engine(val w: World) {
 
 /** Flag prefix for each start of a job: "kerja_coba:<job>@<day>#<n>". */
 private const val JOB_TRY = "kerja_coba:"
+
+/** Set once "Mini game santai" was offered after two low scores. */
+private const val RELAXED_OFFERED = "tawar_santai"

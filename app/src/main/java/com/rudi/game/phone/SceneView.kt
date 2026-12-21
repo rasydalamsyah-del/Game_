@@ -269,11 +269,17 @@ class SceneView(
         }
         box.addView(nameTag, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = context.dp(14); bottomMargin = -context.dp(10) })
         val panel = FrameLayout(context).apply {
-            background = roundRect(((settings.boxOpacity * 255 / 100) shl 24) or 0x181030, context.dpf(20), Palette.GOLD_SOFT, context.dp(1.5f))
+            // "Teks kontras tinggi": a solid box, whatever the box setting says.
+            val opacity = if (com.rudi.game.ui.TextLook.contrast) 100 else settings.boxOpacity
+            background = roundRect(((opacity * 255 / 100) shl 24) or 0x181030, context.dpf(20), Palette.GOLD_SOFT, context.dp(1.5f))
             setPadding(context.dp(20), context.dp(24), context.dp(20), context.dp(20))
             minimumHeight = context.dp(150)
         }
-        body = context.label("", 17f, Palette.TEXT, Fonts.body).apply { setLineSpacing(0f, 1.3f) }
+        body = context.label("", 17f, Palette.TEXT, Fonts.body).apply {
+            setLineSpacing(0f, 1.3f)
+            // A thin dark outline keeps the story text sharp over any background.
+            if (com.rudi.game.ui.TextLook.contrast) setShadowLayer(context.dpf(1.5f), 0f, 0f, 0xFF000000.toInt())
+        }
         panel.addView(body)
         arrow = context.label("▼", 18f, Palette.GOLD).apply { alpha = 0f; contentDescription = "Ketuk untuk lanjut" }
         panel.setPadding(context.dp(20), context.dp(24), context.dp(20), context.dp(30))

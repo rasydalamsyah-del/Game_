@@ -57,6 +57,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.rudi.game.ui.TextLook.load(this)
         root = FrameLayout(this)
         host = OverlayHost(root)
         sky = SkyView(this).apply { motion = GameSettings(this@MainActivity).backgroundMotion }
@@ -114,7 +115,8 @@ class MainActivity : Activity() {
                 startActivity(Intent(this, PhoneActivity::class.java)
                     .putExtra(DebugShots.EXTRA, parts.drop(1).joinToString(":"))
                     .putExtra("theme", intent.getIntExtra("theme", -1))
-                    .putExtra("clock", intent.getIntExtra("clock", -1)))
+                    .putExtra("clock", intent.getIntExtra("clock", -1))
+                    .putExtra("look", intent.getIntExtra("look", -1)))
             }
         }
     }
@@ -161,7 +163,7 @@ class MainActivity : Activity() {
                 host.pop(); GameStore.restore(this, slot.data); startPhone(recap = true)
             }
         }
-        add("Pengaturan") { SettingsPanel.open(host, this) { on -> sky.motion = on; ornament.animating = on; ornament.invalidate() } }
+        add("Pengaturan") { SettingsPanel.open(host, this, onTextLook = { recreate() }) { on -> sky.motion = on; ornament.animating = on; ornament.invalidate() } }
         add("Keluar") { askExit() }
         return menu
     }

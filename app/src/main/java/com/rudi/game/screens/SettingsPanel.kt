@@ -28,7 +28,11 @@ object SettingsPanel {
 
     private const val SAMPLE = "Beginilah kecepatan teks dan balasan chat di dalam cerita."
 
-    fun open(host: OverlayHost, c: Context, onMotionChanged: (Boolean) -> Unit) {
+    /**
+     * [onTextLook] runs after the text size, typeface or contrast changed, so the screen behind
+     * can redraw itself with the new look (the phone reopens; the title screen rebuilds).
+     */
+    fun open(host: OverlayHost, c: Context, onTextLook: () -> Unit = {}, onMotionChanged: (Boolean) -> Unit) {
         val s = GameSettings(c)
         val body = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
         val full = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
@@ -53,8 +57,29 @@ object SettingsPanel {
         val motion = ToggleView(c, "Gerakan latar", s.backgroundMotion) { s.backgroundMotion = it; onMotionChanged(it) }
         val reminders = ToggleView(c, "Pengingat acara", s.reminders) { s.reminders = it; com.rudi.game.story.Reminders.enabled = it }
         val relaxed = ToggleView(c, "Mini game santai", s.relaxedGames) { s.relaxedGames = it }
+        fun textLookChanged() { com.rudi.game.ui.TextLook.load(c); onTextLook() }
+        val readable = ToggleView(c, "Huruf mudah dibaca", s.readableFont) { s.readableFont = it; textLookChanged() }
+        val contrast = ToggleView(c, "Teks kontras tinggi", s.highContrast) { s.highContrast = it; textLookChanged() }
+        // Ukuran teks: the same setting as Pengaturan HP > Tema, for every screen of the game.
+        val sizeRow = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL }
+        fun paintSizes() {
+            sizeRow.removeAllViews()
+            com.rudi.game.ui.TextLook.SIZE_NAMES.forEachIndexed { i, name ->
+                sizeRow.addView(c.pillButton(name, filled = i == s.textScale) {
+                    if (s.textScale != i) { s.textScale = i; paintSizes(); textLookChanged() }
+                }.apply { setPadding(c.dp(8), c.dp(10), c.dp(8), c.dp(10)) },
+                    LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(c.dp(3), 0, c.dp(3), 0) })
+            }
+        }
+        paintSizes()
 
         body.addView(section(c, "Teks"))
+        body.addView(c.label("Ukuran teks", 15f, Palette.TEXT, Fonts.medium), LinearLayout.LayoutParams(full).apply { bottomMargin = c.dp(6) })
+        body.addView(sizeRow, LinearLayout.LayoutParams(full).apply { bottomMargin = c.dp(10) })
+        body.addView(readable, full)
+        body.addView(contrast, full)
+        body.addView(c.label("Ukuran dan huruf berlaku untuk cerita, pilihan, telepon dan semua aplikasi HP. Kontras tinggi membuat kotak teks cerita pekat dan teks redup jadi terang.", 12.5f, Palette.TEXT_DIM, Fonts.body),
+            LinearLayout.LayoutParams(full).apply { bottomMargin = c.dp(10) })
         body.addView(textSpeed, full)
         body.addView(preview, LinearLayout.LayoutParams(full).apply { bottomMargin = c.dp(10) })
         body.addView(auto, full)
@@ -110,6 +135,8 @@ object SettingsPanel {
                 vibrate.set(s.vibrate); motion.set(s.backgroundMotion)
                 reminders.set(s.reminders); com.rudi.game.story.Reminders.enabled = s.reminders
                 relaxed.set(s.relaxedGames)
+                readable.set(s.readableFont); contrast.set(s.highContrast); paintSizes()
+                com.rudi.game.ui.TextLook.load(c)
                 onMotionChanged(s.backgroundMotion)
                 replay()
                 host.toast("Pengaturan dikembalikan")

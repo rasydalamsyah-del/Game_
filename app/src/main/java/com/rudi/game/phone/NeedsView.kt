@@ -1,6 +1,7 @@
 package com.rudi.game.phone
 
 import com.rudi.game.story.reorderFor
+import com.rudi.game.story.onTheWayFor
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -192,6 +193,11 @@ object NeedsCard {
                 body.addView(c.ptext(Needs.RAISES[n] ?: "", 12.5f, t.text), W.lp().apply { topMargin = c.dp(2) })
                 // Running low on food or drink: order the last thing that helped again, in two taps.
                 if ((n == Needs.MAKAN || n == Needs.MINUM) && v < REORDER_BELOW && e.w.ending == null) {
+                    // Something for it is already on its way: say when, and offer no second order.
+                    e.onTheWayFor(n)?.let { o ->
+                        val name = (com.rudi.game.story.Catalog.item(o.item)?.name ?: o.item) + if (o.qty > 1) " ×${o.qty}" else ""
+                        body.addView(c.ptext("$name sedang diantar, tiba ${ShopUi.arrival(o.day, o.minutes, e.w.day)}.", 13f, W.ink(Apps.BELANJA.color), bold = true), W.lp().apply { topMargin = c.dp(6) })
+                    }
                     e.reorderFor(n)?.let { (s, i) ->
                         body.addView(W.button(c, "Pesan lagi: ${i.name} · ${s.name}", filled = false, color = Apps.BELANJA.color) {
                             h.overlay.pop()

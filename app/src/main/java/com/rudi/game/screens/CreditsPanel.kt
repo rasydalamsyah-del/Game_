@@ -26,6 +26,7 @@ object CreditsPanel {
         "Seni & Latar" to "Digambar dengan kode",
         "Musik" to "Segera hadir",
         "Penguji" to "Kamu",
+        "Huruf mudah dibaca" to "Atkinson Hyperlegible, Braille Institute (SIL Open Font License)",
         "" to "Terima kasih sudah bermain.",
     )
 

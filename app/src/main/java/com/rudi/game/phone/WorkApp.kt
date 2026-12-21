@@ -85,6 +85,15 @@ class WorkApp(private val h: PhoneHost) {
         if (j.id == "laporan") info.addView(W.pill(c, "Penting", 0xFFE5484D.toInt()), LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = c.dp(6) })
         card.addView(info)
         val done = e.w.jobsDone[e.jobKey(j)]
+        // Started now: when it ends, and what in the Kalender it would run over.
+        if (done == null && e.canWork(j)) {
+            val when_ = W.row(c).apply { setPadding(0, c.dp(6), 0, 0) }
+            when_.addView(W.pill(c, "Kalau mulai sekarang, selesai sekitar ${endText(j)}", Apps.WORK.color), ShopUi.wrap())
+            card.addView(when_)
+            clash(j)?.let { ev ->
+                card.addView(W.pill(c, "Bentrok dengan ${ev.title} pukul ${ev.time}", CLASH), W.lp().apply { topMargin = c.dp(6) })
+            }
+        }
         val action: View = when {
             done != null -> c.ptext("Selesai · nilai $done · gaji ${SaveStore.money(e.jobPay(j, done))}", 14f, W.ink(Apps.PAY.color), bold = true)
             e.canWork(j) -> W.button(c, "Mulai kerja", color = Apps.WORK.color) {
@@ -112,6 +121,11 @@ class WorkApp(private val h: PhoneHost) {
         intro.addView(c.ptext(game.rules, 14f, t.text), W.lp().apply { topMargin = c.dp(4) })
         intro.addView(c.ptext(if (relaxed) "Mini game santai menyala: tanpa hitungan waktu, nilainya tetap 80." else game.scoring, 13f, t.textDim), W.lp().apply { topMargin = c.dp(6) })
         intro.addView(c.ptext("Gaji ${payRange(j)}, sesuai nilai.", 13f, W.ink(Apps.PAY.color), bold = true), W.lp().apply { topMargin = c.dp(6) })
+        intro.addView(c.ptext("Memakan ${com.rudi.game.story.Reminders.duration(j.minutes)}, selesai sekitar ${endText(j)}.", 13f, t.text), W.lp().apply { topMargin = c.dp(6) })
+        clash(j)?.let { ev ->
+            intro.addView(c.ptext("Bentrok dengan ${ev.title} pukul ${ev.time}: acara itu akan terlewat.", 13f, W.ink(CLASH), bold = true), W.lp().apply { topMargin = c.dp(4) })
+        }
+        if (!relaxed) intro.addView(c.ptext("Lebih suka tanpa hitungan waktu? Nyalakan Mini game santai di Pengaturan game: nilainya tetap 80.", 12.5f, t.textDim), W.lp().apply { topMargin = c.dp(6) })
         val cap = e.jobCap(j)
         if (e.jobTries(j) > 0) intro.addView(c.ptext("Pekerjaan ini sudah pernah kamu mulai lalu tinggalkan, jadi nilai tertinggi sekarang ${minOf(cap, nextCap(j))}.", 13f, W.ink(0xFFE5484D.toInt()), bold = true), W.lp().apply { topMargin = c.dp(6) })
         intro.addView(W.button(c, "Mulai", color = Apps.WORK.color) {
@@ -125,7 +139,15 @@ class WorkApp(private val h: PhoneHost) {
                 h.sfx(Sfx.SUCCESS)
                 h.changed()
                 val note = if (kept < score) " (paling tinggi $kept)" else ""
-                h.overlay.confirm("Pekerjaan selesai!\nNilai $kept$note · Gaji ${SaveStore.money(earned)}\nSekarang ${e.w.slot.label} ${e.w.clock}.", "Oke", "Tutup") {}
+                val result = "Pekerjaan selesai!\nNilai $kept$note · Gaji ${SaveStore.money(earned)}\nSekarang ${e.w.slot.label} ${e.w.clock}."
+                if (!relaxed && e.shouldOfferRelaxed()) {
+                    // Two low scores in a row: offer the gentler games once, kindly, and never again.
+                    e.markRelaxedOffered(); h.changed()
+                    h.overlay.confirm("$result\n\nMini game santai bisa dinyalakan kapan saja: tanpa hitungan waktu, nilainya tetap 80.", "Nyalakan", "Tidak usah") {
+                        com.rudi.game.data.GameSettings(c).relaxedGames = true
+                        h.toast("Mini game santai menyala. Bisa dimatikan di Pengaturan game.")
+                    }
+                } else h.overlay.confirm(result, "Oke", "Tutup") {}
                 h.nav.back(); h.nav.back(); h.openApp("work")
             }
         }, W.lp().apply { topMargin = c.dp(12) })
@@ -135,10 +157,16 @@ class WorkApp(private val h: PhoneHost) {
         // Leaving halfway asks first, and starting again later lowers the best score.
         h.nav.guardTop {
             if (!started || finished) return@guardTop false
-            h.overlay.confirm("Berhenti di tengah pekerjaan?\nKalau mulai lagi nanti, nilai tertinggi turun jadi ${nextCap(j)}.", "Berhenti", "Lanjut kerja") { h.nav.back() }
+            h.overlay.confirm("Berhenti di tengah pekerjaan?\nKalau mulai lagi nanti, nilai tertinggi turun jadi ${nextCap(j)}.", "Berhenti", "Lanjut kerja", safeNo = true) { h.nav.back() }
             true
         }
     }
+
+    /** "12.05": when [j] would end if started now. */
+    private fun endText(j: Job): String = com.rudi.game.story.World.clockText((e.w.minutes + j.minutes).coerceAtMost(24 * 60 - 1))
+
+    /** The Kalender appointment that doing [j] now would run over, or null. */
+    private fun clash(j: Job) = com.rudi.game.story.Reminders.wouldSkip(e, j.minutes, "kantor")
 
     /** The best score after leaving the current try: one more try counts against it. */
     private fun nextCap(j: Job): Int = (e.jobCap(j) - 20).coerceAtLeast(50)
@@ -259,5 +287,8 @@ class WorkApp(private val h: PhoneHost) {
     private companion object {
         /** The fixed score in "Mini game santai": 80, so 90% of the pay. */
         const val RELAXED_SCORE = 80
+
+        /** Amber for a clash with an appointment. */
+        const val CLASH = 0xFFD98A00.toInt()
     }
 }

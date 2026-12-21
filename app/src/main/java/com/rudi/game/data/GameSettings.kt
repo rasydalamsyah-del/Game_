@@ -60,6 +60,16 @@ class GameSettings(context: Context) {
         get() = p.getBoolean("reminders", true)
         set(v) = p.edit().putBoolean("reminders", v).apply()
 
+    /** "Huruf mudah dibaca": Atkinson Hyperlegible for all text. */
+    var readableFont: Boolean
+        get() = p.getBoolean("readableFont", false)
+        set(v) = p.edit().putBoolean("readableFont", v).apply()
+
+    /** "Teks kontras tinggi": dim text at full strength, a solid story box and outlined story text. */
+    var highContrast: Boolean
+        get() = p.getBoolean("highContrast", false)
+        set(v) = p.edit().putBoolean("highContrast", v).apply()
+
     /** "Mini game santai": the Kerja mini games run without a clock and always score 80. */
     var relaxedGames: Boolean
         get() = p.getBoolean("relaxedGames", false)

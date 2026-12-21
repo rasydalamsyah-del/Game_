@@ -95,13 +95,16 @@ object Themes {
         if (s.wallCg >= 0 && android.graphics.Color.luminance(t.homeText) < 0.5f)
             t = t.copy(homeText = 0xFFFFFFFF.toInt(), homeShadow = 0xB3000000.toInt())
         val shape = if (s.iconShape in IconShape.values().indices) IconShape.values()[s.iconShape] else t.shape
+        com.rudi.game.ui.TextLook.load(c)
+        // Under "Teks kontras tinggi" the theme's dim text is drawn at full strength.
+        if (com.rudi.game.ui.TextLook.contrast) t = t.copy(textDim = t.text)
         cur = Active(t, ICON_SIZES[s.iconSize.coerceIn(0, 2)], TEXT_SCALES[s.textScale.coerceIn(0, 2)], shape)
         return cur
     }
 
     val ICON_SIZES = intArrayOf(48, 56, 64)
-    val TEXT_SCALES = floatArrayOf(0.9f, 1f, 1.15f)
-    val SIZE_NAMES = listOf("Kecil", "Sedang", "Besar")
+    val TEXT_SCALES = com.rudi.game.ui.TextLook.SCALES
+    val SIZE_NAMES = com.rudi.game.ui.TextLook.SIZE_NAMES
 }
 
 /** Phone text: theme font, player's text size. Story words are fitted to the player (see Persona). */
@@ -110,6 +113,6 @@ fun Context.ptext(str: String, sp: Float, color: Int = Themes.cur.t.text, bold: 
         text = com.rudi.game.story.Persona.text(str)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, sp * Themes.cur.textScale)
         setTextColor(color)
-        typeface = if (bold) Themes.cur.t.titleFont else Themes.cur.t.font
+        typeface = com.rudi.game.ui.TextLook.face(if (bold) Themes.cur.t.titleFont else Themes.cur.t.font, strong = bold)
         this.gravity = gravity
     }

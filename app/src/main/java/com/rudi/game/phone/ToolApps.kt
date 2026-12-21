@@ -296,7 +296,9 @@ class SettingsApp(private val h: PhoneHost, private val onLook: () -> Unit, priv
             W.tappable(row) { action() }
             body.addView(row, W.lp().apply { bottomMargin = c.dp(8) })
         }
-        item("Pengaturan game", "Kecepatan teks, musik, suara, getar, gerakan latar") { SettingsPanel.open(h.overlay, c) { _ -> onLook() } }
+        item("Pengaturan game", "Ukuran dan huruf teks, kecepatan teks, obrolan, mini game santai, suara, pengingat acara") {
+            SettingsPanel.open(h.overlay, c, onTextLook = { onLook() }) { _ -> onLook() }
+        }
         item("Simpan permainan", "Simpan progres ke salah satu dari 5 slot") { SaveLoadPanel.open(h.overlay, c, saving = true) }
         item("Peta Pilihan", if (store.anyEndingSeen()) "Semua keputusan sepanjang cerita, dan ulangi dari awal hari mana pun" else "Lihat keputusan minggu ini. Mengulang hari terbuka setelah satu akhir cerita") {
             (h as? com.rudi.game.PhoneActivity)?.openChoiceMap()

@@ -203,6 +203,19 @@ class StoryEngineTest {
     }
 
     @Test
+    fun relaxedGamesAreOfferedOnceAfterTwoLowScores() {
+        val e = Engine(Engine.newWorld())
+        e.w.jobsDone["a@3"] = 40
+        assertFalse(e.shouldOfferRelaxed())
+        e.w.jobsDone["b@3"] = 85
+        assertFalse(e.shouldOfferRelaxed())
+        e.w.jobsDone["c@4"] = 30; e.w.jobsDone["d@4"] = 45
+        assertTrue(e.shouldOfferRelaxed())
+        e.markRelaxedOffered()
+        assertFalse("only once", e.shouldOfferRelaxed())
+    }
+
+    @Test
     fun cannotSendMoreThanBalance() {
         val e = Engine(Engine.newWorld())
         assertFalse(e.send("aira", e.w.money + 1, ""))

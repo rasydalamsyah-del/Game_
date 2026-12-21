@@ -123,6 +123,8 @@ class PhoneActivity : Activity(), PhoneHost {
         com.rudi.game.art.Art.warm()
         if (DebugShots.allowed(this)) intent.getIntExtra("theme", -1).let { if (it >= 0) GameSettings(this).theme = it }
         if (DebugShots.allowed(this)) intent.getIntExtra("clock", -1).let { if (it >= 0) GameSettings(this).clockDigital = it == 1 }
+        // look: text size (0..2) + 10 for the readable typeface + 100 for high contrast, e.g. 112.
+        if (DebugShots.allowed(this)) intent.getIntExtra("look", -1).let { if (it >= 0) GameSettings(this).apply { textScale = it % 10; readableFont = (it / 10) % 10 == 1; highContrast = it / 100 == 1 } }
         Themes.load(this)
         val t = Themes.cur.t
         root = FrameLayout(this)
