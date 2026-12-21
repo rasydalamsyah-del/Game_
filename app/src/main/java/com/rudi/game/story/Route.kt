@@ -177,9 +177,30 @@ object Route {
         return steps.count { it.done(w) } to steps.size
     }
 
-    /** What to do now on each route, main line first. */
-    fun nextSteps(w: World): List<Pair<Path, Shown>> =
-        paths.filter { visible(w, it) }.mapNotNull { p -> shown(w, p).firstOrNull { it.state == State.NEXT }?.let { p to it } }
+    /** Whether [s] can be taken today: its first day has come. */
+    fun ready(w: World, s: Step): Boolean = w.day >= s.dayFrom
+
+    /** Today is the last day an open step can still be taken. */
+    fun lastChance(w: World, s: Shown): Boolean =
+        (s.state == State.NEXT || s.state == State.LATER) && w.day == s.step.dayTo && ready(w, s.step)
+
+    /**
+     * What can be done now on each route, main line first: the first open step whose day has
+     * come. A step that only opens on a later day is left out, so nothing is offered too early.
+     */
+    fun nextSteps(w: World): List<Pair<Path, Shown>> = paths.filter { visible(w, it) }.mapNotNull { p ->
+        shown(w, p).firstOrNull { (it.state == State.NEXT || it.state == State.LATER) && ready(w, it.step) }?.let { p to it }
+    }
+
+    /** The first later day on which some route's next step opens, or null. */
+    fun nextOpenDay(w: World): Int? = paths.filter { visible(w, it) }.flatMap { shown(w, it) }
+        .filter { (it.state == State.NEXT || it.state == State.LATER) && !ready(w, it.step) }
+        .minOfOrNull { it.step.dayFrom }
+
+    /** Open steps whose days include [day], for the Kalender. */
+    fun openOn(w: World, day: Int): List<Pair<Path, Shown>> = paths.filter { visible(w, it) }.flatMap { p ->
+        shown(w, p).filter { (it.state == State.NEXT || it.state == State.LATER) && day in it.step.dayFrom..it.step.dayTo }.map { p to it }
+    }
 
     /** Whether a route can be followed yet: Dita's routes wait for the first work day, when you meet her. */
     fun visible(w: World, p: Path): Boolean = Unlocks.contactOpen(w, p.who) || (p.id == "dita" && w.day >= 3)

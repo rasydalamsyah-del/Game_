@@ -16,6 +16,12 @@ import com.rudi.game.story.World
 import com.rudi.game.ui.dp
 import com.rudi.game.ui.dpf
 
+/** The color of a route: its person's, or teal for the job route. Also used by the Kalender. */
+fun routeColor(p: Route.Path): Int = when (p.id) {
+    "lamaran" -> 0xFF3CB4A0.toInt()
+    else -> Content.contact(p.who)?.color ?: Apps.ROUTE.color
+}
+
 /**
  * Rute: where the story is heading. The main line with Aira toward the full
  * moon, and the side routes, each a chain of steps (done, next, later, missed,
@@ -27,10 +33,7 @@ class RouteApp(private val h: PhoneHost) {
     private val t get() = Themes.cur.t
     private val e get() = h.engine
 
-    private fun colorOf(p: Route.Path): Int = when (p.id) {
-        "lamaran" -> 0xFF3CB4A0.toInt()
-        else -> Content.contact(p.who)?.color ?: Apps.ROUTE.color
-    }
+    private fun colorOf(p: Route.Path): Int = routeColor(p)
 
     fun build(): View {
         e.markSeen("route")
@@ -41,10 +44,16 @@ class RouteApp(private val h: PhoneHost) {
             setLineSpacing(0f, 1.2f); setPadding(0, c.dp(4), 0, c.dp(6))
         })
 
-        val next = Route.nextSteps(w).filter { Route.visible(w, it.first) }
-        if (next.isNotEmpty() && w.ending == null) {
+        // Only steps whose day has come; a step for a later day waits in its route below.
+        val next = Route.nextSteps(w)
+        if (w.ending == null) {
             body.addView(W.header(c, "Sekarang"))
             for ((p, s) in next) body.addView(nowCard(p, s), W.lp().apply { bottomMargin = c.dp(8) })
+            if (next.isEmpty()) {
+                val later = Route.nextOpenDay(w)
+                body.addView(c.ptext("Belum ada langkah cerita untuk hari ini." + (later?.let { " Langkah berikutnya mulai hari $it." } ?: ""),
+                    14f, t.textDim).apply { setLineSpacing(0f, 1.2f); setPadding(c.dp(4), 0, 0, c.dp(8)) })
+            }
         }
 
         val store = SaveStore(c)
@@ -73,6 +82,8 @@ class RouteApp(private val h: PhoneHost) {
         card.addView(top)
         card.addView(c.ptext(s.title, 16f, t.text, bold = true), W.lp().apply { topMargin = c.dp(6) })
         card.addView(c.ptext(s.where, 13.5f, W.ink(col)))
+        if (Route.lastChance(e.w, s)) card.addView(lastPill(), W.lp().apply { topMargin = c.dp(6) })
+        card.contentDescription = "${p.name}: ${s.title}, ${s.where}" + (if (Route.lastChance(e.w, s)) ", hari ini kesempatan terakhir" else "") + ". Ketuk untuk membuka"
         W.tappable(card) { go(s.step) }
         return card
     }
@@ -111,12 +122,19 @@ class RouteApp(private val h: PhoneHost) {
             Route.State.HIDDEN -> "Belum terbuka" to t.textDim
         }
         texts.addView(c.ptext(label, 12.5f, ink, bold = s.state == Route.State.NEXT))
+        if (Route.lastChance(e.w, s)) texts.addView(lastPill(), W.lp().apply { topMargin = c.dp(4) })
         row.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        if (s.state == Route.State.NEXT || s.state == Route.State.LATER) {
+        // Only a step whose day has come opens; a later one is shown, not offered.
+        if ((s.state == Route.State.NEXT || s.state == Route.State.LATER) && Route.ready(e.w, s.step)) {
             row.addView(c.ptext("›", 20f, W.ink(col), bold = true, gravity = Gravity.CENTER), LinearLayout.LayoutParams(c.dp(24), ViewGroup.LayoutParams.WRAP_CONTENT))
             W.tappable(row) { go(s.step) }
         }
         return row
+    }
+
+    /** "Hari terakhir": today is the last day this step can be taken. */
+    private fun lastPill(): View = LinearLayout(c).apply {
+        addView(W.pill(c, "Hari terakhir", 0xFFE5484D.toInt()))
     }
 
     /** A route whose person you haven't met yet. */

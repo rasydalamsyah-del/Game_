@@ -181,4 +181,18 @@ object StoryCalls {
             Say("Aira", "Sampai besok di bukit ya."),
         )),
     )
+
+    /**
+     * What a caller says on the voice message when an incoming call goes unanswered. Short, in
+     * their own voice, and it never gives away the choice the call would have offered.
+     */
+    val voicemail: Map<String, String> = mapOf(
+        "ibu_call_1" to "Nak, ini Ibu. Ibu dengar Aira sudah pulang. Telepon Ibu ya kalau sempat. Jangan lupa makan.",
+        "ibu_call_4" to "Nak, Ibu tadi ketemu ibunya Aira di pasar. Ada yang mau Ibu ceritakan. Telepon Ibu ya.",
+        "ibu_call_3" to "Halo, Nak? Di sini hujan dari subuh. Ibu cuma mau dengar suaramu. Telepon balik ya.",
+        "harun_call_9" to "Selamat sore, {nama}. Ini Pak Harun. Ada kabar soal kantor cabang yang perlu kamu dengar langsung. Mohon telepon balik hari ini.",
+        "harun_call_9b" to "Selamat sore, {nama}. Ini Pak Harun. Ada kabar soal lowongan di kantor cabang. Telepon saya kalau sempat.",
+        "harun_call_9c" to "Selamat sore, {nama}. Ini Pak Harun. Ada kabar soal lowongan di kantor cabang. Telepon saya kalau sempat.",
+        "aira_call_4" to "Hai... ini aku. Aku nggak bisa tidur. Nggak apa-apa kalau kamu sudah tidur. Kalau belum, telepon aku ya.",
+    )
 }

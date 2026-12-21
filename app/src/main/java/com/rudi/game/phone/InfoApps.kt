@@ -46,16 +46,24 @@ class CalendarApp(private val h: PhoneHost) {
                 // A dot under days that have something planned; the last day says Purnama.
                 val mark = if (d == World.LAST_DAY) "Purnama" else if (e.calendarFor(d).isNotEmpty()) "•" else " "
                 cell.addView(c.ptext(mark, if (d == World.LAST_DAY) 8.5f else 12f, fg, bold = d != World.LAST_DAY, gravity = Gravity.CENTER).apply { maxLines = 1; layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, c.dp(16)) })
+                // A thin band in each route's color on the days one of its open steps can be taken.
+                val bands = com.rudi.game.story.Route.openOn(e.w, d).map { routeColor(it.first) }.distinct()
+                cell.addView(RouteBands(c, bands), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, c.dp(4)).apply { setMargins(c.dp(5), c.dp(2), c.dp(5), 0) })
+                if (bands.isNotEmpty()) cell.contentDescription = "Hari $d, ${bands.size} langkah rute bisa dijalani"
                 strip.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(c.dp(2), 0, c.dp(2), 0) })
             }
             body.addView(strip, W.lp().apply { bottomMargin = c.dp(4) })
         }
+        body.addView(c.ptext("Pita warna di bawah tanggal: hari-hari sebuah langkah rute bisa dijalani.", 12f, t.textDim).apply { setPadding(c.dp(4), c.dp(2), 0, c.dp(4)) })
         for (d in e.w.day..World.LAST_DAY) {
             val events = e.calendarFor(d)
+            // Route steps show on the first day they can be taken from now, and on their last day.
+            val steps = com.rudi.game.story.Route.openOn(e.w, d).filter { (_, s) -> d == maxOf(e.w.day, s.step.dayFrom) || d == s.step.dayTo }
             // Later days with nothing planned are left out, so the list stays short.
-            if (events.isEmpty() && d != e.w.day) continue
+            if (events.isEmpty() && steps.isEmpty() && d != e.w.day) continue
             body.addView(W.header(c, if (d == e.w.day) "Hari ini (hari $d)" else "Hari $d"))
-            if (events.isEmpty()) body.addView(c.ptext("Tidak ada acara.", 14f, t.textDim).apply { setPadding(c.dp(4), 0, 0, c.dp(4)) })
+            if (events.isEmpty() && steps.isEmpty()) body.addView(c.ptext("Tidak ada acara.", 14f, t.textDim).apply { setPadding(c.dp(4), 0, 0, c.dp(4)) })
+            for ((p, s) in steps) body.addView(routeRow(d, p, s), W.lp().apply { bottomMargin = c.dp(8) })
             for (ev in events) {
                 val card = W.card(c)
                 val row = W.row(c)
@@ -106,6 +114,44 @@ class CalendarApp(private val h: PhoneHost) {
     }
 
     private fun refresh() { h.nav.back(); h.openApp("calendar") }
+
+    /** A route step in the day list: its route's color, the step, and its window of days. */
+    private fun routeRow(d: Int, p: com.rudi.game.story.Route.Path, s: com.rudi.game.story.Route.Shown): View {
+        val col = routeColor(p)
+        val card = W.card(c)
+        val row = W.row(c)
+        row.addView(View(c).apply { background = roundRect(col, c.dpf(3)) }, LinearLayout.LayoutParams(c.dp(5), c.dp(34)).apply { marginEnd = c.dp(10) })
+        val mid = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
+        mid.addView(c.ptext(s.title, 15f, t.text))
+        val st = s.step
+        val window = when {
+            d != st.dayTo -> "bisa hari ${st.dayFrom}–${st.dayTo}"
+            st.dayFrom != st.dayTo -> "hari terakhir"
+            d == e.w.day -> "hanya hari ini"
+            else -> "hanya hari $d"
+        }
+        mid.addView(c.ptext("Rute ${p.name} · $window" + (st.slot?.let { " · " + it.label.lowercase() } ?: ""), 12.5f,
+            if (d == st.dayTo) W.ink(0xFFE5484D.toInt()) else W.ink(col), bold = d == st.dayTo))
+        row.addView(mid, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        card.addView(row)
+        card.contentDescription = "${s.title}. Rute ${p.name}, $window"
+        return card
+    }
+}
+
+/** Thin bands under a day in the Kalender, one per route with a step open that day. */
+private class RouteBands(context: android.content.Context, val colors: List<Int>) : View(context) {
+    private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    override fun onDraw(cv: android.graphics.Canvas) {
+        if (colors.isEmpty()) return
+        val gap = height * 0.5f
+        val w = (width - gap * (colors.size - 1)) / colors.size
+        for ((i, col) in colors.withIndex()) {
+            p.color = col
+            val x = i * (w + gap)
+            cv.drawRoundRect(x, 0f, x + w, height.toFloat(), height / 2f, height / 2f, p)
+        }
+    }
 }
 
 /** Surel: inbox, reading, and replying with the offered action. */

@@ -170,6 +170,14 @@ class PhoneApp(private val h: PhoneHost) {
             val mid = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
             mid.addView(c.ptext(ct?.name ?: r.contact, 15f, if (!r.answered) col else t.text, bold = true))
             mid.addView(c.ptext(arrow, 12f, col))
+            // A missed story call can leave a short voice message; it plays from its own pill.
+            h.engine.voicemailFor(r)?.let { vm ->
+                val heard = h.engine.voicemailHeard(vm)
+                val pill = W.pill(c, if (heard) "▶ Pesan suara" else "▶ Pesan suara baru", Apps.PHONE.color)
+                pill.contentDescription = "Dengar pesan suara dari ${ct?.name ?: r.contact}"
+                W.tappable(pill) { h.sfx(Sfx.TAP); voicemail(vm) }
+                mid.addView(LinearLayout(c).apply { addView(pill) }, W.lp().apply { topMargin = c.dp(4) })
+            }
             row.addView(mid, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             row.addView(c.ptext("Hari ${r.day} · ${World.clockText(r.minutes)}", 12f, t.textDim))
             // Any call in the log can be returned with a tap, a missed one above all.
@@ -181,6 +189,34 @@ class PhoneApp(private val h: PhoneHost) {
         }
         h.engine.markSeen("phone")
         return h.nav.page(Apps.PHONE.name, Apps.PHONE.color, W.scroll(c, body))
+    }
+
+    /** The voice message of a missed call: who, the words, and a way to call back while it still counts. */
+    private fun voicemail(call: Call) {
+        val e = h.engine
+        val ct = Content.contact(call.contact)
+        val name = ct?.name ?: call.contact
+        e.hearVoicemail(call)
+        val words = e.voicemailText(call)
+        val seconds = (words.split(" ").size * 0.45).toInt().coerceIn(6, 30)
+        val panel = LinearLayout(c).apply {
+            orientation = LinearLayout.VERTICAL
+            background = com.rudi.game.ui.roundRect(t.surface, c.dpf(22)); setPadding(c.dp(18), c.dp(18), c.dp(18), c.dp(16))
+        }
+        val head = W.row(c)
+        head.addView(Avatar(c, name, ct?.color ?: Apps.PHONE.color), LinearLayout.LayoutParams(c.dp(44), c.dp(44)).apply { marginEnd = c.dp(12) })
+        val who = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
+        who.addView(c.ptext("Pesan suara dari $name", 16.5f, t.text, bold = true))
+        who.addView(c.ptext("0:" + seconds.toString().padStart(2, '0'), 13f, t.textDim))
+        head.addView(who, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        panel.addView(head)
+        panel.addView(c.ptext("\u201C$words\u201D", 15.5f, t.text).apply { setLineSpacing(0f, 1.3f) }, W.lp().apply { topMargin = c.dp(14) })
+        val back = e.callWaiting(call.contact) != null
+        if (back) panel.addView(W.button(c, "Telepon balik", color = Apps.PHONE.color) { h.overlay.pop(); CallFlow(h).outgoing(call.contact) },
+            W.lp().apply { topMargin = c.dp(16) })
+        else panel.addView(c.ptext("Waktu untuk menelepon balik sudah lewat.", 13f, t.textDim), W.lp().apply { topMargin = c.dp(14) })
+        panel.addView(W.button(c, "Tutup", filled = false) { h.overlay.pop(); h.changed() }, W.lp().apply { topMargin = c.dp(10) })
+        h.overlay.push(panel, fullHeight = false)
     }
 }
 

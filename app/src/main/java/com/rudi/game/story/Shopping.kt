@@ -179,6 +179,22 @@ fun Engine.giftContacts(): List<Contact> = Unlocks.contacts(w)
 fun Engine.giftFits(itemId: String, contactId: String): Boolean = itemId in (Catalog.giftFits[contactId] ?: emptySet())
 
 /** Whether this gift already brought the two of you closer once. */
+/** A gift you sent: on [day], [name] (and the item, when it is still in the catalog), and how it landed. */
+data class GiftNote(val day: Int, val name: String, val item: Item?, val liked: Boolean, val disliked: Boolean)
+
+/** The gifts you have sent [contactId], newest first, read from your chat with them. */
+fun Engine.giftsTo(contactId: String): List<GiftNote> = w.sent
+    .filter { it.thread == contactId && it.photo == -1 && it.note.startsWith(GIFT_NOTE) && it.note.endsWith(GIFT_END) }
+    .map { s ->
+        val thing = s.note.removePrefix(GIFT_NOTE).removeSuffix(GIFT_END)
+        val item = Catalog.items.firstOrNull { it.name.equals(thing, ignoreCase = true) }
+        GiftNote(s.day, item?.name ?: thing.replaceFirstChar { it.uppercase() }, item,
+            item != null && giftFits(item.id, contactId), item != null && item.id in Profiles.dislikedItems(contactId))
+    }.asReversed()
+
+private const val GIFT_NOTE = "Aku kirim "
+private const val GIFT_END = " buat kamu"
+
 fun Engine.giftGiven(itemId: String, contactId: String): Boolean = w.has("hadiah_${itemId}_$contactId")
 
 /** Give one item to a contact. A gift that suits them brings you closer, once per item per person. */
@@ -215,7 +231,7 @@ fun Engine.giveItem(itemId: String, contactId: String): ShopResult {
         unwelcome -> Catalog.giftAwkward(contactId, thing)
         else -> Catalog.giftNeutral(contactId, thing)
     }
-    w.sent += SentPhoto(contactId, -1, beats(contactId).size, w.clock, reply, w.day, "Aku kirim $thing buat kamu")
+    w.sent += SentPhoto(contactId, -1, beats(contactId).size, w.clock, reply, w.day, GIFT_NOTE + thing + GIFT_END)
     refresh()
     return ShopResult(true, msg)
 }

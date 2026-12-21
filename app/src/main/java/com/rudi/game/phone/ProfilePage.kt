@@ -4,6 +4,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
+import com.rudi.game.story.giftsTo
 import com.rudi.game.story.Contact
 import com.rudi.game.story.Profiles
 import com.rudi.game.ui.dp
@@ -54,6 +55,25 @@ class ProfilePage(private val h: PhoneHost, private val ct: Contact) {
                 body.addView(card, W.lp().apply { bottomMargin = c.dp(6) })
             }
         }
+        // "Hadiah darimu": what you have sent them by courier, and how it landed.
+        val gifts = h.engine.giftsTo(ct.id)
+        body.addView(W.header(c, "Hadiah darimu"))
+        val giftCard = W.card(c)
+        if (gifts.isEmpty()) giftCard.addView(c.ptext("Belum ada. Hadiah bisa dikirim dari Tas lewat kurir.", 14f, t.textDim))
+        for ((i, g) in gifts.withIndex()) {
+            val r = W.row(c)
+            val mid = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
+            mid.addView(c.ptext(g.name, 15f, t.text, bold = true))
+            mid.addView(c.ptext("Hari ${g.day}", 12.5f, t.textDim))
+            r.addView(mid, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            when {
+                g.liked -> r.addView(W.pill(c, "♥ suka", 0xFFEC628C.toInt()))
+                g.disliked -> r.addView(W.pill(c, "kurang suka", 0xFFE5A93D.toInt()))
+            }
+            r.contentDescription = "${g.name}, hari ${g.day}" + when { g.liked -> ", ${ct.name} suka"; g.disliked -> ", ${ct.name} kurang suka"; else -> "" }
+            giftCard.addView(r, W.lp().apply { topMargin = if (i == 0) 0 else c.dp(10) })
+        }
+        body.addView(giftCard, W.lp().apply { bottomMargin = c.dp(6) })
         val row = W.row(c).apply { setPadding(0, c.dp(16), 0, 0) }
         row.addView(W.button(c, "Telepon", filled = false, color = Apps.PHONE.color) { CallFlow(h).outgoing(ct.id) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = c.dp(6) })
         row.addView(W.button(c, "Kirim uang", filled = false, color = Apps.PAY.color) { h.nav.home(); h.openApp("pay", ct.id) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = c.dp(6) })

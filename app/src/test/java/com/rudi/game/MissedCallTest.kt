@@ -38,6 +38,20 @@ class MissedCallTest {
     }
 
     @Test
+    fun aMissedCallLeavesAVoiceMessage() {
+        val (e, call) = ringing()
+        e.missCall(call)
+        val vm = e.voicemailFor(e.w.calls.last())
+        assertEquals(call.id, vm?.id)
+        assertTrue(e.voicemailText(vm!!).contains("Ibu"))
+        assertFalse(e.voicemailHeard(vm))
+        e.hearVoicemail(vm)
+        assertTrue(e.voicemailHeard(vm))
+        // Every incoming story call has its message.
+        for (c in Content.calls.filter { it.incoming }) assertTrue(c.id, c.id in com.rudi.game.story.StoryCalls.voicemail)
+    }
+
+    @Test
     fun theCallBackLastsUntilTheDayEnds() {
         val (e, call) = ringing()
         e.missCall(call)

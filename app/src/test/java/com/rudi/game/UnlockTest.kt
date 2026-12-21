@@ -128,6 +128,25 @@ class UnlockTest {
     }
 
     @Test
+    fun nowShowsOnlyStepsWhoseDayHasCome() {
+        val e = Engine(Engine.newWorld())
+        val aira = Route.path("aira")!!
+        e.w.doneEvents += "bukit_1"
+        e.w.flags += "janji_pasar"
+        // The night market is the next step, but it is on day 2: not offered on day 1.
+        assertEquals(Route.State.NEXT, Route.shown(e.w, aira).first { it.step.id == "a_pasar" }.state)
+        assertTrue(Route.nextSteps(e.w).none { it.first.id == "aira" })
+        assertEquals(2, Route.nextOpenDay(e.w))
+        assertTrue(Route.openOn(e.w, 2).any { it.second.step.id == "a_pasar" })
+        assertTrue(Route.openOn(e.w, 1).none { it.second.step.id == "a_pasar" })
+        e.w.day = 2
+        e.w.flags += "janji_festival"    // day 2's promise in the chat is kept already
+        val now = Route.nextSteps(e.w).first { it.first.id == "aira" }.second
+        assertEquals("a_pasar", now.step.id)
+        assertTrue("its only day is the last chance", Route.lastChance(e.w, now))
+    }
+
+    @Test
     fun routeStepsFollowTheStory() {
         val e = Engine(Engine.newWorld())
         val aira = Route.path("aira")!!

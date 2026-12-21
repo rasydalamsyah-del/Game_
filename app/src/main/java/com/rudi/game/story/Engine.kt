@@ -356,9 +356,22 @@ class Engine(val w: World) {
         w.doneEvents += c.id
         w.vars[MISSED + c.id] = w.day
         w.calls += CallRecord(w.day, w.minutes, c.contact, incoming = true, answered = false)
-        notify("phone", "Panggilan tak terjawab", (Content.contact(c.contact)?.name ?: c.contact) + ". Telepon balik hari ini.", c.contact)
+        val who = Content.contact(c.contact)?.name ?: c.contact
+        notify("phone", "Panggilan tak terjawab", who + (if (c.id in StoryCalls.voicemail) " meninggalkan pesan suara." else ".") + " Telepon balik hari ini.", c.contact)
         refresh()
     }
+
+    /** The story call behind a missed call in the log, when its caller left a voice message. */
+    fun voicemailFor(r: CallRecord): Call? = if (r.answered || !r.incoming) null else Content.calls.firstOrNull {
+        it.incoming && it.contact == r.contact && w.vars[MISSED + it.id] == r.day && it.id in StoryCalls.voicemail
+    }
+
+    /** The words of [c]'s voice message, made to fit the player. */
+    fun voicemailText(c: Call): String = Persona.text(StoryCalls.voicemail[c.id] ?: "")
+
+    /** Whether the voice message of [c] has been played. */
+    fun voicemailHeard(c: Call): Boolean = (HEARD + c.id) in w.vars
+    fun hearVoicemail(c: Call) { w.vars[HEARD + c.id] = w.day }
 
     /** A story call the player missed today and has not yet returned. */
     private fun missedToday(contact: String): Call? = Content.calls.firstOrNull {
@@ -504,6 +517,7 @@ class Engine(val w: World) {
         /** Keys for a story call that rang out ([vars]: the day) and for one returned ([doneEvents]). */
         const val MISSED = "missed:"
         const val BACK = "callback:"
+        const val HEARD = "voicemail:"
         /** Minutes between one person's chat and someone else's (see deliverBeats). */
         const val CHAT_GAP = 20
         /** From this time on, a call with nothing to say goes unanswered. */

@@ -51,6 +51,8 @@ shot a15-07-peta phone:town:map --ei theme 0
 shot a15-08-hari14 phone:played:14@18 --ei theme 0
 shot a15-09-akhir phone:ending --ei theme 0
 shot a15-10-create menu:create
+shot a15-18-rute phone:played:2@10:route --ei theme 0
+shot a15-19-kalender phone:played:4@10:calendar --ei theme 0
 # A photo in a chat opens large when tapped.
 shot a15-16-chat-foto phone:played:2:chat:aira --ei theme 0
 b=""

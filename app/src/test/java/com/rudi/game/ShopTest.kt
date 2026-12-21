@@ -10,6 +10,7 @@ import com.rudi.game.story.buyInPerson
 import com.rudi.game.story.cancelOrder
 import com.rudi.game.story.giftContacts
 import com.rudi.game.story.giveItem
+import com.rudi.game.story.giftsTo
 import com.rudi.game.story.isShopOpen
 import com.rudi.game.story.onlineShops
 import com.rudi.game.story.orderOnline
@@ -210,6 +211,12 @@ class ShopTest {
         e.w.bag["konsol"] = 1
         assertTrue(e.giveItem("konsol", "bima").ok)
         assertEquals(bima + 1, e.w.v("bima"))
+        // "Hadiah darimu" on their profile lists what was sent, newest first.
+        val toAira = e.giftsTo("aira")
+        assertEquals(2, toAira.size)
+        assertTrue(toAira.all { it.liked && it.item?.id == "bunga" })
+        assertEquals(listOf("konsol", "bunga"), e.giftsTo("bima").map { it.item?.id })
+        assertFalse(e.giftsTo("bima").last().liked)
     }
 
     @Test fun saveKeepsBagOrdersAndPoints() {
