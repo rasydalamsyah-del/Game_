@@ -98,9 +98,8 @@ shot a15-15-jam-digital-kertas phone:played:4@10 --ei theme 3 --ei clock 1
 shot a15-23-teks-besar-cerita phone:scene:kafe_dita --ei theme 0 --ei look 112
 shot a15-24-teks-besar-kerja phone:played:3@9:work --ei theme 0 --ei look 112
 shot a15-25-teks-besar-pengaturan phone:played:3@9:settings --ei theme 0 --ei look 112
-if tap_text "Pengaturan game"; then
-  adb exec-out screencap -p </dev/null > "$OUT/a15-26-pengaturan-game.png"; echo "captured a15-26-pengaturan-game"
-fi
+# Pengaturan game from the title screen, still at Besar with the readable typeface and high contrast.
+shot a15-26-pengaturan-game menu:settings
 # Back to the usual look for anything that runs after.
 shot a15-27-teks-biasa phone --ei theme 0 --ei look 1
 adb logcat -d > "$OUT/logcat.txt"

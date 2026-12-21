@@ -262,7 +262,9 @@ class SettingsApp(private val h: PhoneHost, private val onLook: () -> Unit, priv
             val row = W.row(c)
             options.forEachIndexed { i, o ->
                 val on = i == selected
-                val chip = c.ptext(o, 13.5f, if (on) t.onAccent else t.text, bold = true, gravity = Gravity.CENTER).apply {
+                // Five choices share one row: a smaller label keeps each on one line at Besar.
+                val chip = c.ptext(o, if (options.size > 4) 12f else 13.5f, if (on) t.onAccent else t.text, bold = true, gravity = Gravity.CENTER).apply {
+                    maxLines = 1
                     background = roundRect(if (on) t.accent else t.surface, c.dpf(18)); setPadding(c.dp(8), c.dp(10), c.dp(8), c.dp(10))
                 }
                 W.tappable(chip) { set(i); onLook() }
