@@ -51,6 +51,20 @@ shot a15-07-peta phone:town:map --ei theme 0
 shot a15-08-hari14 phone:played:14@18 --ei theme 0
 shot a15-09-akhir phone:ending --ei theme 0
 shot a15-10-create menu:create
+# A photo in a chat opens large when tapped.
+shot a15-16-chat-foto phone:played:2:chat:aira --ei theme 0
+b=""
+for try in 1 2 3 4 5 6; do
+  xml=$(adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 </dev/null; adb exec-out cat /sdcard/ui.xml </dev/null 2>/dev/null)
+  b=$(echo "$xml" | grep -o 'content-desc="[^"]*Ketuk untuk melihat"[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' | tail -1 | grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]')
+  [ -n "$b" ] && break
+  adb shell input swipe 540 700 540 1900 300 </dev/null; sleep 1   # scroll up to older messages
+done
+if [ -n "$b" ]; then
+  set -- $(echo "$b" | tr -c '0-9' ' ')
+  adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 )) </dev/null; sleep 2
+  adb exec-out screencap -p </dev/null > "$OUT/a15-17-foto-besar.png"; echo "captured a15-17-foto-besar"
+else echo "no photo bubble found"; fi
 # The home clock both ways, and analog in the other themes.
 shot a15-11-jam-digital phone:played:4@10 --ei theme 0 --ei clock 1
 shot a15-12-jam-fajar phone:played:4@10 --ei theme 1 --ei clock 0
