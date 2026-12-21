@@ -21,3 +21,5 @@ place_<id>.* dipakai untuk semua waktu (malam digelapkan); place_<id>_<waktu>.* 
 - portrait_aira_*/portrait_bima_* dan avatar_aira_*/avatar_bima_* (senyum, sedih, kaget): ekspresi SpriteCook (20 Des malam).
   portrait_aira.webp, portrait_bima.webp dan avatar-nya dibuat ulang dari aira-sprite/bima-sprite dengan potongan yang sama,
   sehingga wajah bisa berganti tanpa badan bergeser.
+- wall_senja_pagi.jpg (juga dipakai siang), wall_senja_malam.jpg: wallpaper layar utama tema Senja menurut waktu, Bing Image Creator (akun Rudi).
+  Sore tetap wall_senja.jpg.

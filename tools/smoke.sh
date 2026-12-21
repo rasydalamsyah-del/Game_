@@ -41,6 +41,8 @@ shot() {
 shot a15-01-menu menu
 shot a15-02-home phone --ei theme 0 --ei clock 0
 shot a15-02b-jam-analog phone:played:4@10 --ei theme 0 --ei clock 0
+shot a15-02c-layar-siang phone:played:4@13 --ei theme 0 --ei clock 0
+shot a15-02d-layar-malam phone:played:4@21 --ei theme 0 --ei clock 0
 shot a15-03-chat phone:played:3:chat --ei theme 0
 shot a15-04-grup phone:played:3:chat:grup_kantor --ei theme 0
 shot a15-05-scene phone:scene:bukit_1 --ei theme 0

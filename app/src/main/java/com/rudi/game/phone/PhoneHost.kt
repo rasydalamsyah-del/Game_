@@ -27,4 +27,4 @@ interface PhoneHost {
     fun sfx(kind: Sfx)
 }
 
-enum class Sfx { TAP, POP, NOTIFY, SHUTTER, SUCCESS, ERROR, COIN, SCENE }
+enum class Sfx { TAP, POP, NOTIFY, SHUTTER, SUCCESS, ERROR, COIN, SCENE, MESSAGE, RING }

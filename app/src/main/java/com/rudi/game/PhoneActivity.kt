@@ -125,7 +125,7 @@ class PhoneActivity : Activity(), PhoneHost {
         val t = Themes.cur.t
         root = FrameLayout(this)
         overlay = OverlayHost(root)
-        wallpaper = Wallpapers.create(this, t.wallpaper)
+        wallpaper = Wallpapers.create(this, t.wallpaper, engine.w.slot)
         root.addView(wallpaper, full())
         home = buildHome()
         root.addView(home, full())
@@ -336,6 +336,8 @@ class PhoneActivity : Activity(), PhoneHost {
         hint.addView(ptext(text, 15f, fg, bold = true), W.lp().apply { topMargin = dp(4) })
         hint.setOnClickListener { hint.haptic(); if (app != null) openApp(app.substringBefore(":"), app.substringAfter(":", "")) }
         hint.isClickable = app != null
+        // The painted wallpaper follows the time of day.
+        (wallpaper as? com.rudi.game.phone.TimedWallpaper)?.slot = e.w.slot
         // Rain over the wallpaper on rainy days.
         val raining = e.w.has("hujan")
         if (raining && rain == null) { rain = RainView(this); root.addView(rain, 1, full()) }
@@ -495,6 +497,7 @@ class PhoneActivity : Activity(), PhoneHost {
             bannerQueue += Note(0, "summary", head, parts.joinToString(" · ") + ". Ketuk untuk melihat.", "", 0, 0)
         } else for (n in news) bannerQueue += n
         if (nav.isHome) refreshHome() else { for (i in icons) i.badge = engine.badge(i.app.id); status.invalidate() }
+        homeMusic()
         showNextBanner()
         if (!busy) checkEvents()
     }
@@ -533,14 +536,27 @@ class PhoneActivity : Activity(), PhoneHost {
         root.addView(view, root.indexOfChild(fade), full())
         // Each place has its own music during its scene; the phone's track comes back after.
         if (!title.startsWith("Telepon")) {
-            val before = Audio.current
             sfx(Sfx.SCENE)
+            inScene = true
             Audio.play(Content.sceneTrack(place, e.w.slot, e.w.has("hujan")))
-            view.onEnd = { if (before != null && !endingShown) Audio.play(before) }
+            view.onEnd = { inScene = false; if (!endingShown) homeMusic() }
         }
     }
 
     override fun sfx(kind: Sfx) = Audio.sfx(kind)
+
+    /** True while a scene or call plays its own music. */
+    private var inScene = false
+    /** The part of the day the phone's music was last chosen for. */
+    private var musicSlot: Slot? = null
+
+    /** The phone's music follows the time of day: pagi, siang, senja, malam (rain has its own). A song picked in Musik plays until the day moves on. */
+    private fun homeMusic() {
+        if (inScene || endingShown) return
+        val slot = engine.w.slot
+        if (slot != musicSlot) { musicSlot = slot; Audio.chosen = null }
+        if (Audio.chosen == null) Audio.play(Content.homeTrack(slot, engine.w.has("hujan")))
+    }
 
     // ------------------------------------------------------------ notifications
 
@@ -557,7 +573,7 @@ class PhoneActivity : Activity(), PhoneHost {
         if (idx < 0 || idx >= bannerQueue.size) return
         val n = bannerQueue.removeAt(idx)
         bannerShowing = true
-        sfx(Sfx.NOTIFY)
+        sfx(if (n.app == "chat") Sfx.MESSAGE else Sfx.NOTIFY)
         val t = Themes.cur.t
         // In a chat, someone else's message drops in as a slim pill under the chat's top bar.
         if (open != null) { showChatPill(n); return }
@@ -898,7 +914,8 @@ class PhoneActivity : Activity(), PhoneHost {
         (wallpaper as? SkyView)?.motion = motion
         (wallpaper as? WallpaperView)?.motion = motion
         clock.animating = motion; clock.invalidate()
-        if (Audio.current == null) Audio.play("senja") else Audio.resume()
+        if (Audio.current == null || !inScene) homeMusic() else Audio.resume()
+        if (!Audio.playing) Audio.resume()
         Audio.refreshVolume()
     }
 

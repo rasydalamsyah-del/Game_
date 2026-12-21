@@ -487,6 +487,8 @@ object Content {
         Track("taman", "Sore di Taman", "Ceria", 63, 104, unlock = "futsal_main"),
         Track("kantor", "Jam Kantor", "Rapi", 71, 90, unlock = "laporan"),
         Track("peron", "Peron Sore", "Sendu", 57, 60, unlock = "stasiun_4"),
+        Track("siang", "Siang Terik", "Cerah", 88, 100),
+        Track("malam", "Malam Tenang", "Lembut", 52, 58),
     )
 
     // --------------------------------------------------------------------- web
@@ -720,6 +722,15 @@ object Content {
     /** The music for a scene at [place]: each place has its own piece, rain has its own. */
     /** Added to a track id: the same music with rain under it. */
     const val RAIN_LAYER = "+rintik"
+
+    /** The phone's own music for the time of day (on the home screen and in its apps). */
+    fun homeTrack(slot: Slot, rain: Boolean): String = when {
+        rain -> "hujan$RAIN_LAYER"
+        slot == Slot.PAGI -> "pagi"
+        slot == Slot.SIANG -> "siang"
+        slot == Slot.SORE -> "senja"
+        else -> "malam"
+    }
 
     fun sceneTrack(place: String, slot: Slot, rain: Boolean): String = when {
         rain -> "hujan$RAIN_LAYER"

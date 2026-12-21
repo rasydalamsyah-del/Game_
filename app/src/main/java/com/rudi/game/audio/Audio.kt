@@ -39,6 +39,9 @@ object Audio {
     private fun sfxVol(): Float = (app?.let { GameSettings(it).sfxVolume } ?: 80) / 100f
 
     /** Start (or switch to) a looping track. Generating it may take a moment the first time. */
+    /** A track the player picked in Musik: the phone's own music for the time of day waits until the next part of the day. */
+    var chosen: String? = null
+
     fun play(id: String) {
         if (id == current && playing) return
         wanted = id
@@ -204,6 +207,10 @@ object Audio {
             Sfx.COIN -> tone(listOf(987.8 to 0.0, 1318.5 to 0.07), 10.0, 0.35)
             // A soft chime with a breath of air as a scene opens.
             Sfx.SCENE -> tone(listOf(392.0 to 0.0, 587.3 to 0.12, 784.0 to 0.24), 3.5, 1.2, noise = 0.12)
+            // A chat message: two soft wooden notes, rising.
+            Sfx.MESSAGE -> tone(listOf(783.99 to 0.0, 1174.66 to 0.11), 14.0, 0.4)
+            // The ringtone: a bright little phrase, played again every two seconds while the phone rings.
+            Sfx.RING -> tone(listOf(1318.5 to 0.0, 1568.0 to 0.12, 1318.5 to 0.24, 1568.0 to 0.36, 1975.5 to 0.5, 1568.0 to 0.68), 5.0, 1.3)
         }
     }
 }

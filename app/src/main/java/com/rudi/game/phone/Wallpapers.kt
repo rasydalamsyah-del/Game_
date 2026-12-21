@@ -16,16 +16,65 @@ import kotlin.random.Random
 
 /** Builds the home-screen wallpaper for a theme. */
 object Wallpapers {
-    fun create(c: Context, w: Wallpaper): View {
+    fun create(c: Context, w: Wallpaper, slot: com.rudi.game.story.Slot? = null): View {
         val art = com.rudi.game.art.Art.bitmap(c, "wall_${w.name.lowercase()}.png")
-        if (art != null) return android.widget.ImageView(c).apply {
-            setImageBitmap(art); scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
-        }
+        if (art != null) return TimedWallpaper(c, w).apply { this.slot = slot }
         return when (w) {
             Wallpaper.SENJA -> SkyView(c).apply { dim = 50 }
             else -> WallpaperView(c, w)
         }
     }
+
+    /**
+     * The painting for [w] at [slot]: wall_<theme>_<pagi|siang|sore|malam> when one was made
+     * (pagi and siang stand in for each other), else the theme's own painting.
+     */
+    fun painting(c: Context, w: Wallpaper, slot: com.rudi.game.story.Slot?): android.graphics.Bitmap? {
+        val base = "wall_${w.name.lowercase()}"
+        if (slot != null) {
+            val s = slot.name.lowercase()
+            com.rudi.game.art.Art.bitmap(c, "${base}_$s.png")?.let { return it }
+            val twin = when (slot) { com.rudi.game.story.Slot.PAGI -> "siang"; com.rudi.game.story.Slot.SIANG -> "pagi"; else -> null }
+            if (twin != null) com.rudi.game.art.Art.bitmap(c, "${base}_$twin.png")?.let { return it }
+        }
+        return com.rudi.game.art.Art.bitmap(c, "$base.png")
+    }
+}
+
+/** A painted wallpaper that follows the game's time of day, fading to the new painting when the slot changes. */
+class TimedWallpaper(context: Context, private val kind: Wallpaper) : android.widget.FrameLayout(context) {
+    private val back = android.widget.ImageView(context).apply { scaleType = android.widget.ImageView.ScaleType.CENTER_CROP }
+    private val front = android.widget.ImageView(context).apply { scaleType = android.widget.ImageView.ScaleType.CENTER_CROP }
+    private var shown: android.graphics.Bitmap? = null
+
+    /** A light shade over a bright daytime sky, so the white names under the icons stay readable. */
+    private val shade = View(context).apply {
+        background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(0x66101830, 0x33101830, 0x22101830, 0x55101830))
+        alpha = 0f
+    }
+
+    init {
+        addView(back, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        addView(front, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        addView(shade, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+    }
+
+    var slot: com.rudi.game.story.Slot? = null
+        set(v) {
+            field = v
+            val day = v == com.rudi.game.story.Slot.PAGI || v == com.rudi.game.story.Slot.SIANG
+            shade.animate().alpha(if (day) 1f else 0f).setDuration(600).start()
+            val bmp = Wallpapers.painting(context, kind, v) ?: return
+            if (bmp === shown) return
+            val first = shown == null
+            shown = bmp
+            if (first) { front.setImageBitmap(bmp); return }
+            // Cross-fade: the old painting stays behind while the new one fades in.
+            back.setImageDrawable(front.drawable)
+            front.alpha = 0f; front.setImageBitmap(bmp)
+            front.animate().alpha(1f).setDuration(900).start()
+        }
 }
 
 /** The Fajar, Neon Malam and Kertas wallpapers, drawn and gently animated. */

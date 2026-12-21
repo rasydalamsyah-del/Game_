@@ -172,14 +172,14 @@ class MusicApp(private val h: PhoneHost) {
         hero.addView(c.ptext(now?.mood ?: "Pilih lagu di bawah", 14f, t.textDim, gravity = Gravity.CENTER))
         val controls = W.row(c).apply { gravity = Gravity.CENTER; setPadding(0, c.dp(14), 0, 0) }
         val play = W.button(c, if (Audio.playing) "Jeda" else "Putar", color = Apps.MUSIC.color) {
-            if (Audio.playing) Audio.pause() else if (Audio.current != null) Audio.resume() else Audio.play(Content.tracks.first().id)
+            if (Audio.playing) Audio.pause() else if (Audio.current != null) Audio.resume() else Content.tracks.first().id.let { Audio.chosen = it; Audio.play(it) }
             refresh()
         }
         controls.addView(play)
         controls.addView(W.button(c, "Berikutnya", filled = false, color = Apps.MUSIC.color) {
             val open = Content.tracks.filter { e.trackUnlocked(it) }
             val i = open.indexOfFirst { it.id == Audio.current?.substringBefore('+') }
-            Audio.play(open[(i + 1) % open.size].id); refresh()
+            open[(i + 1) % open.size].id.let { Audio.chosen = it; Audio.play(it) }; refresh()
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = c.dp(10) })
         hero.addView(controls)
         body.addView(hero)
@@ -194,7 +194,7 @@ class MusicApp(private val h: PhoneHost) {
             mid.addView(c.ptext(tr.title, 16f, if (open) t.text else t.textDim, bold = playingThis))
             mid.addView(c.ptext(if (open) "${tr.mood} · ${tr.bpm} bpm" else "Terbuka lewat cerita", 12f, t.textDim))
             row.addView(mid, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            if (open) W.tappable(row) { Audio.play(tr.id); h.toast("Memutar ${tr.title}"); row.postDelayed({ refresh() }, 300) }
+            if (open) W.tappable(row) { Audio.chosen = tr.id; Audio.play(tr.id); h.toast("Memutar ${tr.title}"); row.postDelayed({ refresh() }, 300) }
             body.addView(row)
         }
         return h.nav.page(Apps.MUSIC.name, Apps.MUSIC.color, W.scroll(c, body))

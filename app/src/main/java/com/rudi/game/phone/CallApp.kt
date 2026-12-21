@@ -62,7 +62,8 @@ class CallFlow(private val h: PhoneHost) {
         val ct = Content.contact(call.contact) ?: return
         val (root, _) = screen(ct.name, ct.color, "Panggilan masuk · ChatApp")
         val row = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-        fun close(after: () -> Unit) { h.sfx(Sfx.TAP); root.animate().alpha(0f).setDuration(250).withEndAction { container.removeView(root); after() }.start() }
+        var ringing = true
+        fun close(after: () -> Unit) { ringing = false; h.sfx(Sfx.TAP); root.animate().alpha(0f).setDuration(250).withEndAction { container.removeView(root); after() }.start() }
         row.addView(roundButton("Tolak", 0xFFE5484D.toInt(), "✕") {
             close { h.engine.answerCall(call, false); h.changed() }
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
@@ -77,7 +78,12 @@ class CallFlow(private val h: PhoneHost) {
         container.addView(root, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         root.translationY = -c.dpf(60); root.alpha = 0f
         root.animate().translationY(0f).alpha(1f).setDuration(350).start()
-        h.sfx(Sfx.NOTIFY)
+        // The ringtone repeats until the call is picked up or turned down (the screen leaves).
+        val ring = object : Runnable {
+            override fun run() { if (ringing && root.parent != null) { h.sfx(Sfx.RING); root.postDelayed(this, 2000) } }
+        }
+        h.sfx(Sfx.RING)
+        root.postDelayed(ring, 2000)
     }
 
     /** The player calls someone: a short "calling" screen, then their answer. */
