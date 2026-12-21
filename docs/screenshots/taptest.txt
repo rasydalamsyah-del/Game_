@@ -66,6 +66,11 @@ ketuk "Belanja" di 665 1359
 foto 93-tap-belanja
 ketuk "SenjaMart" di 479 990
 foto 94-tap-senjamart
+ketuk Pesan di baris "Mi instan" di 899 1020
+ketuk "Tambah jumlah" di 922 997
+ketuk "Tambah jumlah" di 922 997
+foto 94b-tap-pesan-jumlah
+ketuk "Batal|" di 312 1632
 ketuk "Kondisi tubuh" di 118 170
 foto 95-tap-needs-open
 ketuk "Kondisi:" di 540 313
