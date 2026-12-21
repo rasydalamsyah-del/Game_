@@ -65,6 +65,11 @@ class GameSettings(context: Context) {
         get() = p.getInt("theme", 0)
         set(v) = p.edit().putInt("theme", v).apply()
 
+    /** A memory photo (Galeri > Kenangan) used as the home wallpaper; -1 for the theme's own. */
+    var wallCg: Int
+        get() = p.getInt("wallCg", -1)
+        set(v) = p.edit().putInt("wallCg", v).apply()
+
     /** 0 small, 1 medium, 2 large. */
     var iconSize: Int
         get() = p.getInt("iconSize", 1)

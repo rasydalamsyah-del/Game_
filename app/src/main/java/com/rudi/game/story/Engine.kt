@@ -209,11 +209,11 @@ class Engine(val w: World) {
     fun sendablePhotos(thread: String): List<Photo> {
         val sentPlaces = w.sent.filter { it.thread == thread && it.photo >= 0 }
             .mapNotNull { s -> w.photos.firstOrNull { it.id == s.photo }?.location }.toSet()
-        return w.photos.filter { Content.photoTopic(thread, it.location) && it.location !in sentPlaces }.distinctBy { it.location }
+        return w.galleryPhotos.filter { Content.photoTopic(thread, it.location) && it.location !in sentPlaces }.distinctBy { it.location }
     }
 
     fun sendPhoto(thread: String, photoId: Int): Boolean {
-        val ph = w.photos.firstOrNull { it.id == photoId } ?: return false
+        val ph = w.galleryPhotos.firstOrNull { it.id == photoId } ?: return false
         if (pendingReply(thread) != null) return false
         if (sendablePhotos(thread).none { it.location == ph.location }) return false
         val (lines, fx) = Content.photoReply(thread, ph, w)
@@ -348,12 +348,31 @@ class Engine(val w: World) {
         refresh()
     }
 
-    /** A call the story has waiting for the player to make to [contact] right now, if any. */
+    /**
+     * The phone rang out (nobody picked up in time): unlike turning a call down, this costs
+     * nothing. The caller can be called back for the rest of that day and the call plays then.
+     */
+    fun missCall(c: Call) {
+        w.doneEvents += c.id
+        w.vars[MISSED + c.id] = w.day
+        w.calls += CallRecord(w.day, w.minutes, c.contact, incoming = true, answered = false)
+        notify("phone", "Panggilan tak terjawab", (Content.contact(c.contact)?.name ?: c.contact) + ". Telepon balik hari ini.", c.contact)
+        refresh()
+    }
+
+    /** A story call the player missed today and has not yet returned. */
+    private fun missedToday(contact: String): Call? = Content.calls.firstOrNull {
+        it.incoming && it.contact == contact && w.vars[MISSED + it.id] == w.day && (BACK + it.id) !in w.doneEvents
+    }
+
+    /** A call the story has waiting for the player to make to [contact] right now, if any (a missed call to return counts). */
     fun callWaiting(contact: String): Call? =
         Content.calls.firstOrNull { !it.incoming && it.contact == contact && it.id !in w.doneEvents && it.cond.ok(w) }
+            ?: missedToday(contact)
 
     /** People the story is waiting for the player to call right now. */
-    fun callsWaiting(): List<String> = Content.calls.filter { !it.incoming && it.id !in w.doneEvents && it.cond.ok(w) }.map { it.contact }.distinct()
+    fun callsWaiting(): List<String> = (Content.calls.filter { !it.incoming && it.id !in w.doneEvents && it.cond.ok(w) }.map { it.contact } +
+        Content.contacts.map { it.id }.filter { missedToday(it) != null }).distinct()
 
     /**
      * Call [contact]. Only a call the story has waiting goes through; it takes [STORY_CALL] minutes.
@@ -366,6 +385,7 @@ class Engine(val w: World) {
             w.calls += CallRecord(w.day, w.minutes, contact, incoming = false, answered = true)
             Romance.touch(w, contact)
             w.doneEvents += story.id
+            if (story.incoming) w.doneEvents += BACK + story.id
             apply(story.effects)
             advance(STORY_CALL)
             return story.lines
@@ -481,6 +501,9 @@ class Engine(val w: World) {
     companion object {
         /** Minutes a phone call takes: one the story has waiting, and a short chat. */
         const val STORY_CALL = 10
+        /** Keys for a story call that rang out ([vars]: the day) and for one returned ([doneEvents]). */
+        const val MISSED = "missed:"
+        const val BACK = "callback:"
         /** Minutes between one person's chat and someone else's (see deliverBeats). */
         const val CHAT_GAP = 20
         /** From this time on, a call with nothing to say goes unanswered. */

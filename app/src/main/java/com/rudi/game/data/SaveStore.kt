@@ -28,7 +28,21 @@ class SaveStore(context: Context) {
             .apply()
     }
 
-    fun latest(): SaveSlot? = (0..SLOT_COUNT).mapNotNull { get(it) }.maxByOrNull { it.time }
+    fun latest(): SaveSlot? = (0..SLOT_COUNT + DAY_SLOTS).mapNotNull { get(it) }.maxByOrNull { it.time }
+
+    /**
+     * Saves the start of each new day by itself, in [DAY_SLOTS] slots that take turns, so the
+     * last few mornings can always be gone back to. Does nothing if this morning is already saved.
+     */
+    fun saveMorning(w: World) {
+        if (w.ending != null) return
+        val slot = daySlot(w.day)
+        if (dayOf(slot) == w.day && get(slot) != null) return
+        put(slot, w)
+        p.edit().putInt("w${slot}_morning", w.day).apply()
+    }
+
+    private fun dayOf(slot: Int): Int = p.getInt("w${slot}_morning", -1)
 
     fun isUnlocked(picture: Int): Boolean = p.getBoolean("cg_$picture", false)
 
@@ -59,6 +73,11 @@ class SaveStore(context: Context) {
         const val AUTOSAVE = 0
         const val SLOT_COUNT = 5
         const val GALLERY_SIZE = 14
+        /** Slots after the player's that hold the starts of the last days, by themselves. */
+        const val DAY_SLOTS = 3
+
+        fun daySlot(day: Int): Int = SLOT_COUNT + 1 + (day % DAY_SLOTS)
+        fun isDaySlot(index: Int): Boolean = index > SLOT_COUNT
 
         fun money(v: Long): String = "Rp " + NumberFormat.getIntegerInstance(Locale("id", "ID")).format(v)
 

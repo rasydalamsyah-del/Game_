@@ -125,7 +125,7 @@ class PhoneActivity : Activity(), PhoneHost {
         val t = Themes.cur.t
         root = FrameLayout(this)
         overlay = OverlayHost(root)
-        wallpaper = Wallpapers.create(this, t.wallpaper, engine.w.slot)
+        wallpaper = homeWallpaper()
         root.addView(wallpaper, full())
         home = buildHome()
         root.addView(home, full())
@@ -209,7 +209,8 @@ class PhoneActivity : Activity(), PhoneHost {
         // "What now?" card: a gentle hint about what can be done next, plus money and place.
         hint = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = roundRect(if (t.dark) 0x33000000 else 0x99FFFFFF.toInt(), dpf(20), if (t.dark) 0x22FFFFFF else 0x22000000, dp(1))
+            // Dark enough to read over a bright daytime sky as well as the dusk one.
+            background = roundRect(if (t.dark) 0xA6140E26.toInt() else 0xCCFFFFFF.toInt(), dpf(20), if (t.dark) 0x22FFFFFF else 0x22000000, dp(1))
             setPadding(dp(16), dp(12), dp(16), dp(12))
         }
         col.addView(hint, W.lp().apply { setMargins(dp(6), dp(10), dp(6), 0) })
@@ -317,7 +318,7 @@ class PhoneActivity : Activity(), PhoneHost {
         val next = (e.w.day..World.LAST_DAY).flatMap { d -> e.calendarFor(d).map { d to it } }.firstOrNull { (d, ev) ->
             d > e.w.day || ev.time >= e.w.clock
         }
-        val line = (next?.let { (d, ev) -> (if (d == e.w.day) "" else "Hari $d · ") + "${ev.time} ${ev.title}" } ?: "Tidak ada acara") + "   ·   ${wx.text} ${wx.temp}°"
+        val line = (next?.let { (d, ev) -> (if (d == e.w.day) "" else "Hari $d · ") + "${ev.time} ${ev.title}" } ?: "Tidak ada acara") + "   ·   " + "${wx.text} ${wx.temp}°".replace(' ', '\u00A0')   // the weather keeps to one line
         glance.addView(ptext(line, 13.5f, t.homeText).apply {
             maxLines = 2; if (android.graphics.Color.alpha(t.homeShadow) > 0) setShadowLayer(dpf(4), 0f, dpf(1), t.homeShadow)
         }, W.lp().apply { topMargin = dp(4) })
@@ -330,7 +331,7 @@ class PhoneActivity : Activity(), PhoneHost {
         val fg = if (t.dark) 0xFFFFFFFF.toInt() else t.text
         val top = W.row(this)
         top.addView(ptext("SARAN", 12f, fg, bold = true).apply { letterSpacing = 0.12f }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        top.addView(ptext("Saldo " + SaveStore.money(e.w.money) + "  ·  Di " + Content.place(e.w.location).name, 12f, (fg and 0x00FFFFFF) or 0xBB000000.toInt()))
+        top.addView(ptext("Saldo " + SaveStore.money(e.w.money) + "  ·  Di " + Content.place(e.w.location).name, 12f, (fg and 0x00FFFFFF) or 0xE6000000.toInt()))
         hint.addView(top)
         val (text, app) = suggestion()
         hint.addView(ptext(text, 15f, fg, bold = true), W.lp().apply { topMargin = dp(4) })
@@ -429,6 +430,23 @@ class PhoneActivity : Activity(), PhoneHost {
     }
 
     /** Re-create the screen after a theme or size change. */
+    /** The theme's wallpaper, or the memory photo chosen with "Jadikan wallpaper". */
+    private fun homeWallpaper(): View {
+        val cg = GameSettings(this).wallCg
+        if (cg >= 0 && SaveStore(this).isUnlocked(cg)) return com.rudi.game.ui.CgView(this, cg, false).apply { fill = true }
+        return Wallpapers.create(this, Themes.cur.t.wallpaper, engine.w.slot)
+    }
+
+    /** Use memory photo [cg] as the home wallpaper (-1: back to the theme's), right away. */
+    override fun setWallpaper(cg: Int) {
+        GameSettings(this).wallCg = cg
+        val i = root.indexOfChild(wallpaper)
+        root.removeView(wallpaper)
+        wallpaper = homeWallpaper()
+        root.addView(wallpaper, i, full())
+        toast(if (cg >= 0) "Wallpaper diganti dengan foto kenangan" else "Wallpaper kembali ke tema")
+    }
+
     private fun relook() {
         GameStore.commit(this)
         fade.animate().alpha(1f).setDuration(200).withEndAction {
@@ -498,6 +516,8 @@ class PhoneActivity : Activity(), PhoneHost {
         } else for (n in news) bannerQueue += n
         if (nav.isHome) refreshHome() else { for (i in icons) i.badge = engine.badge(i.app.id); status.invalidate() }
         homeMusic()
+        // Each new morning is kept by itself, so a day can be played again.
+        SaveStore(this).saveMorning(engine.w)
         showNextBanner()
         if (!busy) checkEvents()
     }

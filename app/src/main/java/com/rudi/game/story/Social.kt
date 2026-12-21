@@ -383,7 +383,7 @@ object Social {
     // ------------------------------------------------------------ your posts
 
     /** Gallery photos not posted yet. */
-    fun postable(w: World): List<Photo> = w.photos.filter { ph -> w.myPosts.none { it.photo == ph.id } }
+    fun postable(w: World): List<Photo> = w.galleryPhotos.filter { ph -> w.myPosts.none { it.photo == ph.id } }
 
     fun postsToday(w: World) = w.myPosts.count { it.day == w.day }
 

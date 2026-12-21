@@ -34,8 +34,12 @@ object SaveLoadPanel {
 
         fun refresh() {
             list.removeAllViews()
-            val first = if (saving) 1 else SaveStore.AUTOSAVE
-            for (i in first..SaveStore.SLOT_COUNT) {
+            // Loading: the autosave, then the starts of the last days (newest first), then the player's slots.
+            val order = if (saving) (1..SaveStore.SLOT_COUNT).toList()
+            else listOf(SaveStore.AUTOSAVE) +
+                (SaveStore.SLOT_COUNT + 1..SaveStore.SLOT_COUNT + SaveStore.DAY_SLOTS).filter { store.get(it) != null }.sortedByDescending { store.get(it)?.day ?: 0 } +
+                (1..SaveStore.SLOT_COUNT).toList()
+            for (i in order) {
                 val slot = store.get(i)
                 val row = slotRow(context, i, slot, saving)
                 row.setOnClickListener {
@@ -78,7 +82,11 @@ object SaveLoadPanel {
         val thumb = if (slot != null) CgView(c, 0, locked = false).apply { ratio = 1.5f } else EmptyThumb(c, saving)
         row.addView(thumb, LinearLayout.LayoutParams(c.dp(96), ViewGroup.LayoutParams.WRAP_CONTENT))
         val texts = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; setPadding(c.dp(14), 0, 0, 0) }
-        val name = if (index == SaveStore.AUTOSAVE) "Simpan otomatis" else "Slot $index"
+        val name = when {
+            index == SaveStore.AUTOSAVE -> "Simpan otomatis"
+            SaveStore.isDaySlot(index) -> "Awal hari ${slot?.day ?: ""} (otomatis)"
+            else -> "Slot $index"
+        }
         texts.addView(c.label(name, 16f, Palette.TEXT, Fonts.medium))
         if (slot != null) {
             texts.addView(c.label(slot.label, 14f, Palette.GOLD))

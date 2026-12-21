@@ -44,7 +44,7 @@ class CameraApp(private val h: PhoneHost) {
         val last = FrameLayout(c).apply { background = roundRect(0x66000000, c.dpf(12), 0xFFFFFFFF.toInt(), c.dp(2)) }
         fun showLast() {
             last.removeAllViews()
-            val ph = e.w.photos.lastOrNull()
+            val ph = e.w.galleryPhotos.lastOrNull()
             if (ph == null) {
                 // No photo yet: say what the square is for instead of an empty box.
                 last.addView(c.ptext("Galeri", 11f, 0xCCFFFFFF.toInt(), bold = true, gravity = Gravity.CENTER),
@@ -57,7 +57,7 @@ class CameraApp(private val h: PhoneHost) {
             last.clipToOutline = true
         }
         showLast()
-        last.setOnClickListener { if (e.w.photos.isNotEmpty()) { h.nav.back(); h.openApp("gallery") } }
+        last.setOnClickListener { if (e.w.galleryPhotos.isNotEmpty()) { h.nav.back(); h.openApp("gallery") } }
         root.addView(last, FrameLayout.LayoutParams(c.dp(56), c.dp(56), Gravity.BOTTOM or Gravity.START).apply { setMargins(c.dp(36), 0, 0, c.dp(62)) })
         val shutter = View(c).apply {
             background = roundRect(0xFFFFFFFF.toInt(), c.dpf(38), 0x88FFFFFF.toInt(), c.dp(6))
@@ -96,9 +96,9 @@ class GalleryApp(private val h: PhoneHost) {
 
     fun build(): View {
         val body = W.col(c, padH = 12)
-        body.addView(W.header(c, "Foto saya (${e.w.photos.size})"))
-        if (e.w.photos.isEmpty()) body.addView(c.ptext("Belum ada foto. Buka Kamera untuk memotret tempat kamu berada.", 14f, t.textDim).apply { setPadding(c.dp(4), 0, 0, c.dp(6)) })
-        grid(body, e.w.photos.asReversed().map { ph ->
+        body.addView(W.header(c, "Foto saya (${e.w.galleryPhotos.size})"))
+        if (e.w.galleryPhotos.isEmpty()) body.addView(c.ptext("Belum ada foto. Buka Kamera untuk memotret tempat kamu berada.", 14f, t.textDim).apply { setPadding(c.dp(4), 0, 0, c.dp(6)) })
+        grid(body, e.w.galleryPhotos.asReversed().map { ph ->
             PlaceView(c).apply { place = ph.location; slot = Slot.of(ph.minutes); ratio = 0.8f; isClickable = true; bounceOnPress()
                 setOnClickListener { haptic(); openPhoto(ph) } }
         })
@@ -129,7 +129,11 @@ class GalleryApp(private val h: PhoneHost) {
         body.addView(PlaceView(c).apply { place = ph.location; slot = Slot.of(ph.minutes); ratio = 0.7f })
         body.addView(c.ptext("${Content.place(ph.location).name} · Hari ${ph.day} · ${World.clockText(ph.minutes)}", 14f, t.textDim, gravity = Gravity.CENTER), W.lp().apply { topMargin = c.dp(10) })
         body.addView(W.button(c, "Hapus foto", filled = false, color = 0xFFE5484D.toInt()) {
-            h.overlay.confirm("Hapus foto ini?", "Hapus") { e.w.photos.removeAll { it.id == ph.id }; h.changed(); h.nav.back(); h.nav.back(); h.openApp("gallery") }
+            h.overlay.confirm("Hapus foto ini?", "Hapus") {
+                // A photo already sent in a chat or posted on Jendela leaves the Gallery but stays there.
+                if (e.w.sent.any { it.photo == ph.id } || e.w.myPosts.any { it.photo == ph.id }) e.w.doneEvents += World.HIDDEN_PHOTO + ph.id
+                else e.w.photos.removeAll { it.id == ph.id }
+                h.changed(); h.nav.back(); h.nav.back(); h.openApp("gallery") }
         }, W.lp().apply { topMargin = c.dp(16) })
         h.nav.openPage(h.nav.page("Foto", Apps.GALLERY.color, W.scroll(c, body)))
     }
@@ -138,6 +142,10 @@ class GalleryApp(private val h: PhoneHost) {
         val body = W.col(c)
         body.addView(CgView(c, i, false).apply { ratio = 0.62f })
         body.addView(c.ptext(CgView.titles[i], 18f, t.text, bold = true, gravity = Gravity.CENTER), W.lp().apply { topMargin = c.dp(12) })
+        val own = com.rudi.game.data.GameSettings(c).wallCg == i
+        body.addView(W.button(c, if (own) "Kembali ke wallpaper tema" else "Jadikan wallpaper", filled = !own) {
+            h.setWallpaper(if (own) -1 else i); h.nav.back()
+        }, W.lp(ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = c.dp(14); gravity = Gravity.CENTER_HORIZONTAL })
         h.nav.openPage(h.nav.page(CgView.titles[i], Apps.GALLERY.color, W.scroll(c, body)))
     }
 }

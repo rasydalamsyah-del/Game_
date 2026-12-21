@@ -121,7 +121,7 @@ class JendelaApp(private val h: PhoneHost, private val ref: String = "") {
     }
 
     /** The picture of a post, with rounded corners. */
-    private fun picture(place: String, day: Int, minutes: Int, cg: Int = -1): View {
+    private fun picture(place: String, day: Int, minutes: Int, cg: Int = -1, by: String? = null): View {
         val frame = FrameLayout(c).apply { background = roundRect(t.surface2, c.dpf(14)); clipToOutline = true }
         val slot = Slot.of(minutes)
         val pic: View = if (cg >= 0) CgView(c, cg, false).apply { ratio = 1.25f } else PlaceView(c).apply {
@@ -132,6 +132,20 @@ class JendelaApp(private val h: PhoneHost, private val ref: String = "") {
         pic.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         frame.contentDescription = "Foto " + (Content.places.firstOrNull { it.id == place }?.name ?: place)
         frame.addView(pic, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        // A post's photo opens large when tapped.
+        if (by != null) {
+            frame.contentDescription = frame.contentDescription.toString() + ". Ketuk untuk melihat"
+            W.tappable(frame) {
+                h.sfx(Sfx.TAP)
+                val name = Content.places.firstOrNull { it.id == place }?.name ?: place
+                if (cg >= 0) PhotoViewer.memory(h, cg, "Posting $by · Hari $day")
+                else PhotoViewer.show(h, PlaceView(c).apply {
+                    this.place = place; this.slot = slot; ratio = 0.72f
+                    rain = Content.weatherOn(day).kind == "hujan"
+                    festival = day == World.LAST_DAY && place == "bukit" && slot == Slot.MALAM
+                }, name, "Posting $by · Hari $day · ${World.clockText(minutes)}")
+            }
+        }
         return frame
     }
 
@@ -150,7 +164,7 @@ class JendelaApp(private val h: PhoneHost, private val ref: String = "") {
         val ct = Content.contact(p.author)
         val card = W.card(c, 18f)
         card.addView(head(ct?.name ?: p.author, ct?.color ?: accent, stampText(p.day, p.minutes, p.place), me = false) { openPerson(p.author) })
-        card.addView(picture(p.place, p.day, p.minutes, p.cg))
+        card.addView(picture(p.place, p.day, p.minutes, p.cg, by = Persona.text(Content.contact(p.author)?.name ?: Content.people.firstOrNull { it.id == p.author }?.name ?: p.author)))
         // Like (once) and the comment count.
         val acts = W.row(c).apply { setPadding(0, c.dp(8), 0, c.dp(4)) }
         val liked = Social.liked(w, p.id)
@@ -182,7 +196,7 @@ class JendelaApp(private val h: PhoneHost, private val ref: String = "") {
         val w = e.w
         val card = W.card(c, 18f)
         card.addView(head(w.playerName, accent, stampText(m.day, m.minutes, m.place), me = true, onTap = null))
-        card.addView(picture(m.place, m.shotDay, m.shotMinutes))
+        card.addView(picture(m.place, m.shotDay, m.shotMinutes, by = "kamu"))
         val n = Social.likesNow(w, m)
         card.addView(c.ptext("♥ $n", 15f, if (n > 0) W.ink(heart) else t.textDim, bold = true).apply {
             setPadding(c.dp(6), c.dp(10), c.dp(6), c.dp(6)); contentDescription = "$n suka"

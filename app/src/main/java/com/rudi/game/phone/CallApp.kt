@@ -39,7 +39,9 @@ class CallFlow(private val h: PhoneHost) {
         ring.addView(Avatar(c, name, color), FrameLayout.LayoutParams(c.dp(110), c.dp(110), Gravity.CENTER))
         ObjectAnimator.ofFloat(pulse, "scaleX", 0.8f, 1.15f).apply { duration = 900; repeatMode = ValueAnimator.REVERSE; repeatCount = ValueAnimator.INFINITE; start() }
         ObjectAnimator.ofFloat(pulse, "scaleY", 0.8f, 1.15f).apply { duration = 900; repeatMode = ValueAnimator.REVERSE; repeatCount = ValueAnimator.INFINITE; start() }
-        col.addView(ring, LinearLayout.LayoutParams(c.dp(180), c.dp(180)))
+        // Room for the pulse at its widest (160 dp grown by 15 percent), so its edge is never cut.
+        ring.clipChildren = false; col.clipChildren = false
+        col.addView(ring, LinearLayout.LayoutParams(c.dp(200), c.dp(200)))
         col.addView(c.ptext(name, 30f, 0xFFFFFFFF.toInt(), bold = true, gravity = Gravity.CENTER), W.lp(ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = c.dp(18) })
         col.addView(c.ptext(status, 15f, 0xB3FFFFFF.toInt(), gravity = Gravity.CENTER), W.lp(ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = c.dp(6) })
         root.addView(col, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP))
@@ -93,7 +95,7 @@ class CallFlow(private val h: PhoneHost) {
                 if (!ringing || root.parent == null) { com.rudi.game.audio.Audio.duck(false); return }
                 if (com.rudi.game.audio.Audio.foreground) {
                     if (rings >= RINGS) {
-                        close { h.engine.answerCall(call, false); h.toast("Panggilan tak terjawab dari ${ct.name}"); h.changed() }
+                        close { h.engine.missCall(call); h.toast("Panggilan tak terjawab dari ${ct.name}. Kamu bisa menelepon balik hari ini."); h.changed() }
                         return
                     }
                     rings++

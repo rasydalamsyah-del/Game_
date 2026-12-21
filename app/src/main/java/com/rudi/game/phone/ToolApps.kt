@@ -251,7 +251,7 @@ class SettingsApp(private val h: PhoneHost, private val onLook: () -> Unit, priv
             preview.addView(Wallpapers.create(c, th.wallpaper).also { (it as? WallpaperView)?.motion = false; (it as? com.rudi.game.ui.SkyView)?.motion = false })
             card.addView(preview, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, c.dp(110)))
             card.addView(c.ptext(th.name, 13f, t.text, bold = true, gravity = Gravity.CENTER), W.lp().apply { topMargin = c.dp(6) })
-            W.tappable(card) { s.theme = th.id; s.iconShape = -1; onLook() }
+            W.tappable(card) { s.theme = th.id; s.iconShape = -1; s.wallCg = -1; onLook() }
             themes.addView(card, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(c.dp(3), 0, c.dp(3), 0) })
         }
         body.addView(themes)
@@ -285,7 +285,7 @@ class SettingsApp(private val h: PhoneHost, private val onLook: () -> Unit, priv
             ach.addView(c.ptext((if (seen) "✓ " else "• ") + (if (seen) en.title else "???"), 13.5f, if (seen) W.ink(t.accent) else t.textDim), W.lp().apply { topMargin = c.dp(2) })
         }
         val w = h.engine.w
-        ach.addView(c.ptext("Permainan ini: hari ${w.day}, ${w.photos.size} foto, ${w.txns.count { it.amount > 0 }} kali gajian, ${w.calls.size} panggilan", 13f, t.textDim), W.lp().apply { topMargin = c.dp(8) })
+        ach.addView(c.ptext("Permainan ini: hari ${w.day}, ${w.galleryPhotos.size} foto, ${w.txns.count { it.amount > 0 }} kali gajian, ${w.calls.size} panggilan", 13f, t.textDim), W.lp().apply { topMargin = c.dp(8) })
         body.addView(ach)
 
         body.addView(W.header(c, "Permainan"))

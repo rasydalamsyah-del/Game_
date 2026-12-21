@@ -295,25 +295,10 @@ class ChatApp(private val h: PhoneHost) {
         }
 
         /** A photo someone sent you: large, with its title; it is kept in Galeri > Kenangan. */
-        private fun showMemory(index: Int, m: Msg) {
-            viewer(CgView(c, index, locked = false).apply { ratio = 0.72f }, CgView.titles.getOrElse(index) { "Foto" },
-                (if (m.fromMe) "Fotomu" else "Dari ${who(m)}") + " · tersimpan di Galeri")
-        }
+        private fun showMemory(index: Int, m: Msg) =
+            PhotoViewer.memory(h, index, (if (m.fromMe) "Fotomu" else "Dari ${who(m)}") + " · tersimpan di Galeri")
 
-        private fun viewer(picture: View, title: String, note: String) {
-            val box = LinearLayout(c).apply {
-                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
-                background = roundRect(0xF0100C1E.toInt(), c.dpf(22)); setPadding(c.dp(12), c.dp(12), c.dp(12), c.dp(14))
-            }
-            val frame = android.widget.FrameLayout(c).apply { clipToOutline = true; background = roundRect(0xFF000000.toInt(), c.dpf(16)) }
-            frame.addView(picture, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-            box.addView(frame, W.lp())
-            box.addView(c.ptext(title, 17f, 0xFFFFFFFF.toInt(), bold = true, gravity = Gravity.CENTER), W.lp().apply { topMargin = c.dp(12) })
-            box.addView(c.ptext(note, 13f, 0xB3FFFFFF.toInt(), gravity = Gravity.CENTER), W.lp().apply { topMargin = c.dp(2) })
-            box.addView(W.button(c, "Tutup") { h.overlay.pop() }.apply { contentDescription = "Tutup foto" },
-                LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = c.dp(12) })
-            h.overlay.push(box, fullHeight = false)
-        }
+        private fun viewer(picture: View, title: String, note: String) = PhotoViewer.show(h, picture, title, note)
 
         private fun addBubble(m: Msg, animate: Boolean) {
             if (!m.fromMe && m.text.isNotBlank()) headFace?.mood = com.rudi.game.story.Mood.read(m.text)
@@ -349,6 +334,11 @@ class ChatApp(private val h: PhoneHost) {
                 bubble.addView(PlaceView(c).apply { place = snap.location; slot = com.rudi.game.story.Slot.of(snap.minutes); ratio = 1.25f },
                     LinearLayout.LayoutParams(c.dp(200), ViewGroup.LayoutParams.WRAP_CONTENT))
                 tapToView(bubble, m) { showSnap(snap, m) }
+            } else if (m.snap >= 0) {
+                // A photo deleted before this version kept sent copies: say so instead of an empty bubble.
+                bubble.addView(c.ptext("Foto ini sudah dihapus", 14.5f, (fg and 0x00FFFFFF) or 0xB3000000.toInt()).apply {
+                    setTypeface(typeface, android.graphics.Typeface.ITALIC)
+                })
             } else if (m.photo >= 0) {
                 bubble.setPadding(c.dp(6), c.dp(6), c.dp(6), c.dp(7))
                 bubble.addView(CgView(c, m.photo, locked = false).apply { ratio = 1.25f }, LinearLayout.LayoutParams(c.dp(200), ViewGroup.LayoutParams.WRAP_CONTENT))

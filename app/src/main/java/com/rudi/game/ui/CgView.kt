@@ -29,8 +29,12 @@ class CgView(context: Context, private val index: Int, private val locked: Boole
     /** Width / height ratio. */
     var ratio = 1.4f
 
+    /** Fill the whole view edge to edge, without the frame (as a wallpaper). */
+    var fill = false
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val w = MeasureSpec.getSize(widthMeasureSpec)
+        if (fill) { setMeasuredDimension(w, MeasureSpec.getSize(heightMeasureSpec)); return }
         setMeasuredDimension(w, (w / ratio).toInt())
     }
 
@@ -58,7 +62,7 @@ class CgView(context: Context, private val index: Int, private val locked: Boole
 
     override fun onDraw(canvas: Canvas) {
         val w = width.toFloat(); val h = height.toFloat()
-        val r = context.dpf(12)
+        val r = if (fill) 0f else context.dpf(12)
         rect.set(0f, 0f, w, h)
         stroke.strokeWidth = context.dpf(1.5f)
         if (locked) {
@@ -101,6 +105,7 @@ class CgView(context: Context, private val index: Int, private val locked: Boole
             path.reset(); path.addRoundRect(rect, r, r, Path.Direction.CW)
         }
         canvas.restore()
+        if (fill) return
         stroke.color = Palette.GOLD_SOFT; stroke.strokeWidth = context.dpf(1.5f)
         canvas.drawRoundRect(rect, r, r, stroke)
     }

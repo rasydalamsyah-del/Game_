@@ -58,6 +58,8 @@ class World {
     val txns = ArrayList<Txn>()
     val calls = ArrayList<CallRecord>()
     val photos = ArrayList<Photo>()
+    /** Photos the Gallery shows: a photo deleted there after it was sent or posted stays only where it went. */
+    val galleryPhotos: List<Photo> get() = photos.filter { HIDDEN_PHOTO + it.id !in doneEvents }
     val sent = ArrayList<SentPhoto>()
     /** Need bars, 0..100 (see Needs). */
     val needs = LinkedHashMap<String, Int>()
@@ -131,6 +133,8 @@ class World {
         const val START_MINUTES = 18 * 60 + 10
         const val START_MONEY = 150_000L
         const val LAST_DAY = 14
+        /** Marks a photo deleted from the Gallery that stays in the chat or post it was sent to ([doneEvents]). */
+        const val HIDDEN_PHOTO = "hidden_photo:"
 
         fun clockText(m: Int): String = String.format("%02d.%02d", (m / 60) % 24, m % 60)
 

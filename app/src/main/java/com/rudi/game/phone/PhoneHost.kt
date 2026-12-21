@@ -23,6 +23,8 @@ interface PhoneHost {
     fun openApp(id: String, ref: String = "")
 
     fun toast(msg: String) = overlay.toast(msg)
+    /** Use memory photo [cg] as the home wallpaper; -1 for the theme's own. */
+    fun setWallpaper(cg: Int) {}
 
     fun sfx(kind: Sfx)
 }
