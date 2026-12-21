@@ -109,9 +109,18 @@ class PlaceView(context: Context) : View(context) {
             val day = wholeDay && !rain && (slot == Slot.PAGI || slot == Slot.SIANG)
             val graded = if (day) com.rudi.game.art.Art.daylight(art, view) else null
             p.shader = null; p.alpha = 255
+            // Rain takes the colour out of the sky: a dusk painting's orange window or horizon would read as dry.
+            if (rain) p.colorFilter = android.graphics.ColorMatrixColorFilter(android.graphics.ColorMatrix().apply { setSaturation(0.25f) })
             c.drawBitmap(graded ?: art, null, r, p)
+            p.colorFilter = null
             when {
-                rain && place in com.rudi.game.art.Art.indoor -> { c.drawColor(0x5A2C3446); rainOnGlass(c, w, h, p) }
+                rain && place in com.rudi.game.art.Art.indoor -> {
+                    c.drawColor(0x4A2C3446)
+                    // A cool grey over the upper part, where the windows are, so the sky outside reads as rain.
+                    p.shader = android.graphics.LinearGradient(0f, 0f, 0f, h * 0.65f, 0x7A55627A, 0x0055627A, android.graphics.Shader.TileMode.CLAMP)
+                    c.drawRect(0f, 0f, w, h * 0.65f, p); p.shader = null
+                    rainOnGlass(c, w, h, p)
+                }
                 rain -> { c.drawColor(0x8C2C3446.toInt()); rainOver(c, w, h, p) }
                 wholeDay && graded == null -> com.rudi.game.art.Art.placeTint(slotName).let { if (it != 0) c.drawColor(it) }
                 wholeDay && slotName == "malam" -> c.drawColor(com.rudi.game.art.Art.placeTint(slotName))

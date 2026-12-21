@@ -170,7 +170,22 @@ enum class Mood {
     companion object {
         private val sad = listOf("maaf", "berkaca", "menangis", "sedih", "kangen", "takut", "jaga dirimu", "terima kasih untuk semuanya", "nggak apa-apa", "berangkat ya")
         private val surprised = listOf("serius", "hah", "?!", "!?", "eh,", "beneran?", "ditolak")
-        private val happy = listOf("hehe", "akhirnya", "makasih", "mantap", "janji", "tersenyum", "tertawa", "ayo", "nah gitu", "oke!", "pas banget", "siap", "kamu datang", "bagus", "senang")
+        private val happy = listOf("hehe", "haha", "hihi", "wkwk", "akhirnya", "makasih", "mantap", "janji", "tersenyum", "tertawa", "ayo", "nah gitu", "oke!", "pas banget", "siap", "kamu datang", "bagus", "senang")
+
+        /**
+         * A keyword matches as whole words only, so "siap" is not found in "siapa" and "hah" not in
+         * "hahaha" (common endings like "-nya" or "-in" still count); a laugh is read by its own repeated letters ("haha", "hahaha", "wkwkwk").
+         */
+        private fun pattern(k: String): Regex {
+            val start = if (k.first().isLetter()) "(?<!\\p{L})" else ""
+            val laugh = k in setOf("hehe", "haha", "hihi", "wkwk")
+            // A word may carry a common ending ("maafin", "kangennya", "seriusan") but not run into another word.
+            val end = if (laugh) "\\p{L}*" else if (k.last().isLetter()) "(?:nya|lah|kah|in|kan|an|ku|mu)?(?!\\p{L})" else ""
+            return Regex(start + Regex.escape(k) + end)
+        }
+        private val sadRx = sad.map(::pattern)
+        private val surprisedRx = surprised.map(::pattern)
+        private val happyRx = happy.map(::pattern)
 
         /** The face for a line: its own mood, or one read from its words. */
         fun of(line: Line.Say): Mood = if (line.mood != AUTO) line.mood else read(line.text)
@@ -179,9 +194,9 @@ enum class Mood {
         fun read(text: String): Mood {
             val t = text.lowercase()
             return when {
-                sad.any { it in t } -> SEDIH
-                surprised.any { it in t } -> KAGET
-                happy.any { it in t } -> SENYUM
+                sadRx.any { it.containsMatchIn(t) } -> SEDIH
+                surprisedRx.any { it.containsMatchIn(t) } -> KAGET
+                happyRx.any { it.containsMatchIn(t) } -> SENYUM
                 else -> BIASA
             }
         }

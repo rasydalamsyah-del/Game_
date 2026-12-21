@@ -16,6 +16,13 @@ class MoodTest {
         assertEquals(Mood.KAGET, Mood.read("Hah? Beneran?"))
         assertEquals(Mood.SENYUM, Mood.read("Akhirnya, mantap!"))
         assertEquals(Mood.BIASA, Mood.read("Sampai jam 7 ya"))
+        // Whole words only: a laugh is glad, not startled; "siapa" is not "siap".
+        assertEquals(Mood.SENYUM, Mood.read("Hahaha, kamu ini"))
+        assertEquals(Mood.SENYUM, Mood.read("wkwkwk parah"))
+        assertEquals(Mood.BIASA, Mood.read("Siapa yang datang tadi?"))
+        assertEquals(Mood.SENYUM, Mood.read("Siap, bos"))
+        assertEquals(Mood.SEDIH, Mood.read("Maafin aku ya"))
+        assertEquals(Mood.KAGET, Mood.read("Hah, kok bisa"))
     }
 
     @Test

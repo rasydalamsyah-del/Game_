@@ -989,6 +989,8 @@ class PhoneActivity : Activity(), PhoneHost {
                     engine.w.day = s.cond.dayFrom
                     s.cond.slots.minByOrNull { it.ordinal }?.let { engine.w.minutes = it.start + 30 }
                     engine.w.location = s.cond.at ?: "rumah"
+                    // The day's own weather, so a rainy-day scene shows its rain.
+                    if (Content.weatherOn(engine.w.day).kind == "hujan") engine.w.flags += "hujan"
                     playScene(s.title, engine.w.location, s.lines) {}
                 }
                 "call" -> Content.calls.firstOrNull { it.contact == parts.getOrNull(1) }?.let { CallFlow(this).incoming(it, root) }

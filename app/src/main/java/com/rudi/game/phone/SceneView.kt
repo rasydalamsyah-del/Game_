@@ -43,9 +43,41 @@ class Portrait(context: Context, private val color: Int, private val art: androi
     private val shade = Paint().apply { xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_ATOP) }
     private val path = Path()
 
-    /** The face to show: the artwork painted for it when there is one, else the drawn face. */
+    /**
+     * The face to show: the artwork painted for it when there is one, else the drawn face. A new face
+     * fades in over the old one (about a fifth of a second), so the change reads as an expression, not a cut.
+     */
     var mood: Mood = Mood.BIASA
-        set(v) { if (field != v) { field = v; invalidate() } }
+        set(v) {
+            if (field == v) return
+            val before = moodArt[field] ?: art
+            field = v
+            val after = moodArt[v] ?: art
+            fadeAnim?.cancel()
+            if (before != null && after != null && before !== after && isAttachedToWindow) {
+                from = before; blend = 0f
+                fadeAnim = android.animation.ValueAnimator.ofFloat(0f, 1f).apply {
+                    duration = 200
+                    addUpdateListener { blend = it.animatedValue as Float; invalidate() }
+                    addListener(object : android.animation.AnimatorListenerAdapter() {
+                        override fun onAnimationEnd(a: android.animation.Animator) { from = null; invalidate() }
+                    })
+                    start()
+                }
+            } else from = null
+            invalidate()
+        }
+    private var from: android.graphics.Bitmap? = null
+    private var blend = 1f
+    private var fadeAnim: android.animation.ValueAnimator? = null
+
+    /** How much colour the figure keeps: 1 = all, lower on a grey rainy day so it sits in the same light. */
+    var saturation = 1f
+        set(v) {
+            field = v
+            p.colorFilter = if (v >= 1f) null else android.graphics.ColorMatrixColorFilter(android.graphics.ColorMatrix().apply { setSaturation(v) })
+            invalidate()
+        }
 
     /** A colour wash for the time of day (night blue, evening warm); 0 for none. */
     var tint = 0
@@ -64,7 +96,15 @@ class Portrait(context: Context, private val color: Int, private val art: androi
             // Fit the artwork to the bottom of the view, keeping its proportions.
             val scale = minOf(w / art.width, h / art.height)
             val dw = art.width * scale; val dh = art.height * scale
-            c.drawBitmap(art, null, android.graphics.RectF((w - dw) / 2, h - dh, (w + dw) / 2, h), p)
+            val dst = android.graphics.RectF((w - dw) / 2, h - dh, (w + dw) / 2, h)
+            // While a new face fades in, the old one stays under it at full strength, so nothing shows through.
+            val old = from
+            if (old != null && old !== art) {
+                c.drawBitmap(old, null, dst, p)
+                p.alpha = (blend * 255).toInt().coerceIn(0, 255)
+            }
+            c.drawBitmap(art, null, dst, p)
+            p.alpha = 255
             // The artwork is cut at the waist: fade the cut so it melts behind the text box.
             fade.shader = LinearGradient(0f, h * 0.8f, 0f, h, 0xFF000000.toInt(), 0x00000000, Shader.TileMode.CLAMP)
             c.drawRect(0f, h * 0.8f, w, h, fade)
@@ -170,6 +210,7 @@ class SceneView(
     var onEnd: (() -> Unit)? = null
 
     private val sceneSlot = slot
+    private val sceneRain = rain
     private val queue = ArrayDeque(lines)
     private val nameTag: TextView
     private val body: TextView
@@ -350,7 +391,9 @@ class SceneView(
             .mapNotNull { m -> com.rudi.game.art.Art.bitmap(context, "portrait_${contact.id}_${m.name.lowercase()}.png")?.let { m to it } }.toMap()
         val pv = Portrait(context, contact.color, art, short = Persona.genderOf(contact.id) == Persona.MALE, moodArt = faces).apply {
             alpha = 0f; translationY = context.dpf(20)
-            tint = when (sceneSlot) { Slot.MALAM -> 0x40141E58; Slot.SORE -> 0x1AFF7A3A; else -> 0 }
+            // On a rainy day the figure is cooler and greyer, in the same light as the grey background.
+            tint = if (sceneRain) 0x4A2C3446 else when (sceneSlot) { Slot.MALAM -> 0x40141E58; Slot.SORE -> 0x1AFF7A3A; else -> 0 }
+            if (sceneRain) saturation = 0.6f
         }
         portraitHolder.addView(pv, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         pv.animate().alpha(1f).translationY(0f).setDuration(350).setInterpolator(DecelerateInterpolator()).start()
