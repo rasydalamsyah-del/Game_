@@ -189,6 +189,10 @@ adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
 # Day 2 morning in town: the shopping app opened by Ibu's money, a shop, and the route.
 tap "Belanja" 3 && snap 93-tap-belanja
 tap "SenjaMart" 3 && snap 94-tap-senjamart
+# An order of three instant noodles in one go, with how points are counted; then cancel the sheet.
+tap_row "Mi instan" "Pesan" 2
+tap "Tambah jumlah" 1; tap "Tambah jumlah" 1 && snap 94b-tap-pesan-jumlah
+tap "Batal|" 2
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 1
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
 tap "Kondisi tubuh" 2 && snap 95-tap-needs-open

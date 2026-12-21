@@ -433,11 +433,23 @@ class Engine(val w: World) {
     }
     fun canWork(j: Job): Boolean = j.cond.ok(w) && Unlocks.jobOpen(w, j.id) && jobKey(j) !in w.jobsDone && w.location != "bukit" && Needs.workReason(w) == null
 
-    /** Finish a job with a score 0..100. Pay scales from 50% to 100%. */
+    /** How many times today's [j] was started (see [startJob]). */
+    fun jobTries(j: Job): Int = w.flags.count { it.startsWith(JOB_TRY + jobKey(j) + "#") }
+
+    /** Note that [j] was started, so leaving halfway and starting over isn't free. */
+    fun startJob(j: Job) { w.flags += JOB_TRY + jobKey(j) + "#" + (jobTries(j) + 1) }
+
+    /** The best score [j] can still get today: 100, less 20 for each try left halfway, at least 50. */
+    fun jobCap(j: Job): Int = (100 - 20 * (jobTries(j) - 1).coerceAtLeast(0)).coerceAtLeast(50)
+
+    /** The pay for [score]: 50% plus half the score, so 55% at the lowest score and 100% at 100. */
+    fun jobPay(j: Job, score: Int): Long = j.pay * (50 + score.coerceIn(0, 100) / 2) / 100
+
+    /** Finish a job with a score 0..100 (held to [jobCap]). Pay scales from 50% to 100%. */
     fun finishJob(j: Job, score: Int): Long {
-        val s = score.coerceIn(0, 100)
+        val s = score.coerceIn(0, jobCap(j))
         w.jobsDone[jobKey(j)] = s
-        val earned = j.pay * (50 + s / 2) / 100
+        val earned = jobPay(j, s)
         pay(earned, "Gaji: " + j.title)
         apply(j.effects)
         w.location = "kantor"
@@ -539,3 +551,6 @@ class Engine(val w: World) {
         }
     }
 }
+
+/** Flag prefix for each start of a job: "kerja_coba:<job>@<day>#<n>". */
+private const val JOB_TRY = "kerja_coba:"

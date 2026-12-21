@@ -16,6 +16,7 @@ import com.rudi.game.story.onlineShops
 import com.rudi.game.story.orderOnline
 import com.rudi.game.story.pendingOrders
 import com.rudi.game.story.quote
+import com.rudi.game.story.reorderFor
 import com.rudi.game.story.shopsAt
 import com.rudi.game.story.useItem
 import org.junit.Assert.assertEquals
@@ -153,9 +154,9 @@ class ShopTest {
         assertTrue(e.orderOnline("senjamart", "teh", usePoints = true).ok)
         assertEquals(before, e.w.money)
         assertEquals(120, e.w.points)
-        // Without the toggle, points are kept.
+        // Without the toggle, points are kept, and Rp 8.000 earns 1 point (2 per Rp 10.000, pro rata).
         assertTrue(e.orderOnline("senjamart", "teh", usePoints = false).ok)
-        assertEquals(120, e.w.points)
+        assertEquals(121, e.w.points)
         assertEquals(before - 8_000, e.w.money)
     }
 
@@ -283,5 +284,65 @@ class ShopTest {
         for (id in Profiles.all.keys) assertTrue(id, (Profiles.likedItems(id) intersect Profiles.dislikedItems(id)).isEmpty())
         // Every unwelcome gift is something you can give.
         for (id in Profiles.all.keys) for (it in Profiles.dislikedItems(id)) assertTrue(it, Catalog.item(it)?.gift == true)
+    }
+
+    @Test fun oneOrderCanCarrySeveralOfTheSameItem() {
+        val e = fresh()
+        e.w.minutes = 12 * 60
+        val start = e.w.money
+        val q = e.quote(Catalog.shop("senjamart")!!, Catalog.item("mi_instan")!!, usePoints = false, qty = 3)
+        assertEquals(3, q.qty)
+        assertEquals(Catalog.item("mi_instan")!!.price * 3, q.price)
+        val r = e.orderOnline("senjamart", "mi_instan", qty = 3)
+        assertTrue(r.message, r.ok)
+        assertEquals("paid once for three", start - q.total, e.w.money)
+        assertEquals(1, e.pendingOrders().size)
+        e.advance(60)
+        assertEquals(3, e.w.bag["mi_instan"])
+        // A save keeps the count of an order still on its way.
+        assertTrue(e.orderOnline("senjamart", "teh", qty = 2).ok)
+        val back = World.fromJson(e.w.toJson())
+        assertEquals(2, back.orders.last().qty)
+        // Nine at most, and a story item comes one at a time.
+        assertEquals(9, e.quote(Catalog.shop("senjamart")!!, Catalog.item("teh")!!, false, qty = 20).qty)
+    }
+
+    @Test fun pointsAreEarnedProRataAndExplained() {
+        val e = fresh()
+        val mart = Catalog.shop("senjamart")!!
+        // Rp 8.000 at 2 points per Rp 10.000 is no longer +0.
+        assertEquals(1, e.quote(mart, Catalog.item("teh")!!, false).pointsEarned)
+        // Using points lowers what you pay, so it earns less; the quote says how much without them.
+        e.w.points = 30
+        val q = e.quote(mart, Catalog.item("vitamin")!!, usePoints = true)
+        assertTrue(q.pointsEarned < q.pointsWithout)
+        assertEquals(6, q.pointsWithout)
+    }
+
+    @Test fun anOrderThatWouldArriveAfterTheStoryCannotBePaid() {
+        val e = fresh()
+        e.w.day = World.LAST_DAY
+        e.w.minutes = 20 * 60
+        e.unlock("shop:gadgetku")
+        val q = e.quote(Catalog.shop("gadgetku")!!, Catalog.item("buku")!!, false)
+        assertTrue(q.tooLate)
+        val start = e.w.money
+        assertFalse(e.orderOnline("gadgetku", "buku").ok)
+        assertEquals(start, e.w.money)
+        // The same day's quick delivery still works.
+        assertTrue(e.orderOnline("senjamart", "teh").ok)
+    }
+
+    @Test fun theNeedsCardOffersTheLastFoodAgain() {
+        val e = fresh()
+        e.w.minutes = 12 * 60
+        assertEquals(null, e.reorderFor(Needs.MAKAN))
+        assertTrue(e.orderOnline("kirimcepat", "pizza").ok)
+        assertTrue(e.orderOnline("senjamart", "teh").ok)
+        assertEquals("pizza", e.reorderFor(Needs.MAKAN)?.second?.id)
+        assertEquals("teh", e.reorderFor(Needs.MINUM)?.second?.id)
+        // KirimCepat stops taking orders at night: no offer for food then.
+        e.w.minutes = 23 * 60
+        assertEquals(null, e.reorderFor(Needs.MAKAN))
     }
 }

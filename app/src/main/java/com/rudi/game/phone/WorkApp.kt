@@ -26,11 +26,14 @@ class WorkApp(private val h: PhoneHost) {
     private val t get() = Themes.cur.t
     private val e get() = h.engine
 
+    /** "Rp 55.000–100.000": what a job pays at the lowest and the best score. */
+    private fun payRange(j: Job): String = SaveStore.money(e.jobPay(j, 10)) + "–" + SaveStore.money(e.jobPay(j, 100)).removePrefix("Rp ")
+
     fun build(): View {
         e.markSeen("work")
         val body = W.col(c)
         body.addView(c.ptext("Hari ${e.w.day} · ${e.w.slot.label} ${e.w.clock}", 14f, t.textDim))
-        body.addView(c.ptext("Pekerjaan memakan waktu. Gaji masuk ke Pay sesuai nilai kerjamu.", 13f, t.textDim).apply { setPadding(0, c.dp(4), 0, c.dp(6)) })
+        body.addView(c.ptext("Pekerjaan memakan waktu. Gaji masuk ke Pay sesuai nilai kerjamu: 55% di nilai terendah, penuh di nilai 100.", 13f, t.textDim).apply { setPadding(0, c.dp(4), 0, c.dp(6)) })
         val jobs = e.jobsToday()
         if (jobs.isEmpty()) body.addView(W.empty(c, "Belum ada pekerjaan hari ini."))
         for (j in jobs) body.addView(jobCard(j), W.lp().apply { bottomMargin = c.dp(10) })
@@ -55,7 +58,7 @@ class WorkApp(private val h: PhoneHost) {
                     val card = W.card(c)
                     val top = W.row(c)
                     top.addView(c.ptext(j.title, 15f, t.text, bold = true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-                    top.addView(c.ptext("s.d. " + SaveStore.money(j.pay), 13.5f, W.ink(Apps.PAY.color), bold = true))
+                    top.addView(c.ptext(payRange(j), 13.5f, W.ink(Apps.PAY.color), bold = true))
                     card.addView(top)
                     val slots = j.cond.slots.joinToString(", ") { it.label }.ifEmpty { "Kapan saja" }
                     card.addView(c.ptext("${slots} · ${j.minutes / 60} jam${if (j.minutes % 60 > 0) " ${j.minutes % 60} mnt" else ""}", 13f, t.textDim))
@@ -71,8 +74,9 @@ class WorkApp(private val h: PhoneHost) {
         val card = W.card(c)
         val top = W.row(c)
         top.addView(c.ptext(j.title, 16f, t.text, bold = true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        top.addView(c.ptext(SaveStore.money(j.pay), 14f, W.ink(Apps.PAY.color), bold = true))
+        top.addView(c.ptext(payRange(j), 14f, W.ink(Apps.PAY.color), bold = true))
         card.addView(top)
+        card.addView(c.ptext("Gaji sesuai nilai", 12f, t.textDim, gravity = Gravity.END), W.lp())
         card.addView(c.ptext(j.desc, 13.5f, t.textDim).apply { setPadding(0, c.dp(4), 0, c.dp(8)) })
         val slots = j.cond.slots.joinToString(", ") { it.label }.ifEmpty { "Kapan saja" }
         val info = W.row(c)
@@ -82,7 +86,7 @@ class WorkApp(private val h: PhoneHost) {
         card.addView(info)
         val done = e.w.jobsDone[e.jobKey(j)]
         val action: View = when {
-            done != null -> c.ptext("Selesai · nilai $done", 14f, W.ink(Apps.PAY.color), bold = true)
+            done != null -> c.ptext("Selesai · nilai $done · gaji ${SaveStore.money(e.jobPay(j, done))}", 14f, W.ink(Apps.PAY.color), bold = true)
             e.canWork(j) -> W.button(c, "Mulai kerja", color = Apps.WORK.color) {
                 h.unlessSkipping(j.minutes, "bekerja " + com.rudi.game.story.Reminders.duration(j.minutes), dest = "kantor") { start(j) }
             }
@@ -93,31 +97,65 @@ class WorkApp(private val h: PhoneHost) {
     }
 
     private fun start(j: Job) {
-        val game: MiniGame = when (j.game) { JobGame.SORT -> SortGame(j.level); JobGame.MATCH -> MatchGame(j.level) }
+        val relaxed = com.rudi.game.data.GameSettings(c).relaxedGames
+        val game: MiniGame = when (j.game) { JobGame.SORT -> SortGame(j.level, relaxed); JobGame.MATCH -> MatchGame(j.level, relaxed) }
         val body = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; setPadding(c.dp(16), c.dp(14), c.dp(16), c.dp(24)) }
         val status = c.ptext(game.hint, 15f, t.text, bold = true, gravity = Gravity.CENTER)
         body.addView(status, W.lp().apply { bottomMargin = c.dp(12) })
         val area = FrameLayout(c)
+        var started = false
+        var finished = false
+
+        // The rules first; the clock only starts with "Mulai".
+        val intro = W.card(c)
+        intro.addView(c.ptext("Cara main", 16f, t.text, bold = true))
+        intro.addView(c.ptext(game.rules, 14f, t.text), W.lp().apply { topMargin = c.dp(4) })
+        intro.addView(c.ptext(if (relaxed) "Mini game santai menyala: tanpa hitungan waktu, nilainya tetap 80." else game.scoring, 13f, t.textDim), W.lp().apply { topMargin = c.dp(6) })
+        intro.addView(c.ptext("Gaji ${payRange(j)}, sesuai nilai.", 13f, W.ink(Apps.PAY.color), bold = true), W.lp().apply { topMargin = c.dp(6) })
+        val cap = e.jobCap(j)
+        if (e.jobTries(j) > 0) intro.addView(c.ptext("Pekerjaan ini sudah pernah kamu mulai lalu tinggalkan, jadi nilai tertinggi sekarang ${minOf(cap, nextCap(j))}.", 13f, W.ink(0xFFE5484D.toInt()), bold = true), W.lp().apply { topMargin = c.dp(6) })
+        intro.addView(W.button(c, "Mulai", color = Apps.WORK.color) {
+            e.startJob(j); h.changed()
+            started = true
+            body.removeView(intro)
+            game.build(area, status) { score ->
+                finished = true
+                val earned = e.finishJob(j, score)
+                val kept = e.w.jobsDone[e.jobKey(j)] ?: score
+                h.sfx(Sfx.SUCCESS)
+                h.changed()
+                val note = if (kept < score) " (paling tinggi $kept)" else ""
+                h.overlay.confirm("Pekerjaan selesai!\nNilai $kept$note · Gaji ${SaveStore.money(earned)}\nSekarang ${e.w.slot.label} ${e.w.clock}.", "Oke", "Tutup") {}
+                h.nav.back(); h.nav.back(); h.openApp("work")
+            }
+        }, W.lp().apply { topMargin = c.dp(12) })
+        body.addView(intro, W.lp())
         body.addView(area, W.lp())
-        game.build(area, status) { score ->
-            val earned = e.finishJob(j, score)
-            h.sfx(Sfx.SUCCESS)
-            h.changed()
-            h.overlay.confirm("Pekerjaan selesai!\nNilai $score · Gaji ${SaveStore.money(earned)}\nSekarang ${e.w.slot.label} ${e.w.clock}.", "Oke", "Tutup") {}
-            h.nav.back(); h.nav.back(); h.openApp("work")
-        }
         h.nav.openPage(h.nav.page(j.title, Apps.WORK.color, body))
+        // Leaving halfway asks first, and starting again later lowers the best score.
+        h.nav.guardTop {
+            if (!started || finished) return@guardTop false
+            h.overlay.confirm("Berhenti di tengah pekerjaan?\nKalau mulai lagi nanti, nilai tertinggi turun jadi ${nextCap(j)}.", "Berhenti", "Lanjut kerja") { h.nav.back() }
+            true
+        }
     }
+
+    /** The best score after leaving the current try: one more try counts against it. */
+    private fun nextCap(j: Job): Int = (e.jobCap(j) - 20).coerceAtLeast(50)
 
     private interface MiniGame {
         val hint: String
+        val rules: String
+        val scoring: String
         fun build(area: FrameLayout, status: TextView, done: (Int) -> Unit)
     }
 
     /** Tap the numbers from smallest to largest. Fewer mistakes and more speed = better score. */
-    private inner class SortGame(level: Int) : MiniGame {
+    private inner class SortGame(level: Int, private val relaxed: Boolean) : MiniGame {
         private val n = if (level >= 2) 12 else 9
         override val hint = "Ketuk angka dari yang terkecil"
+        override val rules = "Ada $n angka. Ketuk satu per satu dari yang terkecil sampai yang terbesar."
+        override val scoring = "Waktu baru dihitung setelah kamu menekan Mulai. Tiap salah urutan dan tiap detik lebih lama mengurangi nilai."
         override fun build(area: FrameLayout, status: TextView, done: (Int) -> Unit) {
             val rnd = Random(SystemClock.uptimeMillis())
             val values = (1..n).map { rnd.nextInt(10, 999) }.distinct().let { if (it.size < n) (1..n).map { k -> k * 37 % 997 + k } else it }
@@ -141,12 +179,12 @@ class WorkApp(private val h: PhoneHost) {
                             status.text = "$next / ${values.size}"
                             if (next == values.size) {
                                 val secs = (SystemClock.uptimeMillis() - start) / 1000f
-                                val score = (100 - mistakes * 12 - ((secs - values.size * 1.2f).coerceAtLeast(0f) * 2).toInt()).coerceIn(10, 100)
+                                val score = if (relaxed) RELAXED_SCORE else (100 - mistakes * 12 - ((secs - values.size * 1.2f).coerceAtLeast(0f) * 2).toInt()).coerceIn(10, 100)
                                 done(score)
                             }
                         } else {
                             mistakes++; cell.shake(); h.sfx(Sfx.ERROR)
-                            status.text = "Salah urutan · kesalahan $mistakes"
+                            status.text = if (relaxed) "Belum yang itu, coba angka yang lebih kecil" else "Salah urutan · kesalahan $mistakes"
                         }
                     }
                     row.addView(cell, LinearLayout.LayoutParams(0, c.dp(84), 1f).apply { setMargins(c.dp(5), c.dp(5), c.dp(5), c.dp(5)) })
@@ -158,9 +196,11 @@ class WorkApp(private val h: PhoneHost) {
     }
 
     /** Memory: flip two cards at a time to find matching documents. Fewer flips = better score. */
-    private inner class MatchGame(level: Int) : MiniGame {
+    private inner class MatchGame(level: Int, private val relaxed: Boolean) : MiniGame {
         private val pairs = if (level >= 2) 8 else 6
         override val hint = "Temukan pasangan dokumen yang sama"
+        override val rules = "Ada $pairs pasang dokumen tertutup. Buka dua kartu sekaligus; kalau kodenya sama, pasangan itu selesai."
+        override val scoring = "Tidak ada batas waktu. Makin sedikit kartu yang dibuka, makin tinggi nilaimu."
         override fun build(area: FrameLayout, status: TextView, done: (Int) -> Unit) {
             val codes = listOf("A-17", "B-04", "C-22", "D-09", "E-31", "F-12", "G-28", "H-05").take(pairs)
             val colors = intArrayOf(0xFFEC628C.toInt(), 0xFF5A96E6.toInt(), 0xFF46B482.toInt(), 0xFFF0AA3C.toInt(), 0xFFA06EDC.toInt(), 0xFF3CB4A0.toInt(), 0xFFDC6450.toInt(), 0xFF787896.toInt())
@@ -193,7 +233,7 @@ class WorkApp(private val h: PhoneHost) {
                             cell.tag = "done"; first.tag = "done"; open = null; found++
                             status.text = "Cocok! $found / $pairs"
                             if (found == pairs) {
-                                val score = (100 - (flips - pairs) * 6).coerceIn(10, 100)
+                                val score = if (relaxed) RELAXED_SCORE else (100 - (flips - pairs) * 6).coerceIn(10, 100)
                                 cell.postDelayed({ done(score) }, 500)
                             }
                         } else {
@@ -216,4 +256,8 @@ class WorkApp(private val h: PhoneHost) {
         }
     }
 
+    private companion object {
+        /** The fixed score in "Mini game santai": 80, so 90% of the pay. */
+        const val RELAXED_SCORE = 80
+    }
 }

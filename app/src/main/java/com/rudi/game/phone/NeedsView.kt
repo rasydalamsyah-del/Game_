@@ -1,5 +1,7 @@
 package com.rudi.game.phone
 
+import com.rudi.game.story.reorderFor
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
@@ -160,6 +162,9 @@ class NeedsView(
 
 /** The card that explains the bars: each value, what lowers it, how to raise it, and warnings. */
 object NeedsCard {
+    /** Below this, the card offers to order food or drink again. */
+    private const val REORDER_BELOW = 50
+
     fun open(h: PhoneHost) {
         val c = h.ctx
         val t = Themes.cur.t
@@ -185,6 +190,15 @@ object NeedsCard {
                 body.addView(NeedsView(c, { e.w }, t.text, t.surface, only = n), W.lp().apply { topMargin = c.dp(4) })
                 body.addView(c.ptext(Needs.LOWERS[n] ?: "", 12.5f, t.textDim), W.lp().apply { topMargin = c.dp(4) })
                 body.addView(c.ptext(Needs.RAISES[n] ?: "", 12.5f, t.text), W.lp().apply { topMargin = c.dp(2) })
+                // Running low on food or drink: order the last thing that helped again, in two taps.
+                if ((n == Needs.MAKAN || n == Needs.MINUM) && v < REORDER_BELOW && e.w.ending == null) {
+                    e.reorderFor(n)?.let { (s, i) ->
+                        body.addView(W.button(c, "Pesan lagi: ${i.name} · ${s.name}", filled = false, color = Apps.BELANJA.color) {
+                            h.overlay.pop()
+                            ShopApp(h).orderSheet(s.id, i.id)
+                        }, W.lp().apply { topMargin = c.dp(6) })
+                    }
+                }
             }
             if (e.w.location == "rumah" && e.w.ending == null) {
                 body.addView(W.header(c, "Di rumah"))

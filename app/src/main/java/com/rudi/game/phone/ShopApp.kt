@@ -13,6 +13,7 @@ import com.rudi.game.story.POINT_VALUE
 import com.rudi.game.story.Shop
 import com.rudi.game.story.World
 import com.rudi.game.story.isShopOpen
+import com.rudi.game.story.maxQty
 import com.rudi.game.story.onlineShops
 import com.rudi.game.story.orderOnline
 import com.rudi.game.story.ownedStoryItem
@@ -184,7 +185,7 @@ class ShopApp(private val h: PhoneHost) {
                 if (k > 0) box.addView(W.divider(c), W.lp(h = c.dp(1)).apply { topMargin = c.dp(8); bottomMargin = c.dp(8) })
                 val r = W.row(c)
                 val mid = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
-                mid.addView(c.ptext(Catalog.item(o.item)?.name ?: o.item, 15f, t.text, bold = true))
+                mid.addView(c.ptext((Catalog.item(o.item)?.name ?: o.item) + if (o.qty > 1) " ×${o.qty}" else "", 15f, t.text, bold = true))
                 mid.addView(c.ptext(Catalog.shop(o.shop)?.name ?: o.shop, 12.5f, t.textDim))
                 r.addView(mid, ShopUi.grow())
                 val late = o.day > World.LAST_DAY
@@ -272,20 +273,43 @@ class ShopApp(private val h: PhoneHost) {
         h.nav.openPage(h.nav.page(s.name, accent, W.scroll(c, body))) { fillMain() }
     }
 
-    /** The order sheet: price, points toggle, total and arrival time. */
+    /** Open the order sheet for [itemId] at [shopId] straight away, e.g. "Pesan lagi" from the needs card. */
+    fun orderSheet(shopId: String, itemId: String) {
+        val s = Catalog.shop(shopId) ?: return
+        val i = Catalog.item(itemId) ?: return
+        confirm(s, i) {}
+    }
+
+    /** The order sheet: how many, price, points toggle, total and arrival time. */
     private fun confirm(s: Shop, i: Item, after: () -> Unit) {
         val box = ShopUi.sheet(c)
         var usePoints = false
+        var qty = 1
         fun fill() {
             box.removeAllViews()
-            val q = e.quote(s, i, usePoints)
+            val q = e.quote(s, i, usePoints, qty)
             box.addView(c.ptext("Pesan ${i.name}", 19f, t.text, bold = true))
             box.addView(c.ptext(s.name, 13f, t.textDim), W.lp().apply { topMargin = c.dp(2) })
             box.addView(ShopUi.effectsView(c, i, accent, 13f), W.lp().apply { topMargin = c.dp(2) })
             ShopUi.preview(h, i)?.let { box.addView(c.ptext(it, 12.5f, t.textDim), W.lp().apply { topMargin = c.dp(2) }) }
             ShopUi.owned(h, i)?.let { box.addView(c.ptext(it, 12.5f, t.textDim), W.lp().apply { topMargin = c.dp(2) }) }
             box.addView(View(c), W.lp(h = c.dp(10)))
-            box.addView(ShopUi.line(c, "Harga", SaveStore.money(q.price)))
+            // How many: one order can carry up to nine of the same thing.
+            if (maxQty(i) > 1) {
+                val qrow = W.row(c).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(0, 0, 0, c.dp(6)) }
+                qrow.addView(c.ptext("Jumlah", 14f, t.textDim), ShopUi.grow())
+                val minus = ShopUi.chip(c, "−", false, accent).apply { contentDescription = "Kurangi jumlah"; minWidth = c.dp(44) }
+                val plus = ShopUi.chip(c, "+", false, accent).apply { contentDescription = "Tambah jumlah"; minWidth = c.dp(44) }
+                minus.setOnClickListener { if (qty > 1) { qty--; h.sfx(Sfx.TAP); fill() } }
+                plus.setOnClickListener { if (qty < maxQty(i)) { qty++; h.sfx(Sfx.TAP); fill() } }
+                if (qty <= 1) minus.alpha = 0.4f
+                if (qty >= maxQty(i)) plus.alpha = 0.4f
+                qrow.addView(minus, ShopUi.wrap())
+                qrow.addView(c.ptext("$qty", 17f, t.text, bold = true, gravity = Gravity.CENTER), LinearLayout.LayoutParams(c.dp(44), ViewGroup.LayoutParams.WRAP_CONTENT))
+                qrow.addView(plus, ShopUi.wrap())
+                box.addView(qrow)
+            }
+            box.addView(ShopUi.line(c, if (q.qty > 1) "Harga (${q.qty} × ${SaveStore.money(i.price)})" else "Harga", SaveStore.money(q.price)))
             if (q.discount > 0) box.addView(ShopUi.line(c, "Potongan ${q.pointsUsed} poin", "−" + SaveStore.money(q.discount), color = W.ink(0xFF30A46C.toInt())))
             box.addView(W.divider(c), W.lp(h = c.dp(1)).apply { topMargin = c.dp(6); bottomMargin = c.dp(6) })
             box.addView(ShopUi.line(c, "Total", SaveStore.money(q.total), strong = true))
@@ -301,20 +325,24 @@ class ShopApp(private val h: PhoneHost) {
             box.addView(toggle)
 
             box.addView(c.ptext("Tiba " + ShopUi.arrival(q.arriveDay, q.arriveMinutes, e.w.day) + " · dapat +${q.pointsEarned} poin", 13.5f, t.text), W.lp().apply { topMargin = c.dp(8) })
-            if (q.arriveDay > World.LAST_DAY) box.addView(c.ptext("Cerita berakhir sebelum pesanan ini tiba.", 13f, W.ink(0xFFE5484D.toInt()), bold = true), W.lp().apply { topMargin = c.dp(4) })
+            // How points are earned, so +0 or a smaller number never comes as a surprise.
+            val rule = "Poin dihitung dari uang yang kamu bayar: ${s.pointsPer10k} poin tiap Rp 10.000." +
+                if (q.pointsUsed > 0 && q.pointsWithout > q.pointsEarned) " Tanpa poin, pesanan ini memberi +${q.pointsWithout} poin." else ""
+            box.addView(c.ptext(rule, 12.5f, t.textDim), W.lp().apply { topMargin = c.dp(2) })
+            if (q.tooLate) box.addView(c.ptext("Pesanan ini baru tiba setelah cerita berakhir, jadi tidak bisa dipesan.", 13f, W.ink(0xFFE5484D.toInt()), bold = true), W.lp().apply { topMargin = c.dp(4) })
             val short = q.total > e.w.money
             if (short) box.addView(c.ptext("Saldo Pay tidak cukup (${SaveStore.money(e.w.money)}).", 13f, W.ink(0xFFE5484D.toInt()), bold = true), W.lp().apply { topMargin = c.dp(4) })
 
             val buttons = W.row(c).apply { setPadding(0, c.dp(16), 0, 0) }
             buttons.addView(W.button(c, "Batal", filled = false, color = accent) { h.overlay.pop() }, ShopUi.grow().apply { marginEnd = c.dp(6) })
             val pay = W.button(c, if (q.total > 0) "Bayar ${SaveStore.money(q.total)}" else "Pesan gratis", color = accent) {
-                val r = e.orderOnline(s.id, i.id, usePoints)
+                val r = e.orderOnline(s.id, i.id, usePoints, qty)
                 if (r.ok) {
                     h.overlay.pop(); h.sfx(Sfx.COIN); h.changed(); after()
                 } else h.sfx(Sfx.ERROR)
                 h.toast(r.message)
             }
-            W.disable(pay, short)
+            W.disable(pay, short || q.tooLate)
             buttons.addView(pay, ShopUi.grow().apply { marginStart = c.dp(6) })
             box.addView(buttons)
         }

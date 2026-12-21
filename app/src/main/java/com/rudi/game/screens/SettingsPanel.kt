@@ -52,6 +52,7 @@ object SettingsPanel {
         val vibrate = ToggleView(c, "Getar saat ketuk", s.vibrate) { s.vibrate = it }
         val motion = ToggleView(c, "Gerakan latar", s.backgroundMotion) { s.backgroundMotion = it; onMotionChanged(it) }
         val reminders = ToggleView(c, "Pengingat acara", s.reminders) { s.reminders = it; com.rudi.game.story.Reminders.enabled = it }
+        val relaxed = ToggleView(c, "Mini game santai", s.relaxedGames) { s.relaxedGames = it }
 
         body.addView(section(c, "Teks"))
         body.addView(textSpeed, full)
@@ -86,6 +87,10 @@ object SettingsPanel {
             body.addView(v, LinearLayout.LayoutParams(full).apply { bottomMargin = c.dp(6) })
         }
         paintModes()
+        body.addView(section(c, "Mini game kerja"))
+        body.addView(relaxed, full)
+        body.addView(c.label("Tanpa hitungan waktu dan tanpa pengurangan karena salah ketuk. Nilainya selalu 80, jadi gaji 90%.", 12.5f, Palette.TEXT_DIM, Fonts.body),
+            LinearLayout.LayoutParams(full).apply { bottomMargin = c.dp(6) })
         body.addView(section(c, "Suara"))
         body.addView(music, full)
         body.addView(sfx, full)
@@ -104,6 +109,7 @@ object SettingsPanel {
                 music.setValue(s.musicVolume); sfx.setValue(s.sfxVolume)
                 vibrate.set(s.vibrate); motion.set(s.backgroundMotion)
                 reminders.set(s.reminders); com.rudi.game.story.Reminders.enabled = s.reminders
+                relaxed.set(s.relaxedGames)
                 onMotionChanged(s.backgroundMotion)
                 replay()
                 host.toast("Pengaturan dikembalikan")

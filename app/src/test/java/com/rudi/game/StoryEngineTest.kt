@@ -183,6 +183,26 @@ class StoryEngineTest {
     }
 
     @Test
+    fun leavingAJobHalfwayLowersItsBestScore() {
+        val e = Engine(Engine.newWorld())
+        e.sleep(); e.sleep()
+        val job = Content.jobs.first { it.id == "laporan" }
+        assertEquals(100, e.jobCap(job))
+        e.startJob(job)                    // first try, left halfway
+        assertEquals(100, e.jobCap(job))
+        e.startJob(job)                    // second try
+        assertEquals(80, e.jobCap(job))
+        val earned = e.finishJob(job, 100)
+        assertEquals(80, e.w.jobsDone[e.jobKey(job)])
+        assertEquals(e.jobPay(job, 80), earned)
+        assertEquals(job.pay * 90 / 100, earned)
+        // Never below 50.
+        val other = Engine(Engine.newWorld()); other.sleep(); other.sleep()
+        repeat(6) { other.startJob(job) }
+        assertEquals(50, other.jobCap(job))
+    }
+
+    @Test
     fun cannotSendMoreThanBalance() {
         val e = Engine(Engine.newWorld())
         assertFalse(e.send("aira", e.w.money + 1, ""))

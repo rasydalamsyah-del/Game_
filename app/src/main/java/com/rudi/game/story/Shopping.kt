@@ -9,11 +9,19 @@ package com.rudi.game.story
 /** What a shop action did, with a short message for the player. */
 data class ShopResult(val ok: Boolean, val message: String)
 
-/** The price of an online order: [discount] comes from [pointsUsed] (1 point = Rp 100). */
+/**
+ * The price of an online order of [qty] pieces: [discount] comes from [pointsUsed] (1 point = Rp 100).
+ * Points are earned on what you pay in money ([total]), pro rata, so a small order earns a little
+ * too, and [pointsWithout] is what the same order earns without using points.
+ */
 data class Quote(
     val price: Long, val discount: Long, val pointsUsed: Int, val total: Long,
     val pointsEarned: Int, val arriveDay: Int, val arriveMinutes: Int,
-)
+    val qty: Int = 1, val pointsWithout: Int = pointsEarned,
+) {
+    /** It would arrive after the last day of the story, so it can't be ordered. */
+    val tooLate: Boolean get() = arriveDay > World.LAST_DAY
+}
 
 const val POINT_VALUE = 100L
 
@@ -52,8 +60,8 @@ fun Engine.shopItems(s: Shop): List<Item> = s.items.mapNotNull { Catalog.item(it
 /** Whether a story item (see Catalog.story) was already bought. */
 fun Engine.ownedStoryItem(itemId: String): Boolean = itemId in Catalog.story && w.has("beli_$itemId")
 
-private fun Engine.receive(itemId: String) {
-    if (itemId in Catalog.story) w.flags += "beli_$itemId" else apply(listOf(Effect.Item(itemId, 1)))
+private fun Engine.receive(itemId: String, qty: Int = 1) {
+    if (itemId in Catalog.story) w.flags += "beli_$itemId" else apply(listOf(Effect.Item(itemId, qty)))
 }
 
 // --------------------------------------------------------------- in person
@@ -85,28 +93,39 @@ fun Engine.arrivalOf(s: Shop): Pair<Int, Int> {
     return (w.day + m / (24 * 60)) to (m % (24 * 60))
 }
 
-fun Engine.quote(s: Shop, item: Item, usePoints: Boolean): Quote {
-    val used = if (usePoints) minOf(w.points.toLong(), item.price / POINT_VALUE).toInt() else 0
+/** Points earned on paying [money] at [s]: [Shop.pointsPer10k] for each Rp 10.000, counted pro rata. */
+fun pointsFor(s: Shop, money: Long): Int = (money * s.pointsPer10k / 10_000L).toInt()
+
+/** The most pieces of one item in a single order. Story items come one at a time. */
+const val MAX_QTY = 9
+
+fun maxQty(item: Item): Int = if (item.id in Catalog.story) 1 else MAX_QTY
+
+fun Engine.quote(s: Shop, item: Item, usePoints: Boolean, qty: Int = 1): Quote {
+    val n = qty.coerceIn(1, maxQty(item))
+    val price = item.price * n
+    val used = if (usePoints) minOf(w.points.toLong(), price / POINT_VALUE).toInt() else 0
     val discount = used * POINT_VALUE
-    val total = item.price - discount
-    val earned = (total / 10_000L).toInt() * s.pointsPer10k
+    val total = price - discount
     val (d, m) = arrivalOf(s)
-    return Quote(item.price, discount, used, total, earned, d, m)
+    return Quote(price, discount, used, total, pointsFor(s, total), d, m, n, pointsFor(s, price))
 }
 
 /** Order from an online shop: pay now (less a points discount), earn points, and wait for delivery. */
-fun Engine.orderOnline(shopId: String, itemId: String, usePoints: Boolean = false): ShopResult {
+fun Engine.orderOnline(shopId: String, itemId: String, usePoints: Boolean = false, qty: Int = 1): ShopResult {
     val s = Catalog.shop(shopId) ?: return fail("Toko tidak ditemukan.")
     if (s.place != null) return fail("${s.name} tidak menerima pesanan online.")
     if (!shopUnlocked(s)) return fail("${s.name} belum terbuka.")
     if (!isShopOpen(s)) return fail("${s.name} hanya menerima pesanan ${shopHoursText(s)}.")
     val item = Catalog.item(itemId)?.takeIf { it.id in s.items } ?: return fail("Barang ini tidak dijual di ${s.name}.")
     if (ownedStoryItem(item.id)) return fail("${item.name} sudah kamu beli.")
-    val q = quote(s, item, usePoints)
+    val q = quote(s, item, usePoints, qty)
+    if (q.tooLate) return fail("Pesanan ini baru tiba setelah cerita berakhir.")
     if (q.total > w.money) return fail("Uangmu tidak cukup untuk ${item.name}.")
-    if (q.total > 0) pay(-q.total, "Belanja online: ${item.name} · ${s.name}")
+    val label = if (q.qty > 1) "${item.name} ×${q.qty}" else item.name
+    if (q.total > 0) pay(-q.total, "Belanja online: $label · ${s.name}")
     w.points += q.pointsEarned - q.pointsUsed
-    w.orders += Order(w.nextId++, item.id, s.id, q.arriveDay, q.arriveMinutes, paid = q.total, pointsUsed = q.pointsUsed, pointsEarned = q.pointsEarned)
+    w.orders += Order(w.nextId++, item.id, s.id, q.arriveDay, q.arriveMinutes, paid = q.total, pointsUsed = q.pointsUsed, pointsEarned = q.pointsEarned, qty = q.qty)
     val whenText = (if (q.arriveDay == w.day) "hari ini" else "hari ke-${q.arriveDay}") + " pukul " + World.clockText(q.arriveMinutes)
     return ShopResult(true, "Pesanan dibuat. Tiba $whenText.")
 }
@@ -123,6 +142,14 @@ fun Engine.cancelOrder(orderId: Int): ShopResult {
     return ShopResult(true, "Pesanan dibatalkan. Uangmu kembali.")
 }
 
+/**
+ * What to order again for [need] (Catalog's Needs.MAKAN or MINUM): the newest online order of
+ * an item that raises it, at a shop that takes orders now and would deliver before the story ends.
+ */
+fun Engine.reorderFor(need: String): Pair<Shop, Item>? = w.orders.asReversed().asSequence()
+    .mapNotNull { o -> val s = Catalog.shop(o.shop); val i = Catalog.item(o.item); if (s != null && i != null) s to i else null }
+    .firstOrNull { (s, i) -> (i.needs[need] ?: 0) > 0 && i.id !in Catalog.story && s.place == null && isShopOpen(s) && !quote(s, i, false).tooLate }
+
 fun Order.isDue(w: World): Boolean = w.day > day || (w.day == day && w.minutes >= minutes)
 
 /** Orders on their way, soonest first. */
@@ -133,8 +160,8 @@ fun Engine.checkDeliveries() {
     for (o in w.orders) {
         if (o.arrived || !o.isDue(w)) continue
         o.arrived = true
-        receive(o.item)
-        val name = Catalog.item(o.item)?.name ?: o.item
+        receive(o.item, o.qty)
+        val name = (Catalog.item(o.item)?.name ?: o.item) + if (o.qty > 1) " ×${o.qty}" else ""
         val shop = Catalog.shop(o.shop)?.name ?: o.shop
         notify("belanja", "Pesanan tiba", "$name dari $shop sudah di tas", "bag")
     }

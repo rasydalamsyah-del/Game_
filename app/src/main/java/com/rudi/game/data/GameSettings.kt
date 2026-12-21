@@ -60,6 +60,11 @@ class GameSettings(context: Context) {
         get() = p.getBoolean("reminders", true)
         set(v) = p.edit().putBoolean("reminders", v).apply()
 
+    /** "Mini game santai": the Kerja mini games run without a clock and always score 80. */
+    var relaxedGames: Boolean
+        get() = p.getBoolean("relaxedGames", false)
+        set(v) = p.edit().putBoolean("relaxedGames", v).apply()
+
     /** Phone theme index (see phone.Themes). */
     var theme: Int
         get() = p.getInt("theme", 0)

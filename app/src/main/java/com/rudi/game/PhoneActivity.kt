@@ -968,7 +968,7 @@ class PhoneActivity : Activity(), PhoneHost {
             shade != null -> closeShade()
             overlay.pop() -> Unit
             busy -> Unit
-            nav.back() -> Unit
+            nav.userBack() -> Unit
             else -> overlay.confirm("Kembali ke menu utama?\nProgres disimpan otomatis.", "Kembali") { leave() }
         }
     }

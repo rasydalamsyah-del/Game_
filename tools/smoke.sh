@@ -53,6 +53,27 @@ shot a15-09-akhir phone:ending --ei theme 0
 shot a15-10-create menu:create
 shot a15-18-rute phone:played:2@10:route --ei theme 0
 shot a15-19-kalender phone:played:4@10:calendar --ei theme 0
+# Taps the first element whose text or label is exactly $1 (uiautomator); quiet when it isn't there.
+tap_text() {
+  local xml b
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 </dev/null
+  xml=$(adb exec-out cat /sdcard/ui.xml </dev/null 2>/dev/null)
+  b=$(echo "$xml" | grep -o "\(text\|content-desc\)=\"$1\"[^>]*bounds=\"\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]\"" | head -1 | grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]')
+  [ -z "$b" ] && { echo "not found: $1"; return 1; }
+  set -- $(echo "$b" | tr -c '0-9' ' ')
+  adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 )) </dev/null; sleep 2
+}
+# Kerja: today's jobs with their pay range, then a job's rules before its clock starts, and the
+# question when leaving halfway.
+shot a15-20-kerja phone:played:3@9:work --ei theme 0
+if tap_text "Mulai kerja"; then
+  tap_text "Tetap lanjut" || true
+  sleep 2; adb exec-out screencap -p </dev/null > "$OUT/a15-21-kerja-aturan.png"; echo "captured a15-21-kerja-aturan"
+  if tap_text "Mulai"; then
+    adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
+    adb exec-out screencap -p </dev/null > "$OUT/a15-22-kerja-berhenti.png"; echo "captured a15-22-kerja-berhenti"
+  fi
+fi
 # A photo in a chat opens large when tapped.
 shot a15-16-chat-foto phone:played:2:chat:aira --ei theme 0
 b=""

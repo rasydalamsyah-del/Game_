@@ -21,7 +21,10 @@ import com.rudi.game.ui.label
  * pages (like a chat) slide in from the right, and Back reverses either.
  */
 class PhoneNav(private val layer: FrameLayout, private val onHomeShown: () -> Unit) {
-    private class Entry(val view: View, val zoom: Boolean, val px: Float, val py: Float, val onReturn: () -> Unit)
+    private class Entry(val view: View, val zoom: Boolean, val px: Float, val py: Float, val onReturn: () -> Unit) {
+        /** Asked before the player leaves this screen with Back; return true to stay (it then calls back() itself). */
+        var guard: (() -> Boolean)? = null
+    }
     private val stack = ArrayList<Entry>()
     private val ctx: Context get() = layer.context
 
@@ -48,6 +51,16 @@ class PhoneNav(private val layer: FrameLayout, private val onHomeShown: () -> Un
             v.translationX = layer.width.toFloat()
             v.animate().translationX(0f).setDuration(300).setInterpolator(DecelerateInterpolator(2f)).start()
         }
+    }
+
+    /** Ask [guard] before the player leaves the top screen with the back arrow or the Back key. */
+    fun guardTop(guard: (() -> Boolean)?) { stack.lastOrNull()?.guard = guard }
+
+    /** Back from the player (arrow or key): the top screen's guard may keep it open. */
+    fun userBack(): Boolean {
+        val g = stack.lastOrNull()?.guard
+        if (g != null && g()) return true
+        return back()
     }
 
     /** Close the top screen. Returns false when already on the home screen. */
@@ -103,7 +116,7 @@ class PhoneNav(private val layer: FrameLayout, private val onHomeShown: () -> Un
         contentDescription = "Kembali"
         isClickable = true
         bounceOnPress()
-        setOnClickListener { haptic(); back() }
+        setOnClickListener { haptic(); userBack() }
     }
 
     companion object {
