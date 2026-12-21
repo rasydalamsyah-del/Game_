@@ -33,13 +33,18 @@ class SaveStore(context: Context) {
     /**
      * Saves the start of each new day by itself, in [DAY_SLOTS] slots that take turns, so the
      * last few mornings can always be gone back to. Does nothing if this morning is already saved.
+     * A slot that holds a later day is kept: after loading an older save, replaying day 4 must
+     * not overwrite the morning of day 7. Returns that later day when it was kept, else null.
      */
-    fun saveMorning(w: World) {
-        if (w.ending != null) return
+    fun saveMorning(w: World): Int? {
+        if (w.ending != null) return null
         val slot = daySlot(w.day)
-        if (dayOf(slot) == w.day && get(slot) != null) return
+        val held = if (get(slot) != null) dayOf(slot) else -1
+        if (held == w.day) return null
+        if (held > w.day) return held
         put(slot, w)
         p.edit().putInt("w${slot}_morning", w.day).apply()
+        return null
     }
 
     private fun dayOf(slot: Int): Int = p.getInt("w${slot}_morning", -1)

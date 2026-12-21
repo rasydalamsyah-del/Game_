@@ -90,7 +90,10 @@ object Themes {
 
     fun load(c: Context): Active {
         val s = GameSettings(c)
-        val t = all.getOrElse(s.theme) { all[0] }
+        var t = all.getOrElse(s.theme) { all[0] }
+        // Over a memory photo (dusk colours) light names with a shadow read in every theme.
+        if (s.wallCg >= 0 && android.graphics.Color.luminance(t.homeText) < 0.5f)
+            t = t.copy(homeText = 0xFFFFFFFF.toInt(), homeShadow = 0xB3000000.toInt())
         val shape = if (s.iconShape in IconShape.values().indices) IconShape.values()[s.iconShape] else t.shape
         cur = Active(t, ICON_SIZES[s.iconSize.coerceIn(0, 2)], TEXT_SCALES[s.textScale.coerceIn(0, 2)], shape)
         return cur

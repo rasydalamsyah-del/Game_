@@ -100,19 +100,14 @@ class RomanceTest {
     }
 
     @Test
-    fun confessionCanBeDeclinedThenAccepted() {
+    fun confessionIsOfferedOnlyWhenItWouldBeAccepted() {
         val e = withDita()
         e.w.vars["dita"] = 4
         assertFalse("only from Dekat", e.canConfess("dita"))
         e.w.vars["dita"] = 5
-        assertTrue(e.canConfess("dita"))
-        val no = e.confess("dita")
-        assertTrue(no.ok); assertFalse(no.accepted)
-        assertEquals(4, e.w.v("dita"))
+        assertFalse("not offered while it would only be declined", e.canConfess("dita"))
+        assertFalse("nothing happens before then", e.confess("dita").ok)
         assertNull(e.w.romance["dita"])
-        e.w.vars["dita"] = 6
-        assertFalse("try again after a day", e.canConfess("dita"))
-        e.sleep(); replyAll(e)
         e.w.vars["dita"] = 6
         assertTrue(e.canConfess("dita"))
         val yes = e.confess("dita")

@@ -443,10 +443,15 @@ fun Engine.finishDate(scene: Scene) {
 
 // ------------------------------------------------------------ confession
 
-/** Whether "Nyatakan perasaan" is offered for [id]: Dekat, nobody else, not declined today. */
+/**
+ * Whether "Nyatakan perasaan" is offered for [id]: Dekat and close enough to be accepted
+ * ([Romance.CONFESS_OK], the same line the profile's "sedikit lagi" counts to), nobody else,
+ * not declined today.
+ */
 fun Engine.canConfess(id: String): Boolean {
     if (!Romance.available(w, id) || w.ending != null) return false
     if (Romance.stage(w, id) != Romance.Stage.DEKAT || Romance.partner(w) != null) return false
+    if (Romance.points(w, id) < Romance.CONFESS_OK) return false
     val no = w.romanceLog["tolak:$id"]
     return no == null || w.day > no
 }

@@ -84,6 +84,8 @@ class PhoneActivity : Activity(), PhoneHost {
     companion object {
         /** Intent extra: show "Sebelumnya di Langit Senja" on opening (Lanjutkan, Muat). */
         const val EXTRA_RECAP = "recap"
+        /** The note that a later morning save was kept is shown once per launch. */
+        private var keptNoticeShown = false
     }
 
 
@@ -318,10 +320,14 @@ class PhoneActivity : Activity(), PhoneHost {
         val next = (e.w.day..World.LAST_DAY).flatMap { d -> e.calendarFor(d).map { d to it } }.firstOrNull { (d, ev) ->
             d > e.w.day || ev.time >= e.w.clock
         }
-        val line = (next?.let { (d, ev) -> (if (d == e.w.day) "" else "Hari $d · ") + "${ev.time} ${ev.title}" } ?: "Tidak ada acara") + "   ·   " + "${wx.text} ${wx.temp}°".replace(' ', '\u00A0')   // the weather keeps to one line
-        glance.addView(ptext(line, 13.5f, t.homeText).apply {
-            maxLines = 2; if (android.graphics.Color.alpha(t.homeShadow) > 0) setShadowLayer(dpf(4), 0f, dpf(1), t.homeShadow)
-        }, W.lp().apply { topMargin = dp(4) })
+        // The next event on one line (cut with … when long), the weather on its own line under it.
+        val eventLine = next?.let { (d, ev) -> (if (d == e.w.day) "" else "Hari $d · ") + "${ev.time} ${ev.title}" } ?: "Tidak ada acara"
+        for ((text, top) in listOf(eventLine to dp(4), "${wx.text} · ${wx.temp}°" to dp(1))) {
+            glance.addView(ptext(text, 13.5f, t.homeText).apply {
+                maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
+                if (android.graphics.Color.alpha(t.homeShadow) > 0) setShadowLayer(dpf(4), 0f, dpf(1), t.homeShadow)
+            }, W.lp().apply { topMargin = top })
+        }
         for (i in icons) i.badge = e.badge(i.app.id)
         syncIcons()
         needsBar.refresh()
@@ -440,11 +446,8 @@ class PhoneActivity : Activity(), PhoneHost {
     /** Use memory photo [cg] as the home wallpaper (-1: back to the theme's), right away. */
     override fun setWallpaper(cg: Int) {
         GameSettings(this).wallCg = cg
-        val i = root.indexOfChild(wallpaper)
-        root.removeView(wallpaper)
-        wallpaper = homeWallpaper()
-        root.addView(wallpaper, i, full())
-        toast(if (cg >= 0) "Wallpaper diganti dengan foto kenangan" else "Wallpaper kembali ke tema")
+        // The names under the icons may need another colour over the photo: the home screen is rebuilt.
+        relook()
     }
 
     private fun relook() {
@@ -517,7 +520,11 @@ class PhoneActivity : Activity(), PhoneHost {
         if (nav.isHome) refreshHome() else { for (i in icons) i.badge = engine.badge(i.app.id); status.invalidate() }
         homeMusic()
         // Each new morning is kept by itself, so a day can be played again.
-        SaveStore(this).saveMorning(engine.w)
+        SaveStore(this).saveMorning(engine.w)?.let { later ->
+            if (keptNoticeShown) return@let
+            keptNoticeShown = true
+            toast("Awal hari ${engine.w.day} tidak disimpan otomatis, supaya simpanan awal hari $later tetap aman. Simpan manual kalau perlu.")
+        }
         showNextBanner()
         if (!busy) checkEvents()
     }

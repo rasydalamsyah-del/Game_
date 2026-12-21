@@ -109,13 +109,28 @@ class BagPage(private val h: PhoneHost) {
             mid.addView(c.ptext(ct.name, 15.5f, t.text, bold = true))
             mid.addView(c.ptext(ct.status, 12.5f, t.textDim).apply { maxLines = 1 })
             row.addView(mid, ShopUi.grow())
-            if (e.giftFits(i.id, ct.id) && !e.giftGiven(i.id, ct.id)) row.addView(W.pill(c, "♥ cocok", 0xFFEC628C.toInt()), ShopUi.wrap())
+            // What you know about them and this thing: liked, not liked (once their profile shows it), or already given.
+            val fact = com.rudi.game.story.Profiles.itemFact(ct.id, i.id)?.takeIf { com.rudi.game.story.Profiles.isOpen(e.w, ct.id, it) }
+            val given = e.giftGiven(i.id, ct.id)
+            when {
+                given -> row.addView(W.pill(c, "sudah pernah", t.textDim), ShopUi.wrap())
+                fact?.section == com.rudi.game.story.Profiles.Section.TIDAK_SUKA -> row.addView(W.pill(c, "kurang suka", 0xFFE5A93D.toInt()), ShopUi.wrap())
+                e.giftFits(i.id, ct.id) -> row.addView(W.pill(c, "♥ cocok", 0xFFEC628C.toInt()), ShopUi.wrap())
+            }
             W.tappable(row) {
+                // Ask first: a gift can't be taken back.
+                val note = when {
+                    given -> "\n${ct.name} sudah pernah menerima ${i.name}."
+                    fact?.section == com.rudi.game.story.Profiles.Section.TIDAK_SUKA -> "\n${ct.name} kurang suka ${i.name}."
+                    else -> ""
+                }
                 h.overlay.pop()
-                val r = e.giveItem(i.id, ct.id)
-                h.sfx(if (r.ok) Sfx.SUCCESS else Sfx.ERROR)
-                h.toast(r.message)
-                if (r.ok) { h.changed(); fill() }
+                h.overlay.confirm("Kirim ${i.name} ke ${ct.name} lewat kurir?$note", "Kirim") {
+                    val r = e.giveItem(i.id, ct.id)
+                    h.sfx(if (r.ok) Sfx.SUCCESS else Sfx.ERROR)
+                    h.toast(r.message)
+                    if (r.ok) { h.changed(); fill() }
+                }
             }
             box.addView(row, W.lp())
         }

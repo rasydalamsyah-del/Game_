@@ -172,6 +172,11 @@ class PhoneApp(private val h: PhoneHost) {
             mid.addView(c.ptext(arrow, 12f, col))
             row.addView(mid, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             row.addView(c.ptext("Hari ${r.day} · ${World.clockText(r.minutes)}", 12f, t.textDim))
+            // Any call in the log can be returned with a tap, a missed one above all.
+            if (ct != null && com.rudi.game.story.Unlocks.contacts(h.engine.w).any { it.id == ct.id }) {
+                row.contentDescription = "${ct.name}, ${arrow.drop(2)}. Ketuk untuk menelepon balik"
+                W.tappable(row) { h.sfx(Sfx.TAP); CallFlow(h).outgoing(ct.id) }
+            }
             body.addView(row)
         }
         h.engine.markSeen("phone")

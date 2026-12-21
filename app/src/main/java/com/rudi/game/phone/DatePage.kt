@@ -6,7 +6,9 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import com.rudi.game.story.Contact
 import com.rudi.game.story.Place
+import com.rudi.game.story.Reminders
 import com.rudi.game.story.Romance
+import com.rudi.game.story.World
 import com.rudi.game.story.canConfess
 import com.rudi.game.story.canPropose
 import com.rudi.game.story.confess
@@ -74,12 +76,24 @@ class DateSheet(private val h: PhoneHost, private val ct: Contact, private val s
         val mid = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
         mid.addView(c.ptext(p.name, 15.5f, t.text, bold = true))
         val trip = e.travelCost(p)
-        mid.addView(c.ptext(if (trip == 0) "Kamu sudah di sini" else "$trip menit perjalanan", 12.5f, t.textDim))
+        val end = World.clockText(e.w.minutes + trip + Romance.DATE_MINUTES)
+        mid.addView(c.ptext((if (trip == 0) "Kamu sudah di sini" else "$trip menit perjalanan") + " · selesai sekitar $end", 12.5f, t.textDim))
         row.addView(mid, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         if (Romance.liked(ct.id, p.id)) row.addView(W.pill(c, "♥ disukai", pink))
         row.contentDescription = p.name + if (Romance.liked(ct.id, p.id)) ", disukai ${ct.name}" else ""
-        W.tappable(row) { go(p) }
+        W.tappable(row) { ask(p) }
         return row
+    }
+
+    /** Asks before leaving: where, how long, when it ends, and what it would miss in the Kalender. */
+    private fun ask(p: Place) {
+        val trip = e.travelCost(p)
+        val minutes = trip + Romance.DATE_MINUTES
+        val end = World.clockText(e.w.minutes + minutes)
+        val lead = if (propose) "Lamar ${ct.name} di ${p.name}?" else "Ajak ${ct.name} ke ${p.name}?"
+        val how = (if (trip == 0) "" else "$trip menit perjalanan, lalu ") + "sekitar ${Reminders.duration(Romance.DATE_MINUTES)} bersama. Selesai sekitar pukul $end."
+        val miss = Reminders.wouldSkip(e, minutes, p.id)?.let { "\n\nKamu akan melewatkan ${it.title} pukul ${it.time}." } ?: ""
+        h.overlay.confirm("$lead\n$how$miss", "Berangkat", "Batal") { go(p) }
     }
 
     private fun go(p: Place) {
