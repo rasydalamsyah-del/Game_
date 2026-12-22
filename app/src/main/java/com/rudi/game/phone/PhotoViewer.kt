@@ -28,7 +28,8 @@ object PhotoViewer {
         box.addView(c.ptext(title, 17f, 0xFFFFFFFF.toInt(), bold = true, gravity = Gravity.CENTER), W.lp().apply { topMargin = c.dp(12) })
         box.addView(c.ptext(note, 13f, 0xB3FFFFFF.toInt(), gravity = Gravity.CENTER), W.lp().apply { topMargin = c.dp(2) })
         val row = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-        if (cg >= 0) row.addView(W.button(c, "Jadikan wallpaper", filled = false) { h.setWallpaper(cg); h.overlay.pop() },
+        val current = cg >= 0 && com.rudi.game.data.GameSettings(c).wallCg == cg
+        if (cg >= 0) row.addView(W.button(c, if (current) "Wallpaper saat ini" else "Jadikan wallpaper", filled = false) { if (!current) { h.overlay.pop(); h.setWallpaper(cg) } }.also { W.disable(it, current) },
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = c.dp(10) })
         row.addView(W.button(c, "Tutup") { h.overlay.pop() }.apply { contentDescription = "Tutup foto" })
         box.addView(row, W.lp().apply { topMargin = c.dp(12) })

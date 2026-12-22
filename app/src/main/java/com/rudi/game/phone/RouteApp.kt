@@ -88,8 +88,11 @@ class RouteApp(private val h: PhoneHost) {
         if (!now && slot != null) {
             card.addView(c.ptext("Mulai ${slot.label.lowercase()}, sekitar ${World.clockText(slot.start)}", 13f, t.textDim), W.lp().apply { topMargin = c.dp(4) })
             val wait = slot.start - e.w.minutes
-            card.addView(W.button(c, "Tunggu sampai ${slot.label.lowercase()}", filled = false, color = col) {
-                h.unlessSkipping(wait, "menunggu sampai ${World.clockText(slot.start)}") { e.advance(wait); e.refresh(); h.changed(); h.nav.back(); h.openApp("route") }
+            val how = com.rudi.game.story.Reminders.duration(wait)
+            card.addView(W.button(c, "Tunggu sampai ${slot.label.lowercase()} ($how)", filled = false, color = col) {
+                val go = { e.advance(wait); e.refresh(); h.changed(); h.nav.back(); h.openApp("route") }
+                if (com.rudi.game.story.Reminders.wouldSkip(e, wait) != null) h.unlessSkipping(wait, "menunggu $how sampai ${World.clockText(slot.start)}") { go() }
+                else h.overlay.confirm("Tunggu $how sampai pukul ${World.clockText(slot.start)}?", "Tunggu") { go() }
             }.apply { textSize = 13f; setPadding(c.dp(14), c.dp(7), c.dp(14), c.dp(7)) }, W.lp(ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = c.dp(8) })
         }
         if (Route.lastChance(e.w, s)) card.addView(lastPill(s.step, col), W.lp().apply { topMargin = c.dp(6) })

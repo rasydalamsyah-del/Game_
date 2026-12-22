@@ -25,6 +25,13 @@ import com.rudi.game.ui.roundRect
  * Saved as soon as they change.
  */
 object SettingsPanel {
+    /**
+     * Set just before a text change rebuilds the screen: the scroll position to reopen the panel at
+     * (-1: nothing to reopen). The title screen then skips its splash and the phone goes back to its
+     * settings, so trying Besar and then the readable typeface doesn't mean opening Pengaturan again.
+     */
+    var reopenAt = -1
+
 
     private const val SAMPLE = "Beginilah kecepatan teks dan balasan chat di dalam cerita."
 
@@ -57,9 +64,14 @@ object SettingsPanel {
         val motion = ToggleView(c, "Gerakan latar", s.backgroundMotion) { s.backgroundMotion = it; onMotionChanged(it) }
         val reminders = ToggleView(c, "Pengingat acara", s.reminders) { s.reminders = it; com.rudi.game.story.Reminders.enabled = it }
         val relaxed = ToggleView(c, "Mini game santai", s.relaxedGames) { s.relaxedGames = it }
-        fun textLookChanged() { com.rudi.game.ui.TextLook.load(c); onTextLook() }
+        var boxPainter: () -> Unit = {}
+        fun textLookChanged() {
+            com.rudi.game.ui.TextLook.load(c)
+            reopenAt = (body.parent as? android.widget.ScrollView)?.scrollY ?: 0
+            onTextLook()
+        }
         val readable = ToggleView(c, "Huruf mudah dibaca", s.readableFont) { s.readableFont = it; textLookChanged() }
-        val contrast = ToggleView(c, "Teks kontras tinggi", s.highContrast) { s.highContrast = it; textLookChanged() }
+        val contrast = ToggleView(c, "Teks kontras tinggi", s.highContrast) { s.highContrast = it; boxPainter(); textLookChanged() }
         // Ukuran teks: the same setting as Pengaturan HP > Tema, for every screen of the game.
         val sizeRow = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL }
         fun paintSizes() {
@@ -85,6 +97,12 @@ object SettingsPanel {
         body.addView(auto, full)
         body.addView(skip, full)
         body.addView(box, full)
+        // High contrast makes the text box solid, so this slider has nothing to change while it is on.
+        val boxNote = c.label("Diatur oleh Teks kontras tinggi", 12.5f, Palette.TEXT_DIM, Fonts.body).apply { setPadding(c.dp(4), 0, 0, c.dp(6)) }
+        body.addView(boxNote, full)
+        fun paintBox() { box.isEnabled = !s.highContrast; box.alpha = if (s.highContrast) 0.4f else 1f; boxNote.visibility = if (s.highContrast) View.VISIBLE else View.GONE }
+        paintBox()
+        boxPainter = ::paintBox
         // How a chat's new messages appear once it is opened.
         body.addView(section(c, "Obrolan"))
         val modes = listOf(
@@ -153,6 +171,7 @@ object SettingsPanel {
 
         val panel = host.panel("Pengaturan", body)
         host.push(panel)
+        if (reopenAt >= 0) { val y = reopenAt; reopenAt = -1; body.post { (body.parent as? android.widget.ScrollView)?.scrollTo(0, y) } }
         preview.postDelayed({ replay() }, 350)
         panel.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(v: View) {}

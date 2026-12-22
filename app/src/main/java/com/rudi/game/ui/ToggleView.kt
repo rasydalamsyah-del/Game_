@@ -19,7 +19,7 @@ class ToggleView(
         private set
     private var pos = if (initial) 1f else 0f
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        typeface = Fonts.medium; textSize = context.spf(16); color = Palette.TEXT
+        typeface = TextLook.face(Fonts.medium); textSize = context.spf(16) * TextLook.scale; color = Palette.TEXT
     }
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rect = RectF()
@@ -43,7 +43,7 @@ class ToggleView(
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), context.dp(52))
+        setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), (context.dp(52) * maxOf(1f, TextLook.scale)).toInt())
     }
 
     override fun onDraw(canvas: Canvas) {

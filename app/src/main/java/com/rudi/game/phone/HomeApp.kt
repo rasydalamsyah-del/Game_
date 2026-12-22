@@ -122,10 +122,13 @@ class HomeApp(private val h: PhoneHost) {
         val w = e.w
         if (w.location != a.place) return null
         if (w.minutes < a.from && HomeLife.blocked(e, a)?.startsWith("Bisa mulai") == true) {
-            return small("Tunggu sampai ${World.clockText(a.from)}") {
-                h.unlessSkipping(a.from - w.minutes, "menunggu sampai ${World.clockText(a.from)}", dest = a.place) {
-                    e.advance(a.from - w.minutes); e.refresh(); h.changed(); fill()
-                }
+            val wait = a.from - w.minutes
+            val how = Reminders.duration(wait)
+            return small("Tunggu sampai ${World.clockText(a.from)} ($how)") {
+                // A wait of hours is asked about first, with how long it is (and any appointment it would skip).
+                val go = { e.advance(wait); e.refresh(); h.changed(); fill() }
+                if (Reminders.wouldSkip(e, wait, a.place) != null) h.unlessSkipping(wait, "menunggu $how sampai ${World.clockText(a.from)}", dest = a.place) { go() }
+                else h.overlay.confirm("Tunggu $how sampai pukul ${World.clockText(a.from)}?", "Tunggu") { go() }
             }
         }
         val item = a.needs

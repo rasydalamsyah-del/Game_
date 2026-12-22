@@ -42,6 +42,28 @@ class PayApp(private val h: PhoneHost) {
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = c.dp(6) })
         body.addView(actions)
 
+        // Where the money went, by kind, over the whole story so far.
+        val spent = e.w.txns.filter { it.amount < 0 }.groupBy { kindOf(it.label) }.mapValues { (_, l) -> l.sumOf { -it.amount } }
+            .entries.sortedByDescending { it.value }
+        if (spent.isNotEmpty()) {
+            body.addView(W.header(c, "Pengeluaran per jenis"))
+            val box = W.card(c)
+            val top = spent.first().value.coerceAtLeast(1)
+            for ((kind, sum) in spent) {
+                val row = W.row(c).apply { setPadding(0, c.dp(4), 0, c.dp(4)) }
+                row.addView(c.ptext(kind, 14f, t.text), LinearLayout.LayoutParams(c.dp(120), ViewGroup.LayoutParams.WRAP_CONTENT))
+                val bar = android.widget.FrameLayout(c)
+                bar.addView(View(c).apply { background = roundRect(Apps.PAY.color, c.dpf(4)) },
+                    android.widget.FrameLayout.LayoutParams(0, c.dp(8)).apply { gravity = Gravity.CENTER_VERTICAL })
+                row.addView(bar, LinearLayout.LayoutParams(0, c.dp(12), 1f).apply { marginEnd = c.dp(8) })
+                bar.post { (bar.getChildAt(0).layoutParams as android.widget.FrameLayout.LayoutParams).width = (bar.width * sum / top).toInt().coerceAtLeast(c.dp(4)); bar.getChildAt(0).requestLayout() }
+                row.addView(c.ptext(SaveStore.money(sum), 13.5f, t.text, bold = true))
+                row.contentDescription = "$kind ${SaveStore.money(sum)}"
+                box.addView(row)
+            }
+            body.addView(box)
+        }
+
         body.addView(W.header(c, "Riwayat transaksi"))
         val list = e.w.txns.asReversed()
         if (list.isEmpty()) body.addView(W.empty(c, "Belum ada transaksi."))
@@ -76,6 +98,21 @@ class PayApp(private val h: PhoneHost) {
         first.addView(c.ptext(SaveStore.money(start), 15f, t.text, bold = true))
         body.addView(first)
         return h.nav.page(Apps.PAY.name, Apps.PAY.color, W.scroll(c, body))
+    }
+
+    /** The kind of spending a transaction is, from its label and the shop item it names. */
+    private fun kindOf(label: String): String {
+        val l = label.lowercase()
+        val item = com.rudi.game.story.Catalog.items.firstOrNull { l.contains(it.name.lowercase()) }
+        return when {
+            l.startsWith("kirim ke") -> "Kiriman uang"
+            l.startsWith("patungan") || l.startsWith("iuran") -> "Patungan"
+            item?.kind == "hadiah" -> "Hadiah"
+            item?.kind == "hiburan" || l.contains("bioskop") || l.startsWith("pasar malam") -> "Hiburan"
+            item?.kind == "makanan" || item?.kind == "minuman" || l.contains("mi instan") || l.contains("sarapan") -> "Makan dan minum"
+            item?.kind == "kebutuhan" -> "Kebutuhan"
+            else -> "Lainnya"
+        }
     }
 
     private fun sendPage() {

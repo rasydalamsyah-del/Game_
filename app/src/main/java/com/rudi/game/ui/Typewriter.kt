@@ -6,7 +6,11 @@ import android.animation.ValueAnimator
 import android.view.animation.LinearInterpolator
 import android.widget.TextView
 
-/** Reveals text one letter at a time at a given speed. */
+/**
+ * Reveals text one letter at a time at a given speed. The whole line is laid out from the start and
+ * the part not yet typed is drawn transparent, so a word never starts on one line and jumps to the
+ * next, and a cut never falls inside an emoji or other two-part character.
+ */
 class Typewriter(private val view: TextView) {
     private var anim: ValueAnimator? = null
     private var full = ""
@@ -23,11 +27,20 @@ class Typewriter(private val view: TextView) {
             onDone()
             return
         }
-        view.text = ""
-        anim = ValueAnimator.ofInt(0, text.length).apply {
-            duration = (text.length / charsPerSecond * 1000f).toLong()
+        val clear = android.text.style.ForegroundColorSpan(0x00000000)
+        val shown = android.text.SpannableString(text)
+        shown.setSpan(clear, 0, text.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        view.setText(shown, TextView.BufferType.SPANNABLE)
+        val count = text.codePointCount(0, text.length)
+        anim = ValueAnimator.ofInt(0, count).apply {
+            duration = (count / charsPerSecond * 1000f).toLong()
             interpolator = LinearInterpolator()
-            addUpdateListener { view.text = full.substring(0, it.animatedValue as Int) }
+            addUpdateListener {
+                val end = text.offsetByCodePoints(0, it.animatedValue as Int)
+                val sp = view.text as? android.text.Spannable ?: return@addUpdateListener
+                sp.removeSpan(clear)
+                if (end < text.length) sp.setSpan(clear, end, text.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
             addListener(object : AnimatorListenerAdapter() {
                 private var cancelled = false
                 override fun onAnimationCancel(animation: Animator) { cancelled = true }

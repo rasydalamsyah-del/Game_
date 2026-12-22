@@ -112,7 +112,8 @@ fun Context.ptext(str: String, sp: Float, color: Int = Themes.cur.t.text, bold: 
     TextView(this).apply {
         text = com.rudi.game.story.Persona.text(str)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, sp * Themes.cur.textScale)
-        setTextColor(color)
+        // "Teks kontras tinggi": a faint colour (the times in chat bubbles, "???") is drawn solid.
+        setTextColor(if (com.rudi.game.ui.TextLook.contrast && android.graphics.Color.alpha(color) < 0xF0) color or 0xFF000000.toInt() else color)
         typeface = com.rudi.game.ui.TextLook.face(if (bold) Themes.cur.t.titleFont else Themes.cur.t.font, strong = bold)
         this.gravity = gravity
     }

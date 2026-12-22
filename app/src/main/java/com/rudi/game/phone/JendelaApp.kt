@@ -189,6 +189,7 @@ class JendelaApp(private val h: PhoneHost, private val ref: String = "") {
         if (Social.canComment(w, p)) card.addView(W.button(c, "Komentar", filled = false, color = accent) { commentSheet(p) }.apply {
             minHeight = c.dp(40); setPadding(c.dp(16), c.dp(8), c.dp(16), c.dp(8))
         }, W.lp(ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = c.dp(10) })
+        else if (Social.commentsClosed(w, p)) card.addView(c.ptext("Komentar ditutup", 12.5f, t.textDim), W.lp().apply { topMargin = c.dp(8) })
         return card
     }
 
@@ -214,13 +215,15 @@ class JendelaApp(private val h: PhoneHost, private val ref: String = "") {
         val box = ShopUi.sheet(c)
         val name = nameOf(p.author)
         box.addView(c.ptext("Komentar untuk $name", 18f, t.text, bold = true))
-        box.addView(c.ptext("Satu komentar untuk setiap posting.", 13f, t.textDim), W.lp().apply { topMargin = c.dp(2); bottomMargin = c.dp(10) })
+        val capped = Social.commentGain(e.w, p.author) >= Social.COMMENT_CAP
+        box.addView(c.ptext("Satu komentar untuk setiap posting." + if (capped) " $name tetap senang membacanya, tapi komentar tidak lagi menambah kedekatan." else "",
+            13f, t.textDim), W.lp().apply { topMargin = c.dp(2); bottomMargin = c.dp(10) })
         for ((i, o) in p.options.withIndex()) {
             box.addView(W.button(c, o.text, filled = false, color = accent) {
                 h.overlay.pop()
                 val fx = Social.comment(e, p.id, i) ?: return@button
                 h.sfx(Sfx.POP)
-                h.toast(Content.consequence(fx) ?: "Komentar terkirim. $name akan membalas nanti.")
+                h.toast(Content.consequence(fx) ?: if (capped && o.fits) "$name senang membacanya." else "Komentar terkirim. $name akan membalas nanti.")
                 h.changed()
                 refresh()
             }, W.lp().apply { topMargin = c.dp(6) })

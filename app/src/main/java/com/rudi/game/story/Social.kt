@@ -347,7 +347,11 @@ object Social {
     /** The option you picked on [p], or null. */
     fun myComment(w: World, p: Post): Option? = w.socialComments[p.id]?.getOrNull(0)?.let { p.options.getOrNull(it) }
 
-    fun canComment(w: World, p: Post) = shown(w, p) && p.id !in w.socialComments
+    /** Comments close when the post's day is over, so nobody answers "I'm almost there" a week later. */
+    fun canComment(w: World, p: Post) = shown(w, p) && p.id !in w.socialComments && w.day <= p.day
+
+    /** The post can no longer take your comment (its day is over and you didn't write one). */
+    fun commentsClosed(w: World, p: Post) = shown(w, p) && p.id !in w.socialComments && w.day > p.day
 
     /** Minutes the author takes to answer a comment. */
     fun replyDelay(who: String) = when (who) { "ibu" -> 10; "aira" -> 8; "bima" -> 15; "dita" -> 20; "harun" -> 45; else -> 15 }
@@ -418,8 +422,32 @@ object Social {
     )
 
     /** Captions you can pick for a photo of [place] taken at [minutes]. */
-    fun captions(place: String, minutes: Int): List<String> = listOfNotNull(
-        placeCaption[place], slotCaption[Slot.of(minutes)], "Kota kecil, cerita panjang.",
+    fun captions(place: String, minutes: Int): List<String> {
+        val slot = Slot.of(minutes)
+        // A place's own line only at an hour it fits ("Senja dari tempat biasa." is a dusk photo); else a plain one.
+        val own = placeCaption[place]?.takeIf { fits(it, slot) } ?: plainCaption[place]
+        return listOfNotNull(own, slotCaption[slot], "Kota kecil, cerita panjang.").distinct()
+    }
+
+    /** Whether caption [text] suits a photo taken at [slot]. */
+    private fun fits(text: String, slot: Slot): Boolean {
+        val t = text.lowercase()
+        return when {
+            t.startsWith("kerja dulu") -> slot == Slot.PAGI || slot == Slot.SIANG
+            "malam" in t -> slot == Slot.MALAM
+            "senja" in t || "sore" in t -> slot == Slot.SORE
+            "pagi" in t -> slot == Slot.PAGI
+            else -> true
+        }
+    }
+
+    /** A line for each place that fits any hour. */
+    private val plainCaption = mapOf(
+        "bukit" to "Bukit Senja, tempat yang selalu menunggu.",
+        "kantor" to "Masih di kantor.",
+        "taman" to "Di taman kota.",
+        "pasar" to "Jalan-jalan di pasar.",
+        "bioskop" to "Mampir ke bioskop.",
     )
 
     /** Minutes before [who] sees your post, sooner the closer they are. */

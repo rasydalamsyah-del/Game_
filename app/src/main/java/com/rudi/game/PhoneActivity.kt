@@ -155,6 +155,11 @@ class PhoneActivity : Activity(), PhoneHost {
 
         refreshHome()
         root.post { intro() }
+        // Rebuilt for a new text size: back to the phone's settings with Pengaturan game open where it was.
+        if (com.rudi.game.screens.SettingsPanel.reopenAt >= 0) root.postDelayed({
+            openApp("settings")
+            com.rudi.game.screens.SettingsPanel.open(overlay, this, onTextLook = { relook() }) { _ -> relook() }
+        }, 500)
         intent.getStringExtra(DebugShots.EXTRA)?.let { if (DebugShots.allowed(this)) runShot(it) }
     }
 
@@ -447,9 +452,31 @@ class PhoneActivity : Activity(), PhoneHost {
 
     /** Use memory photo [cg] as the home wallpaper (-1: back to the theme's), right away. */
     override fun setWallpaper(cg: Int) {
+        val before = GameSettings(this).wallCg
         GameSettings(this).wallCg = cg
-        // The names under the icons may need another colour over the photo: the home screen is rebuilt.
-        relook()
+        rebuildHomeInPlace()
+        // Stay where you are (a chat, Jendela, Galeri); say so, with a way back.
+        overlay.confirm(if (cg >= 0) "Wallpaper diganti." else "Kembali ke wallpaper tema.", "Urungkan", "Oke", safeNo = true) {
+            GameSettings(this).wallCg = before; rebuildHomeInPlace()
+        }
+    }
+
+    /**
+     * The home screen built again behind the open app (new wallpaper, and text colours that read over it),
+     * without restarting the phone.
+     */
+    private fun rebuildHomeInPlace() {
+        Themes.load(this)
+        val at = root.indexOfChild(wallpaper)
+        root.removeView(wallpaper)
+        wallpaper = homeWallpaper()
+        root.addView(wallpaper, at, full())
+        val hAt = root.indexOfChild(home)
+        root.removeView(home)
+        icons.clear(); homeIcons.clear(); shownApps = emptyList()
+        home = buildHome()
+        root.addView(home, hAt, full())
+        refreshHome()
     }
 
     private fun relook() {
@@ -634,7 +661,8 @@ class PhoneActivity : Activity(), PhoneHost {
             setMargins(dp(10), dp(36), dp(10), 0)
         })
         card.tag = n
-        animateBanner(card, 2600, -dpf(160)) { if (n.app == "summary") openShade() else openApp(n.app, n.ref) }
+        card.contentDescription = noteTitle(app?.name, n.title) + ": " + n.text
+        animateBanner(card, bannerMs(n.title + n.text, 2600), -dpf(160)) { if (n.app == "summary") openShade() else openApp(n.app, n.ref) }
     }
 
     /** A slim banner shown inside a conversation, below its top bar so the name stays readable. */
@@ -660,7 +688,19 @@ class PhoneActivity : Activity(), PhoneHost {
         })
         card.tag = n
         // Fades in close to its place, rather than sliding down over the chat's top bar.
-        animateBanner(card, 2000, -dpf(16)) { openApp("chat", n.ref) }
+        animateBanner(card, bannerMs(n.title + n.text, 2000), -dpf(16)) { openApp("chat", n.ref) }
+    }
+
+    /**
+     * How long a banner stays: long enough to read its words (50 ms a letter on top of [base], more with
+     * larger text, at most 6 seconds), and never less than Android's own "time to take action" setting.
+     */
+    private fun bannerMs(text: String, base: Long): Long {
+        val own = ((base + 50L * text.length) * maxOf(1f, com.rudi.game.ui.TextLook.scale)).toLong().coerceAtMost(6000L)
+        val am = getSystemService(android.content.Context.ACCESSIBILITY_SERVICE) as? android.view.accessibility.AccessibilityManager
+        val sys = if (am != null && android.os.Build.VERSION.SDK_INT >= 29)
+            am.getRecommendedTimeoutMillis(own.toInt(), android.view.accessibility.AccessibilityManager.FLAG_CONTENT_TEXT).toLong() else own
+        return maxOf(own, sys)
     }
 
     /** Slides a banner in from [from] px, hides it after [ms]; a tap runs [onTap], a flick upwards puts it away. */
@@ -678,7 +718,12 @@ class PhoneActivity : Activity(), PhoneHost {
         card.swipeUpToDismiss { hide() }
         card.translationY = from; card.alpha = 0f
         card.animate().translationY(0f).alpha(1f).setDuration(380).setInterpolator(DecelerateInterpolator(2f)).start()
-        card.postDelayed({ hide() }, ms)
+        // Screen readers hear it as it arrives.
+        card.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        card.announceForAccessibility(card.contentDescription ?: "")
+        // A finger resting on the banner keeps it up.
+        fun later() { card.postDelayed({ if (card.isPressed) later() else hide() }, ms) }
+        later()
     }
 
     /** The app whose icon a notice shows; a "Terbuka" notice shows what it opened. */

@@ -24,10 +24,10 @@ class SliderView(
 
     private var grow = 0f
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        typeface = Fonts.medium; textSize = context.spf(16); color = Palette.TEXT
+        typeface = TextLook.face(Fonts.medium); textSize = context.spf(16) * TextLook.scale; color = Palette.TEXT
     }
     private val valuePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        typeface = Fonts.body; textSize = context.spf(14); color = Palette.GOLD; textAlign = Paint.Align.RIGHT
+        typeface = TextLook.face(Fonts.body); textSize = context.spf(14) * TextLook.scale; color = Palette.GOLD; textAlign = Paint.Align.RIGHT
     }
     private val track = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND; strokeWidth = context.dpf(5) }
     private val knob = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -37,7 +37,7 @@ class SliderView(
     fun setValue(v: Int) { value = v.coerceIn(min, max); invalidate() }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), context.dp(70))
+        setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), (context.dp(70) * maxOf(1f, TextLook.scale)).toInt())
     }
 
     private val pad get() = context.dpf(12)
@@ -61,6 +61,7 @@ class SliderView(
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (!isEnabled) return false
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 parent?.requestDisallowInterceptTouchEvent(true)

@@ -91,7 +91,9 @@ class MainActivity : Activity() {
         root.setOnClickListener { if (state == State.SPLASH) enterMenu() }
         setContentView(root)
         keepClearOfSystemBars(root)
-        root.post { startIntro() }
+        // Rebuilt for a new text size: straight back to the menu with Pengaturan open where it was.
+        if (SettingsPanel.reopenAt >= 0) root.post { startIntro(); enterMenu(); root.postDelayed({ openSettings() }, 450) }
+        else root.post { startIntro() }
         intent.getStringExtra(DebugShots.EXTRA)?.let { if (DebugShots.allowed(this)) runShot(it) }
     }
 
@@ -164,7 +166,7 @@ class MainActivity : Activity() {
                 host.pop(); GameStore.restore(this, slot.data); startPhone(recap = true)
             }
         }
-        add("Pengaturan") { SettingsPanel.open(host, this, onTextLook = { recreate() }) { on -> sky.motion = on; ornament.animating = on; ornament.invalidate() } }
+        add("Pengaturan") { openSettings() }
         add("Keluar") { askExit() }
         return menu
     }
@@ -175,6 +177,8 @@ class MainActivity : Activity() {
         f.addView(label(getString(R.string.version_label), 12f, Palette.TEXT_DIM), FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.END or Gravity.CENTER_VERTICAL))
         return f
     }
+
+    private fun openSettings() = SettingsPanel.open(host, this, onTextLook = { recreate() }) { on -> sky.motion = on; ornament.animating = on; ornament.invalidate() }
 
     /** Splash: fade in from black, title rises into place, then "tap to start" pulses. */
     private fun startIntro() {

@@ -25,8 +25,8 @@ class MenuButton(context: Context, private val text: String) : View(context) {
         strokeWidth = context.dpf(1.5f)
     }
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        typeface = Fonts.medium
-        textSize = context.spf(19)
+        typeface = TextLook.face(Fonts.medium)
+        textSize = context.spf(19) * TextLook.scale
     }
     private val chevron = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -40,7 +40,7 @@ class MenuButton(context: Context, private val text: String) : View(context) {
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), context.dp(52))
+        setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), (context.dp(52) * maxOf(1f, TextLook.scale)).toInt())
     }
 
     /** A short line shown on the right while the button is disabled, e.g. "Belum ada simpanan". */
