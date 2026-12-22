@@ -30,8 +30,10 @@ lalu latarnya dibuang (chroma key) dan dipotong ke 540x702, foto profil 192x192 
   Ayah dibuat sendiri; yang lain dari lembar tiga tokoh sekaligus, lalu dipotong per tokoh.
 - portrait_/avatar_ nayla: dari karakter/wulan.webp di Threads of Destiny (game Rudi sendiri, izin
   Rudi 22 Des), tokoh dewasa 24 tahun; dipotong setengah badan atas.
-- Gilang, Salsa, Reza, Putri belum punya potret. Bing menolak membuatnya. Di Threads of Destiny,
-  tokoh muda selain Kak Wulan berumur 15 tahun (SMA), sedangkan mereka mahasiswa 18 tahun ke atas
-  yang bisa didekati, jadi gambar itu tidak dipakai. Mas Bram (27) memakai jas dan papan nama
-  resepsionis, tidak cocok untuk Reza. Untuk sementara memakai gambar bawaan (inisial).
+- portrait_/avatar_ reza: dari karakter/bram.webp di Threads of Destiny (Mas Bram, 27 tahun), papan
+  nama "BRAM" dan lambang di jas dihapus (inpaint), dipotong setengah badan atas. Izin Rudi 22 Des.
+- Putri belum punya potret: tokoh dewasa perempuan di Threads of Destiny selain Kak Wulan berumur
+  30 tahun ke atas (Mbak Yati, buruh gudang ikan, termuda), tidak cocok untuk mahasiswi 18 tahun.
+  Tokoh muda di sana berumur 15 tahun dan tidak dipakai. Untuk sementara memakai inisial.
+- Gilang dan Salsa: menunggu gambar dari Canva.
 Gambar mentah: /mnt/project-files/game/art/potret-baru/.
