@@ -87,22 +87,22 @@ object Social {
         Post("bima_d1", "bima", 1, "17.20", "taman", "Lapangan taman sore ini. Besok main lagi, kurang satu kiper. Kode keras buat seseorang", 23, listOf(
             o("Kodenya kebaca, bro", "Nah gitu! Jam 4 jangan telat"),
             o("Semangat cari kipernya", "Kipernya ya kamu, hahaha"),
-            o("Futsal mulu, kerja kapan?", "Kerja jalan, futsal jalan. Hidup harus seimbang", fits = false))),
+            o("Futsal mulu, kuliah kapan?", "Kuliah jalan, futsal jalan. Hidup harus seimbang", fits = false))),
         Post("aira_d1", "aira", 1, "18.00", "bukit", "Tempat biasa. Langitnya lagi baik hati sore ini", 31, listOf(
             o("Bukit kita masih yang paling indah", "Iya. Aku bakal kangen tempat ini"),
             o("Tunggu, aku hampir sampai", "Cepat, bulannya keburu naik!", until = 60),
             o("Biasa aja sih", "Ih. Lihat langsung dulu baru komentar", fits = false)),
             chatter = listOf("bima" to "Bukit lagi? Salam buat bangku legendarisnya"), cg = 0),
-        Post("dita_d1", "dita", 1, "20.15", "kafe", "Lembur kecil-kecilan di Kafe Lentera. Kopi ketiga hari ini, jangan dihitung", 18, listOf(
-            o("Halo, tim baru! Jangan kebanyakan kopi", "Hehe, siap. Besok kita ngobrol di kantor ya"),
-            o("Kafe Lentera memang enak buat kerja", "Kan! Meja pojoknya juara"),
+        Post("dita_d1", "dita", 1, "20.15", "kafe", "Ngerjain laporan praktikum di Kafe Lentera. Kopi ketiga hari ini, jangan dihitung", 18, listOf(
+            o("Halo, Kak! Jangan kebanyakan kopi", "Hehe, siap. Besok kita ngobrol di kampus ya"),
+            o("Kafe Lentera memang enak buat nugas", "Kan! Meja pojoknya juara"),
             o("Kopi ketiga? Nggak bisa tidur nanti", "Tidurnya nanti aja setelah laporan beres", fits = false, until = 180))),
 
         // Day 2: futsal or the presentation, the night market.
         Post("ibu_d2", "ibu", 2, "07.15", "rumah", "Sarapan nasi uduk. Selamat beraktivitas, semuanya", 12, listOf(
             o("Selamat pagi, Bu!", "Pagi, Nak. Sudah sarapan belum?", until = 240),
             o("Bagi satu dong, Bu", "Sini pulang, Ibu bungkusin"))),
-        Post("dita_d2", "dita", 2, "10.30", "kantor", "Besok mulai pegang tim baru di kantor. Semoga orangnya asyik", 20, listOf(
+        Post("dita_d2", "dita", 2, "10.30", "kantor", "Besok ada maba baru yang kerja paruh waktu di TU. Semoga orangnya asyik", 20, listOf(
             o("Semangat! Kita beresin bareng", "Makasih, rekan setim!"),
             o("Pasti bisa kok", "Aamiin. Doakan ya"),
             o("Kerjain sendiri dulu aja", "...Oke deh", fits = false))),
@@ -138,7 +138,7 @@ object Social {
             o("Jangan lupa pemanasan", "Siap, pelatih"))),
 
         // Day 4: the old school.
-        Post("dita_d4", "dita", 4, "09.00", "kantor", "Kopi kantor rasanya makin mirip air hujan", 22, listOf(
+        Post("dita_d4", "dita", 4, "09.00", "kantor", "Kopi ruang TU rasanya makin mirip air hujan", 22, listOf(
             o("Besok aku bawain kopi Kafe Lentera", "Serius? Kamu pahlawan"),
             o("Tetap semangat!", "Hehe, makasih"))),
         Post("aira_d4", "aira", 4, "14.30", "sekolah", "SD Tunas Senja. Ayunannya masih ada, Bu Ratna juga. Ditemani teman sebangku dulu", 48, listOf(
@@ -155,7 +155,7 @@ object Social {
             o("Ketemu siapa, Bu?", "Ada deh. Nanti Ibu cerita di chat"))),
 
         // Day 5: the report is due, the cinema.
-        Post("harun_d5", "harun", 5, "08.00", "kantor", "Hari ini batas laporan mingguan. Selamat bekerja, tim administrasi.", 9, listOf(
+        Post("harun_d5", "harun", 5, "08.00", "kantor", "Hari ini batas laporan mingguan. Selamat bekerja, tim TU fakultas.", 9, listOf(
             o("Siap, Pak!", "Bagus. Saya tunggu.", until = 540),
             o("Laporannya hampir selesai, Pak", "Baik. Jangan lewat malam ini.", until = 540),
             o("Boleh minta perpanjangan, Pak?", "Tidak. Batasnya tetap hari ini.", fits = false, until = 540))),
@@ -178,7 +178,7 @@ object Social {
         Post("bima_d6", "bima", 6, "11.00", "rumah", "Libur shift: main game seharian. Jangan ganggu", 17, listOf(
             o("Mabar nanti malam?", "Gas! Aku kirim undangan", until = 660),
             o("Jangan lupa makan, bro", "Makan sambil main, tenang"))),
-        Post("dita_d6", "dita", 6, "17.30", "mall", "Pulang kantor mampir ke mal baru. Toko bukunya bahaya buat dompet", 24, listOf(
+        Post("dita_d6", "dita", 6, "17.30", "mall", "Pulang kuliah mampir ke mal baru. Toko bukunya bahaya buat dompet", 24, listOf(
             o("Beli buku apa?", "Novel tentang kota pelabuhan, hehe"),
             o("Dompetnya selamat?", "Luka ringan"))),
         Post("aira_d6", "aira", 6, "17.30", "pantai", "Pantai Senja sore ini. Ombaknya masih sama kayak waktu kita kecil", 52, listOf(
@@ -205,9 +205,9 @@ object Social {
         Post("aira_d8", "aira", 8, "11.00", "rumah", "Nemu kaset lama. Lagunya masih hafal, sampai ke jeda-jedanya", 34, listOf(
             o("Putar lagi, aku ikut nyanyi", "Suaramu masih fals?"),
             o("Kenangannya jangan ikut dikardusin", "Nggak akan"))),
-        Post("dita_d8", "dita", 8, "17.30", "kantor", "Lembur sedikit. Langit dari jendela kantor lumayan juga", 19, listOf(
+        Post("dita_d8", "dita", 8, "17.30", "kantor", "Shift sore di TU. Langit dari jendela fakultas lumayan juga", 19, listOf(
             o("Jangan pulang terlalu malam", "Siap, sebentar lagi beres"),
-            o("Pemandangan terbaik di kantor", "Satu-satunya, hehe"))),
+            o("Pemandangan terbaik di kampus", "Satu-satunya, hehe"))),
         Post("bima_d8", "bima", 8, "19.30", "lapangan", "Hasil seleksi tim kota: belum lolos. Istirahat sebentar, lalu latihan lagi", 46, listOf(
             o("Kamu jago, aku lihat sendiri", "Makasih. Itu berarti banget"),
             o("Masih ada kesempatan lain", "Iya. Aku belum selesai"),
@@ -227,7 +227,7 @@ object Social {
             all = setOf("hibur_bima")),
 
         // Day 10: the second trial.
-        Post("dita_d10", "dita", 10, "12.30", "kantor", "Makan siang di meja kerja. Bekal buatan sendiri, bangga dikit", 20, listOf(
+        Post("dita_d10", "dita", 10, "12.30", "kantor", "Makan siang di meja TU. Bekal buatan sendiri, bangga dikit", 20, listOf(
             o("Kelihatannya enak", "Besok aku bawain satu"),
             o("Bagi resepnya dong", "Rahasia dapur, hehe"))),
         Post("bima_d10", "bima", 10, "18.40", "lapangan", "Seleksi ulang selesai. Apa pun hasilnya, aku sudah main sepenuh hati", 38, listOf(
@@ -242,7 +242,7 @@ object Social {
             o("Selamat, Bim! Kamu pantas", "Kamu juga, kiperku!"),
             o("Traktir dong", "Pasti! Nanti di Kafe Lentera")),
             chatter = listOf("aira" to "Bimaaa! Selamat!", "dita" to "Keren banget!"), all = setOf("lapangan_10")),
-        Post("harun_d11", "harun", 11, "09.00", "kantor", "Rapat evaluasi pekan ini. Terima kasih atas kerja keras tim administrasi.", 12, listOf(
+        Post("harun_d11", "harun", 11, "09.00", "kantor", "Rapat evaluasi pekan ini. Terima kasih atas kerja keras tim TU fakultas.", 12, listOf(
             o("Terima kasih, Pak", "Pertahankan."),
             o("Siap, Pak. Kami lanjutkan", "Bagus."))),
         Post("ibu_d11", "ibu", 11, "15.00", "rumah", "Bikin kue nastar. Ada yang mau pindah jauh, semoga betah di sana", 15, listOf(
@@ -425,7 +425,7 @@ object Social {
         "bukit" to "Senja dari tempat biasa.",
         "pantai" to "Ombak, angin, dan kepala yang lebih ringan.",
         "kafe" to "Kopi dulu, mikir nanti.",
-        "kantor" to "Kerja dulu, senja nanti.",
+        "kantor" to "Kuliah dulu, senja nanti.",
         "taman" to "Sore di taman kota.",
         "lapangan" to "Lapangan kota, tempat semua orang jadi atlet.",
         "sekolah" to "Ayunan ini lebih kecil dari ingatanku.",
@@ -455,7 +455,7 @@ object Social {
     private fun fits(text: String, slot: Slot): Boolean {
         val t = text.lowercase()
         return when {
-            t.startsWith("kerja dulu") -> slot == Slot.PAGI || slot == Slot.SIANG
+            t.startsWith("kuliah dulu") -> slot == Slot.PAGI || slot == Slot.SIANG
             "malam" in t -> slot == Slot.MALAM
             "senja" in t || "sore" in t -> slot == Slot.SORE
             "pagi" in t -> slot == Slot.PAGI
@@ -466,7 +466,7 @@ object Social {
     /** A line for each place that fits any hour. */
     private val plainCaption = mapOf(
         "bukit" to "Bukit Senja, tempat yang selalu menunggu.",
-        "kantor" to "Masih di kantor.",
+        "kantor" to "Masih di kampus.",
         "taman" to "Di taman kota.",
         "pasar" to "Jalan-jalan di pasar.",
         "bioskop" to "Mampir ke bioskop.",
@@ -484,7 +484,7 @@ object Social {
             "stasiun" to "Stasiun... jangan bikin sedih dong", "pasar" to "Pasar malam! Seru banget", "" to "Fotomu bagus, {nama}!"),
         "bima" to mapOf("lapangan" to "Lapangan kita! Kapan main lagi?", "taman" to "Lapangan kita! Kapan main lagi?",
             "gym" to "Rajin bener, bro", "" to "Fotografer dadakan nih, bro"),
-        "dita" to mapOf("kafe" to "Itu meja favoritku!", "kantor" to "Jangan lembur terus ya", "bioskop" to "Filmnya bagus kan?",
+        "dita" to mapOf("kafe" to "Itu meja favoritku!", "kantor" to "Jangan ambil shift terus ya", "bioskop" to "Filmnya bagus kan?",
             "" to "Komposisinya rapi! Kamu ada bakat motret"),
         "ibu" to mapOf("rumah" to "Kamarnya dirapikan ya, Nak", "" to "Fotonya bagus, Nak. Jaga kesehatan ya"),
     )

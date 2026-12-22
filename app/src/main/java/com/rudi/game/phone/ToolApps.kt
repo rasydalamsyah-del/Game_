@@ -164,7 +164,7 @@ class WebApp(private val h: PhoneHost) {
             Triple("berita.sj", "Berita Kota", "Kabar terbaru dari Kota Senja"),
             Triple("forum.sj", "Forum Warga", "Obrolan dan info dari tetangga"),
             Triple("kenanga.sj", "Toko Buku Kenanga", "Buku dan pernak-pernik kayu"),
-            Triple("lowongan.sj", "Lowongan Kerja", "Info pekerjaan di kota dan sekitarnya"),
+            Triple("lowongan.sj", "Info Pertukaran Mahasiswa", "Program pertukaran dan beasiswa kampus"),
         ).filter { e.page(it.first) != null }
         for ((url, title, desc) in sites) {
             val card = W.card(c)

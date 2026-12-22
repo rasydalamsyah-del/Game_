@@ -87,18 +87,18 @@ object StoryCalls {
             )),
         )),
 
-        // Day 9, Sunday: Pak Harun about the branch office (three variants, at most one plays)
+        // Day 9, Sunday: Pak Harun about the exchange semester (three variants, at most one plays)
         Call("harun_call_9", "harun", true, Cond(dayFrom = Days.LIST, dayTo = Days.LIST, from = 16 * 60, all = setOf("presentasi", "laporan")), listOf(
             Say("Pak Harun", "Selamat sore, {nama}. Maaf saya menelepon di hari Minggu."),
             Say("Pak Harun", "Ada kabar yang menurut saya perlu kamu dengar langsung."),
-            Say("Pak Harun", "Kantor cabang kita di Kota Pelabuhan membuka satu lowongan staf administrasi."),
-            Say("Pak Harun", "Saya memulai karier di kantor itu dua puluh tahun lalu. Istri saya juga berasal dari sana. Kotanya baik, orang-orangnya ramah."),
+            Say("Pak Harun", "Universitas Pelabuhan membuka satu kuota pertukaran untuk mahasiswa baru dari fakultas kita, sambil kerja paruh waktu di tata usaha mereka."),
+            Say("Pak Harun", "Saya kuliah di sana dua puluh lima tahun lalu. Istri saya juga berasal dari sana. Kotanya baik, orang-orangnya ramah."),
             Say("Pak Harun", "Laporanmu minggu ini tepat waktu, dan presentasimu bersama Dita bagus. Saya bersedia merekomendasikanmu."),
             Say("Pak Harun", "Apakah kamu berminat?"),
             Choose(listOf(
                 Option("\"Saya berminat, Pak.\"", listOf(flag("minat_cabang"), friend("harun", 1)), listOf(
                     Say("Pak Harun", "Baik. Besok saya kirimkan suratnya lewat surel."),
-                    Say("Pak Harun", "Mohon dibalas sebelum purnama. Cabang menunggu jawaban sesudah festival."),
+                    Say("Pak Harun", "Mohon dibalas sebelum purnama. Universitas Pelabuhan menunggu jawaban sesudah festival."),
                 )),
                 Option("\"Saya pikirkan dulu, Pak.\"", emptyList(), listOf(
                     Say("Pak Harun", "Tentu. Ini keputusan besar."),
@@ -109,11 +109,11 @@ object StoryCalls {
         )),
         Call("harun_call_9b", "harun", true, Cond(dayFrom = Days.LIST, dayTo = Days.LIST, from = 16 * 60, none = setOf("presentasi", "minat_cabang", "rekomendasi_info")), listOf(
             Say("Pak Harun", "Selamat sore, {nama}. Maaf saya menelepon di hari Minggu."),
-            Say("Pak Harun", "Kantor cabang kita di Kota Pelabuhan sedang membuka lowongan staf administrasi. Saya rasa kamu perlu tahu."),
-            Say("Pak Harun", "Saya memulai karier di sana dua puluh tahun lalu, jadi saya cukup mengenal kantornya."),
+            Say("Pak Harun", "Universitas Pelabuhan sedang membuka program pertukaran untuk mahasiswa baru. Saya rasa kamu perlu tahu."),
+            Say("Pak Harun", "Saya kuliah di sana dua puluh lima tahun lalu, jadi saya cukup mengenal kampusnya."),
             Say("Pak Harun", "Terus terang, saya hanya merekomendasikan orang yang laporan dan presentasinya sudah saya lihat sendiri."),
             Say("Pak Harun", "Minggu ini hal itu belum terjadi. Itu bukan teguran, hanya keadaannya."),
-            Say("Pak Harun", "Kalau kamu tertarik, kamu tetap boleh melamar sendiri. Lowongannya terbuka sampai purnama."),
+            Say("Pak Harun", "Kalau kamu tertarik, kamu tetap boleh mendaftar sendiri. Pendaftarannya terbuka sampai purnama."),
             Choose(listOf(
                 Option("\"Terima kasih sudah memberi tahu, Pak.\"", listOf(friend("harun", 1)), listOf(
                     Say("Pak Harun", "Sama-sama. Saya senang kamu menerimanya dengan baik."),
@@ -126,11 +126,11 @@ object StoryCalls {
         ), listOf(flag("rekomendasi_info"))),
         Call("harun_call_9c", "harun", true, Cond(dayFrom = Days.LIST, dayTo = Days.LIST, from = 16 * 60, all = setOf("presentasi"), none = setOf("laporan", "minat_cabang", "rekomendasi_info")), listOf(
             Say("Pak Harun", "Selamat sore, {nama}. Maaf saya menelepon di hari Minggu."),
-            Say("Pak Harun", "Kantor cabang kita di Kota Pelabuhan sedang membuka lowongan staf administrasi. Saya rasa kamu perlu tahu."),
-            Say("Pak Harun", "Saya memulai karier di sana dua puluh tahun lalu, jadi saya cukup mengenal kantornya."),
+            Say("Pak Harun", "Universitas Pelabuhan sedang membuka program pertukaran untuk mahasiswa baru. Saya rasa kamu perlu tahu."),
+            Say("Pak Harun", "Saya kuliah di sana dua puluh lima tahun lalu, jadi saya cukup mengenal kampusnya."),
             Say("Pak Harun", "Terus terang, saya hanya merekomendasikan orang yang laporan dan presentasinya sudah saya lihat sendiri."),
             Say("Pak Harun", "Presentasimu bersama Dita bagus. Tetapi laporan mingguanmu belum saya terima, jadi minggu ini saya belum bisa merekomendasikan."),
-            Say("Pak Harun", "Kalau kamu tertarik, kamu tetap boleh melamar sendiri. Lowongannya terbuka sampai purnama."),
+            Say("Pak Harun", "Kalau kamu tertarik, kamu tetap boleh mendaftar sendiri. Pendaftarannya terbuka sampai purnama."),
             Choose(listOf(
                 Option("\"Terima kasih sudah memberi tahu, Pak.\"", listOf(friend("harun", 1)), listOf(
                     Say("Pak Harun", "Sama-sama. Saya senang kamu menerimanya dengan baik."),
@@ -190,9 +190,9 @@ object StoryCalls {
         "ibu_call_1" to "Nak, ini Ibu. Ibu dengar Aira sudah pulang. Telepon Ibu ya kalau sempat. Jangan lupa makan.",
         "ibu_call_4" to "Nak, Ibu tadi ketemu ibunya Aira di pasar. Ada yang mau Ibu ceritakan. Telepon Ibu ya.",
         "ibu_call_3" to "Halo, Nak? Di sini hujan dari subuh. Ibu cuma mau dengar suaramu. Telepon balik ya.",
-        "harun_call_9" to "Selamat sore, {nama}. Ini Pak Harun. Ada kabar soal kantor cabang yang perlu kamu dengar langsung. Mohon telepon balik hari ini.",
-        "harun_call_9b" to "Selamat sore, {nama}. Ini Pak Harun. Ada kabar soal lowongan di kantor cabang. Telepon saya kalau sempat.",
-        "harun_call_9c" to "Selamat sore, {nama}. Ini Pak Harun. Ada kabar soal lowongan di kantor cabang. Telepon saya kalau sempat.",
+        "harun_call_9" to "Selamat sore, {nama}. Ini Pak Harun. Ada kabar soal pertukaran mahasiswa yang perlu kamu dengar langsung. Mohon telepon balik hari ini.",
+        "harun_call_9b" to "Selamat sore, {nama}. Ini Pak Harun. Ada kabar soal program pertukaran ke Universitas Pelabuhan. Telepon saya kalau sempat.",
+        "harun_call_9c" to "Selamat sore, {nama}. Ini Pak Harun. Ada kabar soal program pertukaran ke Universitas Pelabuhan. Telepon saya kalau sempat.",
         "aira_call_4" to "Hai... ini aku. Aku nggak bisa tidur. Nggak apa-apa kalau kamu sudah tidur. Kalau belum, telepon aku ya.",
     )
 }

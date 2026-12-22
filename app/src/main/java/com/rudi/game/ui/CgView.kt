@@ -223,7 +223,7 @@ class CgView(context: Context, private val index: Int, private val locked: Boole
         val titles = listOf(
             "Senja Pertama", "Janji di Bukit", "Lampu Kota", "Hari Hujan",
             "Jalan Pulang", "Surat Lama", "Festival Lentera", "Pagi yang Sepi",
-            "Stasiun Kecil", "Bulan Penuh", "Kembang Api", "Rekan Kerja",
+            "Stasiun Kecil", "Bulan Penuh", "Kembang Api", "Satu Tim di TU",
             "Pasar Malam", "Tiket Peron",
         )
 
@@ -231,7 +231,7 @@ class CgView(context: Context, private val index: Int, private val locked: Boole
         val hints = listOf(
             "Di bukit, sore pertama", "Janji yang ditepati", "Lampu kota dari ketinggian", "Saat hujan turun",
             "Dalam perjalanan pulang", "Di antara barang lama", "Di salah satu akhir cerita", "Di salah satu akhir cerita",
-            "Di salah satu akhir cerita", "Di salah satu akhir cerita", "Langit yang meriah", "Bersama rekan kerja",
+            "Di salah satu akhir cerita", "Di salah satu akhir cerita", "Langit yang meriah", "Bersama Kak Dita di ruang TU",
             "Di pasar malam", "Di peron, sebelum berangkat",
         )
 

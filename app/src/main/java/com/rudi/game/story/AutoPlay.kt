@@ -18,7 +18,7 @@ object AutoPlay {
 
     val styles = listOf(
         Style("susul", "susul", 0,
-            setOf("Diam dan menggenggam tangannya", "Ayo kita nikmati dua minggu terakhir ini.", "Mencoba sampai dapat (Rp 20.000)", "Aku akan coba melamar.", "Aku akan menyusulmu ke Kota Pelabuhan."),
+            setOf("Diam dan menggenggam tangannya", "Ayo kita nikmati dua minggu terakhir ini.", "Mencoba sampai dapat (Rp 20.000)", "Aku akan coba mendaftar.", "Aku akan menyusulmu ke Kota Pelabuhan."),
             mapOf(1 to listOf("go:bukit@SORE"), 2 to listOf("buy:pembatas:35000", "go:pasar@MALAM"), Days.RAIN to listOf("go:kafe@SIANG", "mail:m_lowongan"), Days.TICKET to listOf("go:stasiun@SORE"))),
         Style("tekad", "susul", 0,
             setOf("Diam dan menggenggam tangannya", "Aku akan cari cara supaya kita tetap dekat.", "Aku akan menyusulmu ke Kota Pelabuhan."),
@@ -28,7 +28,7 @@ object AutoPlay {
             mapOf(1 to listOf("go:bukit@SORE"), 2 to listOf("buy:pembatas:35000"), 3 to listOf("work:laporan"), Days.FORK to listOf("work:presentasi"), Days.RAIN to listOf("go:rumah@SIANG"), Days.TICKET to listOf("mail:m_rekomendasi"))),
         Style("bima", "susul", 0,
             setOf("Diam dan menggenggam tangannya", "Ayo kita nikmati dua minggu terakhir ini.", "Maaf, aku sudah janji sama Bima.", "Lompat menyelamatkan bola",
-                "Aira mau pindah kota.", "Maaf, aku harus kerja.", "Serius? Makasih, Bim.", "Hutan. Sejuk dan sepi.", "Aku akan menyusulmu ke Kota Pelabuhan."),
+                "Aira mau pindah kota.", "Maaf, aku ada kelas dan shift TU.", "Serius? Makasih, Bim.", "Hutan. Sejuk dan sepi.", "Aku akan menyusulmu ke Kota Pelabuhan."),
             mapOf(1 to listOf("go:bukit@SORE"), 2 to listOf("go:taman@SORE", "go:pasar@MALAM", "buy:pembatas:35000"), Days.FORK to listOf("go:taman@SORE"), Days.RAIN to listOf("go:rumah@SIANG"), Days.TICKET to listOf("go:taman@SORE"))),
         Style("janji", "janji", 0,
             setOf("Diam dan menggenggam tangannya", "Ayo kita nikmati dua minggu terakhir ini.", "Membelikan dua gulali (Rp 10.000)", "Purnama berikutnya, kita lihat bulan lagi."),

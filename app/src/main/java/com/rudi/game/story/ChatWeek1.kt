@@ -56,7 +56,7 @@ object ChatWeek1 {
             t("Nggak apa-apa kok"),
             t("Sebenarnya aku mau bilang langsung..."),
             t("Habis Festival Lentera, pas purnama, aku pindah ke Kota Pelabuhan"),
-            t("Aku dapat kerja di perpustakaan sana"),
+            t("Aku dapat beasiswa pindah kuliah ke Universitas Pelabuhan"),
         ), listOf(
             Reply("Maaf banget, Aira. Aku nyesel nggak datang.", emptyList(), listOf(
                 t("Iya, udah. Yang penting sekarang kamu tahu"),
@@ -143,9 +143,9 @@ object ChatWeek1 {
 
         Beat("harun_d2a", "harun", d(2, 10), listOf(
             t("Selamat pagi, {nama}. Maaf mengganggu hari Minggu."),
-            t("Surel kantor kamu sudah aktif. Surat sambutan dan jadwal besok sudah saya kirim, silakan cek aplikasi Surel."),
-            t("Mulai besok, Senin, kamu bergabung dengan tim Dita di bagian administrasi."),
-            t("Bila ingin tambahan penghasilan, ada lembur input data di kantor pada sore hari."),
+            t("Surel kampus kamu sudah aktif. Surat sambutan dan jadwal kerja paruh waktumu sudah saya kirim, silakan cek aplikasi Surel."),
+            t("Mulai besok, Senin, selain kuliah kamu bergabung dengan Dita di Tata Usaha fakultas."),
+            t("Bila ingin tambahan uang saku, ada shift tambahan input data di ruang TU pada sore hari."),
         ), listOf(
             Reply("Baik, Pak. Terima kasih.", emptyList(), listOf(
                 t("Sama-sama. Sampai bertemu besok pukul 08.00."))),
@@ -204,19 +204,19 @@ object ChatWeek1 {
 
         // ------------------------------------------------------------ Day 3, Monday: the first work day
         Beat("dita_d3a", "dita", d(3, 7, 30), listOf(
-            t("Halo, {nama}! Ini Dita"),
-            t("Mulai hari ini kita satu tim di bagian administrasi"),
+            t("Halo, {nama}! Ini Dita, kakak tingkatmu"),
+            t("Mulai hari ini kita satu tim kerja paruh waktu di TU fakultas"),
             t("Nomormu aku dapat dari Pak Harun, semoga nggak apa-apa hehe"),
-            t("Kantor kita kecil kok. Ada kita berdua, Pak Harun, sama Yoga yang ngurus IT"),
-            t("Pak Harun kelihatannya galak, tapi sebenarnya adil. Yang penting kerjaan tepat waktu"),
+            t("Ruang TU kita kecil kok. Ada kita berdua, Pak Harun, sama Yoga yang jaga lab komputer"),
+            t("Pak Harun kelihatannya galak, tapi sebenarnya adil. Yang penting kerjaan tepat waktu, kuliah juga jangan bolos"),
             t("Nanti aku masukkan kamu ke grup tim ya"),
         ), listOf(
-            Reply("Halo Dita, salam kenal! Makasih infonya.", listOf(friend("dita", 1)), listOf(
-                t("Sama-sama! Mejamu di sebelahku, dekat jendela"),
-                t("Sampai ketemu jam 8 ya"))),
+            Reply("Halo Kak Dita, salam kenal! Makasih infonya.", listOf(friend("dita", 1)), listOf(
+                t("Sama-sama! Mejamu di sebelahku, dekat jendela. Habis kelas pagimu langsung ke TU ya"),
+                t("Sampai ketemu di kampus ya"))),
             Reply("Tepat waktu... semoga aku aman.", emptyList(), listOf(
                 t("Tenang, nanti aku bantu kalau bingung"),
-                t("Sampai ketemu di kantor"))),
+                t("Sampai ketemu di kampus"))),
         ), effects = listOf(unlock("contact:dita"), flag("kenal_dita"))),
 
         // 08.10 the office group (other part).
@@ -236,9 +236,9 @@ object ChatWeek1 {
             t("Antreannya panjang bangeet"),
             t("Nomorku 47, yang dipanggil baru 29"),
             t("Kipas anginnya cuma satu, itu pun muternya ke arah bapak-bapak di depan hehe"),
-            t("Kamu lagi istirahat siang? Gimana hari pertama kerja?"),
+            t("Kamu lagi istirahat siang? Gimana hari pertama kuliah?"),
         ), listOf(
-            Reply("Lumayan. Rekan setimku baik, namanya Dita.", listOf(love(1)), listOf(
+            Reply("Lumayan. Kakak tingkat di TU baik, namanya Dita.", listOf(love(1)), listOf(
                 t("Syukurlah! Aku ikut senang"),
                 t("Eh, nomorku dipanggil... eh bukan, baru 35 deng hehe"))),
             Reply("Capek, tapi aman. Semangat antrenya!", emptyList(), listOf(
@@ -258,7 +258,7 @@ object ChatWeek1 {
         )),
 
         Beat("bima_d3a", "bima", d(3, 17, all = setOf("kenal_bima")), listOf(
-            t("Bro, udah pulang kerja?"),
+            t("Bro, udah pulang kuliah?"),
             t("Hari pertama gimana, aman?"),
             t("Aku mau ke Gym Raga jam 6, yang dekat taman"),
             t("Baru daftar minggu lalu, biar refleks makin tajam sebelum seleksi tim kota"),
@@ -268,7 +268,7 @@ object ChatWeek1 {
                 t("Sip! Bawa handuk, di sana panas"),
                 t("Jangan kabur di set kedua wkwk"))),
             Reply("Lain kali deh, Bim. Capek.", emptyList(), listOf(
-                t("Wkwk hari pertama kerja emang berat"),
+                t("Wkwk hari pertama kuliah sambil kerja emang berat"),
                 t("Oke. Tawaran tetap berlaku"))),
         ), effects = listOf(flag("kenal_gym"), unlock("place:gym"))),
 
@@ -283,7 +283,7 @@ object ChatWeek1 {
             Reply("Ikut! Jam 1 siang ya.", listOf(flag("janji_sekolah"), love(1)), listOf(
                 t("Asyik! Jangan lupa, sekolahnya tutup jam 3"),
                 t("Aku bawain roti buat Bu Ratna"))),
-            Reply("Besok aku kerja, maaf.", emptyList(), listOf(
+            Reply("Besok aku kuliah pagi, maaf.", emptyList(), listOf(
                 t("Iya, nggak apa-apa"),
                 t("Nanti aku kirim fotonya ya"))),
         ), effects = listOf(flag("kenal_sekolah"), unlock("place:sekolah"))),
@@ -307,7 +307,7 @@ object ChatWeek1 {
             t("Pagi, {nama}!"),
             t("Pak Harun minta kita bikin presentasi buat rapat besok pagi"),
             t("Datanya banyak, aku nggak sanggup sendirian"),
-            t("Bisa bantu susun jam 4 sore nanti di kantor?"),
+            t("Bisa bantu susun jam 4 sore nanti di ruang TU?"),
             t("Eh, tapi aku lihat di Jendela, Bima posting kamu ikut latihan futsal sore ini ya..."),
             t("Nggak apa-apa kalau nggak bisa, beneran"),
         ), listOf(
@@ -323,7 +323,7 @@ object ChatWeek1 {
             t("Pagi, {nama}!"),
             t("Pak Harun minta kita bikin presentasi buat rapat besok pagi"),
             t("Datanya banyak, aku nggak sanggup sendirian"),
-            t("Bisa bantu susun jam 4 sore nanti di kantor?"),
+            t("Bisa bantu susun jam 4 sore nanti di ruang TU?"),
         ), listOf(
             Reply("Siap, aku bantu.", listOf(flag("bantu_dita"), friend("dita", 1), unlock("job:presentasi")), listOf(
                 t("Makasih banyak! Kamu penyelamatku"),
@@ -393,10 +393,10 @@ object ChatWeek1 {
             t("Dia senyum, lho. Pak Harun senyum!"),
             t("Katanya presentasi kita paling rapi bulan ini"),
             t("Terus habis rapat dia bilang ke aku..."),
-            t("Dia mau merekomendasikan salah satu dari kita ke kantor cabang"),
-            t("Kantor cabangnya di Kota Pelabuhan"),
+            t("Dia mau merekomendasikan satu mahasiswa baru untuk pertukaran"),
+            t("Ke Universitas Pelabuhan, satu semester"),
         ), listOf(
-            Reply("Kerja bagus, Dita. Makasih sudah ngajak.", listOf(friend("dita", 1)), listOf(
+            Reply("Kerja bagus, Kak. Makasih sudah ngajak.", listOf(friend("dita", 1)), listOf(
                 t("Kita berdua yang kerja bagus, hehe"))),
             Reply("Kota Pelabuhan? Serius?", emptyList(), listOf(
                 t("Serius. Aku juga kaget"),
@@ -410,7 +410,7 @@ object ChatWeek1 {
             t("Kata Cuaca besok cerah seharian"),
             t("Ke pantai yuk, sore-sore? Aku pengin lihat ombak sekali lagi"),
         ), listOf(
-            Reply("Ayo! Pulang kerja aku jemput ya, jam 5.", listOf(flag("janji_pantai"), love(1)), listOf(
+            Reply("Ayo! Pulang kuliah aku jemput ya, jam 5.", listOf(flag("janji_pantai"), love(1)), listOf(
                 t("Yeay! Aku bawa tikar, kamu bawa jajan ya"),
                 t("Jagung bakar wajib, hehe"))),
             Reply("Aku mau istirahat dulu besok.", emptyList(), listOf(
@@ -444,11 +444,11 @@ object ChatWeek1 {
         ), listOf(
             Reply("Laut. Suara ombaknya bikin tenang.", listOf(flag("suka_laut"), friend("dita", 1)), listOf(
                 t("Sama! Kota Pelabuhan itu persis di pinggir laut lho"),
-                t("Kata orang kantor cabang, dari jendelanya kelihatan kapal-kapal"),
+                t("Kata teman yang kuliah di sana, dari jendela perpustakaannya kelihatan kapal-kapal"),
                 t("Oke, jawabanmu aku simpan hehe. Selamat tidur!"))),
             Reply("Hutan. Sejuk dan sepi.", listOf(flag("suka_hutan"), friend("dita", 1)), listOf(
                 t("Wah, tipe pendaki ya"),
-                t("Di atas Kota Pelabuhan ada hutan pinus. Katanya kantor cabang sering bikin acara ke sana"),
+                t("Di atas Kota Pelabuhan ada hutan pinus. Katanya mapala Universitas Pelabuhan sering bikin acara ke sana"),
                 t("Oke, jawabanmu aku simpan hehe. Selamat tidur!"))),
         )),
 
@@ -456,7 +456,7 @@ object ChatWeek1 {
         Beat("bima_d6a", "bima", d(6, 9, all = setOf("kenal_bima")), listOf(
             t("Bro, hari ini aku libur shift"),
             t("Rencanaku: main game dari pagi sampai sore, nggak ada yang boleh ganggu wkwk"),
-            t("Kamu kerja ya? Kasihan"),
+            t("Kamu kuliah ya? Kasihan"),
             t("Eh, toko Gadgetku lagi diskon besar. Konsol, headset, casing HP"),
             t("HP-mu itu casingnya udah retak kan, cek deh"),
             t("Kalau ada waktu, main online bareng kita"),
@@ -512,8 +512,8 @@ object ChatWeek1 {
         // 07.45 the office group (other part).
         Beat("dita_d7a", "dita", d(7, 9), listOf(
             t("Pagi, {nama}. Hujannya awet banget ya"),
-            t("Siang ini aku kerja dari Kafe Lentera, mulai jam 12"),
-            t("Ada info lowongan di Kota Pelabuhan, aku pengin ceritain langsung"),
+            t("Siang ini aku ngerjain tugas di Kafe Lentera, mulai jam 12"),
+            t("Ada info pertukaran ke Universitas Pelabuhan, aku pengin ceritain langsung"),
             t("Kalau sempat, mampir ya. Meja pojok dekat jendela"),
         )),
         // 15.00 Ibu's call (other part).
@@ -522,7 +522,7 @@ object ChatWeek1 {
             t("Aku duduk di depan kardus-kardus, jadi kepikiran omonganmu di bukit"),
             t("Kamu masih serius soal cari cara supaya kita tetap dekat?"),
         ), listOf(
-            Reply("Serius. Aku sudah mulai cari kerja di sana.", listOf(love(1)), listOf(
+            Reply("Serius. Aku sudah mulai cari info pertukaran ke kampusmu.", listOf(love(1)), listOf(
                 t("...Beneran?"),
                 t("Aku nggak mau berharap terlalu tinggi"),
                 t("Tapi makasih. Malam ini aku bisa tidur nyenyak, hehe"))),
@@ -547,13 +547,13 @@ object ChatWeek1 {
         )),
         Beat("dita_d7b", "dita", d(7, 20, 30, all = setOf("kafe_dita")), listOf(
             t("Udah cek surel?"),
-            t("Info lowongannya aku teruskan tadi siang"),
-            t("Batas kirim lamarannya nggak lama, jangan ditunda ya"),
+            t("Info pertukarannya aku teruskan tadi siang"),
+            t("Batas pendaftarannya nggak lama, jangan ditunda ya"),
             t("Aku nggak mau kamu kayak aku dulu, hehe"),
         ), listOf(
             Reply("Udah. Malam ini aku baca baik-baik.", listOf(friend("dita", 1)), listOf(
                 t("Nah gitu!"),
-                t("Kalau butuh bantuan nyusun surat lamaran, bilang aja"))),
+                t("Kalau butuh bantuan nyusun esai pendaftaran, bilang aja"))),
             Reply("Belum sempat, besok ya.", emptyList(), listOf(
                 t("Oke. Tapi jangan kelamaan ya"))),
         )),

@@ -6,8 +6,8 @@ import com.rudi.game.story.Line.Say
 /**
  * Romance: getting close to, dating and marrying an adult of the other gender.
  *
- * Safety: only adults (18+), never family, never someone much older such as the
- * boss. Everything stays sweet and wholesome: walks, talks, holding hands, a
+ * Safety: only adults (18+), never family, never campus staff or lecturers, never
+ * someone much older. Everything stays sweet and wholesome: walks, talks, holding hands, a
  * confession and a proposal with a ring. The rule reads Contact fields, so a new
  * character fits in without changes here.
  *
@@ -34,10 +34,10 @@ object Romance {
     const val LAST_DATE = 22 * 60
     const val RING = "cincin"
 
-    /** The player's age, for the age-gap rule (the player is a young adult with a first job). */
-    const val PLAYER_AGE = 24
-    /** No romance with someone this many years older or younger than the player (keeps out e.g. the boss). */
-    const val MAX_AGE_GAP = 10
+    /** The player's age, for the age-gap rule (the player is a first-year university student). */
+    const val PLAYER_AGE = 18
+    /** No romance with someone this many years older or younger than the player (keeps out staff and lecturers). */
+    const val MAX_AGE_GAP = 4
     /** Never romanceable whatever their fields say: authority figures. */
     private val never = setOf("harun")
 
@@ -57,7 +57,7 @@ object Romance {
     fun genderOf(w: World, c: Contact): String =
         if (c.id == "aira") (if (w.playerGender == "P") "L" else "P") else c.gender
 
-    /** Whether [id] can ever be romanced: an adult of the other gender, not family, not much older, not the boss. */
+    /** Whether [id] can ever be romanced: an adult of the other gender, not family, not much older, not campus staff. */
     fun canRomance(w: World, id: String): Boolean {
         // Only the people with a chat of their own: never a group, never someone met only in one.
         val c = Content.contacts.firstOrNull { it.id == id } ?: return false
@@ -227,10 +227,10 @@ object Romance {
             "Aku senang kita begini. Pelan-pelan, tapi pasti.")
         "dita" -> Voice(
             "Wah, ayo! Aku beresin mejaku dulu", "%s? Pas banget, aku lagi pengen ke sana", "Duh, kerjaanku numpuk. Lain kali ya",
-            listOf("Serius? ...Aku sudah menebak dari minggu lalu, tahu.", "Iya, aku mau. Tapi jangan bilang anak kantor dulu ya"),
+            listOf("Serius? ...Aku sudah menebak dari minggu lalu, tahu.", "Iya, aku mau. Tapi jangan bilang anak TU dulu ya"),
             listOf("Aku tersanjung. Tapi kita pelan-pelan dulu ya?"),
-            listOf("Seru! Besok di kantor jangan senyum-senyum sendiri ya"),
-            "Akhirnya keluar kantor juga. Kepalaku butuh udara segar.",
+            listOf("Seru! Besok di kampus jangan senyum-senyum sendiri ya"),
+            "Akhirnya keluar kampus juga. Kepalaku butuh udara segar.",
             "Kamu tahu nggak? Ngobrol sama kamu itu bagian favoritku tiap hari.",
             "Rasanya aneh tapi menyenangkan, punya seseorang yang selalu kutunggu kabarnya.")
         "bima" -> Voice(
@@ -365,7 +365,7 @@ fun Engine.busyFor(id: String): String? {
             if (w.day == Days.RAIN && !w.has("bantu_aira") && m < 17 * 60) return "Aira sedang berkemas di rumah, kardusnya banyak sekali hari ini."
             if (w.day == Days.EVE && m < 15 * 60) return "Hari ini barang Aira diangkut truk. Dia sibuk sampai sore."
         }
-        "dita" -> if (workDay(w.day) && m < 16 * 60) return "Dita masih di kantor sampai jam 16.00."
+        "dita" -> if (workDay(w.day) && m < 16 * 60) return "Dita masih di kampus sampai jam 16.00."
         "bima" -> {
             if (w.day == Days.AFTER_RAIN && !w.has("hibur_bima")) return "Bima sedang tidak ingin keluar setelah kabar seleksi tadi."
             if (w.day == Days.TRIAL && m < 19 * 60) return "Hari ini Bima seleksi ulang. Jangan ganggu persiapannya."

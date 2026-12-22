@@ -226,11 +226,11 @@ class RomanceTest {
         e.w.vars["aira"] = 3; e.w.vars["dita"] = 3
         // Day 1: Aira is waiting at the hill, she isn't asked anywhere else.
         assertTrue(e.dateBlocked("aira")!!.contains("Bukit Senja"))
-        // Monday: Dita is at the office until 16.00, free after.
+        // Monday: Dita is on campus until 16.00, free after.
         while (e.w.day < 3) e.sleep()
         e.w.unlocked += "contact:dita"
         e.w.minutes = 11 * 60
-        assertTrue(e.dateBlocked("dita")!!.contains("kantor"))
+        assertTrue(e.dateBlocked("dita")!!.contains("kampus"))
         e.w.minutes = 16 * 60 + 30
         assertNull(e.dateBlocked("dita"))
         // A meeting with Aira already planned for later today comes first.

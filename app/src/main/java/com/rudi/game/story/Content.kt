@@ -10,7 +10,7 @@ object Days {
     const val GYM = 3         // Bima at the gym
     const val SCHOOL = 4      // the old school with Aira
     const val CINEMA = 5      // the cinema with Dita; the weekly report is due
-    const val BEACH = 6       // the beach with Aira (Thursday, after work)
+    const val BEACH = 6       // the beach with Aira (Thursday, after class)
     const val RAIN = 7        // packing with Aira or the cafe with Dita
     const val AFTER_RAIN = 8  // Bima's bad news, Dita remembers your answer
     const val LIST = 9        // Aira's list of last things
@@ -31,11 +31,11 @@ object Content {
     // ------------------------------------------------------------------ people
 
     val contacts = listOf(
-        Contact("aira", "Aira", 0xFFEC628C.toInt(), "online", "0812-3305-1717", gender = "P", age = 24),
-        Contact("bima", "Bima", 0xFF5A96E6.toInt(), "sibuk main futsal", "0813-4420-9001", gender = "L", age = 25),
-        Contact("harun", "Pak Harun", 0xFFC88C46.toInt(), "Kepala bagian", "0811-2000-4567", gender = "L", age = 48),
-        Contact("ibu", "Ibu", 0xFF46B482.toInt(), "Rumah", "0812-7788-2020", gender = "P", age = 52, family = true),
-        Contact("dita", "Dita", 0xFFA06EDC.toInt(), "rekan kerja", "0857-1212-3434", gender = "P", age = 26),
+        Contact("aira", "Aira", 0xFFEC628C.toInt(), "online", "0812-3305-1717", gender = "P", age = 18),
+        Contact("bima", "Bima", 0xFF5A96E6.toInt(), "sibuk main futsal", "0813-4420-9001", gender = "L", age = 19),
+        Contact("harun", "Pak Harun", 0xFFC88C46.toInt(), "Kepala TU fakultas", "0811-2000-4567", gender = "L", age = 48),
+        Contact("ibu", "Ibu", 0xFF46B482.toInt(), "Rumah", "0812-7788-2020", gender = "P", age = 46, family = true),
+        Contact("dita", "Dita", 0xFFA06EDC.toInt(), "kakak tingkat", "0857-1212-3434", gender = "P", age = 20),
     )
 
     /**
@@ -43,13 +43,13 @@ object Content {
      * and no romance: Yoga from the office and Sekar, an old classmate who lives out of town.
      */
     val people = listOf(
-        Contact("yoga", "Yoga", 0xFF3FB8AF.toInt(), "IT kantor", "", gender = "L", age = 29),
-        Contact("sekar", "Sekar", 0xFFE8A23A.toInt(), "teman SD", "", gender = "P", age = 24),
+        Contact("yoga", "Yoga", 0xFF3FB8AF.toInt(), "asisten lab komputer", "", gender = "L", age = 22),
+        Contact("sekar", "Sekar", 0xFFE8A23A.toInt(), "teman SD", "", gender = "P", age = 18),
     )
 
     /** Group chats. They open in the story like a contact (see Unlocks.lockedContacts). */
     val groups = listOf(
-        Contact("grup_kantor", "Tim Administrasi", 0xFFC88C46.toInt(), "Pak Harun, Dita, Yoga, kamu", "", members = listOf("harun", "dita", "yoga")),
+        Contact("grup_kantor", "Tim TU Fakultas", 0xFFC88C46.toInt(), "Pak Harun, Dita, Yoga, kamu", "", members = listOf("harun", "dita", "yoga")),
         Contact("grup_sd", "Anak Tunas Senja", 0xFFEC628C.toInt(), "Aira, Bima, Sekar, kamu", "", members = listOf("aira", "bima", "sekar")),
     )
 
@@ -79,7 +79,7 @@ object Content {
      */
     val places = listOf(
         Place("rumah", "Rumah", "Kamar kecilmu dengan jendela menghadap barat.", 0.17f, 0.57f, 0, Slot.values().toSet(), kind = "rumah"),
-        Place("kantor", "Kantor", "Kantor tempatmu bekerja di bagian administrasi.", 0.58f, 0.50f, 30, setOf(Slot.PAGI, Slot.SIANG, Slot.SORE), kind = "kerja"),
+        Place("kantor", "Kampus", "Universitas Senja. Kamu kuliah di sini, dan kerja paruh waktu di ruang Tata Usaha fakultas.", 0.58f, 0.50f, 30, setOf(Slot.PAGI, Slot.SIANG, Slot.SORE), kind = "kerja"),
         Place("kafe", "Kafe Lentera", "Kafe hangat dengan lampu gantung kuning.", 0.58f, 0.30f, 20, setOf(Slot.PAGI, Slot.SIANG, Slot.SORE, Slot.MALAM), kind = "belanja"),
         Place("taman", "Taman Kota", "Lapangan futsal dan pohon-pohon tua.", 0.20f, 0.20f, 20, setOf(Slot.PAGI, Slot.SIANG, Slot.SORE, Slot.MALAM), kind = "alam"),
         Place("bukit", "Bukit Senja", "Tempat terbaik melihat matahari terbenam dan bulan.", 0.80f, 0.10f, 40, setOf(Slot.SORE, Slot.MALAM),
@@ -131,7 +131,7 @@ object Content {
             Choose(listOf(
                 // Branch A: look for a way to stay close. Opens the early job lead and a plan in Memo.
                 Option("\"Aku akan cari cara supaya kita tetap dekat.\"", listOf(flag("tekad"),
-                    Effect.Note("Rencana Kota Pelabuhan", "Aira pindah saat purnama (hari ke-14).\n- Cari lowongan di Kota Pelabuhan\n- Tanya Dita, dia tahu banyak info kantor\n- Jangan lupa festival di bukit")), listOf(
+                    Effect.Note("Rencana Kota Pelabuhan", "Aira pindah saat purnama (hari ke-14).\n- Cari program pertukaran ke Universitas Pelabuhan\n- Tanya Kak Dita, dia tahu banyak info kampus\n- Jangan lupa festival di bukit")), listOf(
                     Say("Aira", "Kamu serius? ...Aku nggak mau berharap terlalu tinggi, tapi makasih."),
                     Say("", "Malam itu kamu mulai menulis rencana di Memo."))),
                 // Branch B: make the most of the week. Opens the night market with Aira tomorrow.
@@ -180,10 +180,10 @@ object Content {
 
         Scene("kafe_dita", "Kafe Lentera", Cond(dayFrom = Days.RAIN, dayTo = Days.RAIN, slots = setOf(Slot.SIANG, Slot.SORE), none = setOf("surat_lama"), at = "kafe"), listOf(
             Say("", "Hujan mengetuk kaca jendela. Dita melambaikan tangan dari meja pojok."),
-            Say("Dita", "Kamu tahu kan Aira mau pindah? Dia diterima kerja di perpustakaan Kota Pelabuhan."),
-            Say("Dita", "Kantor pelabuhan di sana juga lagi buka lowongan. Cek surelmu, aku sudah teruskan infonya."),
+            Say("Dita", "Kamu tahu kan Aira mau pindah? Dia dapat beasiswa pindah kuliah ke Universitas Pelabuhan, sambil kerja di perpustakaannya."),
+            Say("Dita", "Kampusnya juga lagi buka program pertukaran mahasiswa. Cek surelmu, aku sudah teruskan infonya."),
             Choose(listOf(
-                Option("\"Aku akan coba melamar.\"", listOf(flag("niat_lamar"), friend("dita", 1)), listOf(Say("Dita", "Nah gitu! Jangan cuma dipendam."))),
+                Option("\"Aku akan coba mendaftar.\"", listOf(flag("niat_lamar"), friend("dita", 1)), listOf(Say("Dita", "Nah gitu! Jangan cuma dipendam."))),
                 Option("\"Aku nggak tahu harus gimana.\"", emptyList(), listOf(Say("Dita", "Pikirkan baik-baik. Yang penting jangan menyesal."))),
             )),
         ), listOf(flag("kafe_dita"), Effect.Cg(3))),
@@ -197,7 +197,7 @@ object Content {
             )),
             Say("Aira", "Ini alamat rumah baruku di Kota Pelabuhan. Simpan ya, siapa tahu."),
         ), listOf(flag("surat_lama"), flag("alamat_aira"), Effect.Cg(5), Effect.Time(120),
-            Effect.Note("Alamat baru Aira", "Jl. Dermaga Lama 12, Kota Pelabuhan.\nPerpustakaan tempat Aira bekerja ada di ujung jalan yang sama."))),
+            Effect.Note("Alamat baru Aira", "Jl. Dermaga Lama 12, Kota Pelabuhan.\nPerpustakaan kampus tempat Aira kerja paruh waktu ada di ujung jalan yang sama."))),
     )
 
     // Added after the main list so ids stay stable.
@@ -257,10 +257,10 @@ object Content {
             Say("", "Papan nama bioskop berkedip-kedip. Dita sudah menunggu di depan pintu, dua gelas teh di meja loket di sampingnya."),
             Say("Dita", "Tiketnya sudah aku beli, kamu ganti nanti aja."),
             Say("", "Filmnya tentang seorang penjaga mercusuar di kota pelabuhan. Dita menonton sambil sesekali melirikmu."),
-            Say("Dita", "Kantor cabang kita di Kota Pelabuhan lagi cari orang. Pak Harun yang pilih siapa yang direkomendasikan."),
+            Say("Dita", "Universitas Pelabuhan lagi cari mahasiswa pertukaran yang mau bantu di TU mereka. Pak Harun yang pilih siapa yang direkomendasikan."),
             Choose(listOf(
                 Option("\"Apa yang harus aku lakukan supaya dipilih?\"", listOf(friend("dita", 1), flag("tanya_cabang"),
-                    Effect.Note("Kantor cabang Kota Pelabuhan", "Dari Dita: Pak Harun memilih siapa yang direkomendasikan ke kantor cabang.\n- Kirim laporan mingguan tepat waktu\n- Kerjakan presentasi bersama Dita\nRekomendasi datang lewat Surel.")), listOf(
+                    Effect.Note("Pertukaran ke Universitas Pelabuhan", "Dari Kak Dita: Pak Harun memilih siapa yang direkomendasikan untuk pertukaran mahasiswa.\n- Kirim laporan mingguan tepat waktu\n- Kerjakan presentasi bersama Dita\nRekomendasi datang lewat Surel.")), listOf(
                     Say("Dita", "Laporan tepat waktu, dan presentasi kita kemarin. Pak Harun suka orang yang bisa dipercaya."))),
                 Option("\"Aku belum kepikiran pindah.\"", emptyList(), listOf(
                     Say("Dita", "Iya, nggak apa-apa. Tapi pikirkan, sebelum terlambat."))),
@@ -298,7 +298,7 @@ object Content {
             Say("", "Lampu gantung kuning menyala hangat. Meja pojok penuh kue, teh, dan foto-foto lama yang Aira bawa."),
             Say("Aira", "Semuanya sudah datang! Aku kira bakal sepi.", Mood.SENYUM),
             Say("Bima", "Mana mungkin. Siapa lagi yang bisa aku ledekin kalau kamu pergi?"),
-            Say("Dita", "Aira, ini kenang-kenangan dari kantor. Jangan lupakan kota kecil ini ya."),
+            Say("Dita", "Aira, ini kenang-kenangan dari anak-anak TU. Jangan lupakan kota kecil ini ya."),
             Choose(listOf(
                 Option("Bersulang untuk Aira", listOf(love(1)), listOf(
                     Say("", "Gelas-gelas teh beradu. Aira menunduk, tapi senyumnya kelihatan."),
@@ -359,7 +359,7 @@ object Content {
         val name = contact(contact)?.name ?: return "Nomor yang kamu tuju tidak menjawab."
         val m = w.minutes
         if (m >= 22 * 60 || m < 6 * 60) return when (contact) {
-            "harun" -> "Pak Harun tidak mengangkat. Di luar jam kantor beliau tidak menerima telepon."
+            "harun" -> "Pak Harun tidak mengangkat. Di luar jam kerja beliau tidak menerima telepon."
             "ibu" -> "Ibu tidak mengangkat. Ibu biasa tidur sebelum jam sepuluh."
             else -> "$name tidak mengangkat. Sudah larut, mungkin sudah tidur."
         }
@@ -381,8 +381,8 @@ object Content {
                 Slot.MALAM -> "Dita tidak mengangkat. Mungkin dia masih di jalan pulang."
             }
             "harun" -> when (w.slot) {
-                Slot.PAGI, Slot.SIANG, Slot.SORE -> "Pak Harun tidak mengangkat. Beliau sedang rapat. Urusan kerja lebih baik lewat surel."
-                Slot.MALAM -> "Pak Harun tidak mengangkat. Di luar jam kantor beliau tidak menerima telepon."
+                Slot.PAGI, Slot.SIANG, Slot.SORE -> "Pak Harun tidak mengangkat. Beliau sedang rapat fakultas. Urusan TU lebih baik lewat surel."
+                Slot.MALAM -> "Pak Harun tidak mengangkat. Di luar jam kerja beliau tidak menerima telepon."
             }
             "ibu" -> when (w.slot) {
                 Slot.PAGI -> "Ibu tidak mengangkat. Pagi begini Ibu biasanya ke pasar."
@@ -399,25 +399,25 @@ object Content {
     val mails = listOf(
         Mail("m_selamat", "Toko HP Senja Seluler", "layanan@senjaseluler.sj", "Selamat datang di HP barumu",
             "Terima kasih sudah membeli HP di Senja Seluler. Beberapa tips agar HP barumu terasa akrab:\n\n" +
-                "Aplikasi lain akan muncul di HP ini seiring cerita, lewat obrolan dengan orang-orang di sekitarmu. Waktu berjalan saat kamu bekerja, bepergian, atau tidur.\n\n" +
-                "Jaga makan, minum, dan energimu: bepergian jauh itu melelahkan. Kerja memberi uang di Pay. Peta membawamu ke tempat-tempat di kota. Kalender mencatat janji penting. Tidur lewat Kalender untuk lanjut ke hari berikutnya.",
+                "Aplikasi lain akan muncul di HP ini seiring cerita, lewat obrolan dengan orang-orang di sekitarmu. Waktu berjalan saat kamu kuliah, kerja paruh waktu, bepergian, atau tidur.\n\n" +
+                "Jaga makan, minum, dan energimu: bepergian jauh itu melelahkan. Kerja paruh waktu memberi uang di Pay. Peta membawamu ke tempat-tempat di kota. Kalender mencatat janji penting. Tidur lewat Kalender untuk lanjut ke hari berikutnya.",
             Cond.ALWAYS),
-        Mail("m_harun_format", "Pak Harun", "harun@kantor-senja.sj", "Format laporan mingguan",
+        Mail("m_harun_format", "Pak Harun", "harun@unsenja.sj", "Format laporan mingguan",
             "Selamat pagi.\n\nTolong laporan mingguan memakai format baru. Datanya ada di aplikasi Kerja, tugas \"Laporan mingguan\". Batas waktunya hari ke-5.\n\nTerima kasih,\nHarun",
             Cond(dayFrom = 3), listOf(MailAction("Balas: Siap, Pak", "Siap, Pak. Akan saya kerjakan.", listOf(friend("harun", 1))))),
-        Mail("m_lowongan_awal", "Dita", "dita@kantor-senja.sj", "Info yang kamu cari",
-            "Aira cerita kamu lagi cari info kerja di Kota Pelabuhan. Kebetulan aku dapat ini.\n\n---\nKantor Pelabuhan Kota Pelabuhan membuka lowongan staf administrasi. Lamaran dikirim lewat surel paling lambat malam bulan purnama.",
+        Mail("m_lowongan_awal", "Dita", "dita@unsenja.sj", "Info yang kamu cari",
+            "Aira cerita kamu lagi cari jalan ke Kota Pelabuhan. Kebetulan aku dapat ini.\n\n---\nUniversitas Pelabuhan membuka program pertukaran mahasiswa baru untuk satu semester. Pendaftaran lewat surel paling lambat malam bulan purnama.",
             Cond(dayFrom = 3, all = setOf("tekad", "kenal_dita")),
-            listOf(MailAction("Kirim lamaran", "Dengan hormat, bersama surel ini saya mengirimkan lamaran untuk posisi staf administrasi.", listOf(flag("lamaran"))))),
-        Mail("m_lowongan", "Dita", "dita@kantor-senja.sj", "Fwd: Lowongan Kantor Pelabuhan",
-            "Ini infonya ya.\n\n---\nKantor Pelabuhan Kota Pelabuhan membuka lowongan staf administrasi. Lamaran dikirim lewat surel paling lambat malam bulan purnama.",
+            listOf(MailAction("Kirim pendaftaran", "Dengan hormat, bersama surel ini saya mendaftar program pertukaran mahasiswa ke Universitas Pelabuhan untuk satu semester.", listOf(flag("lamaran"))))),
+        Mail("m_lowongan", "Dita", "dita@unsenja.sj", "Fwd: Pertukaran Universitas Pelabuhan",
+            "Ini infonya ya.\n\n---\nUniversitas Pelabuhan membuka program pertukaran mahasiswa baru untuk satu semester. Pendaftaran lewat surel paling lambat malam bulan purnama.",
             Cond(dayFrom = Days.RAIN, all = setOf("kafe_dita"), none = setOf("tekad")),
-            listOf(MailAction("Kirim lamaran", "Dengan hormat, bersama surel ini saya mengirimkan lamaran untuk posisi staf administrasi.", listOf(flag("lamaran"))))),
-        Mail("m_rekomendasi", "Pak Harun", "harun@kantor-senja.sj", "Rekomendasi ke kantor cabang",
-            "Selamat pagi.\n\nSesuai pembicaraan kita di telepon kemarin: kantor cabang Kota Pelabuhan membutuhkan staf administrasi. Laporan dan presentasimu minggu lalu rapi, jadi saya bersedia merekomendasikan kamu. Balas sebelum malam bulan purnama.\n\nHarun",
+            listOf(MailAction("Kirim pendaftaran", "Dengan hormat, bersama surel ini saya mendaftar program pertukaran mahasiswa ke Universitas Pelabuhan untuk satu semester.", listOf(flag("lamaran"))))),
+        Mail("m_rekomendasi", "Pak Harun", "harun@unsenja.sj", "Rekomendasi pertukaran mahasiswa",
+            "Selamat pagi.\n\nSesuai pembicaraan kita di telepon kemarin: Universitas Pelabuhan mencari mahasiswa pertukaran yang bisa membantu di tata usaha mereka. Laporan dan presentasimu minggu lalu rapi, jadi saya bersedia merekomendasikan kamu. Balas sebelum malam bulan purnama.\n\nHarun",
             Cond(dayFrom = Days.TRIAL, all = setOf("presentasi", "laporan")),
-            listOf(MailAction("Terima rekomendasi", "Terima kasih, Pak. Saya bersedia direkomendasikan ke kantor cabang.", listOf(flag("rekomendasi"), Effect.Cg(11))))),
-        Mail("m_harun_marah", "Pak Harun", "harun@kantor-senja.sj", "Laporan mingguan belum masuk",
+            listOf(MailAction("Terima rekomendasi", "Terima kasih, Pak. Saya bersedia direkomendasikan untuk pertukaran ke Universitas Pelabuhan.", listOf(flag("rekomendasi"), Effect.Cg(11))))),
+        Mail("m_harun_marah", "Pak Harun", "harun@unsenja.sj", "Laporan mingguan belum masuk",
             "Laporan mingguan belum saya terima sampai batas waktu. Tolong lebih disiplin.",
             Cond(dayFrom = Days.BEACH, none = setOf("laporan"))),
         Mail("m_toko", "Toko Buku Kenanga", "info@kenanga.sj", "Promo pembatas buku",
@@ -428,7 +428,7 @@ object Content {
     // -------------------------------------------------------------------- news
 
     val news = listOf(
-        News("n_warung", "Kota", "Warung Bu Sri kini buka sejak pukul enam", "Pelanggan pagi tidak perlu menunggu lagi. Nasi uduk dan teh manis sudah siap sebelum orang berangkat kerja.", Cond(dayTo = 3), 20),
+        News("n_warung", "Kota", "Warung Bu Sri kini buka sejak pukul enam", "Pelanggan pagi tidak perlu menunggu lagi. Nasi uduk dan teh manis sudah siap sebelum orang berangkat kerja dan kuliah.", Cond(dayTo = 3), 20),
         News("n_kereta", "Kota", "Kereta sore ke Kota Pelabuhan ditambah", "Mulai minggu depan ada keberangkatan tambahan setiap sore dari Stasiun Senja. Tiket bisa dibeli di loket atau lewat Jelajah.", Cond(dayTo = 4), 21),
         News("n_cerah", "Cuaca", "Senja paling cerah bulan ini", "Warga memadati Bukit Senja untuk menikmati matahari terbenam yang jingga keunguan.", Cond(dayTo = 2), 0),   // the hill at dusk, nobody in it
         News("n_festival", "Kota", "Festival Lentera digelar malam bulan purnama", "Panitia memastikan Festival Lentera tahun ini digelar di Bukit Senja pada malam bulan purnama, hari ke-14, mulai pukul 19.00.", Cond(dayFrom = 2), 6, place = "bukit", at = Slot.MALAM, festival = true),
@@ -437,27 +437,27 @@ object Content {
         News("n_seleksi", "Olahraga", "Seleksi ulang tim futsal kota digelar hari ke-10", "Panitia membuka seleksi ulang di Lapangan Kota untuk pemain yang belum lolos tahap pertama.", Cond(dayFrom = Days.AFTER_RAIN, dayTo = Days.TRIAL), 7, place = "lapangan", at = Slot.SORE),
         News("n_lentera", "Kota", "Warga mulai membuat lentera kertas", "Sanggar di taman kota membagikan rangka bambu gratis bagi warga yang ingin membuat lentera sendiri untuk festival.", Cond(dayFrom = Days.FAREWELL), 8, place = "taman", at = Slot.SORE),
         News("n_hujan", "Cuaca", "Hujan seharian, jalan ke bukit ditutup", "Jalur menuju Bukit Senja ditutup sementara karena licin. Diperkirakan dibuka kembali besok.", Cond(dayFrom = Days.RAIN, dayTo = Days.RAIN), 3, place = "bukit", at = Slot.SIANG, rainy = true),
-        News("n_pelabuhan", "Ekonomi", "Kota Pelabuhan butuh banyak tenaga muda", "Pembangunan dermaga baru membuka puluhan lowongan, dari teknisi sampai staf administrasi.", Cond(dayFrom = Days.RAIN), 8, place = "stasiun", at = Slot.SIANG),
+        News("n_pelabuhan", "Ekonomi", "Universitas Pelabuhan perluas program pertukaran", "Kampus di kota sebelah membuka kuota baru untuk mahasiswa dari kota-kota kecil, lengkap dengan kerja paruh waktu di kampus.", Cond(dayFrom = Days.RAIN), 8, place = "stasiun", at = Slot.SIANG),
         // Small items that follow what the player did: the town notices.
         News("n_alumni", "Kota", "Alumni mampir sebelum SD Tunas Senja dicat ulang", "Beberapa alumni datang melihat kelas lama mereka. Coretan di meja kelas 6B ternyata masih ada.", Cond(dayFrom = Days.SCHOOL + 1, dayTo = Days.SCHOOL + 3, all = setOf("sekolah_4")), 0, place = "sekolah", at = Slot.SIANG),
         News("n_kiper", "Olahraga", "Seleksi ulang futsal: satu nama baru masuk tim kota", "Seorang pemain yang sempat gagal di seleksi pertama akhirnya lolos seleksi ulang. Katanya ia berlatih tiap sore bersama seorang teman yang jadi kipernya.", Cond(dayFrom = Days.TRIAL + 1, all = setOf("bima_lolos")), 7, place = "lapangan", at = Slot.SORE),
-        News("n_cabang", "Ekonomi", "Kantor cabang Kota Pelabuhan menyambut staf dari Kota Senja", "Rekomendasi dari kantor pusat membuka jalan bagi beberapa staf muda untuk pindah tugas.", Cond(dayFrom = Days.TRIAL, all = setOf("rekomendasi")), 8, place = "stasiun", at = Slot.PAGI),
+        News("n_cabang", "Ekonomi", "Universitas Pelabuhan menyambut mahasiswa pertukaran dari Kota Senja", "Rekomendasi dari Universitas Senja membuka jalan bagi beberapa mahasiswa baru untuk kuliah satu semester di sana.", Cond(dayFrom = Days.TRIAL, all = setOf("rekomendasi")), 8, place = "stasiun", at = Slot.PAGI),
         News("n_purnama", "Kota", "Malam ini bulan purnama", "Langit diperkirakan cerah. Festival Lentera siap menerbangkan ratusan lentera kertas.", Cond(dayFrom = World.LAST_DAY), 9, place = "bukit", at = Slot.MALAM, festival = true),
     )
 
     // -------------------------------------------------------------------- jobs
 
     val jobs = listOf(
-        Job("rekap", "Rekap data penjualan", "Kantor", "Urutkan angka penjualan dari terkecil ke terbesar.", 75_000, 180, JobGame.SORT, 1,
+        Job("rekap", "Rekap data penjualan koperasi", "Ruang TU", "Urutkan angka penjualan dari terkecil ke terbesar.", 75_000, 180, JobGame.SORT, 1,
             Cond(dayFrom = 3, slots = setOf(Slot.PAGI))),
-        Job("arsip", "Arsip dokumen", "Kantor", "Cocokkan pasangan dokumen yang sama.", 60_000, 150, JobGame.MATCH, 1,
+        Job("arsip", "Arsip berkas mahasiswa", "Ruang TU", "Cocokkan pasangan dokumen yang sama.", 60_000, 150, JobGame.MATCH, 1,
             Cond(dayFrom = 3, slots = setOf(Slot.SIANG))),
-        Job("laporan", "Laporan mingguan", "Kantor", "Susun angka laporan dengan teliti. Untuk Pak Harun.", 100_000, 180, JobGame.SORT, 2,
+        Job("laporan", "Laporan mingguan", "Ruang TU", "Susun angka laporan dengan teliti. Untuk Pak Harun.", 100_000, 180, JobGame.SORT, 2,
             Cond(dayFrom = 3, dayTo = Days.CINEMA, slots = setOf(Slot.PAGI, Slot.SIANG), none = setOf("laporan")), listOf(flag("laporan"))),
-        Job("presentasi", "Presentasi bersama Dita", "Kantor", "Cocokkan data presentasi untuk rapat Pak Harun.", 80_000, 120, JobGame.MATCH, 2,
+        Job("presentasi", "Presentasi bersama Dita", "Ruang TU", "Cocokkan data presentasi untuk rapat fakultas Pak Harun.", 80_000, 120, JobGame.MATCH, 2,
             Cond(dayFrom = Days.FORK, dayTo = Days.FORK, slots = setOf(Slot.SORE), all = setOf("bantu_dita"), none = setOf("presentasi")),
             listOf(flag("presentasi"), friend("dita", 1))),
-        Job("lembur", "Lembur input data", "Kantor", "Cocokkan kode barang. Bayaran lembur.", 90_000, 120, JobGame.MATCH, 2,
+        Job("lembur", "Shift tambahan input data", "Ruang TU", "Cocokkan kode berkas. Dibayar per shift.", 90_000, 120, JobGame.MATCH, 2,
             Cond(dayFrom = 3, slots = setOf(Slot.SORE))),
     )
 
@@ -490,7 +490,7 @@ object Content {
         Track("hujan", "Hari Hujan", "Tenang", 33, 64, unlock = "kafe_dita"),
         Track("lentera", "Lentera", "Hangat", 45, 84, unlock = "bukit_1"),
         Track("taman", "Sore di Taman", "Ceria", 63, 104, unlock = "futsal_main"),
-        Track("kantor", "Jam Kantor", "Rapi", 71, 90, unlock = "laporan"),
+        Track("kantor", "Jam Kuliah", "Rapi", 71, 90, unlock = "laporan"),
         Track("peron", "Peron Sore", "Sendu", 57, 60, unlock = "stasiun_4"),
         Track("siang", "Siang Terik", "Cerah", 88, 100),
         Track("malam", "Malam Tenang", "Lembut", 52, 58),
@@ -510,7 +510,7 @@ object Content {
         ForumPost(3, "Mbak Lilis", "Warung Bu Sri sekarang buka dari jam 6 pagi. Nasi gorengnya masih juara.", emptyList()),
         ForumPost(Days.SCHOOL, "Pak Guru Hendra", "SD Tunas Senja mau dicat ulang. Kalau ada alumni yang mau mampir sebelum dicat, silakan siang ini.",
             listOf("Nining" to "Wah, kelas 6B masih ada nggak ya coretan di mejanya?")),
-        ForumPost(Days.CINEMA, "Kiki Sinema", "Bioskop Lentera putar film lama malam ini. Tiketnya murah, cocok buat pulang kerja.", emptyList()),
+        ForumPost(Days.CINEMA, "Kiki Sinema", "Bioskop Lentera putar film lama malam ini. Tiketnya murah, cocok buat pulang kuliah.", emptyList()),
         ForumPost(Days.BEACH, "Pak Darto", "Pantai Senja cerah sore ini, jagung bakar sudah buka dari jam 4.", emptyList()),
         ForumPost(Days.RAIN, "Bu Ratna (RT 03)", "Hujan dari pagi. Jalan ke Bukit Senja licin, jangan naik dulu ya.",
             listOf("Mbak Lilis" to "Kafe Lentera tetap buka kok, hangat di dalam.")),
@@ -524,10 +524,10 @@ object Content {
     )
 
     val pages = listOf(
-        WebPage("beranda.sj", "Beranda", "Selamat datang di Jelajah.\n\n[Berita Kota](berita.sj)\n[Toko Buku Kenanga](kenanga.sj)\n[Lowongan Kerja](lowongan.sj)\n[Forum Warga](forum.sj)"),
+        WebPage("beranda.sj", "Beranda", "Selamat datang di Jelajah.\n\n[Berita Kota](berita.sj)\n[Toko Buku Kenanga](kenanga.sj)\n[Info Pertukaran Mahasiswa](lowongan.sj)\n[Forum Warga](forum.sj)"),
         WebPage("berita.sj", "Berita Kota", "Semua berita terbaru ada di aplikasi Berita.\n\n[Kembali ke beranda](beranda.sj)"),
         WebPage("kenanga.sj", "Toko Buku Kenanga", "Pembatas buku kayu ukir tangan. Rp 35.000.\n\n[[beli:pembatas:35000:Pembatas buku kayu]]\n\n[Kembali ke beranda](beranda.sj)", Cond(dayFrom = 2)),
-        WebPage("lowongan.sj", "Lowongan Kerja", "Kantor Pelabuhan membuka lowongan staf administrasi. Lamaran lewat surel.\n\n[Kembali ke beranda](beranda.sj)", Cond(dayFrom = 3)),
+        WebPage("lowongan.sj", "Info Pertukaran Mahasiswa", "Universitas Pelabuhan membuka program pertukaran mahasiswa baru untuk satu semester. Pendaftaran lewat surel.\n\n[Kembali ke beranda](beranda.sj)", Cond(dayFrom = 3)),
         WebPage("forum.sj", "Forum Warga", "Papan kabar warga Kota Senja.\n\n[Kembali ke beranda](beranda.sj)"),
     )
 
@@ -588,7 +588,7 @@ object Content {
                 "taman" -> listOf("Taman kota! Dulu kita sering main ayunan di situ") to listOf(love(1))
                 "kafe" -> listOf("Kafe Lentera! Kopi susunya juara") to emptyList()
                 "pasar" -> listOf("Pasar malam! Seru banget kemarin") to listOf(love(1))
-                "kantor" -> listOf("Semangat kerjanya!") to emptyList()
+                "kantor" -> listOf("Semangat kuliahnya!") to emptyList()
                 "sekolah" -> listOf("SD kita!", "Ayunannya masih ada ya") to listOf(love(1))
                 "pantai" -> listOf("Pantai Senja...", "Nanti aku kirim foto pantai Kota Pelabuhan, biar kamu bandingin") to listOf(love(1))
                 "rumah" -> listOf("Kamarmu kelihatan rapi, tumben, hehe") to emptyList()
@@ -602,10 +602,10 @@ object Content {
             "dita" -> when (ph.location) {
                 "kafe" -> listOf("Itu meja favoritku!") to listOf(friend("dita", 1))
                 "bioskop" -> listOf("Filmnya masih diputar? Bagus kan") to emptyList()
-                "kantor" -> listOf("Kantor jam segini? Kamu lembur ya") to emptyList()
+                "kantor" -> listOf("Di kampus jam segini? Kamu ambil shift tambahan ya") to emptyList()
                 else -> listOf("Bagus! Kamu ada bakat motret") to emptyList()
             }
-            "harun" -> listOf("Terima kasih. Tolong tetap fokus pada pekerjaan.") to emptyList()
+            "harun" -> listOf("Terima kasih. Tolong tetap fokus pada kuliah dan pekerjaan.") to emptyList()
             "ibu" -> listOf("Fotonya bagus, Nak.", "Jaga kesehatan ya.") to listOf(friend("ibu", 1))
             else -> listOf("Bagus!") to emptyList()
         }
@@ -613,7 +613,7 @@ object Content {
 
     /** What a choice opens up, told to the player right after they make it. */
     private val flagNotes = mapOf(
-        "tekad" to "Rencana baru di Memo. Info lowongan bisa datang lebih cepat",
+        "tekad" to "Rencana baru di Memo. Info pertukaran bisa datang lebih cepat",
         "nikmati" to "Aira mengajakmu ke Pasar Malam besok malam",
         "gantungan_bulan" to "Kamu mendapat gantungan kunci bulan untuk Aira",
         "batal_futsal" to "Dita terbantu, tapi Bima kecewa",
@@ -623,12 +623,12 @@ object Content {
         "futsal_ya" to "Futsal jam 16.00 di Taman Kota tercatat di Kalender",
         "minat_cabang" to "Pak Harun akan mengirim surat rekomendasi lewat Surel",
         "bantu_dita" to "Tugas Presentasi muncul di Kerja",
-        "niat_lamar" to "Lowongan Kota Pelabuhan ada di Surel",
+        "niat_lamar" to "Info pertukaran Universitas Pelabuhan ada di Surel",
         "dukungan_bima" to "Bima menawarkan tempat tinggal di Kota Pelabuhan",
         "temani" to "Janji ke Stasiun besok sore tercatat di Kalender",
         "janji_festival" to "Aira memegang janjimu untuk festival",
         "lamaran" to "Lamaranmu terkirim. Jalan ke Kota Pelabuhan terbuka",
-        "rekomendasi" to "Pak Harun merekomendasikanmu ke kantor cabang",
+        "rekomendasi" to "Pak Harun merekomendasikanmu untuk pertukaran mahasiswa",
         "final_susul" to "Kamu memilih menyusul Aira",
         "final_janji" to "Kamu memilih janji di bawah bulan",
         "suka_laut" to "Dita mengingat kamu suka laut",
@@ -698,9 +698,9 @@ object Content {
         if (close >= CLOSE_PROMISE) {
             if (canFollow(w) && Romance.festivalFollowOk(w) && close >= CLOSE_FOLLOW) {
                 val how = when {
-                    w.has("rekomendasi") -> "Pak Harun merekomendasikanku ke kantor cabang di sana."
-                    w.has("lamaran") -> "Aku sudah melamar kerja di Kota Pelabuhan."
-                    else -> "Bima punya sepupu di sana. Aku bisa menumpang dulu sambil cari kerja."
+                    w.has("rekomendasi") -> "Pak Harun merekomendasikanku ikut pertukaran mahasiswa ke kampusmu."
+                    w.has("lamaran") -> "Aku sudah mendaftar pertukaran ke Universitas Pelabuhan."
+                    else -> "Bima punya sepupu di sana. Aku bisa menumpang dulu sambil mengurus pindah kuliah."
                 }
                 ending += Option("\"Aku akan menyusulmu ke Kota Pelabuhan.\"", listOf(flag("final_susul")), listOf(
                     Say("Aira", "Hah? Kamu serius? Gimana caranya?", Mood.KAGET),
@@ -737,13 +737,13 @@ object Content {
         val out = ArrayList<String>()
         if (w.v("bima") >= 3) out += "Bima: \"Kabari aku kalau sampai. Sepupuku sudah siapkan kamar.\""
         else if (w.v("bima") >= 1) out += "Bima masih latihan setiap sore di taman, dan kadang mengirim video golnya."
-        if (w.v("dita") >= 2) out += "Dita: \"Presentasi berikutnya kita kerjakan bareng lagi ya, di mana pun kantornya.\""
+        if (w.v("dita") >= 2) out += "Dita: \"Presentasi berikutnya kita kerjakan bareng lagi ya, di mana pun kampusnya.\""
         if (w.has("bima_lolos")) out += "Bima main di pertandingan pertamanya bersama tim kota, dan memasang fotomu di grup tim sebagai \"kiper latihan terbaik\"."
-        if (w.has("laporan")) out += "Pak Harun menyimpan laporanmu sebagai contoh untuk karyawan baru."
+        if (w.has("laporan")) out += "Pak Harun menyimpan laporanmu sebagai contoh untuk mahasiswa kerja paruh waktu yang baru."
         if (w.v("ibu") >= 1) out += "Ibu memasak opor kesukaanmu akhir pekan itu."
         if (w.has("tiket_peron") && w.ending != "terlambat") out += "Pagi itu kamu mengantar Aira di peron, tepat jam 7."
         if (w.has("gantungan_bulan")) out += "Aira mengirim foto tasnya di kereta. Gantungan bulan itu ikut pergi."
-        if (w.has("kotak_kenangan")) out += "Kelereng dari kotak kenangan kini ada di meja kerjamu."
+        if (w.has("kotak_kenangan")) out += "Kelereng dari kotak kenangan kini ada di meja belajarmu."
         if (w.has("alamat_aira") && w.ending == "susul") out += "Alamat di Memo itu akhirnya kamu datangi sebulan kemudian."
         if (w.ending == "susul" && w.has("suka_laut")) out += "Akhir pekan pertama di Kota Pelabuhan, kamu dan Aira duduk di dermaga mendengar ombak."
         if (w.ending == "susul" && w.has("suka_hutan")) out += "Akhir pekan pertama di Kota Pelabuhan, kamu dan Aira mendaki hutan pinus di atas kota."

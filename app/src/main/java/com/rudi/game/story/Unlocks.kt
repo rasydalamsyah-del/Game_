@@ -17,7 +17,7 @@ object Unlocks {
     /** Apps that appear during the story, and the moment that opens each. */
     val lockedApps = linkedMapOf(
         "pay" to "Ibu mengirim uang jajan lewat chat (hari 2 pagi)",
-        "mail" to "Pak Harun mengaktifkan surel kantor (hari 2)",
+        "mail" to "Pak Harun mengaktifkan surel kampus (hari 2)",
         "news" to "Aira bertanya soal berita festival (hari 2)",
         "weather" to "Ibu menyuruh cek Cuaca (hari 2 pagi)",
         "music" to "Bima mengirim lagu setelah futsal (hari 2 sore)",

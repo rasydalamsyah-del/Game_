@@ -28,13 +28,13 @@ object GroupChats {
         // Day 3, Monday: Dita adds you to the office group
         Beat("gk_d3a", "grup_kantor", Cond(dayFrom = 3, dayTo = 3, from = 8 * 60 + 10, all = setOf("kenal_dita")), listOf(
             Msg(false, "Teman-teman, aku tambahkan {nama} ke grup ya. Mulai hari ini satu tim sama kita.", from = "dita"),
-            Msg(false, "Selamat datang di Tim Administrasi, {nama}. Semoga betah bekerja bersama kami.", from = "harun"),
+            Msg(false, "Selamat datang di Tim TU Fakultas, {nama}. Semoga betah, dan kuliahnya tetap nomor satu.", from = "harun"),
             Msg(false, "Grup ini kita gunakan untuk pengumuman dan koordinasi. Tugas tetap saya kirim lewat surel.", from = "harun"),
             Msg(false, "Selamat datang! Aku Yoga, IT. Kalau printer macet, panggil aku", from = "yoga"),
             Msg(false, "Abis itu kita berdoa bareng. Aku juga cuma bisa itu wkwk", from = "yoga"),
             Msg(false, "Yoga, bukankah printernya sudah diperbaiki minggu lalu?", from = "harun"),
             Msg(false, "Sudah Pak. Diperbaiki, lalu macet lagi, lalu diperbaikki lagi", from = "yoga"),
-            Msg(false, "Pokoknya kertasnya dikipas dulu sebelum dimasukin, {nama}. Rahasia kantor.", from = "dita"),
+            Msg(false, "Pokoknya kertasnya dikipas dulu sebelum dimasukin, {nama}. Rahasia ruang TU.", from = "dita"),
         ), listOf(
             Reply("Salam kenal semua, mohon bimbingannya.", listOf(friend("harun", 1)), listOf(
                 Msg(false, "Terima kasih, {nama}. Format laporan mingguan saya kirim lewat surel pagi ini.", from = "harun"),
@@ -42,7 +42,7 @@ object GroupChats {
             Reply("Siap, rahasia kertasnya aku hafalin.", listOf(friend("dita", 1)), listOf(
                 Msg(false, "Nah ini baru anggota tim sejati", from = "yoga"),
                 Msg(false, "Hehe. Selamat datang, {nama}!", from = "dita"),
-                Msg(false, "Selamat bekerja, semuanya.", from = "harun"))),
+                Msg(false, "Selamat bekerja dan selamat kuliah, semuanya.", from = "harun"))),
         ), effects = listOf(unlock("contact:grup_kantor"))),
 
         // Day 4, Tuesday: the meeting tomorrow, and the swing at the old school
@@ -104,7 +104,7 @@ object GroupChats {
         ), listOf(
             Reply("Terima kasih, Pak. Laporannya juga saya selesaikan hari ini.", listOf(friend("harun", 1)), listOf(
                 Msg(false, "Baik. Saya tunggu.", from = "harun"))),
-            Reply("Makasih, Dita. Kerja bareng kamu enak.", listOf(friend("dita", 1)), listOf(
+            Reply("Makasih, Kak Dita. Kerja bareng Kakak enak.", listOf(friend("dita", 1)), listOf(
                 Msg(false, "Sama-sama! Tim kita keren, hehe.", from = "dita"),
                 Msg(false, "aku juga tim kan? kan?", from = "yoga"))),
         )),
@@ -127,7 +127,7 @@ object GroupChats {
             Msg(false, "Libur seharian nggak sia-sia wkwk", from = "bima"),
             Msg(false, "Berapa skornya?", from = "sekar"),
             Msg(false, "Rahasia negara. Pokoknya tinggi banget", from = "bima"),
-            Msg(false, "Aku main game itu tiap pulang kerja, Bim. Ayo adu malam ini", from = "sekar"),
+            Msg(false, "Aku main game itu tiap pulang kuliah, Bim. Ayo adu malam ini", from = "sekar"),
             Msg(false, "Eh. Kayaknya sinyal di rumahku lagi jelek nih", from = "bima"),
             Msg(false, "hahaha bima kabur", from = "aira"),
             Msg(false, "aku jadi penonton aja ya, hehe", from = "aira"),
@@ -146,7 +146,7 @@ object GroupChats {
             Msg(false, "Yang terhalang genangan boleh datang terlambat. Kabari saya lebih dulu.", from = "harun"),
             Msg(false, "Laporan lapangan dari parkiran: air sudah semata kaki", from = "yoga"),
             Msg(false, "Motor pak satpam aman. Sandal saya hanyut satu", from = "yoga"),
-            Msg(false, "Yoga, kamu ke kantor memakai sandal?", from = "harun"),
+            Msg(false, "Yoga, kamu ke kampus memakai sandal?", from = "harun"),
             Msg(false, "Sepatunya di tas Pak. Strategi musim hujan", from = "yoga"),
             Msg(false, "{nama}, lewat jalan belakang pasar aja, lebih tinggi.", from = "dita"),
         ), listOf(
@@ -163,7 +163,7 @@ object GroupChats {
             Msg(false, "iya, hehe. habis festival lentera", from = "aira"),
             Msg(false, "jujur aku agak takut. nggak kenal siapa-siapa di sana", from = "aira"),
             Msg(false, "Hei, sekarang kenal dong. Ada aku", from = "sekar"),
-            Msg(false, "Nanti aku jemput di stasiun ya. Hari pertama aku temenin keliling: pasar ikan, perpustakaan tempat kamu kerja, warung bakso dekat dermaga", from = "sekar"),
+            Msg(false, "Nanti aku jemput di stasiun ya. Hari pertama aku temenin keliling: pasar ikan, kampus barumu, warung bakso dekat dermaga", from = "sekar"),
             Msg(false, "beneran?? sekar makasih banget", from = "aira"),
             Msg(false, "rasanya lega banget, serius", from = "aira"),
             Msg(false, "Kar, aku juga dijemput ya kalau main di sana. Kiper juga butuh dijemput", from = "bima"),
@@ -180,15 +180,15 @@ object GroupChats {
         // Day 10, Monday: the office lanterns, Bima's second trial
         Beat("gk_d10a", "grup_kantor", Cond(dayFrom = Days.TRIAL, dayTo = Days.TRIAL, from = 9 * 60), listOf(
             Msg(false, "Halo tim! Mohon perhatian, kali ini bukan soal printer", from = "yoga"),
-            Msg(false, "Kayak tiap tahun, kantor kita nerbangin lentera bareng di festival. Iuran 10 ribu per orang ya, buat kertas sama lilin", from = "yoga"),
-            Msg(false, "Benar. Ini tradisi kantor sejak lama. Tidak wajib, tetapi selalu menyenangkan.", from = "harun"),
+            Msg(false, "Kayak tiap tahun, anak-anak TU nerbangin lentera bareng di festival. Iuran 10 ribu per orang ya, buat kertas sama lilin", from = "yoga"),
+            Msg(false, "Benar. Ini tradisi fakultas sejak lama. Tidak wajib, tetapi selalu menyenangkan.", from = "harun"),
             Msg(false, "Aku udah kirim ke Yoga ya. Tahun ini aku yang bikin rangkanya.", from = "dita"),
             Msg(false, "Dita lunas. Pak Harun?", from = "yoga"),
             Msg(false, "Sudah saya titipkan tadi pagi di mejamu, Yoga. Di dalam amplop cokelat.", from = "harun"),
             Msg(false, "Oh itu amplop iuran. Saya kira undangan nikahan", from = "yoga"),
         ), listOf(
-            Reply("Aku ikut. Aku kirim sekarang ya.", listOf(Effect.Money(-10_000, "Iuran lentera kantor"), friend("dita", 1)), listOf(
-                Msg(false, "Mantap, lunas! Namamu aku tulis di lentera kantor", from = "yoga"),
+            Reply("Aku ikut. Aku kirim sekarang ya.", listOf(Effect.Money(-10_000, "Iuran lentera TU"), friend("dita", 1)), listOf(
+                Msg(false, "Mantap, lunas! Namamu aku tulis di lentera TU", from = "yoga"),
                 Msg(false, "Yeay, lenteranya bakal lengkap.", from = "dita"))),
             Reply("Nanti ya, Ga.", emptyList(), listOf(
                 Msg(false, "Siap, aku catat. Jangan lupa, nanti aku tagih pakai stiker", from = "yoga"))),
@@ -291,9 +291,9 @@ object GroupChats {
 
         // Day 14, Friday: the full moon
         Beat("gk_d14a", "grup_kantor", Cond(dayFrom = World.LAST_DAY, dayTo = World.LAST_DAY, from = 9 * 60), listOf(
-            Msg(false, "Selamat pagi. Hari ini kantor tutup pukul 15.00 untuk Festival Lentera.", from = "harun"),
+            Msg(false, "Selamat pagi. Hari ini kuliah dan ruang TU selesai pukul 15.00 untuk Festival Lentera.", from = "harun"),
             Msg(false, "Silakan selesaikan pekerjaan yang mendesak sebelum itu. Sisanya bisa menunggu hari Senin.", from = "harun"),
-            Msg(false, "Lentera kantor udah jadi! Dita yang bikin, aku yang nempel nama", from = "yoga"),
+            Msg(false, "Lentera TU udah jadi! Dita yang bikin, aku yang nempel nama", from = "yoga"),
             Msg(false, "Nama kita semua ada di situ. Nanti kita terbangkan bareng di bukit ya.", from = "dita"),
             Msg(false, "Pak Harun ikut nerbangin kan Pak?", from = "yoga"),
             Msg(false, "Tentu. Sejak saya pindah ke kota ini, belum sekali pun saya melewatkannya.", from = "harun"),

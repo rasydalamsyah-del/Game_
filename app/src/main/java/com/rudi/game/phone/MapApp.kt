@@ -1106,7 +1106,7 @@ class MapApp(private val h: PhoneHost, private val focus: String = "") {
         /** Legend order and names for the place kinds; "belanja" also covers the cafe, the warung and the night market. */
         private val KIND_ORDER = listOf("rumah", "kerja", "belanja", "hiburan", "ibadah", "kesehatan", "alam", "umum")
         private val KIND_LABELS = mapOf(
-            "rumah" to "Rumah", "kerja" to "Tempat kerja", "belanja" to "Makan, minum, belanja", "hiburan" to "Hiburan",
+            "rumah" to "Rumah", "kerja" to "Kampus dan kerja", "belanja" to "Makan, minum, belanja", "hiburan" to "Hiburan",
             "ibadah" to "Ibadah", "kesehatan" to "Kesehatan", "alam" to "Alam dan taman", "umum" to "Tempat umum",
         )
 

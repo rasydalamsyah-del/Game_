@@ -101,8 +101,8 @@ object Route {
                 done = { it.has("dukungan_bima") }, reveal = { "bima_4" in it.doneEvents },
                 missed = { "bima_4" in it.doneEvents && !it.has("dukungan_bima") }),
         )),
-        Path("dita", "Dita", "Pekerjaan", "dita", listOf("susul"), listOf(
-            Step("d_kenal", "Berkenalan dengan rekan baru di hari kerja pertama", "chat:dita", 3, slot = Slot.PAGI,
+        Path("dita", "Dita", "Kampus dan TU", "dita", listOf("susul"), listOf(
+            Step("d_kenal", "Berkenalan dengan kakak tingkat di hari pertama kuliah", "chat:dita", 3, slot = Slot.PAGI,
                 done = { "contact:dita" in it.unlocked }, reveal = { it.day >= 3 || "contact:dita" in it.unlocked }),
             Step("d_laporan", "Laporan mingguan untuk Pak Harun", "work", 3, Days.CINEMA, Slot.PAGI,
                 done = { it.has("laporan") }),
@@ -123,14 +123,14 @@ object Route {
                 done = { "taman_lentera" in it.doneEvents }, reveal = { it.has("janji_lentera") },
                 missed = { picked(it, "dita_12") && !it.has("janji_lentera") }),
         )),
-        Path("lamaran", "Lamaran", "Jalan ke Kota Pelabuhan", "dita", listOf("susul"), listOf(
-            Step("l_info_awal", "Baca info lowongan dari Dita", "mail", 3, LAST,
+        Path("lamaran", "Pendaftaran", "Jalan ke Kota Pelabuhan", "dita", listOf("susul"), listOf(
+            Step("l_info_awal", "Baca info pertukaran dari Dita", "mail", 3, LAST,
                 done = { "m_lowongan_awal" in it.readMail || it.has("lamaran") }, reveal = { it.has("tekad") },
                 skip = { "bukit_1" in it.doneEvents && !it.has("tekad") }),
             Step("l_kafe", "Dengar kabar penting dari Dita", "map:kafe", Days.RAIN, slot = Slot.SIANG,
                 done = { "kafe_dita" in it.doneEvents }, reveal = { "dita_d7a" in it.delivered },
                 missed = { "rumah_bantu" in it.doneEvents }, skip = { it.has("tekad") }),
-            Step("l_kirim", "Kirim lamaran lewat Surel", "mail", 3, LAST,
+            Step("l_kirim", "Kirim pendaftaran pertukaran lewat Surel", "mail", 3, LAST,
                 done = { it.has("lamaran") }, reveal = { it.has("tekad") || "kafe_dita" in it.doneEvents }),
         )),
     )
@@ -204,7 +204,7 @@ object Route {
     fun endingNeeds(w: World, id: String): List<Pair<String, Boolean>> = when (id) {
         "susul" -> listOf(
             "Sangat dekat dengan Aira" to (Content.closeness(w) >= Content.CLOSE_FOLLOW),
-            "Punya jalan ke Kota Pelabuhan: lamaran, rekomendasi Pak Harun, atau tawaran Bima" to Content.canFollow(w),
+            "Punya jalan ke Kota Pelabuhan: pendaftaran pertukaran, rekomendasi Pak Harun, atau tawaran Bima" to Content.canFollow(w),
             "Tidak berpacaran dengan orang lain" to Romance.festivalFollowOk(w),
             "Datang ke festival dan memilih menyusul" to w.has("final_susul"))
         "janji" -> listOf(

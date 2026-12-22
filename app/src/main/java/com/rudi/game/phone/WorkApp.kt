@@ -18,7 +18,7 @@ import com.rudi.game.ui.shake
 import kotlin.random.Random
 
 /**
- * Kerja: today's jobs at the office. Each job is a short mini-game; the
+ * Kerja: today's part-time jobs at the faculty office (TU). Each job is a short mini-game; the
  * score sets the pay (50% to 100%) and the job takes in-game time.
  */
 class WorkApp(private val h: PhoneHost) {
@@ -33,7 +33,7 @@ class WorkApp(private val h: PhoneHost) {
         e.markSeen("work")
         val body = W.col(c)
         body.addView(c.ptext("Hari ${e.w.day} · ${e.w.slot.label} ${e.w.clock}", 14f, t.textDim))
-        body.addView(c.ptext("Pekerjaan memakan waktu. Gaji masuk ke Pay sesuai nilai kerjamu: 55% di nilai terendah, penuh di nilai 100.", 13f, t.textDim).apply { setPadding(0, c.dp(4), 0, c.dp(6)) })
+        body.addView(c.ptext("Kerja paruh waktu di ruang TU fakultas, di sela kuliah. Pekerjaan memakan waktu. Gaji masuk ke Pay sesuai nilai kerjamu: 55% di nilai terendah, penuh di nilai 100.", 13f, t.textDim).apply { setPadding(0, c.dp(4), 0, c.dp(6)) })
         val jobs = e.jobsToday()
         if (jobs.isEmpty()) body.addView(W.empty(c, "Belum ada pekerjaan hari ini."))
         for (j in jobs) body.addView(jobCard(j), W.lp().apply { bottomMargin = c.dp(10) })

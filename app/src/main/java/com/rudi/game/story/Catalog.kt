@@ -59,7 +59,7 @@ object Catalog {
         "aira" -> listOf("Hah, $thing?? Kamu ingat aku suka ini?", "Makasih banyak. Aku jadi senyum-senyum sendiri")
         "bima" -> listOf("BRO. $thing!", "Kamu memang teman terbaik. Nanti aku traktir balik")
         "ibu" -> listOf("Nak, $thing-nya sudah sampai", "Ibu senang sekali. Terima kasih ya, sayang")
-        "dita" -> listOf("Ada kiriman $thing di mejaku! Dari kamu ya?", "Makasih, pas banget buat lembur")
+        "dita" -> listOf("Ada kiriman $thing di mejaku! Dari kamu ya?", "Makasih, pas banget buat begadang nugas")
         "harun" -> listOf("Terima kasih untuk $thing-nya. Tidak perlu repot, tapi saya hargai.")
         else -> listOf("Makasih untuk $thing-nya!")
     }
@@ -79,7 +79,7 @@ object Catalog {
         "aira" -> listOf("Oh, $thing... makasih ya", "Aku nggak terlalu kuat sama yang pedas sih, hehe. Tapi aku hargai kok")
         "bima" -> listOf("Hah, $thing? Buat aku?", "Makasih bro... nanti aku kasih ke ibuku aja ya, dia pasti suka")
         "ibu" -> listOf("Nak, kok beli $thing?", "Makasih ya. Tapi lain kali makan masakan rumah saja, lebih sehat")
-        "dita" -> listOf("Wah, $thing ya. Makasih", "Aku lagi jaga makan sih, nanti aku bagi ke anak-anak kantor")
+        "dita" -> listOf("Wah, $thing ya. Makasih", "Aku lagi jaga makan sih, nanti aku bagi ke anak-anak TU")
         "harun" -> listOf("Terima kasih. Tapi tolong jangan dibawa ke ruang rapat, ya.")
         else -> listOf("Oh, makasih ya")
     }

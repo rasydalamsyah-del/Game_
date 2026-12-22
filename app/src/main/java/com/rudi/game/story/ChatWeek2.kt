@@ -39,12 +39,12 @@ object ChatWeek2 {
 
         // Dita heard about the application (any day from 8 until the eve, once it was mailed).
         Beat("dita_d8a", "dita", Cond(dayFrom = Days.AFTER_RAIN, dayTo = Days.EVE, all = setOf("lamaran"), from = 11 * 60), listOf(
-            them("{nama}, aku dengar kabar dari kantor"),
-            them("Katanya kamu melamar ke Kota Pelabuhan? Keren!"),
+            them("{nama}, aku dengar kabar dari ruang TU"),
+            them("Katanya kamu daftar pertukaran ke Universitas Pelabuhan? Keren!"),
             them("Aku senang banget dengarnya"),
             them("Tenang, aku nggak bilang siapa-siapa kok"),
         ), listOf(
-            Reply("Iya, Dit. Doain ya.", listOf(friend("dita", 1)), listOf(
+            Reply("Iya, Kak. Doain ya.", listOf(friend("dita", 1)), listOf(
                 them("Pasti aku doakan"),
                 them("Kalau sudah ada balasan, kabari aku ya. Aku ikut deg-degan nih"))),
             Reply("Masih coba-coba aja kok.", emptyList(), listOf(
@@ -85,12 +85,12 @@ object ChatWeek2 {
             them("Tadi siang aku lewat toko oleh-oleh dekat dermaga"),
             them("Ada gantungan kunci kerang kecil, warnanya kayak langit senja"),
             them("Langsung ingat jawabanmu waktu itu. Laut, karena suara ombaknya bikin tenang"),
-            them("Jadi aku beli dua. Satu buatmu, Senin aku bawa ke kantor ya"),
+            them("Jadi aku beli dua. Satu buatmu, Senin aku bawa ke kampus ya"),
         ), listOf(
-            Reply("Wah, makasih, Dit. Kamu ingat aja.", listOf(friend("dita", 1)), listOf(
+            Reply("Wah, makasih, Kak. Kakak ingat aja.", listOf(friend("dita", 1)), listOf(
                 them("Aku memang suka ingat hal-hal kecil, hehe"),
                 them("Kadang jawaban kecil gitu bilang banyak soal orangnya"))),
-            Reply("Nggak usah repot-repot, Dit.", emptyList(), listOf(
+            Reply("Nggak usah repot-repot, Kak.", emptyList(), listOf(
                 them("Nggak repot kok. Harganya cuma lima ribu"))),
         )),
         Beat("dita_d8h", "dita", on(Days.AFTER_RAIN, 21, 30, all = setOf("suka_hutan")), listOf(
@@ -100,7 +100,7 @@ object ChatWeek2 {
             them("Langsung ingat jawabanmu waktu itu. Hutan, karena sejuk dan sepi"),
             them("Kalau suatu hari kamu ke sana, itu wajib dicoba"),
         ), listOf(
-            Reply("Dicatat. Makasih, Dit.", listOf(friend("dita", 1)), listOf(
+            Reply("Dicatat. Makasih, Kak.", listOf(friend("dita", 1)), listOf(
                 them("Sama-sama. Dulu aku juga hampir ke sana"),
                 them("Ceritanya panjang. Lain kali aja ya"))),
             Reply("Jauh juga ya, sejam.", emptyList(), listOf(
@@ -135,7 +135,7 @@ object ChatWeek2 {
             them("Soal laporanmu sama presentasi kita minggu ini. Detail banget nanyanya"),
             them("Terus katanya sore ini beliau mau telepon kamu langsung"),
         ), listOf(
-            Reply("Makasih, Dit. Nanti aku angkat.", listOf(friend("dita", 1)), listOf(
+            Reply("Makasih, Kak. Nanti aku angkat.", listOf(friend("dita", 1)), listOf(
                 them("Sama-sama. Kira-kira jam 4"),
                 them("Pak Harun jarang telepon di hari libur. Berarti penting"))),
             Reply("Waduh. Aku salah apa ya?", emptyList(), listOf(
@@ -155,7 +155,7 @@ object ChatWeek2 {
                 them("NAH GITU DONG"),
                 them("Kamu jaga gawang pas pemanasan ya. Biar kakiku nggak kaku"))),
             Reply("Aku usahakan, Bim. Besok Senin soalnya.", emptyList(), listOf(
-                them("Iya, aku ngerti, kamu kerja"),
+                them("Iya, aku ngerti, kamu kuliah"),
                 them("Kalau bisa mampir sebentar aja udah cukup, wkwk"))),
         )),
         Beat("bima_d9x", "bima", on(Days.LIST, 14, all = setOf("bima_minta_telepon"), none = setOf("hibur_bima")), listOf(
@@ -261,7 +261,7 @@ object ChatWeek2 {
             them("tadi kamu nggak datang ya"),
             them("nggak apa-apa kok. aku ngerti, pasti ada urusan"),
             them("cuma tadi aku lihat ke pintu terus, tiap ada yang masuk"),
-            them("Bima ngelawak terus, Dita bawa kenang-kenangan dari kantor. seru kok"),
+            them("Bima ngelawak terus, Kak Dita bawa kenang-kenangan dari anak TU. seru kok"),
             them("aku simpan satu potong kue buatmu, hehe"),
         ), listOf(
             Reply("Maaf banget, Aira. Aku nyesel nggak datang.", emptyList(), listOf(
@@ -285,9 +285,9 @@ object ChatWeek2 {
             Reply("Aku temani. Jam 4 ya?", listOf(flag("temani"), love(1)), listOf(
                 them("iya, jam 4. ketemu di stasiun ya"),
                 them("makasih. aku jadi nggak takut-takut amat"))),
-            Reply("Maaf, aku harus kerja.", emptyList(), listOf(
+            Reply("Maaf, aku ada kelas dan shift TU.", emptyList(), listOf(
                 them("iya, nggak apa-apa"),
-                them("semangat kerjanya ya"))),
+                them("semangat kuliahnya ya"))),
         ), effects = listOf(flag("tanya_tiket"))),
 
         // ------------------------------------------------ Day 12, Wednesday: the ticket
@@ -318,9 +318,9 @@ object ChatWeek2 {
             Reply("Aku temani. Jam 4 ya?", listOf(flag("temani"), love(1)), listOf(
                 them("iya, jam 4. ketemu di stasiun ya"),
                 them("makasih. aku jadi nggak takut-takut amat"))),
-            Reply("Maaf, aku harus kerja.", emptyList(), listOf(
+            Reply("Maaf, aku ada kelas dan shift TU.", emptyList(), listOf(
                 them("iya, nggak apa-apa"),
-                them("semangat kerjanya ya"))),
+                them("semangat kuliahnya ya"))),
         ), effects = listOf(flag("tanya_tiket"))),
 
         // (13.00: the lanterns in the park. 16.00: the station, or Bima at the park.)
@@ -412,17 +412,17 @@ object ChatWeek2 {
         ), listOf(
             Reply("Kamu nggak sok tahu kok. Cerita aja.", listOf(friend("dita", 1)), listOf(
                 them("Makasih. Bentar ya, aku ketik dulu"))),
-            Reply("Kesalahan apa, Dit?", emptyList(), listOf(
+            Reply("Kesalahan apa, Kak?", emptyList(), listOf(
                 them("Ceritanya agak panjang. Bentar ya"))),
         )),
         Beat("dita_d13b", "dita", on(Days.EVE, 18, after = "dita_d13a"), listOf(
-            them("Tiga tahun lalu Pak Harun nawarin aku pindah ke kantor cabang Kota Pelabuhan"),
+            them("Tahun lalu, waktu aku masih maba, Pak Harun nawarin aku ikut pertukaran ke Universitas Pelabuhan"),
             them("Aku senang banget. Tapi aku juga takut, jadi aku bilang \"nanti aku pikirkan\""),
             them("Balasannya sudah aku tulis di surel. Tinggal kirim. Tapi aku simpan di draf"),
-            them("Seminggu kemudian posisinya diisi orang lain. Drafnya masih ada sampai sekarang"),
+            them("Seminggu kemudian kuotanya diisi orang lain. Drafnya masih ada sampai sekarang"),
             them("Jadi, jangan sampai cuma jadi draf yang nggak pernah terkirim"),
         ), listOf(
-            Reply("Makasih, Dit. Besok aku bilang.", listOf(friend("dita", 1)), listOf(
+            Reply("Makasih, Kak. Besok aku bilang.", listOf(friend("dita", 1)), listOf(
                 them("Nah. Aku pegang ya"),
                 them("Aku sama lenteraku yang miring ikut doain dari bukit"))),
             Reply("Aku masih takut salah ngomong.", emptyList(), listOf(
@@ -482,11 +482,11 @@ object ChatWeek2 {
 
         Beat("dita_d14a", "dita", on(World.LAST_DAY, 11, all = setOf("rekomendasi")), listOf(
             them("{nama}! Barusan Pak Harun bilang ke aku"),
-            them("Rekomendasimu sudah beliau kirim ke kantor cabang Kota Pelabuhan"),
+            them("Rekomendasimu sudah beliau kirim ke Universitas Pelabuhan"),
             them("Katanya, \"Yang ini bisa dipercaya.\" Pak Harun jarang ngomong gitu, lho"),
             them("Aku ikut senang banget"),
         ), listOf(
-            Reply("Makasih, Dit. Kamu juga bantu banyak.", listOf(friend("dita", 1)), listOf(
+            Reply("Makasih, Kak. Kakak juga bantu banyak.", listOf(friend("dita", 1)), listOf(
                 them("Ah, aku cuma kasih info"),
                 them("Sisanya kamu yang kerjakan. Sana, bilang ke Aira nanti malam"))),
             Reply("Wah, aku masih nggak percaya.", emptyList(), listOf(
