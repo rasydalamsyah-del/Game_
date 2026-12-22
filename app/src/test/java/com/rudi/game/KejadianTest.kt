@@ -1,6 +1,7 @@
 package com.rudi.game
 
 import com.rudi.game.story.AutoPlay
+import com.rudi.game.story.Campus
 import com.rudi.game.story.Engine
 import com.rudi.game.story.Kejadian
 import com.rudi.game.story.Kos
@@ -61,5 +62,41 @@ class KejadianTest {
         assertNotNull(Kos.choose(e, Kos.option("ratmi")))
         e.w.money = 100_000
         assertTrue(Kejadian.event("dipalak").cond(e))
+    }
+
+    @Test
+    fun aMorningJobCannotBeTakenAtNight() {
+        val e = afterBab1()
+        Kejadian.happen(e, Kejadian.event("serabutan_warung"))
+        e.w.minutes = 23 * 60
+        assertNull(Kejadian.choose(e, 0))
+        e.w.minutes = 8 * 60
+        assertNotNull(Kejadian.choose(e, 0))
+    }
+
+    @Test
+    fun damarPaysBackAWeekLater() {
+        val e = afterBab1()
+        e.unlock("contact:damar")
+        e.w.money = 200_000
+        Kejadian.happen(e, Kejadian.event("damar_pinjam"))
+        Kejadian.choose(e, 0)
+        val pay = Kejadian.event("damar_bayar")
+        assertTrue(!pay.cond(e))
+        e.w.day += 7
+        assertTrue(pay.cond(e))
+    }
+
+    @Test
+    fun classEventsOnlyOnLectureDays() {
+        val e = afterBab1()
+        e.unlock("contact:grup_kelas")
+        for (d in 15..40) {
+            e.w.day = d
+            if (Campus.courseOn(d) == null) {
+                assertTrue(!Kejadian.event("kuliah_batal").cond(e))
+                assertTrue(!Kejadian.event("fotokopi").cond(e))
+            }
+        }
     }
 }

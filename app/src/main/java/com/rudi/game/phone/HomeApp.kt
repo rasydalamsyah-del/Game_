@@ -66,7 +66,9 @@ class HomeApp(private val h: PhoneHost) {
         val waiting = Kejadian.pending(e.w)
         if (waiting?.id == ev.id) {
             ev.picks.forEachIndexed { i, p ->
-                box.addView(W.button(c, p.label, filled = i == 0, color = Apps.HOME.color) {
+                val why = Kejadian.pickBlocked(e.w, p)
+                if (why != null) box.addView(c.ptext(p.label + ": " + why, 12.5f, t.textDim), W.lp().apply { topMargin = c.dp(8) })
+                else box.addView(W.button(c, p.label, filled = i == 0, color = Apps.HOME.color) {
                     val r = Kejadian.choose(e, i) ?: return@button
                     h.sfx(Sfx.POP); h.toast(r); h.changed(); fill()
                 }, W.lp().apply { topMargin = c.dp(8) })
