@@ -42,12 +42,18 @@ class PayApp(private val h: PhoneHost) {
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = c.dp(6) })
         body.addView(actions)
 
-        // Where the money went, by kind, over the whole story so far.
-        val spent = e.w.txns.filter { it.amount < 0 }.groupBy { kindOf(it.label) }.mapValues { (_, l) -> l.sumOf { -it.amount } }
+        // Where the money went, by kind, over the last seven days (today included), said in the title.
+        val spent = e.w.txns.filter { it.amount < 0 && it.day > e.w.day - 7 }.groupBy { kindOf(it.label) }.mapValues { (_, l) -> l.sumOf { -it.amount } }
             .entries.sortedByDescending { it.value }
         if (spent.isNotEmpty()) {
-            body.addView(W.header(c, "Pengeluaran per jenis"))
+            body.addView(W.header(c, "Pengeluaran 7 hari terakhir"))
             val box = W.card(c)
+            val total = spent.sumOf { it.value }
+            box.addView(W.row(c).apply {
+                setPadding(0, 0, 0, c.dp(6))
+                addView(c.ptext("Total", 14f, t.textDim), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                addView(c.ptext(SaveStore.money(total), 15f, t.text, bold = true))
+            })
             val top = spent.first().value.coerceAtLeast(1)
             for ((kind, sum) in spent) {
                 val row = W.row(c).apply { setPadding(0, c.dp(4), 0, c.dp(4)) }

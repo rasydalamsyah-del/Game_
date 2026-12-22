@@ -298,7 +298,7 @@ class SceneView(
     private fun tap() {
         if (waitingChoice || finished) return
         if (skip) { setSkip(false); return }
-        removeCallbacks(advance)
+        removeCallbacks(advance); autoToken++
         if (typer.isTyping) typer.finish() else next()
     }
 
@@ -373,7 +373,7 @@ class SceneView(
         val cps = if (skip) Float.POSITIVE_INFINITY else GameSettings.charsPerSecond(settings.textSpeed)
         typer.type(Persona.text(l.text), cps) { lineDone() }
         // "Bacakan teks cerita": the line read aloud, with who says it.
-        if (settings.readAloud && !skip) com.rudi.game.audio.Narrator.say(context, (if (l.who.isNotEmpty()) Persona.text(l.who) + ". " else "") + Persona.text(l.text))
+        if (settings.readAloud && !skip) com.rudi.game.audio.Narrator.say(context, Persona.text(l.who), Persona.text(l.text), pitchOf(l.who))
     }
 
     private fun lineDone() {
@@ -382,8 +382,23 @@ class SceneView(
         removeCallbacks(advance)
         when {
             skip -> postDelayed(advance, 120)
+            // With "Bacakan teks cerita" on, Auto waits for the line to be read out before its pause.
+            auto && settings.readAloud -> {
+                val token = ++autoToken
+                com.rudi.game.audio.Narrator.whenDone { if (token == autoToken && auto && !finished) postDelayed(advance, settings.autoDelay * 1000L) }
+            }
             auto -> postDelayed(advance, settings.autoDelay * 1000L)
         }
+    }
+
+    private var autoToken = 0
+
+    /** Each speaker's own voice when read aloud: women a little higher, men lower, the narrator plain. */
+    private fun pitchOf(who: String): Float {
+        if (who.isEmpty()) return 1f
+        val ct = Content.contacts.firstOrNull { it.name == who } ?: return 1f
+        val base = if (Persona.genderOf(ct.id) == Persona.FEMALE) 1.15f else 0.88f
+        return base + when (ct.id) { "harun" -> -0.08f; "ibu" -> -0.07f; "dita" -> 0.05f; "bima" -> -0.03f; else -> 0f }
     }
 
     private fun showPortrait(who: String) {
@@ -446,6 +461,7 @@ class SceneView(
         removeCallbacks(advance)
         if (finished) return
         finished = true
+        com.rudi.game.audio.Narrator.stop()
         typer.stop()
         onEnd?.invoke()
         animate().alpha(0f).setDuration(450).withEndAction {

@@ -63,7 +63,19 @@ object SettingsPanel {
         val vibrate = ToggleView(c, "Getar saat ketuk", s.vibrate) { s.vibrate = it }
         val motion = ToggleView(c, "Gerakan latar", s.backgroundMotion) { s.backgroundMotion = it; onMotionChanged(it) }
         val reminders = ToggleView(c, "Pengingat acara", s.reminders) { s.reminders = it; com.rudi.game.story.Reminders.enabled = it }
-        val readAloud = ToggleView(c, "Bacakan teks cerita", s.readAloud) { s.readAloud = it; if (!it) com.rudi.game.audio.Narrator.stop() }
+        // Shown when the phone has no Indonesian voice: the switch turns itself off and says why.
+        val voiceNote = c.label(com.rudi.game.audio.Narrator.MISSING, 12.5f, Palette.TEXT_DIM, Fonts.body).apply {
+            visibility = if (com.rudi.game.audio.Narrator.hasIndonesian == false) View.VISIBLE else View.GONE
+        }
+        lateinit var readAloud: ToggleView
+        readAloud = ToggleView(c, "Bacakan teks cerita", s.readAloud) { on ->
+            s.readAloud = on
+            if (!on) com.rudi.game.audio.Narrator.stop()
+            else com.rudi.game.audio.Narrator.check(c) { ok ->
+                voiceNote.visibility = if (ok) View.GONE else View.VISIBLE
+                if (!ok) { s.readAloud = false; readAloud.set(false); voiceNote.announceForAccessibility(com.rudi.game.audio.Narrator.MISSING) }
+            }
+        }
         val sadNotice = ToggleView(c, "Beri tahu sebelum adegan sedih", s.sadNotice) { s.sadNotice = it }
         val relaxed = ToggleView(c, "Mini game santai", s.relaxedGames) { s.relaxedGames = it }
         var boxPainter: () -> Unit = {}
@@ -144,6 +156,7 @@ object SettingsPanel {
         body.addView(motion, full)
         body.addView(reminders, full)
         body.addView(readAloud, full)
+        body.addView(voiceNote, LinearLayout.LayoutParams(full).apply { bottomMargin = c.dp(6) })
         body.addView(sadNotice, full)
         body.addView(c.label("Kabar sejam sebelum janji di Kalender, dan pertanyaan dulu kalau kerja, jalan, menunggu atau tidur akan melewatkannya.", 12.5f, Palette.TEXT_DIM, Fonts.body),
             LinearLayout.LayoutParams(full).apply { bottomMargin = c.dp(6) })

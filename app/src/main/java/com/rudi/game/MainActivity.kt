@@ -290,7 +290,7 @@ class MainActivity : Activity() {
     override fun onPause() {
         DebugShots.stop(this, dumpReceiver); dumpReceiver = null
         sky.running = false
-        if (!isChangingConfigurations) Audio.pause()
+        if (!isChangingConfigurations) { Audio.pause(); com.rudi.game.audio.Narrator.stop() }
         super.onPause()
     }
 

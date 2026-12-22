@@ -1038,6 +1038,11 @@ class PhoneActivity : Activity(), PhoneHost {
         Audio.refreshVolume()
     }
 
+    override fun onDestroy() {
+        if (isFinishing) com.rudi.game.audio.Narrator.shutdown()
+        super.onDestroy()
+    }
+
     override fun onPause() {
         DebugShots.stop(this, dumpReceiver); dumpReceiver = null
         (wallpaper as? SkyView)?.running = false
@@ -1047,6 +1052,8 @@ class PhoneActivity : Activity(), PhoneHost {
         GameStore.commit(this)
         Audio.foreground = false
         Audio.pause()
+        // "Bacakan teks cerita" stops reading the moment the game leaves the screen.
+        com.rudi.game.audio.Narrator.stop()
         super.onPause()
     }
 
