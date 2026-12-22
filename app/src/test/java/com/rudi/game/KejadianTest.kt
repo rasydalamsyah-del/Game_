@@ -58,7 +58,8 @@ class KejadianTest {
         e.w.money = 3_000_000
         assertNotNull(Kos.choose(e, Kos.option("residence")))
         assertTrue(!Kejadian.event("dipalak").cond(e))
-        Kos.choose(e, Kos.option("ratmi"))
+        assertNotNull(Kos.choose(e, Kos.option("ratmi")))
+        e.w.money = 100_000
         assertTrue(Kejadian.event("dipalak").cond(e))
     }
 }
