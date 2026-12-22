@@ -100,6 +100,7 @@ class Engine(val w: World) {
         w.markDayStart()
         Romance.nightly(this)   // closeness fades with someone you have ignored for days
         Kos.morning(this)       // rent and Ibu's monthly transfer
+        Lowongan.morning(this)  // answers to job applications
         Kejadian.morning(this)  // after Bab 1, maybe one small event (Kejadian.kt)
         refresh()
     }
@@ -500,7 +501,7 @@ class Engine(val w: World) {
         val earned = jobPay(j, s)
         pay(earned, "Gaji: " + j.title)
         apply(j.effects)
-        w.location = "kantor"
+        w.location = j.at
         Needs.work(w, j.minutes)
         doing = 1
         try { advance(j.minutes) } finally { doing = 0 }

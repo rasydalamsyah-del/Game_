@@ -3,7 +3,7 @@ package com.rudi.game.story
 /** When something is available. All parts must hold. */
 data class Cond(
     val dayFrom: Int = 1,
-    val dayTo: Int = 99,
+    val dayTo: Int = Int.MAX_VALUE,   // life goes on after Bab 1, so no last day by default
     val slots: Set<Slot> = emptySet(),
     val all: Set<String> = emptySet(),
     val none: Set<String> = emptySet(),
@@ -117,6 +117,8 @@ data class Job(
     val id: String, val title: String, val place: String, val desc: String,
     val pay: Long, val minutes: Int, val game: JobGame, val level: Int, val cond: Cond,
     val effects: List<Effect> = emptyList(),
+    /** The place on the map where the work is done. */
+    val at: String = "kantor",
 )
 
 /**

@@ -48,7 +48,7 @@ object Unlocks {
 
     fun appOpen(w: World, id: String): Boolean = id !in lockedApps || "app:$id" in w.unlocked
     fun contactOpen(w: World, id: String): Boolean = id !in lockedContacts || "contact:$id" in w.unlocked
-    fun jobOpen(w: World, id: String): Boolean = id !in lockedJobs || "job:$id" in w.unlocked
+    fun jobOpen(w: World, id: String): Boolean = (id !in lockedJobs && id !in Lowongan.ids) || "job:$id" in w.unlocked
 
     /** Contacts you have the number of, in the usual order. */
     fun contacts(w: World): List<Contact> = Content.contacts.filter { contactOpen(w, it.id) }

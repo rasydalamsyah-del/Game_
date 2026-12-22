@@ -1,0 +1,89 @@
+package com.rudi.game.story
+
+/**
+ * Lowongan: part-time work around Kota Senja after Bab 1 (from the job system in Rudi's own game,
+ * Threads of Destiny: apply with your papers, pass a test, and someone you know inside helps).
+ * Each opening asks for something from your Kuliah stats. Applying takes an hour and Rp 5.000 for
+ * printing your CV and student card; the answer comes the next morning. Knowing the right person
+ * ("orang dalam") lowers what is asked by 10. A rejection lets you try again after a week.
+ * An accepted job then shows in Kerja like the jobs at the faculty office.
+ */
+object Lowongan {
+    class Opening(
+        val job: String, val employer: String, val at: String,
+        /** Kuliah stat that is tested, and how much is asked. */
+        val stat: String, val needs: Int,
+        /** The contact who can put in a word for you, or null. */
+        val insider: String?,
+        val test: String,
+        val fromDay: Int = 15,
+    )
+
+    val openings = listOf(
+        Opening("warung_tenda", "Warung tenda ibu Fikri", "pasar", Campus.SOSIAL, 15, "fikri",
+            "Melayani pembeli dan mencatat pesanan dengan ramah.", fromDay = 22),
+        Opening("bengkel", "Bengkel bapak Damar", "lapangan", Campus.FISIK, 20, "damar",
+            "Mengangkat ban dan menyortir baut sesuai ukuran."),
+        Opening("kurir", "Kurir paket Kilat Senja", "stasiun", Campus.FISIK, 18, null,
+            "Tes rute: menyusun urutan antar paket paling cepat."),
+        Opening("barista", "Barista Kafe Lentera", "kafe", Campus.SOSIAL, 25, null,
+            "Wawancara dan tes meracik tiga minuman."),
+        Opening("les_privat", "Guru les anak SD", "sekolah", Campus.AKADEMIK, 28, "wulan",
+            "Tes mengajar: menjelaskan pecahan kepada anak kelas 4."),
+    )
+
+    val ids: Set<String> = openings.map { it.job }.toSet()
+    const val FEE = 5_000L
+    const val MINUTES = 60
+    const val RETRY = 7
+
+    fun opening(job: String) = openings.first { it.job == job }
+    fun visible(w: World): List<Opening> = if (!Life.bab1Done(w)) emptyList() else openings.filter { w.day >= it.fromDay }
+    fun hired(w: World, job: String): Boolean = "job:$job" in w.unlocked
+    fun appliedDay(w: World, job: String): Int? = w.vars["lamar_$job"]
+    fun waiting(w: World, job: String): Boolean = w.has("lamar_tunggu_$job")
+    fun helped(w: World, o: Opening): Boolean = o.insider != null && Unlocks.contactOpen(w, o.insider)
+    fun asked(w: World, o: Opening): Int = o.needs - if (helped(w, o)) 10 else 0
+    fun passes(w: World, o: Opening): Boolean = Campus.stat(w, o.stat) >= asked(w, o)
+
+    fun whyNot(e: Engine, o: Opening): String? {
+        val w = e.w
+        val last = appliedDay(w, o.job)
+        return when {
+            hired(w, o.job) -> "Kamu sudah bekerja di sini."
+            waiting(w, o.job) -> "Lamaranmu sedang dibaca. Jawabannya besok pagi."
+            last != null && w.day < last + RETRY -> "Kamu bisa melamar lagi hari ke-${last + RETRY}."
+            w.money < FEE -> "Butuh Rp 5.000 untuk fotokopi berkas."
+            w.minutes + MINUTES > 21 * 60 -> "Sudah terlalu malam untuk melamar."
+            else -> null
+        }
+    }
+
+    /** Hand in your papers. Returns a line for the toast, or null. */
+    fun apply(e: Engine, o: Opening): String? {
+        if (whyNot(e, o) != null) return null
+        val w = e.w
+        e.pay(-FEE, "Fotokopi CV dan KTM")
+        w.vars["lamar_${o.job}"] = w.day
+        w.flags += "lamar_tunggu_${o.job}"
+        e.advance(MINUTES)
+        return "Lamaran ke ${o.employer} sudah diserahkan. Jawabannya besok pagi."
+    }
+
+    /** Every morning: the answers to yesterday's applications. */
+    fun morning(e: Engine) {
+        val w = e.w
+        for (o in openings) {
+            if (!waiting(w, o.job)) continue
+            w.flags -= "lamar_tunggu_${o.job}"
+            val job = Content.jobs.first { it.id == o.job }
+            val inside = if (helped(w, o)) " ${Content.contact(o.insider!!)?.name} sudah menitipkan namamu." else ""
+            if (passes(w, o)) {
+                e.unlock("job:${o.job}")
+                e.notify("work", "Lamaran diterima", "${o.employer}: kamu mulai bekerja. ${job.title}, Rp ${job.pay / 1000}.000 per shift.$inside")
+            } else {
+                e.notify("work", "Lamaran belum diterima", "${o.employer} mencari yang ${Campus.statName(o.stat)}-nya minimal ${asked(w, o)}. Coba lagi setelah seminggu.$inside")
+            }
+        }
+    }
+}

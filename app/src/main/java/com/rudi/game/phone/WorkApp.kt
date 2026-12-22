@@ -8,7 +8,10 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.rudi.game.data.SaveStore
+import com.rudi.game.story.Campus
+import com.rudi.game.story.Content
 import com.rudi.game.story.Job
+import com.rudi.game.story.Lowongan
 import com.rudi.game.story.JobGame
 import com.rudi.game.ui.dp
 import com.rudi.game.ui.dpf
@@ -33,7 +36,7 @@ class WorkApp(private val h: PhoneHost) {
         e.markSeen("work")
         val body = W.col(c)
         body.addView(c.ptext("Hari ${e.w.day} · ${e.w.slot.label} ${e.w.clock}", 14f, t.textDim))
-        body.addView(c.ptext("Kerja paruh waktu di ruang TU fakultas, di sela kuliah. Pekerjaan memakan waktu. Gaji masuk ke Pay sesuai nilai kerjamu: 55% di nilai terendah, penuh di nilai 100.", 13f, t.textDim).apply { setPadding(0, c.dp(4), 0, c.dp(6)) })
+        body.addView(c.ptext("Kerja paruh waktu di sela kuliah: di ruang TU fakultas, dan setelah Bab 1 juga di kota lewat Lowongan. Pekerjaan memakan waktu. Gaji masuk ke Pay sesuai nilai kerjamu: 55% di nilai terendah, penuh di nilai 100.", 13f, t.textDim).apply { setPadding(0, c.dp(4), 0, c.dp(6)) })
         val jobs = e.jobsToday()
         if (jobs.isEmpty()) body.addView(W.empty(c, "Belum ada pekerjaan hari ini."))
         for (j in jobs) body.addView(jobCard(j), W.lp().apply { bottomMargin = c.dp(10) })
@@ -50,7 +53,7 @@ class WorkApp(private val h: PhoneHost) {
             }
         }
         // A look at tomorrow's work: title, time and pay.
-        if (e.w.day < com.rudi.game.story.World.LAST_DAY) {
+        if (e.w.day < com.rudi.game.story.World.LAST_DAY || com.rudi.game.story.Life.bab1Done(e.w)) {
             val next = e.jobsOn(e.w.day + 1)
             if (next.isNotEmpty()) {
                 body.addView(W.header(c, "Besok (hari ${e.w.day + 1})"))
@@ -67,7 +70,35 @@ class WorkApp(private val h: PhoneHost) {
                 }
             }
         }
+        lowongan(body)
         return h.nav.page(Apps.WORK.name, Apps.WORK.color, W.scroll(c, body))
+    }
+
+    /** Openings around the city after Bab 1: what each asks for, and a button to apply. */
+    private fun lowongan(body: LinearLayout) {
+        val list = Lowongan.visible(e.w)
+        if (list.isEmpty()) return
+        body.addView(W.header(c, "Lowongan di kota"))
+        body.addView(c.ptext("Melamar memakan 1 jam dan Rp 5.000 untuk fotokopi CV dan KTM. Jawabannya datang besok pagi. Kenal orang dalam membantu.", 13f, t.textDim), W.lp().apply { bottomMargin = c.dp(6) })
+        for (o in list) {
+            val job = Content.jobs.first { it.id == o.job }
+            val card = W.card(c)
+            val top = W.row(c)
+            top.addView(c.ptext(o.employer, 15f, t.text, bold = true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            top.addView(c.ptext(SaveStore.money(job.pay), 13.5f, W.ink(Apps.PAY.color), bold = true))
+            card.addView(top)
+            card.addView(c.ptext(o.test, 13f, t.textDim), W.lp().apply { topMargin = c.dp(2) })
+            val mine = Campus.stat(e.w, o.stat)
+            val inside = if (Lowongan.helped(e.w, o)) " (dibantu ${Content.contact(o.insider!!)?.name})" else ""
+            card.addView(c.ptext("Syarat: ${Campus.statName(o.stat)} ${Lowongan.asked(e.w, o)}$inside · punyamu $mine", 13f, if (mine >= Lowongan.asked(e.w, o)) t.text else CLASH), W.lp().apply { topMargin = c.dp(4) })
+            val why = Lowongan.whyNot(e, o)
+            if (why != null) card.addView(c.ptext(why, 13f, t.textDim), W.lp().apply { topMargin = c.dp(6) })
+            else card.addView(W.button(c, "Lamar", color = Apps.WORK.color) {
+                val r = Lowongan.apply(e, o) ?: return@button
+                h.toast(r); h.changed(); h.nav.back(); h.openApp("work")
+            }, W.lp().apply { topMargin = c.dp(8) })
+            body.addView(card, W.lp().apply { bottomMargin = c.dp(8) })
+        }
     }
 
     private fun jobCard(j: Job): View {
@@ -97,7 +128,7 @@ class WorkApp(private val h: PhoneHost) {
         val action: View = when {
             done != null -> c.ptext("Selesai · nilai $done · gaji ${SaveStore.money(e.jobPay(j, done))}", 14f, W.ink(Apps.PAY.color), bold = true)
             e.canWork(j) -> W.button(c, "Mulai kerja", color = Apps.WORK.color) {
-                h.unlessSkipping(j.minutes, "bekerja " + com.rudi.game.story.Reminders.duration(j.minutes), dest = "kantor") { start(j) }
+                h.unlessSkipping(j.minutes, "bekerja " + com.rudi.game.story.Reminders.duration(j.minutes), dest = j.at) { start(j) }
             }
             else -> c.ptext(com.rudi.game.story.Needs.workReason(e.w) ?: "Bisa dikerjakan saat: $slots", 13f, t.textDim)
         }
@@ -166,7 +197,7 @@ class WorkApp(private val h: PhoneHost) {
     private fun endText(j: Job): String = com.rudi.game.story.World.clockText((e.w.minutes + j.minutes).coerceAtMost(24 * 60 - 1))
 
     /** The Kalender appointment that doing [j] now would run over, or null. */
-    private fun clash(j: Job) = com.rudi.game.story.Reminders.wouldSkip(e, j.minutes, "kantor")
+    private fun clash(j: Job) = com.rudi.game.story.Reminders.wouldSkip(e, j.minutes, j.at)
 
     /** The best score after leaving the current try: one more try counts against it. */
     private fun nextCap(j: Job): Int = (e.jobCap(j) - 20).coerceAtLeast(50)
