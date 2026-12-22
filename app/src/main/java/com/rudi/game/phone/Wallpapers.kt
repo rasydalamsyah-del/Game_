@@ -16,6 +16,26 @@ import kotlin.random.Random
 
 /** Builds the home-screen wallpaper for a theme. */
 object Wallpapers {
+    private val shades = java.util.WeakHashMap<android.graphics.Bitmap, IntArray>()
+
+    /**
+     * Four shade colours, top to bottom, for a painting: each band's brightness is measured on a small copy,
+     * and only a bright band gets darkened (up to about half), so text stays readable on any of the paintings.
+     */
+    fun shadeFor(bmp: android.graphics.Bitmap): IntArray = shades.getOrPut(bmp) {
+        val small = android.graphics.Bitmap.createScaledBitmap(bmp, 12, 24, true)
+        val px = IntArray(12 * 24); small.getPixels(px, 0, 12, 0, 0, 12, 24)
+        if (small !== bmp) small.recycle()
+        val lum = DoubleArray(24) { y ->
+            (0 until 12).sumOf { x -> val c = px[y * 12 + x]
+                (0.2126 * android.graphics.Color.red(c) + 0.7152 * android.graphics.Color.green(c) + 0.0722 * android.graphics.Color.blue(c)) / 255.0 } / 12
+        }
+        IntArray(4) { i -> shadeAlpha(lum.slice(i * 6 until i * 6 + 6).average()) shl 24 or 0x101830 }
+    }
+
+    /** How dark (0 to 140 of 255) a band of brightness [lum] (0 to 1) is shaded: none below 0.4. */
+    fun shadeAlpha(lum: Double): Int = ((lum - 0.4) * 400).toInt().coerceIn(0, 140)
+
     fun create(c: Context, w: Wallpaper, slot: com.rudi.game.story.Slot? = null): View {
         val art = com.rudi.game.art.Art.bitmap(c, "wall_${w.name.lowercase()}.png")
         if (art != null) return TimedWallpaper(c, w).apply { this.slot = slot }
@@ -47,11 +67,15 @@ class TimedWallpaper(context: Context, private val kind: Wallpaper) : android.wi
     private val front = android.widget.ImageView(context).apply { scaleType = android.widget.ImageView.ScaleType.CENTER_CROP }
     private var shown: android.graphics.Bitmap? = null
 
-    /** A light shade over a bright daytime sky, so the white names under the icons stay readable. */
-    private val shade = View(context).apply {
-        background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(0x66101830, 0x33101830, 0x22101830, 0x55101830))
-        alpha = 0f
+    /**
+     * A shade that follows the painting: where the picture is bright behind the home screen's text (the day
+     * line at the top, the icon names, the hint card), it darkens just enough; a dark night painting gets none.
+     */
+    private val shade = View(context)
+
+    private fun paintShade(bmp: android.graphics.Bitmap) {
+        val stops = Wallpapers.shadeFor(bmp)
+        shade.background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, stops)
     }
 
     init {
@@ -63,10 +87,9 @@ class TimedWallpaper(context: Context, private val kind: Wallpaper) : android.wi
     var slot: com.rudi.game.story.Slot? = null
         set(v) {
             field = v
-            val day = v == com.rudi.game.story.Slot.PAGI || v == com.rudi.game.story.Slot.SIANG
-            shade.animate().alpha(if (day) 1f else 0f).setDuration(600).start()
             val bmp = Wallpapers.painting(context, kind, v) ?: return
             if (bmp === shown) return
+            paintShade(bmp)
             val first = shown == null
             shown = bmp
             if (first) { front.setImageBitmap(bmp); return }

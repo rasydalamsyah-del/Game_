@@ -87,6 +87,44 @@ object Art {
         return Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888)
     }
 
+    // ------------------------------------------------------------ painted colour tables
+
+    private val tables = HashMap<String, ColorTable?>()
+
+    /** The colour table painted for [slot] (assets art/grade_<slot>.png), or null when there is none. */
+    fun table(c: android.content.Context, slot: String): ColorTable? = tables.getOrPut(slot) {
+        val bmp = runCatching { c.assets.open("art/grade_$slot.png").use { BitmapFactory.decodeStream(it) } }.getOrNull() ?: return@getOrPut null
+        val px = IntArray(bmp.width * bmp.height); bmp.getPixels(px, 0, bmp.width, 0, 0, bmp.width, bmp.height)
+        ColorTable.fromStrip(px, bmp.width, bmp.height)
+    }
+
+    private val tableCache = object : LinkedHashMap<Pair<Bitmap, String>, Bitmap>(4, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Pair<Bitmap, String>, Bitmap>?) = size > 3
+    }
+    private val tablePending = HashSet<Pair<Bitmap, String>>()
+
+    /**
+     * A whole-day painting in the light of [slot] through its painted table (after the daylight grade in the
+     * morning and at noon). Worked out in the background; null until ready (and [view] redrawn then), or when
+     * that part of the day has no table.
+     */
+    fun painted(src: Bitmap, slot: String, view: View): Bitmap? {
+        val table = table(view.context, slot) ?: return null
+        val key = src to slot
+        tableCache[key]?.let { return it }
+        if (tablePending.add(key)) worker.execute {
+            val out = runCatching {
+                val w = src.width; val h = src.height
+                val px = IntArray(w * h); src.getPixels(px, 0, w, 0, 0, w, h)
+                if (slot == "pagi" || slot == "siang") DayGrade.apply(px, w, h)
+                table.apply(px)
+                Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888)
+            }.getOrNull()
+            main.post { tablePending.remove(key); if (out != null) { tableCache[key] = out; view.invalidate() } }
+        } else main.postDelayed({ view.invalidate() }, 200)
+        return null
+    }
+
     /** Build the daylight table early (in the background), so the first daytime scene is quick. */
     fun warm() { worker.execute { DayGrade.apply(IntArray(1), 1, 1) } }
 

@@ -121,7 +121,10 @@ class PlaceView(context: Context) : View(context) {
                     w: Float, h: Float, r: RectF, p: Paint) {
             val slotName = slot.name.lowercase()
             val day = wholeDay && !rain && (slot == Slot.PAGI || slot == Slot.SIANG)
-            val graded = if (day) com.rudi.game.art.Art.daylight(art, view) else null
+            // A part of the day with a painted colour table uses it (it carries its own wash); else the built-in look.
+            val hasTable = wholeDay && !rain && com.rudi.game.art.Art.table(view.context, slotName) != null
+            val painted = if (hasTable) com.rudi.game.art.Art.painted(art, slotName, view) else null
+            val graded = painted ?: if (day && !hasTable) com.rudi.game.art.Art.daylight(art, view) else null
             p.shader = null; p.alpha = 255
             // Rain takes the colour out of the sky: a dusk painting's orange window or horizon would read as dry.
             if (rain) p.colorFilter = android.graphics.ColorMatrixColorFilter(android.graphics.ColorMatrix().apply { setSaturation(0.25f) })
@@ -136,6 +139,7 @@ class PlaceView(context: Context) : View(context) {
                     rainOnGlass(c, w, h, p)
                 }
                 rain -> { c.drawColor(0x8C2C3446.toInt()); rainOver(c, w, h, p) }
+                painted != null -> {}
                 wholeDay && graded == null -> com.rudi.game.art.Art.placeTint(slotName).let { if (it != 0) c.drawColor(it) }
                 wholeDay && slotName == "malam" -> c.drawColor(com.rudi.game.art.Art.placeTint(slotName))
             }
