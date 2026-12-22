@@ -58,11 +58,41 @@ class RouteApp(private val h: PhoneHost) {
 
         val store = SaveStore(c)
         body.addView(W.header(c, "Semua rute"))
-        for (p in Route.paths) {
-            val card = if (Route.visible(w, p)) pathCard(p, store) else hiddenCard()
-            body.addView(card, W.lp().apply { bottomMargin = c.dp(10) })
+        // The routes as a tree (like roots, from day 1 down to the endings), or as a list of cards.
+        val tabs = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL }
+        val content = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
+        fun show(asTree: Boolean) {
+            treeShown = asTree
+            tabs.removeAllViews()
+            for ((name, on) in listOf("Pohon cerita" to asTree, "Daftar" to !asTree)) {
+                tabs.addView(W.button(c, name, filled = on, color = Apps.ROUTE.color) { if (!on) show(!asTree) }.apply {
+                    textSize = 13f; setPadding(c.dp(14), c.dp(7), c.dp(14), c.dp(7)); contentDescription = name + if (on) ", dipilih" else ""
+                }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = c.dp(8) })
+            }
+            content.removeAllViews()
+            if (asTree) treeInto(content, store)
+            else for (p in Route.paths) content.addView(if (Route.visible(w, p)) pathCard(p, store) else hiddenCard(), W.lp().apply { bottomMargin = c.dp(10) })
         }
+        body.addView(tabs, W.lp().apply { bottomMargin = c.dp(10) })
+        body.addView(content)
+        show(treeShown)
         return h.nav.page(Apps.ROUTE.name, Apps.ROUTE.color, W.scroll(c, body))
+    }
+
+    /** The tree, scrolling sideways when it is wider than the screen, with what its colours mean under it. */
+    private fun treeInto(into: LinearLayout, store: SaveStore) {
+        val w = e.w
+        val tree = com.rudi.game.story.RouteTree.build(w)
+        val view = RouteTreeView(c, tree, w.day, { store.endingSeen(it) }, w.ending) { _, s -> go(s.step) }
+        val pan = android.widget.HorizontalScrollView(c).apply { isHorizontalScrollBarEnabled = true; addView(view) }
+        into.addView(pan, W.lp())
+        into.addView(c.ptext("Batang utama: rute Aira. Cabang tumbuh di hari rute lain dimulai. Kotak bercincin: langkah sekarang, ketuk untuk menuju ke sana. ??? belum terbuka, coret: terlewat. Di bawah: akhir baik (hijau), netral (kuning) dan buruk (merah).",
+            12.5f, t.textDim).apply { setLineSpacing(0f, 1.2f); setPadding(c.dp(4), c.dp(10), c.dp(4), 0) })
+    }
+
+    companion object {
+        /** Tree or list, as last chosen (the tree first). */
+        private var treeShown = true
     }
 
     private fun go(s: Route.Step) {

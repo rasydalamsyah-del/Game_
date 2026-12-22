@@ -109,6 +109,15 @@ shot a15-28-rumah phone:played:3@10:rumah --ei theme 0
 shot a15-29-cuaca-malam phone:played:3@20:weather --ei theme 0
 shot a15-30-jelajah phone:played:4@12:web --ei theme 0
 shot a15-31-rute phone:played:2@10:route --ei theme 0
+# The story tree under it: two screens down, then a later day with more of it open.
+adb shell input swipe 540 1900 540 500 500 </dev/null; sleep 1
+adb exec-out screencap -p </dev/null > "$OUT/a15-38-rute-pohon.png"; echo "captured a15-38-rute-pohon"
+adb shell input swipe 540 1900 540 500 500 </dev/null; sleep 1
+adb exec-out screencap -p </dev/null > "$OUT/a15-39-rute-pohon-bawah.png"; echo "captured a15-39-rute-pohon-bawah"
+shot a15-40-rute-hari9 phone:played:9@10:route --ei theme 0
+adb shell input swipe 540 1900 540 300 500 </dev/null; sleep 1
+adb shell input swipe 540 1900 540 300 500 </dev/null; sleep 1
+adb exec-out screencap -p </dev/null > "$OUT/a15-41-rute-hari9-pohon.png"; echo "captured a15-41-rute-hari9-pohon"
 shot a15-32-kalender phone:played:4@10:calendar --ei theme 0
 shot a15-33-pay phone:played:5@20:pay --ei theme 0
 shot a15-34-galeri phone:played:6@20:gallery --ei theme 0
