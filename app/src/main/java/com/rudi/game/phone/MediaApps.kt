@@ -156,7 +156,7 @@ class GalleryApp(private val h: PhoneHost) {
 
     private fun openCg(i: Int) {
         val body = W.col(c)
-        body.addView(CgView(c, i, false).apply { ratio = 0.62f })
+        body.addView(CgView(c, i, false).apply { ratio = if (CgView.painting(c, i) != null) 1.5f else 0.62f })
         body.addView(c.ptext(CgView.titles[i], 18f, t.text, bold = true, gravity = Gravity.CENTER), W.lp().apply { topMargin = c.dp(12) })
         // One handwritten-style line from the moment itself.
         CgView.notes.getOrNull(i)?.let { note ->

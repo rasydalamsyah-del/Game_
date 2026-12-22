@@ -16,7 +16,8 @@ import kotlin.random.Random
 
 /**
  * A memory picture for the gallery (or its locked placeholder). Each
- * memory is its own drawn scene; real artwork in assets/art/cg_<n>.png replaces it.
+ * memory is its own drawn scene; real artwork in assets/art/cg_<n> replaces it. A memory
+ * with the lead in it also has cg_<n>_f, painted with Arya, for a perempuan player.
  */
 class CgView(context: Context, private val index: Int, private val locked: Boolean) : View(context) {
 
@@ -81,7 +82,7 @@ class CgView(context: Context, private val index: Int, private val locked: Boole
         canvas.save()
         path.reset(); path.addRoundRect(rect, r, r, Path.Direction.CW)
         canvas.clipPath(path)
-        val art = com.rudi.game.art.Art.bitmap(context, "cg_$index.png")
+        val art = painting(context, index)
         if (art != null) {
             val scale = maxOf(w / art.width, h / art.height)
             val dw = art.width * scale; val dh = art.height * scale
@@ -212,6 +213,13 @@ class CgView(context: Context, private val index: Int, private val locked: Boole
     }
 
     companion object {
+        /** The painting for memory [i] as this player sees it, or null when the game has none. */
+        fun painting(c: Context, i: Int): android.graphics.Bitmap? {
+            val art = com.rudi.game.art.Art
+            if (com.rudi.game.story.Persona.female) art.bitmap(c, "cg_${i}_f.jpg")?.let { return it }
+            return art.bitmap(c, "cg_$i.jpg")
+        }
+
         val titles = listOf(
             "Senja Pertama", "Janji di Bukit", "Lampu Kota", "Hari Hujan",
             "Jalan Pulang", "Surat Lama", "Festival Lentera", "Pagi yang Sepi",

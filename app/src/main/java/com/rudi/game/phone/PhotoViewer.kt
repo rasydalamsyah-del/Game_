@@ -38,5 +38,5 @@ object PhotoViewer {
 
     /** A memory photo, large. */
     fun memory(h: PhoneHost, index: Int, note: String) =
-        show(h, CgView(h.ctx, index, locked = false).apply { ratio = 0.72f }, CgView.titles.getOrElse(index) { "Foto" }, note, cg = index)
+        show(h, CgView(h.ctx, index, locked = false).apply { ratio = if (CgView.painting(h.ctx, index) != null) 1.5f else 0.72f }, CgView.titles.getOrElse(index) { "Foto" }, note, cg = index)
 }
