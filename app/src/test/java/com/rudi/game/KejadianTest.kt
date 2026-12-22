@@ -55,8 +55,8 @@ class KejadianTest {
     @Test
     fun theGangOnlyAtBuRatmis() {
         val e = afterBab1()
-        e.w.money = 500_000
-        Kos.choose(e, Kos.option("residence"))
+        e.w.money = 3_000_000
+        assertNotNull(Kos.choose(e, Kos.option("residence")))
         assertTrue(!Kejadian.event("dipalak").cond(e))
         Kos.choose(e, Kos.option("ratmi"))
         assertTrue(Kejadian.event("dipalak").cond(e))

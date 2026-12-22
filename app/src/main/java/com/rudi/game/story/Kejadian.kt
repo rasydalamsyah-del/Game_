@@ -32,6 +32,7 @@ object Kejadian {
     private const val TODAY = "kejadian:"
     private const val DONE = "kej_sudah_"
     private const val LAST = "kej_terakhir"
+    private const val WHICH = "kej_nomor"
 
     private fun need(n: String, v: Int): (Engine) -> Unit = { Needs.add(it.w, n, v) }
     private fun knows(e: Engine, id: String) = Unlocks.contactOpen(e.w, id)
@@ -164,7 +165,7 @@ object Kejadian {
     fun pending(w: World): Event? = w.flags.firstOrNull { it.startsWith(TODAY) }?.let { f -> all.firstOrNull { TODAY + it.id == f } }
 
     /** What happened today, for the Rumah app, or null. */
-    fun today(w: World): Event? = w.vars[LAST]?.takeIf { it == w.day }?.let { all.firstOrNull { e -> w.has("kej_hari_" + e.id + "@" + w.day) } }
+    fun today(w: World): Event? = if (w.vars[LAST] == w.day) all.getOrNull(w.v(WHICH)) else null
 
     /** Each morning after Bab 1: maybe one event. Yesterday's unanswered choice goes away. */
     fun morning(e: Engine, rng: Random? = null) {
@@ -187,6 +188,8 @@ object Kejadian {
         w.flags += DONE + ev.id
         w.flags += "kej_hari_" + ev.id + "@" + w.day
         w.vars[LAST] = w.day
+        w.vars[WHICH] = all.indexOf(ev)
+        w.flags.removeAll { it.startsWith(TODAY) }
         ev.now(e)
         ev.memo?.let { e.addMemo(ev.title, it) }
         if (ev.picks.isNotEmpty()) w.flags += TODAY + ev.id
