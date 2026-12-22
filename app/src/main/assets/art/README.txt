@@ -28,6 +28,10 @@ Ditambahkan 22 Des 2026 (tokoh baru mylife), Bing Image Creator (akun Rudi), di 
 lalu latarnya dibuang (chroma key) dan dipotong ke 540x702, foto profil 192x192 dari wajahnya:
 - portrait_/avatar_ ayah, nadia, damar, wulan, laras, danu, wening, hadi, seno, fikri.
   Ayah dibuat sendiri; yang lain dari lembar tiga tokoh sekaligus, lalu dipotong per tokoh.
-- Nayla, Gilang, Salsa, Reza, Putri belum punya potret: permintaan untuk mereka ditolak pemeriksa
-  konten Bing, jadi untuk sementara memakai gambar bawaan (inisial).
+- portrait_/avatar_ nayla: dari karakter/wulan.webp di Threads of Destiny (game Rudi sendiri, izin
+  Rudi 22 Des), tokoh dewasa 24 tahun; dipotong setengah badan atas.
+- Gilang, Salsa, Reza, Putri belum punya potret. Bing menolak membuatnya. Di Threads of Destiny,
+  tokoh muda selain Kak Wulan berumur 15 tahun (SMA), sedangkan mereka mahasiswa 18 tahun ke atas
+  yang bisa didekati, jadi gambar itu tidak dipakai. Mas Bram (27) memakai jas dan papan nama
+  resepsionis, tidak cocok untuk Reza. Untuk sementara memakai gambar bawaan (inisial).
 Gambar mentah: /mnt/project-files/game/art/potret-baru/.
