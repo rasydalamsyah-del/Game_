@@ -124,6 +124,14 @@ shot a15-34-galeri phone:played:6@20:gallery --ei theme 0
 shot a15-35-berita phone:played:7@12:news --ei theme 0
 shot a15-36-telepon phone:played:3@20:phone --ei theme 0
 shot a15-37-pengaturan-hp phone:played:3@20:settings --ei theme 0
+# Tahap 2 (22 Des): the Kuliah app, scrolled through, and the new campus painting.
+shot a15-42-kuliah phone:played:5@10:kuliah --ei theme 0
+adb shell input swipe 540 1900 540 500 500 </dev/null; sleep 1
+adb exec-out screencap -p </dev/null > "$OUT/a15-43-kuliah-tugas.png"; echo "captured a15-43-kuliah-tugas"
+adb shell input swipe 540 1900 540 300 500 </dev/null; sleep 1
+adb shell input swipe 540 1900 540 300 500 </dev/null; sleep 1
+adb exec-out screencap -p </dev/null > "$OUT/a15-44-kuliah-nilai.png"; echo "captured a15-44-kuliah-nilai"
+shot a15-45-kampus phone:at:kantor:10 --ei theme 0
 adb logcat -d > "$OUT/logcat.txt"
 grep -A 30 "FATAL EXCEPTION" "$OUT/logcat.txt" > "$OUT/crashes.txt" || true
 if [ -s "$OUT/crashes.txt" ]; then echo "App crashed on Android 15:"; cat "$OUT/crashes.txt"; exit 1; fi

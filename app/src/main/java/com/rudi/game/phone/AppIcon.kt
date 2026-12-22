@@ -248,6 +248,16 @@ class AppIcon(context: Context, val app: AppInfo, private val showLabel: Boolean
                 line(24f, 14.5f, 24f, 26f, 2.2f, soft); line(13.5f, 24f, 34.5f, 24f, 2.2f, soft)
                 poly(white, 13.5f, 14.5f, 20.5f, 14.5f, 16.5f, 24f, 18.5f, 33.5f, 13.5f, 33.5f)
             }
+            Glyph.KULIAH -> {
+                // A graduation cap over an open book: the board, its band and a tassel hanging to one side.
+                poly(white, 24f, 9f, 40f, 16f, 24f, 23f, 8f, 16f)
+                rr(16f, 18.5f, 32f, 25f, 2f)
+                line(36f, 17.5f, 36f, 25.5f, 1.8f, white); c.drawCircle(36f, 26.5f, 1.8f, p.apply { color = white })
+                s.color = white; s.strokeWidth = 2.4f
+                path.reset(); path.moveTo(10f, 30f); path.quadTo(17f, 27.5f, 24f, 31f); path.quadTo(31f, 27.5f, 38f, 30f)
+                path.lineTo(38f, 38f); path.quadTo(31f, 35.5f, 24f, 39f); path.quadTo(17f, 35.5f, 10f, 38f); path.close(); c.drawPath(path, s)
+                line(24f, 31f, 24f, 39f, 1.8f, white)
+            }
             Glyph.SHOP -> {
                 // A shopping bag: handle on top, body below with two rivets.
                 s.color = white; s.strokeWidth = 2.5f

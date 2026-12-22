@@ -400,7 +400,7 @@ object Content {
         Mail("m_selamat", "Toko HP Senja Seluler", "layanan@senjaseluler.sj", "Selamat datang di HP barumu",
             "Terima kasih sudah membeli HP di Senja Seluler. Beberapa tips agar HP barumu terasa akrab:\n\n" +
                 "Aplikasi lain akan muncul di HP ini seiring cerita, lewat obrolan dengan orang-orang di sekitarmu. Waktu berjalan saat kamu kuliah, kerja paruh waktu, bepergian, atau tidur.\n\n" +
-                "Jaga makan, minum, dan energimu: bepergian jauh itu melelahkan. Kerja paruh waktu memberi uang di Pay. Peta membawamu ke tempat-tempat di kota. Kalender mencatat janji penting. Tidur lewat Kalender untuk lanjut ke hari berikutnya.",
+                "Jaga makan, minum, dan energimu: bepergian jauh itu melelahkan. Kerja paruh waktu memberi uang di Pay. Peta membawamu ke tempat-tempat di kota. Kalender mencatat janji penting. Jadwal kuliah, tugas, kuis dan nilaimu ada di aplikasi Kuliah. Tidur lewat Kalender untuk lanjut ke hari berikutnya.",
             Cond.ALWAYS),
         Mail("m_harun_format", "Pak Harun", "harun@unsenja.sj", "Format laporan mingguan",
             "Selamat pagi.\n\nTolong laporan mingguan memakai format baru. Datanya ada di aplikasi Kerja, tugas \"Laporan mingguan\". Batas waktunya hari ke-5.\n\nTerima kasih,\nHarun",

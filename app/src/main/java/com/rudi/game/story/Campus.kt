@@ -1,0 +1,309 @@
+package com.rudi.game.story
+
+/**
+ * Kuliah: the student's semester inside the story. Classes every weekday morning at
+ * the Kampus (place id "kantor"), assignments with deadlines, short quizzes, a club
+ * (UKM) that meets once a week, and three stats that these raise: Akademik, Sosial
+ * and Fisik. A grade for each course and a running IP come out of attendance,
+ * assignments and quizzes.
+ *
+ * Everything is kept in [World.vars] and [World.flags], so old saves load as they are.
+ * Nothing here is needed to finish the story: it is the daily life around it.
+ */
+object Campus {
+    const val APP = "kuliah"
+
+    const val AKADEMIK = "stat_akademik"
+    const val SOSIAL = "stat_sosial"
+    const val FISIK = "stat_fisik"
+    val STATS = listOf(AKADEMIK, SOSIAL, FISIK)
+    /** Every stat starts here; what you do adds to it, up to [MAX]. */
+    const val BASE = 10
+    const val MAX = 100
+
+    /** The first day of lectures: Monday, day 3. */
+    const val FIRST_DAY = 3
+    /** Late by more than this many minutes and the lecturer doesn't let you in. */
+    const val LATE = 30
+    const val PLACE = "kantor"
+
+    val DAY_NAMES = listOf("Sabtu", "Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat")
+    fun dayName(day: Int): String = DAY_NAMES[(day - 1).mod(7)]
+    /** 0 = Monday .. 4 = Friday, -1 on the weekend. */
+    fun weekday(day: Int): Int = ((day - 1).mod(7) - 2).let { if (it in 0..4) it else -1 }
+
+    fun statName(key: String): String = when (key) { AKADEMIK -> "Akademik"; SOSIAL -> "Sosial"; else -> "Fisik" }
+    fun stat(w: World, key: String): Int = (BASE + w.v(key)).coerceIn(0, MAX)
+    fun raise(w: World, key: String, add: Int) { w.vars[key] = (w.v(key) + add).coerceAtMost(MAX - BASE) }
+    fun level(v: Int): String = when { v >= 75 -> "Hebat"; v >= 50 -> "Mahir"; v >= 25 -> "Lumayan"; else -> "Pemula" }
+    /** What each stat is good for, in one line. */
+    fun statHint(key: String): String = when (key) {
+        AKADEMIK -> "Naik dari kuliah, belajar dan tugas. Membantu nilai kuis dan tugas."
+        SOSIAL -> "Naik dari kantin, sanggar, fotografi dan kencan."
+        else -> "Naik dari gym dan UKM Futsal."
+    }
+
+    // ------------------------------------------------------------ courses
+
+    class Course(val id: String, val name: String, val lecturer: String, val weekday: Int, val start: Int = 8 * 60, val minutes: Int = 100) {
+        val end: Int get() = start + minutes
+    }
+
+    val courses = listOf(
+        Course("bind", "Bahasa Indonesia Akademik", "Bu Laras", 0),
+        Course("stat", "Pengantar Statistika", "Pak Danu", 1),
+        Course("sej", "Sejarah Kota Pesisir", "Bu Wening", 2),
+        Course("ing", "Bahasa Inggris", "Mr. Hadi", 3),
+        Course("sos", "Pengantar Ilmu Sosial", "Pak Seno", 4),
+    )
+
+    fun course(id: String): Course = courses.first { it.id == id }
+    fun courseOn(day: Int): Course? = if (day < FIRST_DAY) null else courses.firstOrNull { it.weekday == weekday(day) }
+    /** The class days of [c] up to and including [upTo]. */
+    fun classDays(c: Course, upTo: Int): List<Int> = (FIRST_DAY..upTo).filter { weekday(it) == c.weekday }
+
+    private fun attendKey(c: Course, day: Int) = "hadir_${c.id}@$day"
+    fun attended(w: World, c: Course, day: Int): Boolean = w.has(attendKey(c, day))
+
+    /** Classes of [c] that are over: earlier days, and today's once the door has closed or you went. */
+    fun held(w: World, c: Course): List<Int> = classDays(c, w.day).filter { d ->
+        d < w.day || attended(w, c, d) || w.minutes > c.start + LATE
+    }
+    fun absences(w: World, c: Course): Int = held(w, c).count { !attended(w, c, it) }
+
+    /** Why you can't go to today's lecture now, or null when you can. */
+    fun attendBlocked(e: Engine): String? {
+        val w = e.w
+        val c = courseOn(w.day)
+        return when {
+            w.ending != null -> "Cerita sudah selesai."
+            c == null -> if (w.day < FIRST_DAY) "Kuliah mulai hari Senin, hari ke-$FIRST_DAY." else "Hari ini libur kuliah."
+            attended(w, c, w.day) -> "Kamu sudah ikut kuliah hari ini."
+            w.minutes > c.start + LATE -> "Kelas sudah mulai lebih dari $LATE menit. Dosen tidak mengizinkan masuk."
+            w.location != PLACE -> "Kuliah di Kampus. Berangkat lewat Peta."
+            w.minutes < c.start - 30 -> "Kelas dibuka pukul ${World.clockText(c.start - 30)}."
+            Needs.get(w, Needs.ENERGI) < 8 -> "Kamu terlalu lelah. Istirahat dulu."
+            else -> null
+        }
+    }
+
+    /** Go to today's lecture: time runs to its end, Akademik rises, a quiz that day is taken. */
+    fun attend(e: Engine): String? {
+        if (attendBlocked(e) != null) return null
+        val w = e.w
+        val c = courseOn(w.day)!!
+        val late = w.minutes > c.start
+        w.flags += attendKey(c, w.day)
+        e.apply(listOf(Effect.Need(Needs.ENERGI, -8), Effect.Need(Needs.WARAS, -2)))
+        raise(w, AKADEMIK, if (late) 2 else 3)
+        val quiz = quizzes.firstOrNull { it.course == c.id && it.day == w.day }
+        var line = if (late) "Kamu masuk agak terlambat, tapi masih bisa mengikuti ${c.name}." else "Kuliah ${c.name} selesai. Catatanmu rapi."
+        if (quiz != null) {
+            val score = quizScore(w, quiz)
+            w.vars[quizKey(quiz)] = score
+            line = "Kuis ${c.name}: nilaimu $score." + if (prepared(w, quiz)) " Belajarmu kemarin terbayar." else ""
+        }
+        val wait = (c.end - w.minutes).coerceAtLeast(30)
+        e.advance(wait)
+        e.refresh()
+        return line
+    }
+
+    // ------------------------------------------------------------ assignments
+
+    class Task(val id: String, val course: String, val title: String, val desc: String, val given: Int, val due: Int, val minutes: Int = 120)
+
+    val tasks = listOf(
+        Task("esai", "bind", "Esai: tempat yang paling kamu rindukan", "Satu halaman tentang satu tempat di Kota Senja dan kenapa kamu merindukannya.", 3, 7),
+        Task("lks", "stat", "Lembar kerja: rata-rata dan median", "Hitung rata-rata dan median dari data curah hujan Kota Senja.", 4, 11),
+        Task("wawancara", "sej", "Laporan wawancara warga", "Tanyai warga tentang asal-usul Festival Lentera, lalu tulis laporannya.", 5, 13, minutes = 150),
+    )
+
+    fun task(id: String): Task = tasks.first { it.id == id }
+    fun taskKey(t: Task) = "tugas_" + t.id
+    fun taskDone(w: World, t: Task): Boolean = taskKey(t) in w.vars
+    fun taskScore(w: World, t: Task): Int? = w.vars[taskKey(t)]
+    fun tasksOpen(w: World): List<Task> = tasks.filter { it.given <= w.day && !taskDone(w, it) && w.day <= it.due }
+
+    fun taskBlocked(e: Engine, t: Task): String? {
+        val w = e.w
+        return when {
+            w.ending != null -> "Cerita sudah selesai."
+            w.day < t.given -> "Tugas ini baru diberikan hari ke-${t.given}."
+            taskDone(w, t) -> "Sudah dikumpulkan."
+            w.day > t.due -> "Batas waktunya sudah lewat."
+            w.location != "rumah" && w.location != PLACE -> "Kerjakan di rumah atau di Kampus."
+            w.minutes + t.minutes > 23 * 60 + 59 -> "Sudah terlalu malam untuk mulai."
+            Needs.get(w, Needs.ENERGI) < 10 -> "Kamu terlalu lelah. Istirahat dulu."
+            else -> null
+        }
+    }
+
+    /** Write and hand in [t]: the score follows Akademik, a little better in the campus library. */
+    fun doTask(e: Engine, t: Task): String? {
+        if (taskBlocked(e, t) != null) return null
+        val w = e.w
+        val score = (50 + stat(w, AKADEMIK) * 45 / 100 + if (w.location == PLACE) 5 else 0).coerceAtMost(100)
+        w.vars[taskKey(t)] = score
+        e.apply(listOf(Effect.Need(Needs.ENERGI, -10), Effect.Need(Needs.WARAS, -4)))
+        raise(w, AKADEMIK, 1)
+        e.advance(t.minutes)
+        e.refresh()
+        return "Tugas dikumpulkan. Nilainya $score."
+    }
+
+    // ------------------------------------------------------------ quizzes
+
+    class Quiz(val id: String, val course: String, val day: Int)
+
+    val quizzes = listOf(Quiz("kuis_ing", "ing", 6), Quiz("kuis_stat", "stat", 11))
+
+    fun quizKey(q: Quiz) = "kuis_nilai_" + q.id
+    fun quizScore(w: World, q: Quiz): Int = (35 + stat(w, AKADEMIK) / 2 + if (prepared(w, q)) 15 else 0).coerceAtMost(100)
+    private fun prepKey(q: Quiz) = "siap_" + q.id
+    fun prepared(w: World, q: Quiz): Boolean = w.has(prepKey(q))
+    /** The next quiz you can still study for, if one is near (three days ahead or today). */
+    fun nextQuiz(w: World): Quiz? = quizzes.firstOrNull { it.day >= w.day && it.day - w.day <= 3 && quizKey(it) !in w.vars }
+
+    // ------------------------------------------------------------ study and campus life
+
+    private fun n(name: String, add: Int) = Effect.Need(name, add)
+
+    val study = listOf(
+        HomeLife.Activity("perpus", "Belajar di perpustakaan kampus", "Akademik +3, Energi -8 · sekali sehari", 90,
+            listOf(n(Needs.ENERGI, -8), n(Needs.WARAS, -2)), place = PLACE, from = 10 * 60, until = 17 * 60, perDay = true),
+        HomeLife.Activity("belajar", "Belajar di kamar", "Akademik +2, Energi -6 · sekali sehari", 60,
+            listOf(n(Needs.ENERGI, -6), n(Needs.WARAS, -2)), place = "rumah", from = 6 * 60, until = 23 * 60, perDay = true),
+        HomeLife.Activity("kantin", "Makan di kantin bareng teman sekelas", "Sosial +2, Makan +35 · Rp 15.000, 11.30 sampai 14.00", 45,
+            listOf(Effect.Money(-15_000, "Kantin kampus"), n(Needs.MAKAN, 35), n(Needs.WARAS, 4)), place = PLACE, price = 15_000,
+            from = 11 * 60 + 30, until = 14 * 60, perDay = true),
+    )
+    private val statOf = mapOf("perpus" to (AKADEMIK to 3), "belajar" to (AKADEMIK to 2), "kantin" to (SOSIAL to 2))
+
+    fun activityBlocked(e: Engine, a: HomeLife.Activity): String? =
+        if (e.w.day < FIRST_DAY && a.place == PLACE) "Kampus mulai ramai hari Senin." else HomeLife.blocked(e, a)
+
+    /** Do a study or campus activity; studying in the days before a quiz counts as preparing for it. */
+    fun doActivity(e: Engine, a: HomeLife.Activity): String? {
+        if (activityBlocked(e, a) != null) return null
+        val quiz = nextQuiz(e.w)
+        val r = HomeLife.doIt(e, a) ?: return null
+        val w = e.w
+        statOf[a.id]?.let { (k, add) -> raise(w, k, add) }
+        if (a.id != "kantin" && quiz != null) w.flags += prepKey(quiz)
+        return when (a.id) {
+            "perpus" -> if (quiz != null) "Kamu belajar untuk kuis ${course(quiz.course).name}." else "Perpustakaan sepi. Kamu bisa fokus."
+            "belajar" -> if (quiz != null) "Kamu mengulang materi untuk kuis ${course(quiz.course).name}." else "Satu bab selesai dibaca."
+            "kantin" -> "Teman sekelasmu ternyata seru diajak ngobrol."
+            else -> r
+        }
+    }
+
+    // ------------------------------------------------------------ clubs
+
+    class Club(val id: String, val name: String, val desc: String, val weekday: Int, val start: Int, val place: String,
+               val stat: String, val gain: Int, val friend: String? = null)
+
+    val clubs = listOf(
+        Club("futsal", "UKM Futsal", "Latihan bareng mahasiswa lain di Lapangan Kota. Fisik +4.", 2, 16 * 60, "lapangan", FISIK, 4),
+        Club("sanggar", "Sanggar Lentera", "Membuat lentera dan dekorasi kampus. Kak Dita salah satu pengurusnya. Sosial +4.", 3, 16 * 60, PLACE, SOSIAL, 4, friend = "dita"),
+        Club("foto", "UKM Fotografi", "Berburu foto langit sore di Taman Kota. Sosial +3, Waras +6.", 1, 16 * 60, "taman", SOSIAL, 3),
+    )
+
+    fun club(id: String): Club = clubs.first { it.id == id }
+    fun joined(w: World): Club? = clubs.firstOrNull { w.has("ukm_" + it.id) }
+    fun join(w: World, id: String) {
+        leave(w)
+        w.flags += "ukm_$id"
+    }
+    fun leave(w: World) { clubs.forEach { w.flags -= "ukm_" + it.id } }
+    /** The next day (today or later) the club meets. */
+    fun nextMeeting(w: World, c: Club): Int = (w.day..w.day + 7).first { weekday(it) == c.weekday && it >= FIRST_DAY && !(it == w.day && w.minutes > c.start + 30) }
+    private fun meetKey(c: Club, day: Int) = "ukm_hadir_${c.id}@$day"
+    fun met(w: World, c: Club, day: Int) = w.has(meetKey(c, day))
+
+    fun meetBlocked(e: Engine, c: Club): String? {
+        val w = e.w
+        val placeName = Content.place(c.place).name
+        return when {
+            w.ending != null -> "Cerita sudah selesai."
+            joined(w)?.id != c.id -> "Gabung dulu."
+            w.day < FIRST_DAY || weekday(w.day) != c.weekday -> "Kegiatannya setiap ${DAY_NAMES[c.weekday + 2]} pukul ${World.clockText(c.start)}."
+            met(w, c, w.day) -> "Kamu sudah ikut hari ini."
+            w.minutes > c.start + 30 -> "Kegiatan hari ini sudah jalan. Ikut minggu depan."
+            w.location != c.place -> "Kumpulnya di $placeName. Berangkat lewat Peta."
+            w.minutes < c.start - 30 -> "Kumpul mulai pukul ${World.clockText(c.start - 30)}."
+            Needs.get(w, Needs.ENERGI) < 10 -> "Kamu terlalu lelah."
+            else -> null
+        }
+    }
+
+    fun meet(e: Engine, c: Club): String? {
+        if (meetBlocked(e, c) != null) return null
+        val w = e.w
+        w.flags += meetKey(c, w.day)
+        raise(w, c.stat, c.gain)
+        val fx = mutableListOf<Effect>(Effect.Need(Needs.ENERGI, -10), Effect.Need(Needs.WARAS, 6))
+        c.friend?.let { fx += friend(it, 1) }
+        e.apply(fx)
+        e.advance(120)
+        e.refresh()
+        return when (c.id) {
+            "futsal" -> "Latihan selesai. Kakimu pegal, tapi napasmu makin panjang."
+            "sanggar" -> "Kak Dita mengajarimu melipat kerangka lentera."
+            else -> "Kamu dapat satu foto langit yang bagus."
+        }
+    }
+
+    // ------------------------------------------------------------ grades
+
+    /** A course's score so far (0..100), or null before its first class: attendance 30%, assignments 40%, quizzes 30%. */
+    fun courseScore(w: World, c: Course): Int? {
+        val held = held(w, c)
+        if (held.isEmpty()) return null
+        val parts = mutableListOf<Pair<Int, Int>>()   // score to weight
+        parts += (100 * held.count { attended(w, c, it) } / held.size) to 30
+        val ts = tasks.filter { it.course == c.id && (taskDone(w, it) || w.day > it.due) }
+        if (ts.isNotEmpty()) parts += (ts.sumOf { taskScore(w, it) ?: 0 } / ts.size) to 40
+        val qs = quizzes.filter { it.course == c.id && (quizKey(it) in w.vars || w.day > it.day || (w.day == it.day && w.minutes > c.start + LATE)) }
+        if (qs.isNotEmpty()) parts += (qs.sumOf { w.vars[quizKey(it)] ?: 0 } / qs.size) to 30
+        return parts.sumOf { it.first * it.second } / parts.sumOf { it.second }
+    }
+
+    fun letter(score: Int): Pair<String, Double> = when {
+        score >= 85 -> "A" to 4.0
+        score >= 80 -> "A-" to 3.7
+        score >= 75 -> "B+" to 3.3
+        score >= 70 -> "B" to 3.0
+        score >= 65 -> "B-" to 2.7
+        score >= 60 -> "C+" to 2.3
+        score >= 55 -> "C" to 2.0
+        score >= 40 -> "D" to 1.0
+        else -> "E" to 0.0
+    }
+
+    /** The running IP over the courses that have started, or null before the first class. */
+    fun ip(w: World): Double? {
+        val pts = courses.mapNotNull { courseScore(w, it) }.map { letter(it).second }
+        return if (pts.isEmpty()) null else pts.average()
+    }
+
+    fun ipText(v: Double): String = String.format(java.util.Locale.ROOT, "%.2f", v).replace('.', ',')
+
+    // ------------------------------------------------------------ notices
+
+    /** New assignments and tomorrow's quiz, once each, in the Kuliah app's badge. */
+    fun tick(e: Engine) {
+        val w = e.w
+        if (!Unlocks.appOpen(w, APP) || w.ending != null) return
+        fun once(key: String, title: String, text: String) {
+            if (key in w.announced) return
+            w.announced += key
+            e.notify(APP, title, text)
+        }
+        for (t in tasks) if (t.given <= w.day && w.day <= t.due && !taskDone(w, t))
+            once("tugas:" + t.id, "Tugas baru · " + course(t.course).name, t.title + " · batas " + dayName(t.due) + ", hari ke-" + t.due)
+        for (q in quizzes) if (w.day == q.day - 1)
+            once("kuis:" + q.id, "Kuis besok", course(q.course).name + " pukul " + World.clockText(course(q.course).start) + ". Belajar dulu biar siap.")
+    }
+}

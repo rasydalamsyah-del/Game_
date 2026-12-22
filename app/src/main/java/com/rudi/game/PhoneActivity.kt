@@ -433,6 +433,7 @@ class PhoneActivity : Activity(), PhoneHost {
             "web" -> WebApp(this).build()
             "bag" -> BagPage(this).build()
             "rumah" -> com.rudi.game.phone.HomeApp(this).build()
+            com.rudi.game.story.Campus.APP -> com.rudi.game.phone.KuliahApp(this).build()
             "belanja" -> ShopApp(this).also { a -> if (ref == "bag") appLayer.post { a.openBag() } }.build()
             "music" -> MusicApp(this).build()
             "settings" -> SettingsApp(this, onLook = { relook() }, onQuit = { leave() }).build()

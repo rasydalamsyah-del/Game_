@@ -435,6 +435,7 @@ fun Engine.finishDate(scene: Scene) {
         w.romanceLog["tunangan:$id"] = w.day
         notify("chat", "Bertunangan", "Kamu dan ${Romance.name(id)} bertunangan", id)
     }
+    Campus.raise(w, Campus.SOSIAL, 3)
     advance(Romance.DATE_MINUTES)
     Romance.touch(w, id)
     chatLine(id, "Makasih untuk hari ini ya", Romance.voiceThanks(id))

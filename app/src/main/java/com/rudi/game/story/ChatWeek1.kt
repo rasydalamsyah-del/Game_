@@ -210,6 +210,7 @@ object ChatWeek1 {
             t("Ruang TU kita kecil kok. Ada kita berdua, Pak Harun, sama Yoga yang jaga lab komputer"),
             t("Pak Harun kelihatannya galak, tapi sebenarnya adil. Yang penting kerjaan tepat waktu, kuliah juga jangan bolos"),
             t("Nanti aku masukkan kamu ke grup tim ya"),
+            t("Oh iya, jadwal kuliahmu udah keluar. Cek aplikasi Kuliah, kelas pertamamu jam 08.00"),
         ), listOf(
             Reply("Halo Kak Dita, salam kenal! Makasih infonya.", listOf(friend("dita", 1)), listOf(
                 t("Sama-sama! Mejamu di sebelahku, dekat jendela. Habis kelas pagimu langsung ke TU ya"),
@@ -217,7 +218,7 @@ object ChatWeek1 {
             Reply("Tepat waktu... semoga aku aman.", emptyList(), listOf(
                 t("Tenang, nanti aku bantu kalau bingung"),
                 t("Sampai ketemu di kampus"))),
-        ), effects = listOf(unlock("contact:dita"), flag("kenal_dita"))),
+        ), effects = listOf(unlock("contact:dita"), flag("kenal_dita"), unlock("app:kuliah"))),
 
         // 08.10 the office group (other part).
         Beat("harun_d3a", "harun", d(3, 8, 40), listOf(

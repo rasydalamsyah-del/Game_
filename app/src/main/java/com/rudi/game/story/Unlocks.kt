@@ -26,6 +26,7 @@ object Unlocks {
         "belanja" to "Ibu menyarankan pesan makan lewat Belanja (hari 2 pagi)",
         "bag" to "Saat pertama kali punya barang",
         Social.APP to "Aira mengajakmu follow di Jendela (hari 2 malam)",
+        Campus.APP to "Kak Dita mengirim jadwal kuliahmu (hari 3 pagi)",
     )
 
     /** People whose number you already have. */
@@ -41,7 +42,7 @@ object Unlocks {
         "pay" to "Pay", "mail" to "Surel", "news" to "Berita", "weather" to "Cuaca", "music" to "Musik",
         "web" to "Jelajah", "route" to "Rute", "belanja" to "Belanja", "bag" to "Tas", Social.APP to Social.NAME,
         "chat" to "ChatApp", "phone" to "Telepon", "calendar" to "Kalender", "map" to "Peta", "memo" to "Memo",
-        "camera" to "Kamera", "gallery" to "Galeri", "settings" to "Pengaturan", "work" to "Kerja",
+        "camera" to "Kamera", "gallery" to "Galeri", "settings" to "Pengaturan", "work" to "Kerja", Campus.APP to "Kuliah",
     )
 
     fun appOpen(w: World, id: String): Boolean = id !in lockedApps || "app:$id" in w.unlocked
@@ -67,7 +68,7 @@ object Unlocks {
     private val fallback = listOf(
         1 to listOf("app:route"),
         2 to listOf("app:pay", "app:belanja", "app:weather", "app:news", "app:mail", "job:lembur", "app:music", "app:web", "app:jendela", "contact:grup_sd"),
-        3 to listOf("contact:dita", "contact:grup_kantor", "place:gym", "place:sekolah"),
+        3 to listOf("contact:dita", "contact:grup_kantor", "place:gym", "place:sekolah", "app:kuliah"),
         4 to listOf("place:bioskop", "place:mall"),
         5 to listOf("place:pantai"),
         6 to listOf("shop:gadgetku"),

@@ -36,7 +36,7 @@ object HomeLife {
             listOf(n(Needs.WARAS, 15), n(Needs.ENERGI, -3)), perDay = true, needs = "konsol", keeps = true),
         Activity("bersih", "Bersihkan kamar", "Energi -10, Waras +10 · sekali sehari", 60,
             listOf(n(Needs.ENERGI, -10), n(Needs.WARAS, 10)), perDay = true),
-        Activity("latihan", "Latihan di gym", "Energi -12, Sehat +6, Waras +6 · sekali sehari", 60,
+        Activity("latihan", "Latihan di gym", "Fisik +3, Energi -12, Sehat +6, Waras +6 · sekali sehari", 60,
             listOf(n(Needs.ENERGI, -12), n(Needs.SEHAT, 6), n(Needs.WARAS, 6)), place = "gym", perDay = true),
     )
 
@@ -70,6 +70,7 @@ object HomeLife {
         if (a.perDay || a.perSlot) w.flags += key(w, a)
         if (a.needs != null && !a.keeps) e.apply(listOf(Effect.Item(a.needs, -1)))
         e.apply(a.effects)
+        if (a.id == "latihan") Campus.raise(w, Campus.FISIK, 3)
         e.advance(a.minutes)
         e.refresh()
         return when (a.id) {
