@@ -218,5 +218,22 @@ class CgView(context: Context, private val index: Int, private val locked: Boole
             "Stasiun Kecil", "Bulan Penuh", "Kembang Api", "Rekan Kerja",
             "Pasar Malam", "Tiket Peron",
         )
+
+        /** Where a locked memory waits, said lightly (Galeri shows it under "???"). */
+        val hints = listOf(
+            "Di bukit, sore pertama", "Janji yang ditepati", "Lampu kota dari ketinggian", "Saat hujan turun",
+            "Dalam perjalanan pulang", "Di antara barang lama", "Malam festival", "Pagi yang tenang",
+            "Di stasiun kecil", "Malam purnama", "Langit yang meriah", "Bersama rekan kerja",
+            "Di pasar malam", "Di peron, sebelum berangkat",
+        )
+
+        /** A line remembered from each memory, shown when it is opened. */
+        val notes = listOf(
+            "Langitnya masih secantik dulu, ya?", "Kamu datang. Itu yang paling penting.", "Dari sini kota kita kelihatan kecil sekali.",
+            "Hujan pun terasa hangat kalau ada teman.", "Jalan ini dulu terasa jauh sekali.", "Surat itu ternyata masih disimpan.",
+            "Lenteranya kamu yang pilih, ingat?", "Kota masih tidur, tapi hari sudah dimulai.", "Peron ini akan selalu jadi tempat kita.",
+            "Purnama ini milik kita.", "Langitnya meriah, seperti hati yang lega.", "Kerja bareng ternyata menyenangkan.",
+            "Lampu warna-warni, tawa di mana-mana.", "Tiketnya kecil, tapi artinya besar.",
+        )
     }
 }

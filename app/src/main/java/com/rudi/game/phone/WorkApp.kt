@@ -284,7 +284,7 @@ class WorkApp(private val h: PhoneHost) {
         }
     }
 
-    private companion object {
+    companion object {
         /** The fixed score in "Mini game santai": 80, so 90% of the pay. */
         const val RELAXED_SCORE = 80
 

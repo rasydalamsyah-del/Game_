@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import com.rudi.game.story.Content
+import com.rudi.game.story.Slot
 import com.rudi.game.story.Mail
 import com.rudi.game.story.News
 import com.rudi.game.story.World
@@ -224,16 +225,17 @@ class NewsApp(private val h: PhoneHost) {
 
     fun build(): View {
         val body = W.col(c, padH = 14)
-        val feed = e.newsFeed()
+        val feed = e.newsFeed().sortedByDescending { it.day }
         if (feed.isEmpty()) body.addView(W.empty(c, "Belum ada berita."))
         feed.forEachIndexed { i, n ->
             val card = W.card(c).apply { setPadding(0, 0, 0, c.dp(14)) }
             card.clipToOutline = true
-            card.addView(CgView(c, n.picture, false).apply { ratio = if (i == 0) 1.9f else 2.6f })
+            card.addView(picture(n, if (i == 0) 1.9f else 2.6f))
             val inner = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; setPadding(c.dp(16), c.dp(12), c.dp(16), 0) }
             val tag = W.row(c)
             tag.addView(W.pill(c, n.category, Apps.NEWS.color))
             if (n.id !in e.w.readNews) tag.addView(W.pill(c, "Baru", 0xFFE5484D.toInt()), LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = c.dp(6) })
+            tag.addView(c.ptext(published(n), 12f, t.textDim), LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = c.dp(8) })
             inner.addView(tag)
             inner.addView(c.ptext(n.title, if (i == 0) 19f else 16f, t.text, bold = true), W.lp().apply { topMargin = c.dp(8) })
             card.addView(inner)
@@ -243,17 +245,25 @@ class NewsApp(private val h: PhoneHost) {
         return h.nav.page(Apps.NEWS.name, Apps.NEWS.color, W.scroll(c, body))
     }
 
+    /** "Hari ini" or "Hari 2": the day the item came out, not today. */
+    private fun published(n: News) = if (n.day >= e.w.day) "Hari ini" else "Hari ${n.day}"
+
+    /** The item's picture: a painting of its place with nobody in it, or its own picture. */
+    private fun picture(n: News, r: Float): View = if (n.place != null)
+        PlaceView(c).apply { place = n.place; slot = n.at; rain = n.rainy; festival = n.festival; ratio = r }
+    else CgView(c, n.picture, false).apply { ratio = r }
+
     fun openById(id: String) { e.newsFeed().firstOrNull { it.id == id }?.let { open(it) } }
 
     private fun open(n: News) {
         e.w.readNews += n.id
         h.changed()
         val body = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
-        body.addView(CgView(c, n.picture, false).apply { ratio = 1.6f })
+        body.addView(picture(n, 1.6f))
         val inner = W.col(c)
         inner.addView(W.pill(c, n.category, Apps.NEWS.color), W.lp(ViewGroup.LayoutParams.WRAP_CONTENT))
         inner.addView(c.ptext(n.title, 22f, t.text, bold = true), W.lp().apply { topMargin = c.dp(10) })
-        inner.addView(c.ptext("Kabar Senja · Hari ${e.w.day}", 12f, t.textDim), W.lp().apply { topMargin = c.dp(4); bottomMargin = c.dp(14) })
+        inner.addView(c.ptext("Kabar Senja · " + published(n), 12f, t.textDim), W.lp().apply { topMargin = c.dp(4); bottomMargin = c.dp(14) })
         inner.addView(c.ptext(n.body, 16f, t.text).apply { setLineSpacing(0f, 1.35f) })
         body.addView(inner)
         h.nav.openPage(h.nav.page("Berita", Apps.NEWS.color, W.scroll(c, body)))
@@ -270,20 +280,34 @@ class WeatherApp(private val h: PhoneHost) {
         e.markSeen("weather")
         val body = W.col(c)
         val now = e.weather
+        val night = e.w.slot == Slot.MALAM
         val hero = W.card(c, 24f).apply { gravity = Gravity.CENTER_HORIZONTAL; setPadding(c.dp(20), c.dp(24), c.dp(20), c.dp(24)) }
-        hero.addView(WeatherIcon(c, now.kind, animated = true), LinearLayout.LayoutParams(c.dp(120), c.dp(120)))
-        hero.addView(c.ptext("${now.temp}°", 54f, t.text, bold = true, gravity = Gravity.CENTER))
-        hero.addView(c.ptext(now.text, 17f, t.text, gravity = Gravity.CENTER))
+        // The big symbol and the reading follow the hour: a moon at night, cooler mornings and nights.
+        hero.addView(WeatherIcon(c, now.kind, animated = true, night = night), LinearLayout.LayoutParams(c.dp(120), c.dp(120)))
+        hero.addView(c.ptext("${e.tempNow}°", 54f, t.text, bold = true, gravity = Gravity.CENTER))
+        hero.addView(c.ptext(if (night && now.kind == "cerah") "Cerah, langit berbintang" else now.text, 17f, t.text, gravity = Gravity.CENTER))
         hero.addView(c.ptext("Kota Senja · Hari ${e.w.day} · ${e.w.slot.label}", 13f, t.textDim, gravity = Gravity.CENTER), W.lp().apply { topMargin = c.dp(6) })
         body.addView(hero)
         if (now.kind == "hujan") body.addView(c.ptext("Jalan ke Bukit Senja ditutup karena licin.", 14f, W.ink(0xFFE5484D.toInt(), t.bg), gravity = Gravity.CENTER), W.lp().apply { topMargin = c.dp(10) })
-        body.addView(W.header(c, "Prakiraan"))
-        for (wx in Content.weather.filter { it.day >= e.w.day }) {
+        // Today by part of the day, like a phone's hourly strip.
+        body.addView(W.header(c, "Hari ini"))
+        val strip = W.row(c).apply { setPadding(0, c.dp(4), 0, c.dp(4)) }
+        for (s in Slot.values()) {
+            val cell = W.col(c, padH = 0, padV = 6).apply { gravity = Gravity.CENTER_HORIZONTAL; if (s == e.w.slot) background = com.rudi.game.ui.roundRect(t.surface, c.dpf(14)) }
+            cell.addView(c.ptext(s.label, 13f, if (s == e.w.slot) t.text else t.textDim, bold = s == e.w.slot, gravity = Gravity.CENTER))
+            cell.addView(WeatherIcon(c, now.kind, night = s == Slot.MALAM), LinearLayout.LayoutParams(c.dp(30), c.dp(30)).apply { topMargin = c.dp(4); bottomMargin = c.dp(4) })
+            cell.addView(c.ptext("${e.tempAt(now, s)}°", 15f, t.text, bold = true, gravity = Gravity.CENTER))
+            strip.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(c.dp(2), 0, c.dp(2), 0) })
+        }
+        body.addView(strip)
+        // The next five days, one line each.
+        body.addView(W.header(c, "5 hari ke depan"))
+        for (wx in Content.weather.filter { it.day > e.w.day }.take(5)) {
             val row = W.row(c).apply { setPadding(c.dp(4), c.dp(8), c.dp(4), c.dp(8)) }
-            row.addView(c.ptext(if (wx.day == e.w.day) "Hari ini" else "Hari ${wx.day}", 15f, t.text, bold = wx.day == e.w.day), LinearLayout.LayoutParams(c.dp(90), ViewGroup.LayoutParams.WRAP_CONTENT))
+            row.addView(c.ptext("Hari ${wx.day}", 15f, t.text), LinearLayout.LayoutParams(c.dp(90), ViewGroup.LayoutParams.WRAP_CONTENT))
             row.addView(WeatherIcon(c, wx.kind), LinearLayout.LayoutParams(c.dp(30), c.dp(30)))
             row.addView(c.ptext(wx.text, 14f, t.textDim).apply { setPadding(c.dp(12), 0, 0, 0) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            row.addView(c.ptext("${wx.temp}°", 16f, t.text, bold = true))
+            row.addView(c.ptext("${e.tempAt(wx, Slot.PAGI)}° / ${e.tempAt(wx, Slot.SIANG)}°", 15f, t.text, bold = true))
             body.addView(row)
         }
         return h.nav.page(Apps.WEATHER.name, Apps.WEATHER.color, W.scroll(c, body))
@@ -291,13 +315,20 @@ class WeatherApp(private val h: PhoneHost) {
 }
 
 /** A drawn weather symbol: sun, cloud with sun, or rain cloud; optionally animated. */
-class WeatherIcon(context: android.content.Context, private val kind: String, private val animated: Boolean = false) : View(context) {
+class WeatherIcon(context: android.content.Context, private val kind: String, private val animated: Boolean = false, private val night: Boolean = false) : View(context) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     override fun onDraw(cv: Canvas) {
         val w = width.toFloat(); val s = w / 48f
         val tt = if (animated) android.os.SystemClock.uptimeMillis() / 1000f else 0f
         cv.save(); cv.scale(s, s)
-        if (kind != "hujan") {
+        if (kind != "hujan" && night) {
+            // A crescent moon in place of the sun.
+            val mx = if (kind == "cerah") 24f else 18f; val my = if (kind == "cerah") 24f else 18f
+            val moon = android.graphics.Path().apply { addCircle(mx, my, 10f, android.graphics.Path.Direction.CW) }
+            val bite = android.graphics.Path().apply { addCircle(mx + 5f, my - 3f, 9f, android.graphics.Path.Direction.CW) }
+            moon.op(bite, android.graphics.Path.Op.DIFFERENCE)
+            p.color = 0xFFF2C94A.toInt(); cv.drawPath(moon, p)
+        } else if (kind != "hujan") {
             p.color = 0xFFFFC94A.toInt()
             val sx = if (kind == "cerah") 24f else 18f; val sy = if (kind == "cerah") 24f else 18f
             for (i in 0 until 8) {

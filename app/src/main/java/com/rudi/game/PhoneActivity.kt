@@ -184,7 +184,7 @@ class PhoneActivity : Activity(), PhoneHost {
             bounceOnPress()
             setOnClickListener { haptic(); openSearch() }
         }
-        search.addView(ptext("Cari aplikasi, kontak, catatan", 15f, 0xFF6E5A82.toInt()).apply { maxLines = 1 }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        search.addView(ptext("Cari aplikasi, kontak, tempat", 15f, 0xFF6E5A82.toInt()).apply { maxLines = 1 }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         search.addView(ptext("⌕", 22f, Apps.CHAT.color, bold = true))
         bar.addView(search, LinearLayout.LayoutParams(0, dp(50), 1f).apply { marginStart = dp(8) })
         col.addView(bar, W.lp().apply { setMargins(dp(6), 0, dp(6), 0) })
@@ -324,7 +324,7 @@ class PhoneActivity : Activity(), PhoneHost {
         }
         // The next event on one line (cut with … when long), the weather on its own line under it.
         val eventLine = next?.let { (d, ev) -> (if (d == e.w.day) "" else "Hari $d · ") + "${ev.time} ${ev.title}" } ?: "Tidak ada acara"
-        for ((text, top) in listOf(eventLine to dp(4), "${wx.text} · ${wx.temp}°" to dp(1))) {
+        for ((text, top) in listOf(eventLine to dp(4), "${wx.text} · ${e.tempNow}°" to dp(1))) {
             glance.addView(ptext(text, 13.5f, t.homeText).apply {
                 maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
                 if (android.graphics.Color.alpha(t.homeShadow) > 0) setShadowLayer(dpf(4), 0f, dpf(1), t.homeShadow)
@@ -463,27 +463,39 @@ class PhoneActivity : Activity(), PhoneHost {
         val t = Themes.cur.t
         val body = W.col(this)
         val input = EditText(this).apply {
-            hint = "Ketik untuk mencari"; setTextColor(t.text); setHintTextColor(t.textDim)
+            hint = "Aplikasi, kontak, tempat, acara, catatan"; setTextColor(t.text); setHintTextColor(t.textDim)
             background = roundRect(t.surface, dpf(24)); setPadding(dp(18), dp(12), dp(18), dp(12))
         }
         val results = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         body.addView(input, W.lp()); body.addView(results, W.lp().apply { topMargin = dp(10) })
         fun search(q: String) {
             results.removeAllViews()
-            if (q.isBlank()) { results.addView(W.empty(this, "Cari aplikasi, kontak, atau catatan.")); return }
-            val apps = Apps.all.filter { it.name.contains(q, true) && Unlocks.appOpen(engine.w, it.id) }
-            val people = Unlocks.contacts(engine.w).filter { com.rudi.game.story.Persona.text(it.name).contains(q, true) }
-            val memos = engine.w.memos.filter { it.title.contains(q, true) || it.text.contains(q, true) }
             fun item(title: String, sub: String, go: () -> Unit) {
                 val card = W.card(this)
                 card.addView(ptext(title, 15f, t.text, bold = true)); card.addView(ptext(sub, 12f, t.textDim))
                 W.tappable(card) { go() }
                 results.addView(card, W.lp().apply { bottomMargin = dp(8) })
             }
+            val w = engine.w
+            if (q.isBlank()) {
+                // Nothing typed yet: what is coming up today and who wrote last, so the page is not empty.
+                results.addView(W.header(this, "Saran"))
+                engine.calendarFor(w.day).filter { it.time >= w.clock }.take(2).forEach { ev -> item(ev.title, "Acara hari ini · ${ev.time}") { openApp("calendar") } }
+                engine.threadsByActivity().take(3).forEach { p -> item(p.name, "Obrolan terakhir") { openApp("chat", p.id) } }
+                if (results.childCount == 1) results.addView(W.empty(this, "Cari aplikasi, kontak, tempat, acara, atau catatan."))
+                return
+            }
+            val apps = Apps.all.filter { it.name.contains(q, true) && Unlocks.appOpen(w, it.id) }
+            val people = Unlocks.contacts(w).filter { com.rudi.game.story.Persona.text(it.name).contains(q, true) }
+            val places = Content.places.filter { it.name.contains(q, true) && engine.isUnlocked("place:" + it.id, it.locked) }
+            val events = (w.day..World.LAST_DAY).flatMap { d -> engine.calendarFor(d).map { d to it } }.filter { it.second.title.contains(q, true) }
+            val memos = w.memos.filter { it.title.contains(q, true) || it.text.contains(q, true) }
             apps.forEach { a -> item(a.name, "Aplikasi") { openApp(a.id) } }
             people.forEach { p -> item(p.name, "Kontak · ${p.phone}") { openApp("chat", p.id) } }
+            places.forEach { p -> item(p.name, "Tempat · buka di Peta") { openApp("map", p.id) } }
+            events.forEach { (d, ev) -> item(ev.title, "Kalender · " + (if (d == w.day) "hari ini" else "hari $d") + " · ${ev.time}") { openApp("calendar") } }
             memos.forEach { m -> item(m.title, "Memo") { openApp("memo") } }
-            if (apps.isEmpty() && people.isEmpty() && memos.isEmpty()) results.addView(W.empty(this, "Tidak ditemukan \"$q\"."))
+            if (results.childCount == 0) results.addView(W.empty(this, "Tidak ditemukan \"$q\"."))
         }
         input.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
@@ -591,7 +603,7 @@ class PhoneActivity : Activity(), PhoneHost {
         // A full banner still up when a chat opens would cover the chat's name: put it away (it stays
         // in the shade). So does a slim one about the chat now open, whose message is on screen.
         if (bannerShowing) { if (open != null && (bannerInChat == null || bannerInChat == open)) bannerHide?.invoke(); return }
-        if (busy || holdBanners) return
+        if (busy || holdBanners || CallFlow.showing) return
         // Inside a conversation: its own messages show in the chat, not as banners, and other
         // apps' notices wait until you leave it. Messages from other people still come through.
         if (open != null) bannerQueue.removeAll { it.app == "chat" && it.ref == open }
@@ -968,6 +980,7 @@ class PhoneActivity : Activity(), PhoneHost {
     override fun onBackPressed() {
         when {
             shade != null -> closeShade()
+            com.rudi.game.phone.CallFlow.hangUp?.invoke() == true -> Unit
             overlay.pop() -> Unit
             busy -> Unit
             nav.userBack() -> Unit

@@ -39,6 +39,13 @@ class CameraApp(private val h: PhoneHost) {
         root.addView(c.ptext("${here.name} · ${e.w.slot.label} ${e.w.clock}", 13f, 0xDDFFFFFF.toInt(), gravity = Gravity.CENTER).apply {
             background = roundRect(0x66000000, c.dpf(14)); setPadding(c.dp(12), c.dp(5), c.dp(12), c.dp(5))
         }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = c.dp(14) })
+        // A photo here would open a memory not seen yet: say so softly, without telling which.
+        val memory = e.photoMemoryHere()
+        if (memory != null && !SaveStore(c).isUnlocked(memory)) {
+            root.addView(c.ptext("Tempat ini terasa akrab... coba abadikan", 13f, 0xFFFFE7B0.toInt(), gravity = Gravity.CENTER).apply {
+                background = roundRect(0x88000000.toInt(), c.dpf(14)); setPadding(c.dp(12), c.dp(6), c.dp(12), c.dp(6))
+            }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = c.dp(150) })
+        }
         val flash = View(c).apply { setBackgroundColor(0xFFFFFFFF.toInt()); alpha = 0f }
         root.addView(flash, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         val last = FrameLayout(c).apply { background = roundRect(0x66000000, c.dpf(12), 0xFFFFFFFF.toInt(), c.dp(2)) }
@@ -104,10 +111,19 @@ class GalleryApp(private val h: PhoneHost) {
         })
         val store = SaveStore(c)
         body.addView(W.header(c, "Kenangan (${store.unlockedCount()} / ${SaveStore.GALLERY_SIZE})"))
+        // Each memory tile carries its title; a locked one shows "???" and a small hint at where it waits.
         grid(body, (0 until SaveStore.GALLERY_SIZE).map { i ->
             val locked = !store.isUnlocked(i)
-            CgView(c, i, locked).apply { ratio = 0.8f; isClickable = true; bounceOnPress()
-                setOnClickListener { if (locked) { shake(); h.toast("Belum terbuka. Lanjutkan cerita dulu.") } else { haptic(); openCg(i) } } }
+            val tile = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
+            val pic = CgView(c, i, locked).apply { ratio = 0.8f; clipToOutline = true }
+            tile.addView(pic, W.lp())
+            tile.addView(c.ptext(if (locked) "???" else CgView.titles[i], 12f, if (locked) t.textDim else t.text, bold = !locked, gravity = Gravity.CENTER).apply {
+                maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }, W.lp().apply { topMargin = c.dp(4) })
+            if (locked) tile.addView(c.ptext(CgView.hints.getOrElse(i) { "" }, 10.5f, t.textDim, gravity = Gravity.CENTER).apply { maxLines = 2 })
+            tile.contentDescription = if (locked) "Kenangan belum terbuka. ${CgView.hints.getOrElse(i) { "" }}" else "Kenangan ${CgView.titles[i]}"
+            tile.isClickable = true; tile.bounceOnPress()
+            tile.setOnClickListener { if (locked) { tile.shake(); h.toast("Belum terbuka. ${CgView.hints.getOrElse(i) { "Lanjutkan cerita dulu." }}") } else { tile.haptic(); openCg(i) } }
+            tile
         })
         return h.nav.page(Apps.GALLERY.name, Apps.GALLERY.color, W.scroll(c, body))
     }
@@ -142,6 +158,11 @@ class GalleryApp(private val h: PhoneHost) {
         val body = W.col(c)
         body.addView(CgView(c, i, false).apply { ratio = 0.62f })
         body.addView(c.ptext(CgView.titles[i], 18f, t.text, bold = true, gravity = Gravity.CENTER), W.lp().apply { topMargin = c.dp(12) })
+        // One handwritten-style line from the moment itself.
+        CgView.notes.getOrNull(i)?.let { note ->
+            body.addView(c.ptext("\u201C$note\u201D", 15f, t.textDim, gravity = Gravity.CENTER).apply {
+                setTypeface(typeface, android.graphics.Typeface.ITALIC); setPadding(c.dp(24), c.dp(6), c.dp(24), 0) })
+        }
         val own = com.rudi.game.data.GameSettings(c).wallCg == i
         body.addView(W.button(c, if (own) "Kembali ke wallpaper tema" else "Jadikan wallpaper", filled = !own) {
             h.setWallpaper(if (own) -1 else i); h.nav.back()

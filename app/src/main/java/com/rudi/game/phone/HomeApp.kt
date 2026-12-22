@@ -1,14 +1,30 @@
 package com.rudi.game.phone
 
+import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.widget.LinearLayout
+import com.rudi.game.story.Content
+import com.rudi.game.story.Effect
 import com.rudi.game.story.HomeLife
+import com.rudi.game.story.Needs
+import com.rudi.game.story.Reminders
+import com.rudi.game.story.World
+import com.rudi.game.story.isShopOpen
+import com.rudi.game.story.onlineShops
+import com.rudi.game.story.shopUnlocked
 import com.rudi.game.ui.dp
 
 /**
  * "Rumah": what you can do in your room, each with the time it takes and what it
  * does to the bars. Rest, a nap, TV and games bring energy and sanity back; chores
  * cost energy but calm you; cooking is cheaper than buying food.
+ *
+ * What can be done now comes first, the one your bars need most on top; each card says
+ * when it would end and what in the Kalender it would run over. What can't be done waits
+ * below with its reason in a calm colour, and a way out where there is one (wait until
+ * the hour, buy the ingredients). Away from home, one "Pulang lewat Peta" button
+ * replaces a red line on every card.
  */
 class HomeApp(private val h: PhoneHost) {
     private val c = h.ctx
@@ -25,31 +41,102 @@ class HomeApp(private val h: PhoneHost) {
         body.removeAllViews()
         body.addView(NeedsView(c, { e.w }, t.text, t.surface).apply { setPadding(c.dp(4), c.dp(4), c.dp(4), c.dp(8)) }, W.lp())
         val home = e.w.location == "rumah"
-        body.addView(c.ptext(if (home) "Sekarang ${e.w.slot.label} ${e.w.clock}. Setiap kegiatan memakan waktu."
-            else "Kamu sedang tidak di rumah. Pulang lewat Peta untuk melakukan kegiatan ini.", 13.5f, t.textDim), W.lp().apply { bottomMargin = c.dp(6) })
-        body.addView(W.header(c, "Di rumah"))
-        for (a in HomeLife.at("rumah")) body.addView(card(a), W.lp().apply { bottomMargin = c.dp(8) })
-        body.addView(W.header(c, "Di luar"))
-        for (a in HomeLife.all.filter { it.place != "rumah" }) body.addView(card(a), W.lp().apply { bottomMargin = c.dp(8) })
+        if (home) {
+            body.addView(c.ptext("Sekarang ${e.w.slot.label} ${e.w.clock}. Setiap kegiatan memakan waktu.", 13.5f, t.textDim), W.lp().apply { bottomMargin = c.dp(6) })
+        } else {
+            body.addView(c.ptext("Kamu sedang di ${Content.place(e.w.location).name}. Kegiatan di rumah bisa dilakukan setelah pulang.", 13.5f, t.textDim), W.lp().apply { bottomMargin = c.dp(6) })
+            val trip = e.travelCost(Content.place("rumah"))
+            body.addView(W.button(c, "Pulang lewat Peta · $trip menit", color = Apps.MAP.color) { h.openApp("map", "rumah") },
+                W.lp().apply { bottomMargin = c.dp(10) })
+        }
+        section("Di rumah", HomeLife.at("rumah"), showAway = false)
+        section("Di luar", HomeLife.all.filter { it.place != "rumah" }, showAway = true)
     }
 
-    private fun card(a: HomeLife.Activity): View {
+    /** One group of cards: the ones you can do now first (most needed on top), the rest after them. */
+    private fun section(title: String, list: List<HomeLife.Activity>, showAway: Boolean) {
+        body.addView(W.header(c, title))
+        val (now, later) = list.partition { HomeLife.blocked(e, it) == null }
+        for (a in now.sortedByDescending { need(it) }) body.addView(card(a, null), W.lp().apply { bottomMargin = c.dp(8) })
+        for (a in later) {
+            val why = HomeLife.blocked(e, a)
+            // Away from home, every room card would say the same thing: the button above already says it once.
+            val away = !showAway && e.w.location != a.place
+            body.addView(card(a, if (away) null else why, dim = true), W.lp().apply { bottomMargin = c.dp(8) })
+        }
+    }
+
+    /** How much the bars want [a] right now: what it adds, weighted by how low each bar is. */
+    private fun need(a: HomeLife.Activity): Int = a.effects.filterIsInstance<Effect.Need>().filter { it.add > 0 }
+        .sumOf { it.add * (100 - Needs.get(e.w, it.name)) }
+
+    private fun card(a: HomeLife.Activity, why: String?, dim: Boolean = false): View {
         val box = W.card(c)
         val top = W.row(c)
-        top.addView(c.ptext(a.label, 16f, t.text, bold = true), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        top.addView(W.pill(c, "${a.minutes} menit", Apps.HOME.color))
+        val text = W.col(c, padH = 0)
+        val head = W.row(c)
+        head.addView(c.ptext(a.label, 16f, t.text, bold = true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        head.addView(W.pill(c, Reminders.duration(a.minutes), Apps.HOME.color))
+        text.addView(head)
+        text.addView(c.ptext(a.desc, 13f, t.textDim), W.lp().apply { topMargin = c.dp(2) })
+        top.addView(text, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        if (!dim) {
+            // A compact button on the right, named for what it does, so more cards fit on the screen.
+            val go = W.button(c, verb(a), color = Apps.HOME.color) {
+                h.unlessSkipping(a.minutes, a.label.replaceFirstChar { it.lowercase() } + " (" + Reminders.duration(a.minutes) + ")", dest = a.place) {
+                    val r = HomeLife.doIt(e, a) ?: return@unlessSkipping
+                    h.sfx(Sfx.POP); h.toast(r); h.changed(); fill()
+                }
+            }.apply { setPadding(c.dp(14), c.dp(8), c.dp(14), c.dp(8)); minHeight = c.dp(44) }
+            top.addView(go, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = c.dp(10) })
+        }
         box.addView(top)
-        box.addView(c.ptext(a.desc, 13f, t.textDim), W.lp().apply { topMargin = c.dp(4) })
-        val why = HomeLife.blocked(e, a)
-        if (why != null) box.addView(c.ptext(why, 12.5f, W.ink(0xFFE5484D.toInt())), W.lp().apply { topMargin = c.dp(4) })
-        val go = W.button(c, "Lakukan", color = Apps.HOME.color) {
-            h.unlessSkipping(a.minutes, a.label.replaceFirstChar { it.lowercase() } + " (" + com.rudi.game.story.Reminders.duration(a.minutes) + ")", dest = a.place) {
-                val r = HomeLife.doIt(e, a) ?: return@unlessSkipping
-                h.sfx(Sfx.POP); h.toast(r); h.changed(); fill()
+        if (!dim) {
+            // When it would end, and what in the Kalender it would run over.
+            val end = World.clockText((e.w.minutes + a.minutes).coerceAtMost(24 * 60 - 1))
+            val pills = W.row(c).apply { setPadding(0, c.dp(6), 0, 0) }
+            pills.addView(W.pill(c, "Selesai sekitar $end", Apps.HOME.color), ShopUi.wrap())
+            box.addView(pills)
+            Reminders.wouldSkip(e, a.minutes, a.place)?.let { ev ->
+                box.addView(W.pill(c, "Bentrok dengan ${ev.title} pukul ${ev.time}", WorkApp.CLASH), W.lp().apply { topMargin = c.dp(6) })
             }
         }
-        W.disable(go, why != null)
-        box.addView(go, W.lp().apply { topMargin = c.dp(8) })
+        if (why != null) {
+            val reason = W.row(c).apply { setPadding(0, c.dp(6), 0, 0); gravity = Gravity.CENTER_VERTICAL }
+            reason.addView(c.ptext(why, 12.5f, t.textDim), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            way(a)?.let { reason.addView(it, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = c.dp(8) }) }
+            box.addView(reason)
+        }
+        if (dim) box.alpha = 0.82f
         return box
+    }
+
+    /** The button's own word: what pressing it does. */
+    private fun verb(a: HomeLife.Activity): String = when (a.id) {
+        "minum" -> "Minum"; "masak" -> "Masak"; "mi" -> "Masak mi"; "tidur_siang" -> "Tidur"; "mandi" -> "Mandi"
+        "tv" -> "Nonton"; "konsol" -> "Main"; "bersih" -> "Bersihkan"; "latihan" -> "Latihan"; else -> "Lakukan"
+    }
+
+    /** A way past what blocks [a], when there is one: wait for its hour, or buy what it needs. */
+    private fun way(a: HomeLife.Activity): View? {
+        val w = e.w
+        if (w.location != a.place) return null
+        if (w.minutes < a.from && HomeLife.blocked(e, a)?.startsWith("Bisa mulai") == true) {
+            return small("Tunggu sampai ${World.clockText(a.from)}") {
+                h.unlessSkipping(a.from - w.minutes, "menunggu sampai ${World.clockText(a.from)}", dest = a.place) {
+                    e.advance(a.from - w.minutes); e.refresh(); h.changed(); fill()
+                }
+            }
+        }
+        val item = a.needs
+        if (item != null && !a.keeps && (w.bag[item] ?: 0) <= 0) {
+            val shop = e.onlineShops().firstOrNull { item in it.items && e.shopUnlocked(it) && e.isShopOpen(it) }
+            if (shop != null) return small("Beli bahan") { ShopApp(h).orderSheet(shop.id, item) }
+        }
+        return null
+    }
+
+    private fun small(text: String, go: () -> Unit) = W.button(c, text, filled = false, color = Apps.HOME.color) { go() }.apply {
+        textSize = 13f; setPadding(c.dp(12), c.dp(6), c.dp(12), c.dp(6)); minHeight = c.dp(40)
     }
 }

@@ -45,18 +45,36 @@ class PayApp(private val h: PhoneHost) {
         body.addView(W.header(c, "Riwayat transaksi"))
         val list = e.w.txns.asReversed()
         if (list.isEmpty()) body.addView(W.empty(c, "Belum ada transaksi."))
-        for (tx in list) {
-            val row = W.row(c).apply { setPadding(c.dp(4), c.dp(10), c.dp(4), c.dp(10)) }
-            val mid = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
-            mid.addView(c.ptext(tx.label, 15f, t.text))
-            mid.addView(c.ptext("Hari ${tx.day} · ${World.clockText(tx.minutes)}", 12f, t.textDim))
-            row.addView(mid, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            val plus = tx.amount > 0
-            row.addView(c.ptext((if (plus) "+" else "−") + SaveStore.money(kotlin.math.abs(tx.amount)), 15f,
-                W.ink(if (plus) 0xFF2E9E6E.toInt() else 0xFFE5484D.toInt(), t.bg), bold = true))
-            body.addView(row)
-            body.addView(W.divider(c), W.lp(h = c.dp(1)))
+        // Grouped by day, newest first, each day with what came in and went out.
+        for ((day, txs) in list.groupBy { it.day }) {
+            val inn = txs.filter { it.amount > 0 }.sumOf { it.amount }
+            val out = txs.filter { it.amount < 0 }.sumOf { -it.amount }
+            val head = W.row(c).apply { setPadding(c.dp(4), c.dp(12), c.dp(4), c.dp(4)) }
+            head.addView(c.ptext(if (day == e.w.day) "Hari ini" else "Hari $day", 14f, t.text, bold = true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            head.addView(c.ptext("Masuk ${SaveStore.money(inn)} · Keluar ${SaveStore.money(out)}", 12f, t.textDim))
+            body.addView(head)
+            for (tx in txs) {
+                val row = W.row(c).apply { setPadding(c.dp(4), c.dp(10), c.dp(4), c.dp(10)) }
+                val mid = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
+                mid.addView(c.ptext(tx.label, 15f, t.text))
+                mid.addView(c.ptext(World.clockText(tx.minutes), 12f, t.textDim))
+                row.addView(mid, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                val plus = tx.amount > 0
+                row.addView(c.ptext((if (plus) "+" else "−") + SaveStore.money(kotlin.math.abs(tx.amount)), 15f,
+                    W.ink(if (plus) 0xFF2E9E6E.toInt() else 0xFFE5484D.toInt(), t.bg), bold = true))
+                body.addView(row)
+                body.addView(W.divider(c), W.lp(h = c.dp(1)))
+            }
         }
+        // Where the money at the start came from: your savings when the story begins.
+        val start = e.w.money - e.w.txns.sumOf { it.amount }
+        val first = W.row(c).apply { setPadding(c.dp(4), c.dp(12), c.dp(4), c.dp(10)) }
+        val mid = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
+        mid.addView(c.ptext("Saldo awal", 15f, t.text))
+        mid.addView(c.ptext("Tabunganmu saat cerita dimulai · Hari 1", 12f, t.textDim))
+        first.addView(mid, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        first.addView(c.ptext(SaveStore.money(start), 15f, t.text, bold = true))
+        body.addView(first)
         return h.nav.page(Apps.PAY.name, Apps.PAY.color, W.scroll(c, body))
     }
 

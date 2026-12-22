@@ -256,7 +256,7 @@ class ChatApp(private val h: PhoneHost) {
                 setPadding(c.dp(14), c.dp(10), c.dp(14), c.dp(30))
             }
             val writer = if (ct.isGroup && next.from.isNotEmpty()) Content.contact(next.from)?.name ?: ct.name else ct.name
-            val text = if (next.fromMe) "Ketuk untuk mengirim: \"${next.text}\"" else "$writer sedang mengetik... Ketuk untuk melanjutkan"
+            val text = if (next.fromMe) "Ketuk untuk mengirim: \"${next.text}\"" else "Ada pesan baru dari $writer · Ketuk untuk membaca"
             val b = c.ptext(text, 15f, t.text, bold = true, gravity = Gravity.CENTER).apply {
                 background = roundRect((t.accent and 0x00FFFFFF) or 0x22000000, c.dpf(24), t.accent, c.dp(1.5f))
                 setPadding(c.dp(16), c.dp(12), c.dp(16), c.dp(12))
@@ -532,7 +532,7 @@ class ChatApp(private val h: PhoneHost) {
 
     private companion object {
         // The bottom bar's words (see ChatPage.statusBar). The "tap to continue" state has its own
-        // pill, "<name> sedang mengetik... Ketuk untuk melanjutkan" (tools/screenshots.sh taps it).
+        // pill, "Ada pesan baru dari <name> · Ketuk untuk membaca" (tools/screenshots.sh taps it).
         const val CHOOSE = "Pilih balasan di atas"
         const val WAITING = "Menunggu balasan..."
         const val IDLE = "Belum perlu dibalas"

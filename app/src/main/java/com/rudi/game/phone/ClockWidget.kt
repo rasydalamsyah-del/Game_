@@ -47,12 +47,12 @@ class ClockWidget(context: Context, private val time: () -> Pair<Int, String>) :
         val cx = width / 2f; val cy = height / 2f; val rad = minOf(width, height) / 2f * 0.92f
         if (digital) digital(canvas, cx, cy, rad, minutes, day) else analog(canvas, cx, cy, rad, minutes, day)
         // Check now and then whether the game clock has moved on (cheap: nothing is drawn unless it did).
-        removeCallbacks(watch); postDelayed(watch, 400)
+        removeCallbacks(watch); postDelayed(watch, 1000)
     }
 
     private val watch: Runnable = Runnable {
         if (!isAttachedToWindow) return@Runnable
-        if (time().first != shown) invalidate() else postDelayed(watch, 400)
+        if (time().first != shown) invalidate() else postDelayed(watch, 1000)
     }
 
     override fun onDetachedFromWindow() {
@@ -99,11 +99,7 @@ class ClockWidget(context: Context, private val time: () -> Pair<Int, String>) :
             c.drawText(n.toString(), x, y, txt)
         }
 
-        // Day and a small digital readout, between the numbers and the centre.
-        txt.typeface = t.font
-        txt.textSize = rad * 0.1f
-        txt.color = mix(ink, t.widget, 0.3f)
-        c.drawText(day.uppercase(), cx, cy - dial * 0.3f, txt)
+        // A small digital readout between the centre and the six; the day goes under it, drawn after the hands.
         txt.textSize = rad * 0.11f
         txt.color = t.accent
         r.set(cx - rad * 0.24f, cy + dial * 0.26f, cx + rad * 0.24f, cy + dial * 0.26f + rad * 0.17f)
@@ -119,6 +115,13 @@ class ClockWidget(context: Context, private val time: () -> Pair<Int, String>) :
         // Centre cap.
         p.color = t.accent; c.drawCircle(cx, cy, rad * 0.055f, p)
         p.color = mix(t.widget, 0xFFFFFFFF.toInt(), 0.5f); c.drawCircle(cx, cy, rad * 0.02f, p)
+        // The day, under the readout and above the hands, so a hand never hides it.
+        txt.typeface = t.font
+        txt.textSize = rad * 0.085f
+        txt.color = mix(ink, t.widget, 0.25f)
+        txt.setShadowLayer(rad * 0.03f, 0f, 0f, t.widget)
+        c.drawText(day.uppercase(), cx, cy + dial * 0.26f + rad * 0.17f + rad * 0.11f, txt)
+        txt.clearShadowLayer()
     }
 
     /** A tapered hand at [deg] degrees from twelve, with a short tail past the centre and a soft shadow. */

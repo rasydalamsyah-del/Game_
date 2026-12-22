@@ -187,8 +187,9 @@ class WallpaperView(context: Context, private val kind: Wallpaper) : View(contex
         c.drawColor(0xFFF3EBDD.toInt())
         // Paper grain.
         for (i in 0 until 120) { p.color = 0x14000000; c.drawCircle(dots[i] * w, dots[(i + 50) % 240] * h, 1.2f + dots[(i + 7) % 240] * 1.5f, p) }
-        // Red sun and ink mountains, like a print.
-        p.color = 0xFFC2533F.toInt(); c.drawCircle(w * 0.24f, h * 0.61f + sin(t * 0.3f) * 6, w * 0.08f, p)
+        // Red sun and ink mountains, like a print. The sun sits top right, in the empty paper beside the
+        // day's title, clear of the app icons (it once sat under Pay).
+        p.color = 0xFFC2533F.toInt(); c.drawCircle(w * 0.85f, h * 0.215f + sin(t * 0.3f) * 4, w * 0.065f, p)
         hill(c, w, h, 0.66f, 70f, 0x332E2A24, 0.9f)
         hill(c, w, h, 0.74f, 55f, 0x552E2A24, 1.6f)
         hill(c, w, h, 0.84f, 35f, 0xCC2E2A24.toInt(), 0.6f)

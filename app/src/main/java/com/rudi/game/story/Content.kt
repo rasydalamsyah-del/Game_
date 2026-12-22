@@ -10,7 +10,7 @@ object Days {
     const val GYM = 3         // Bima at the gym
     const val SCHOOL = 4      // the old school with Aira
     const val CINEMA = 5      // the cinema with Dita; the weekly report is due
-    const val BEACH = 6       // the beach with Aira (weekend)
+    const val BEACH = 6       // the beach with Aira (Thursday, after work)
     const val RAIN = 7        // packing with Aira or the cafe with Dita
     const val AFTER_RAIN = 8  // Bima's bad news, Dita remembers your answer
     const val LIST = 9        // Aira's list of last things
@@ -397,8 +397,9 @@ object Content {
     // -------------------------------------------------------------------- mail
 
     val mails = listOf(
-        Mail("m_selamat", "Tim Langit Senja", "halo@langitsenja.sj", "Selamat datang di HP-mu",
-            "Aplikasi lain akan muncul di HP ini seiring cerita, lewat obrolan dengan orang-orang di sekitarmu. Waktu berjalan saat kamu bekerja, bepergian, atau tidur.\n\n" +
+        Mail("m_selamat", "Toko HP Senja Seluler", "layanan@senjaseluler.sj", "Selamat datang di HP barumu",
+            "Terima kasih sudah membeli HP di Senja Seluler. Beberapa tips agar HP barumu terasa akrab:\n\n" +
+                "Aplikasi lain akan muncul di HP ini seiring cerita, lewat obrolan dengan orang-orang di sekitarmu. Waktu berjalan saat kamu bekerja, bepergian, atau tidur.\n\n" +
                 "Jaga makan, minum, dan energimu: bepergian jauh itu melelahkan. Kerja memberi uang di Pay. Peta membawamu ke tempat-tempat di kota. Kalender mencatat janji penting. Tidur lewat Kalender untuk lanjut ke hari berikutnya.",
             Cond.ALWAYS),
         Mail("m_harun_format", "Pak Harun", "harun@kantor-senja.sj", "Format laporan mingguan",
@@ -430,14 +431,14 @@ object Content {
         News("n_warung", "Kota", "Warung Bu Sri kini buka sejak pukul enam", "Pelanggan pagi tidak perlu menunggu lagi. Nasi uduk dan teh manis sudah siap sebelum orang berangkat kerja.", Cond(dayTo = 3), 20),
         News("n_kereta", "Kota", "Kereta sore ke Kota Pelabuhan ditambah", "Mulai minggu depan ada keberangkatan tambahan setiap sore dari Stasiun Senja. Tiket bisa dibeli di loket atau lewat Jelajah.", Cond(dayTo = 4), 21),
         News("n_cerah", "Cuaca", "Senja paling cerah bulan ini", "Warga memadati Bukit Senja untuk menikmati matahari terbenam yang jingga keunguan.", Cond(dayTo = 2), 0),   // the hill at dusk, nobody in it
-        News("n_festival", "Kota", "Festival Lentera digelar malam bulan purnama", "Panitia memastikan Festival Lentera tahun ini digelar di Bukit Senja pada malam bulan purnama, hari ke-14, mulai pukul 19.00.", Cond(dayFrom = 2), 6),
-        News("n_bioskop", "Hiburan", "Bioskop Lentera putar film kota pelabuhan", "Film tentang penjaga mercusuar di kota pelabuhan diputar setiap malam pukul 19.00 sepanjang minggu ini.", Cond(dayFrom = Days.SCHOOL, dayTo = Days.BEACH), 4),
-        News("n_pantai", "Cuaca", "Akhir pekan cerah, Pantai Senja ramai", "Ombak tenang dan langit cerah diperkirakan sepanjang akhir pekan. Pedagang jagung bakar kembali buka.", Cond(dayFrom = Days.CINEMA, dayTo = Days.BEACH), 5),
-        News("n_seleksi", "Olahraga", "Seleksi ulang tim futsal kota digelar hari ke-10", "Panitia membuka seleksi ulang di Lapangan Kota untuk pemain yang belum lolos tahap pertama.", Cond(dayFrom = Days.AFTER_RAIN, dayTo = Days.TRIAL), 7),
-        News("n_lentera", "Kota", "Warga mulai membuat lentera kertas", "Sanggar di taman kota membagikan rangka bambu gratis bagi warga yang ingin membuat lentera sendiri untuk festival.", Cond(dayFrom = Days.FAREWELL), 8),
-        News("n_hujan", "Cuaca", "Hujan seharian, jalan ke bukit ditutup", "Jalur menuju Bukit Senja ditutup sementara karena licin. Diperkirakan dibuka kembali besok.", Cond(dayFrom = Days.RAIN, dayTo = Days.RAIN), 3),
-        News("n_pelabuhan", "Ekonomi", "Kota Pelabuhan butuh banyak tenaga muda", "Pembangunan dermaga baru membuka puluhan lowongan, dari teknisi sampai staf administrasi.", Cond(dayFrom = Days.RAIN), 8),
-        News("n_purnama", "Kota", "Malam ini bulan purnama", "Langit diperkirakan cerah. Festival Lentera siap menerbangkan ratusan lentera kertas.", Cond(dayFrom = World.LAST_DAY), 9),
+        News("n_festival", "Kota", "Festival Lentera digelar malam bulan purnama", "Panitia memastikan Festival Lentera tahun ini digelar di Bukit Senja pada malam bulan purnama, hari ke-14, mulai pukul 19.00.", Cond(dayFrom = 2), 6, place = "bukit", at = Slot.MALAM, festival = true),
+        News("n_bioskop", "Hiburan", "Bioskop Lentera putar film kota pelabuhan", "Film tentang penjaga mercusuar di kota pelabuhan diputar setiap malam pukul 19.00 sepanjang minggu ini.", Cond(dayFrom = Days.SCHOOL, dayTo = Days.BEACH), 4, place = "bioskop", at = Slot.MALAM),
+        News("n_pantai", "Cuaca", "Dua hari cerah, Pantai Senja ramai sore hari", "Ombak tenang dan langit cerah diperkirakan sampai Kamis. Pedagang jagung bakar kembali buka.", Cond(dayFrom = Days.CINEMA, dayTo = Days.BEACH), 5, place = "pantai", at = Slot.SIANG),
+        News("n_seleksi", "Olahraga", "Seleksi ulang tim futsal kota digelar hari ke-10", "Panitia membuka seleksi ulang di Lapangan Kota untuk pemain yang belum lolos tahap pertama.", Cond(dayFrom = Days.AFTER_RAIN, dayTo = Days.TRIAL), 7, place = "lapangan", at = Slot.SORE),
+        News("n_lentera", "Kota", "Warga mulai membuat lentera kertas", "Sanggar di taman kota membagikan rangka bambu gratis bagi warga yang ingin membuat lentera sendiri untuk festival.", Cond(dayFrom = Days.FAREWELL), 8, place = "taman", at = Slot.SORE),
+        News("n_hujan", "Cuaca", "Hujan seharian, jalan ke bukit ditutup", "Jalur menuju Bukit Senja ditutup sementara karena licin. Diperkirakan dibuka kembali besok.", Cond(dayFrom = Days.RAIN, dayTo = Days.RAIN), 3, place = "bukit", at = Slot.SIANG, rainy = true),
+        News("n_pelabuhan", "Ekonomi", "Kota Pelabuhan butuh banyak tenaga muda", "Pembangunan dermaga baru membuka puluhan lowongan, dari teknisi sampai staf administrasi.", Cond(dayFrom = Days.RAIN), 8, place = "stasiun", at = Slot.SIANG),
+        News("n_purnama", "Kota", "Malam ini bulan purnama", "Langit diperkirakan cerah. Festival Lentera siap menerbangkan ratusan lentera kertas.", Cond(dayFrom = World.LAST_DAY), 9, place = "bukit", at = Slot.MALAM, festival = true),
     )
 
     // -------------------------------------------------------------------- jobs
@@ -493,12 +494,37 @@ object Content {
 
     // --------------------------------------------------------------------- web
 
+    /**
+     * Forum Warga: threads by townspeople, each shown from its day on (newest first), some of them
+     * gentle hints about what is happening in town that day.
+     */
+    val forum = listOf(
+        ForumPost(1, "Bu Ratna (RT 03)", "Festival Lentera tahun ini di Bukit Senja, malam purnama. Siapa yang mau bantu panitia?",
+            listOf("Pak Darto" to "Saya bisa bantu angkat bambu, Bu.", "Nining" to "Katanya mulai jam 7 malam ya?")),
+        ForumPost(2, "Yoga Futsal", "Ada yang lihat tim futsal kota latihan di Taman Kota? Ramai banget sore tadi.",
+            listOf("Ardi" to "Iya, katanya mau seleksi ulang minggu depan.")),
+        ForumPost(3, "Mbak Lilis", "Warung Bu Sri sekarang buka dari jam 6 pagi. Nasi gorengnya masih juara.", emptyList()),
+        ForumPost(Days.SCHOOL, "Pak Guru Hendra", "SD Tunas Senja mau dicat ulang. Kalau ada alumni yang mau mampir sebelum dicat, silakan siang ini.",
+            listOf("Nining" to "Wah, kelas 6B masih ada nggak ya coretan di mejanya?")),
+        ForumPost(Days.CINEMA, "Kiki Sinema", "Bioskop Lentera putar film lama malam ini. Tiketnya murah, cocok buat pulang kerja.", emptyList()),
+        ForumPost(Days.BEACH, "Pak Darto", "Pantai Senja cerah sore ini, jagung bakar sudah buka dari jam 4.", emptyList()),
+        ForumPost(Days.RAIN, "Bu Ratna (RT 03)", "Hujan dari pagi. Jalan ke Bukit Senja licin, jangan naik dulu ya.",
+            listOf("Mbak Lilis" to "Kafe Lentera tetap buka kok, hangat di dalam.")),
+        ForumPost(Days.TRIAL, "Yoga Futsal", "Seleksi ulang tim futsal kota jam 4 sore di Lapangan Kota. Ayo dukung!",
+            listOf("Ardi" to "Semoga yang dulu cedera bisa lolos kali ini.")),
+        ForumPost(Days.FAREWELL, "Mbak Lilis", "Kafe Lentera ramai malam ini, ada yang bikin acara perpisahan katanya.", emptyList()),
+        ForumPost(Days.TICKET, "Nining", "Ada yang lihat lentera kertas dijual? Toko Bunga katanya sudah stok.",
+            listOf("Bu Ratna (RT 03)" to "Bikin sendiri juga bisa, kertasnya ada di minimarket.")),
+        ForumPost(World.LAST_DAY, "Bu Ratna (RT 03)", "Malam ini purnama! Festival Lentera mulai jam 7 di Bukit Senja. Sampai jumpa di sana.",
+            listOf("Pak Darto" to "Jangan lupa bawa jaket, angin bukit dingin.")),
+    )
+
     val pages = listOf(
         WebPage("beranda.sj", "Beranda", "Selamat datang di Jelajah.\n\n[Berita Kota](berita.sj)\n[Toko Buku Kenanga](kenanga.sj)\n[Lowongan Kerja](lowongan.sj)\n[Forum Warga](forum.sj)"),
         WebPage("berita.sj", "Berita Kota", "Semua berita terbaru ada di aplikasi Berita.\n\n[Kembali ke beranda](beranda.sj)"),
         WebPage("kenanga.sj", "Toko Buku Kenanga", "Pembatas buku kayu ukir tangan. Rp 35.000.\n\n[[beli:pembatas:35000:Pembatas buku kayu]]\n\n[Kembali ke beranda](beranda.sj)", Cond(dayFrom = 2)),
         WebPage("lowongan.sj", "Lowongan Kerja", "Kantor Pelabuhan membuka lowongan staf administrasi. Lamaran lewat surel.\n\n[Kembali ke beranda](beranda.sj)", Cond(dayFrom = 3)),
-        WebPage("forum.sj", "Forum Warga", "Warga1: Ada yang tahu festival lentera tahun ini jam berapa?\nWarga2: Katanya malam purnama, jam 7.\nWarga3: Bawa lentera sendiri juga boleh!\n\n[Kembali ke beranda](beranda.sj)"),
+        WebPage("forum.sj", "Forum Warga", "Papan kabar warga Kota Senja.\n\n[Kembali ke beranda](beranda.sj)"),
     )
 
     // ---------------------------------------------------------------- calendar
@@ -517,7 +543,7 @@ object Content {
         CalEvent(Days.GYM, "18.00", "Ke Gym Raga bersama Bima", Cond(all = setOf("ajak_gym")), open = "map:gym"),
         CalEvent(Days.SCHOOL, "13.00", "Ke SD Tunas Senja bersama Aira", Cond(all = setOf("janji_sekolah")), open = "map:sekolah"),
         CalEvent(Days.CINEMA, "19.00", "Nonton bersama Dita di Bioskop Lentera", Cond(all = setOf("nonton_dita")), open = "map:bioskop"),
-        CalEvent(Days.BEACH, "16.00", "Ke Pantai Senja bersama Aira", Cond(all = setOf("janji_pantai")), open = "map:pantai"),
+        CalEvent(Days.BEACH, "17.00", "Ke Pantai Senja bersama Aira", Cond(all = setOf("janji_pantai")), open = "map:pantai"),
         CalEvent(Days.TRIAL, "16.00", "Temani Bima latihan seleksi di Lapangan Kota", Cond(all = setOf("hibur_bima")), open = "map:lapangan"),
         CalEvent(Days.FAREWELL, "19.00", "Pamitan Aira di Kafe Lentera", Cond(all = setOf("undangan_pamit")), open = "map:kafe"),
         CalEvent(Days.TICKET, "13.00", "Bikin lentera bersama Dita di Taman Kota", Cond(all = setOf("janji_lentera")), open = "map:taman"),

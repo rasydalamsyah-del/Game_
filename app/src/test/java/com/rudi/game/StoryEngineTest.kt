@@ -466,7 +466,7 @@ class StoryEngineTest {
         e.sleep()                          // day 2: Ibu writes at 07.15 and asks something
         e.pendingReply("aira")?.let { e.reply(it, 0) }   // Aira's note about the missed evening
         e.advance(20)                      // 07.20: Ibu
-        e.advance(70)                      // 08.30: Aira's news would be due at 08.00
+        e.advance(45)                      // 08.05: Aira's news is due at 08.00, but Ibu waited less than an hour
         assertNotNull(e.pendingReply("ibu"))
         assertFalse("Aira waits until Ibu is answered", "aira_d2a" in e.w.delivered)
         e.reply(e.pendingReply("ibu")!!, 0)

@@ -43,6 +43,31 @@ class PacingTest {
     }
 
     @Test
+    fun anUnansweredChatHoldsOthersBackForAnHourAtMost() {
+        val e = Engine(Engine.newWorld())
+        AutoPlay.passTo(e, 23 * 60)
+        e.sleep()
+        // Day 2: leave Aira's morning chat unanswered and let the day run.
+        var g = 0
+        while (e.w.minutes < 22 * 60 + 30 && g++ < 200) {
+            e.advance(15)
+            for (c in Content.threads) if (c.id != "aira") e.pendingReply(c.id)?.let { e.reply(it, 0) }
+        }
+        val day2 = e.w.delivered.keys.filter { e.w.deliveredDay[it] == 2 }.map { id -> Content.beats.first { it.id == id }.thread }.toSet()
+        assertTrue("someone besides Aira still writes on day 2: $day2", (day2 - "aira").isNotEmpty())
+    }
+
+    @Test
+    fun aGroupsMessagesFollowEachOtherAMinuteApart() {
+        val e = Engine(Engine.newWorld())
+        AutoPlay.passTo(e, 22 * 60 + 30)
+        AutoPlay.nextDay(e)
+        val msgs = e.messages("grup_sd").filter { !it.fromMe && it.day == 2 }
+        assertTrue(msgs.size >= 2)
+        assertTrue("times move on: ${msgs.map { it.time }}", msgs.map { it.time }.distinct().size > 1)
+    }
+
+    @Test
     fun groupsOpenInTheStoryAndShowWhoWrites() {
         val e = Engine(Engine.newWorld())
         assertTrue(Content.groups.none { Unlocks.contactOpen(e.w, it.id) })

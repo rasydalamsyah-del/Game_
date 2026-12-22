@@ -22,6 +22,12 @@ class CallFlow(private val h: PhoneHost) {
     companion object {
         /** Rings (one every two seconds) before an unanswered call is missed: about 24 seconds. */
         const val RINGS = 12
+
+        /** Hangs up the calling screen that is showing, if any (the Back key); false when none is. */
+        var hangUp: (() -> Boolean)? = null
+
+        /** True while a ringing or calling screen is up: banners wait instead of covering it. */
+        var showing = false
     }
 
     private val c: Context = h.ctx
@@ -70,7 +76,8 @@ class CallFlow(private val h: PhoneHost) {
         val (root, _) = screen(ct.name, ct.color, "Panggilan masuk · ChatApp")
         val row = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
         var ringing = true
-        fun close(after: () -> Unit) { ringing = false; com.rudi.game.audio.Audio.duck(false); h.sfx(Sfx.TAP); root.animate().alpha(0f).setDuration(250).withEndAction { container.removeView(root); after() }.start() }
+        showing = true
+        fun close(after: () -> Unit) { ringing = false; com.rudi.game.audio.Audio.duck(false); h.sfx(Sfx.TAP); root.animate().alpha(0f).setDuration(250).withEndAction { container.removeView(root); showing = false; after() }.start() }
         row.addView(roundButton("Tolak", 0xFFE5484D.toInt(), "✕") {
             close { h.engine.answerCall(call, false); h.changed() }
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
@@ -95,7 +102,8 @@ class CallFlow(private val h: PhoneHost) {
                 if (!ringing || root.parent == null) { com.rudi.game.audio.Audio.duck(false); return }
                 if (com.rudi.game.audio.Audio.foreground) {
                     if (rings >= RINGS) {
-                        close { h.engine.missCall(call); h.toast("Panggilan tak terjawab dari ${ct.name}. Kamu bisa menelepon balik hari ini."); h.changed() }
+                        // One notice is enough: the notification says it was missed and can be returned.
+                        close { h.engine.missCall(call); h.changed() }
                         return
                     }
                     rings++
@@ -113,9 +121,13 @@ class CallFlow(private val h: PhoneHost) {
         val ct = Content.contact(contact) ?: return
         val container = (h.nav.layerView)
         val (root, col) = screen(ct.name, ct.color, "Memanggil...")
-        root.addView(roundButton("Tutup", 0xFFE5484D.toInt(), "✕") {
-            container.removeView(root)
-        }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = c.dp(90) })
+        fun close(): Boolean {
+            if (root.parent == null) return false
+            container.removeView(root); hangUp = null; showing = false; h.changed(); return true
+        }
+        hangUp = ::close
+        showing = true
+        root.addView(roundButton("Tutup", 0xFFE5484D.toInt(), "✕") { close() }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = c.dp(90) })
         container.addView(root, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         root.alpha = 0f
         root.animate().alpha(1f).setDuration(250).start()
@@ -128,9 +140,11 @@ class CallFlow(private val h: PhoneHost) {
                 col.addView(c.ptext((lines.firstOrNull() as? com.rudi.game.story.Line.Say)?.text ?: "", 15f, 0xE6FFFFFF.toInt(), gravity = Gravity.CENTER),
                     W.lp(ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = c.dp(22); leftMargin = c.dp(32); rightMargin = c.dp(32) })
                 h.changed()
+                // Nobody to talk to: the screen closes by itself after a moment, as a phone does.
+                root.postDelayed({ close() }, 3500)
                 return@postDelayed
             }
-            container.removeView(root)
+            container.removeView(root); hangUp = null; showing = false
             h.playScene("Telepon · ${ct.name}", h.engine.w.location, lines) { h.changed() }
         }, 2600)
     }
@@ -144,7 +158,8 @@ class PhoneApp(private val h: PhoneHost) {
     fun build(): View {
         val body = W.col(c)
         body.addView(W.header(c, "Kontak"))
-        for (ct in com.rudi.game.story.Unlocks.contacts(h.engine.w)) {
+        // Whoever the story is waiting on to call comes first.
+        for (ct in com.rudi.game.story.Unlocks.contacts(h.engine.w).sortedByDescending { h.engine.callWaiting(it.id) != null }) {
             val row = W.row(c).apply { setPadding(c.dp(4), c.dp(10), c.dp(4), c.dp(10)) }
             val waiting = h.engine.callWaiting(ct.id) != null
             val face = FrameLayout(c)
@@ -165,8 +180,9 @@ class PhoneApp(private val h: PhoneHost) {
         for (r in log.take(20)) {
             val ct = Content.contact(r.contact)
             val row = W.row(c).apply { setPadding(c.dp(4), c.dp(8), c.dp(4), c.dp(8)) }
-            val arrow = when { !r.answered -> "↙ Tak terjawab"; r.incoming -> "↙ Masuk"; else -> "↗ Keluar" }
-            val col = if (!r.answered) 0xFFE5484D.toInt() else t.textDim
+            // Red is only for a call you missed; one you made that nobody picked up is a plain grey line.
+            val arrow = when { !r.answered && r.incoming -> "↙ Tak terjawab"; !r.answered -> "↗ Tidak diangkat"; r.incoming -> "↙ Masuk"; else -> "↗ Keluar" }
+            val col = if (!r.answered && r.incoming) 0xFFE5484D.toInt() else t.textDim
             val mid = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
             mid.addView(c.ptext(ct?.name ?: r.contact, 15f, if (!r.answered) col else t.text, bold = true))
             mid.addView(c.ptext(arrow, 12f, col))

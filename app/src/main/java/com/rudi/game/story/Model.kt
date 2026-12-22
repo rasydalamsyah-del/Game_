@@ -103,7 +103,14 @@ data class Mail(
     val cond: Cond, val actions: List<MailAction> = emptyList(),
 )
 
-data class News(val id: String, val category: String, val title: String, val body: String, val cond: Cond, val picture: Int = 0)
+/**
+ * A town news item. Its picture is a painting of [place] at [at] (with rain, or the festival lanterns),
+ * nobody in it, or else memory picture [picture] when no place is given. It is published on [day].
+ */
+data class News(val id: String, val category: String, val title: String, val body: String, val cond: Cond, val picture: Int = 0,
+                val place: String? = null, val at: Slot = Slot.SIANG, val rainy: Boolean = false, val festival: Boolean = false) {
+    val day: Int get() = cond.dayFrom
+}
 
 enum class JobGame { SORT, MATCH }
 data class Job(
@@ -148,6 +155,9 @@ data class Shop(
 data class Weather(val day: Int, val kind: String, val temp: Int, val text: String)
 
 data class Track(val id: String, val title: String, val mood: String, val seed: Int, val bpm: Int, val unlock: String? = null)
+
+/** A thread on Forum Warga: shown from [day] on, with a few replies (who, what). */
+data class ForumPost(val day: Int, val author: String, val text: String, val replies: List<Pair<String, String>>)
 
 data class WebPage(val url: String, val title: String, val body: String, val cond: Cond = Cond.ALWAYS)
 

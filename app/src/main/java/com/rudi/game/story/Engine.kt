@@ -61,6 +61,12 @@ class Engine(val w: World) {
 
     val weather: Weather get() = Content.weatherOn(w.day)
 
+    /** The temperature at [slot] of a day whose midday reading is [wx]: cool mornings, warm noons, cooler nights. */
+    fun tempAt(wx: Weather, slot: Slot): Int = wx.temp + when (slot) { Slot.PAGI -> -3; Slot.SIANG -> 2; Slot.SORE -> 0; Slot.MALAM -> -4 }
+
+    /** The temperature now. */
+    val tempNow: Int get() = tempAt(weather, w.slot)
+
     private fun syncWeatherFlags() {
         if (weather.kind == "hujan") w.flags += "hujan" else w.flags -= "hujan"
     }
@@ -130,7 +136,9 @@ class Engine(val w: World) {
             // introduce themselves (the beat opens its own contact or group).
             if (!Unlocks.contactOpen(w, b.thread) && b.effects.none { it == Effect.Unlock("contact:" + b.thread) }) continue
             if (pendingReply(b.thread) != null) continue
-            if (Content.threads.any { c -> c.id != b.thread && pendingReply(c.id)?.let { (w.deliveredDay[it.id] ?: w.day) >= w.day } == true }) continue
+            // An unanswered chat holds other people back for an hour at most, so one missed reply can't
+            // swallow the rest of the day's messages.
+            if (Content.threads.any { c -> c.id != b.thread && pendingReply(c.id)?.let { holding(it) } == true }) continue
             if (last != null && last.first != b.thread && w.minutes - last.second < CHAT_GAP) continue
             w.delivered[b.id] = w.clock
             w.deliveredDay[b.id] = w.day
@@ -187,12 +195,34 @@ class Engine(val w: World) {
             val t = w.delivered[b.id] ?: ""
             val d = w.deliveredDay[b.id] ?: 0
             // A written-in time stands for a message sent before it arrived; it can never be later than the arrival.
-            out += b.msgs.map { it.copy(time = if (it.time.isEmpty() || laterThan(it.time, t)) t else it.time, day = d) }
+            // Messages without one follow each other a minute apart (a group's back-and-forth doesn't all land at 21.15),
+            // never later than now on the day they came.
+            var step = 0
+            out += b.msgs.map { m ->
+                val time = if (m.time.isEmpty()) stepClock(t, step++, d) else if (laterThan(m.time, t)) t else m.time
+                m.copy(time = time, day = d)
+            }
             val pick = w.choices[b.id]
             if (pick != null && pick in b.replies.indices) { out += Msg(true, b.replies[pick].text, t, day = d); out += b.replies[pick].answer.map { it.copy(time = t, day = d) } }
             sentAfter(i + 1)
         }
         return out
+    }
+
+    /** True while unanswered beat [p] still holds other chats back: sent today, less than [HOLD_MAX] minutes ago. */
+    private fun holding(p: Beat): Boolean {
+        if ((w.deliveredDay[p.id] ?: w.day) < w.day) return false
+        val t = w.delivered[p.id] ?: return true
+        val m = (t.substring(0, 2).toIntOrNull() ?: return true) * 60 + (t.substring(3).toIntOrNull() ?: 0)
+        return w.minutes - m < HOLD_MAX
+    }
+
+    /** Clock text [t] moved on [k] minutes, but not past now when [day] is today. */
+    private fun stepClock(t: String, k: Int, day: Int): String {
+        if (k == 0 || t.length != 5) return t
+        val m = (t.substring(0, 2).toIntOrNull() ?: return t) * 60 + (t.substring(3).toIntOrNull() ?: return t) + k
+        val cap = if (day == w.day) w.minutes else 23 * 60 + 59
+        return World.clockText(minOf(m, maxOf(cap, m - k)))
     }
 
     /** True when clock text [a] ("HH.MM") is later than [b] on the same day. */
@@ -495,9 +525,15 @@ class Engine(val w: World) {
     fun takePhoto(): Photo {
         val p = Photo(w.nextId++, w.day, w.minutes, w.location)
         w.photos += p
-        if (w.location == "taman" && w.slot == Slot.MALAM) newCgs += 2
-        if (w.location == "bukit" && w.slot == Slot.MALAM && w.day == World.LAST_DAY) newCgs += 10
+        photoMemoryHere()?.let { newCgs += it }
         return p
+    }
+
+    /** The memory a photo taken here and now would open (Kamera hints at it), or null. */
+    fun photoMemoryHere(): Int? = when {
+        w.location == "taman" && w.slot == Slot.MALAM -> 2
+        w.location == "bukit" && w.slot == Slot.MALAM && w.day == World.LAST_DAY -> 10
+        else -> null
     }
 
     // ------------------------------------------------------------------ memo
@@ -541,6 +577,8 @@ class Engine(val w: World) {
         const val HEARD = "voicemail:"
         /** Minutes between one person's chat and someone else's (see deliverBeats). */
         const val CHAT_GAP = 20
+        /** The longest an unanswered chat holds other people's messages back, in minutes. */
+        const val HOLD_MAX = 60
         /** From this time on, a call with nothing to say goes unanswered. */
         /** A new game: starter memos and the first deliveries. */
         fun newWorld(): World {
@@ -548,7 +586,7 @@ class Engine(val w: World) {
             val e = Engine(w)
             Needs.init(w)
             w.markDayStart()
-            e.addMemo("Janji sore ini", "Ketemu Aira di Bukit Senja. Jangan telat lagi!")
+            e.addMemo("Janji hari 1, jam 7 malam", "Ketemu Aira di Bukit Senja. Jangan telat lagi!")
             e.addMemo("Belanja", "Roti, susu, kopi bubuk, baterai senter.")
             e.refresh()
             // Older conversations from before the story starts count as already read.

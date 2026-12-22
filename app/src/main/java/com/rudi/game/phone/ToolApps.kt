@@ -120,6 +120,11 @@ class WebApp(private val h: PhoneHost) {
             return
         }
         content.addView(c.ptext(page.title, 24f, t.text, bold = true), W.lp().apply { bottomMargin = c.dp(12) })
+        when (clean) {
+            "beranda.sj" -> { home(); return }
+            "berita.sj" -> { headlines(); return }
+            "forum.sj" -> { forum(); return }
+        }
         for (para in page.body.split("\n\n")) {
             val buy = Regex("\\[\\[beli:([^:]+):(\\d+):([^\\]]+)]]").find(para)
             if (buy != null) {
@@ -150,6 +155,58 @@ class WebApp(private val h: PhoneHost) {
                 text = sb; movementMethod = LinkMovementMethod.getInstance(); setLinkTextColor(W.ink(Apps.WEB.color, t.bg)); setLineSpacing(0f, 1.35f)
             }, W.lp().apply { bottomMargin = c.dp(12) })
         }
+    }
+
+    /** Beranda: a card for each site you can open, with a line on what it is. */
+    private fun home() {
+        content.addView(c.ptext("Situs yang sering dibuka warga Kota Senja.", 14f, t.textDim), W.lp().apply { bottomMargin = c.dp(10) })
+        val sites = listOf(
+            Triple("berita.sj", "Berita Kota", "Kabar terbaru dari Kota Senja"),
+            Triple("forum.sj", "Forum Warga", "Obrolan dan info dari tetangga"),
+            Triple("kenanga.sj", "Toko Buku Kenanga", "Buku dan pernak-pernik kayu"),
+            Triple("lowongan.sj", "Lowongan Kerja", "Info pekerjaan di kota dan sekitarnya"),
+        ).filter { e.page(it.first) != null }
+        for ((url, title, desc) in sites) {
+            val card = W.card(c)
+            card.addView(c.ptext(title, 16f, t.text, bold = true))
+            card.addView(c.ptext(desc, 13f, t.textDim))
+            card.addView(c.ptext(url, 12f, W.ink(Apps.WEB.color)), W.lp().apply { topMargin = c.dp(2) })
+            W.tappable(card) { h.sfx(Sfx.TAP); load(url) }
+            content.addView(card, W.lp().apply { bottomMargin = c.dp(10) })
+        }
+    }
+
+    /** Berita Kota: the two newest headlines, and the way to the Berita app for the rest. */
+    private fun headlines() {
+        val feed = e.newsFeed().take(2)
+        if (feed.isEmpty()) content.addView(W.empty(c, "Belum ada berita hari ini."))
+        for (n in feed) {
+            val card = W.card(c)
+            card.addView(c.ptext(n.category.uppercase(), 11f, W.ink(Apps.NEWS.color), bold = true).apply { letterSpacing = 0.1f })
+            card.addView(c.ptext(n.title, 16f, t.text, bold = true), W.lp().apply { topMargin = c.dp(2) })
+            card.addView(c.ptext(n.body, 13.5f, t.textDim).apply { maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END }, W.lp().apply { topMargin = c.dp(2) })
+            W.tappable(card) { h.openApp("news", n.id) }
+            content.addView(card, W.lp().apply { bottomMargin = c.dp(10) })
+        }
+        content.addView(W.button(c, "Semua berita di aplikasi Berita", filled = false, color = Apps.NEWS.color) { h.openApp("news") })
+        content.addView(link("Kembali ke beranda", "beranda.sj"))
+    }
+
+    /** Forum Warga: threads from townspeople, newest first, only those up to today. */
+    private fun forum() {
+        for (f in Content.forum.filter { it.day <= e.w.day }.asReversed()) {
+            val card = W.card(c)
+            val top = W.row(c)
+            top.addView(c.ptext(f.author, 14f, t.text, bold = true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            top.addView(c.ptext(if (f.day == e.w.day) "Hari ini" else "Hari ${f.day}", 12f, t.textDim))
+            card.addView(top)
+            card.addView(c.ptext(f.text, 14.5f, t.text).apply { setLineSpacing(0f, 1.25f) }, W.lp().apply { topMargin = c.dp(4) })
+            for ((who, what) in f.replies) {
+                card.addView(c.ptext("$who: $what", 13f, t.textDim).apply { setPadding(c.dp(12), 0, 0, 0) }, W.lp().apply { topMargin = c.dp(6) })
+            }
+            content.addView(card, W.lp().apply { bottomMargin = c.dp(10) })
+        }
+        content.addView(link("Kembali ke beranda", "beranda.sj"))
     }
 
     private fun link(label: String, url: String): View = c.ptext(label, 16f, Apps.WEB.color, bold = true).apply {
@@ -205,7 +262,7 @@ class MusicApp(private val h: PhoneHost) {
             row.addView(c.ptext(if (playingThis && Audio.playing) "♪" else if (open) "▶" else "🔒", 18f, if (open) W.ink(Apps.MUSIC.color, t.bg) else t.textDim, gravity = Gravity.CENTER), LinearLayout.LayoutParams(c.dp(36), ViewGroup.LayoutParams.WRAP_CONTENT))
             val mid = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
             mid.addView(c.ptext(tr.title, 16f, if (open) t.text else t.textDim, bold = playingThis))
-            mid.addView(c.ptext(if (open) "${tr.mood} · ${tr.bpm} bpm" else "Terbuka lewat cerita", 12f, t.textDim))
+            mid.addView(c.ptext(if (open) "${tr.mood} · ${tr.bpm} bpm" else hint(tr.unlock), 12f, t.textDim))
             row.addView(mid, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             if (open) W.tappable(row) { Audio.chosen = tr.id; Audio.play(tr.id); h.toast("Memutar ${tr.title}"); row.postDelayed({ refresh() }, 300) }
             body.addView(row)
@@ -214,6 +271,16 @@ class MusicApp(private val h: PhoneHost) {
     }
 
     private fun refresh() { h.nav.back(); h.openApp("music") }
+
+    /** A light hint at where a locked song is heard first, without telling the scene. */
+    private fun hint(flag: String?): String = when (flag) {
+        "kafe_dita" -> "Terdengar di kafe saat hujan"
+        "bukit_1" -> "Terdengar di Bukit Senja"
+        "futsal_main" -> "Terdengar saat main futsal sore"
+        "laporan" -> "Terbuka setelah laporan mingguan selesai"
+        "stasiun_4" -> "Terdengar di peron stasiun"
+        else -> "Terbuka lewat cerita"
+    }
 
     private class Equalizer(context: android.content.Context) : View(context) {
         private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Apps.MUSIC.color }

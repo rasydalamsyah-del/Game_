@@ -52,7 +52,7 @@ tap() {
 cont() {
   local i xy
   for i in 1 2 3 4 5 6; do
-    xy=$(center_of "$1 sedang mengetik")
+    xy=$(center_of "Ada pesan baru dari $1")
     [ -z "$xy" ] && xy=$(center_of "Ketuk untuk mengirim")
     [ -z "$xy" ] && return 0
     adb shell input tap $xy </dev/null; echo "lanjut obrolan $1" >> "$LOG"; sleep "${2:-10}"
@@ -202,7 +202,7 @@ tap "Rute" 3 && snap 96-tap-route
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
 # At home: the Rumah app, then a bath (takes game time, shows on the clock).
 tap 'Rumah|' 3 && snap 97-tap-rumah
-tap_row "Minum air putih" "Lakukan" 3 && snap 98-tap-rumah-done
+tap_row "Minum air putih" "Minum" 3 && snap 98-tap-rumah-done
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
 # Shopping in person: walk to Warung Bu Sri on the map, buy keripik, then give it to Aira from the bag.
 tap 'Peta|' 3
