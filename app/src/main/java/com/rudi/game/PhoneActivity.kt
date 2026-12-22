@@ -642,7 +642,7 @@ class PhoneActivity : Activity(), PhoneHost {
         // A full banner still up when a chat opens would cover the chat's name: put it away (it stays
         // in the shade). So does a slim one about the chat now open, whose message is on screen.
         if (bannerShowing) { if (open != null && (bannerInChat == null || bannerInChat == open)) bannerHide?.invoke(); return }
-        if (busy || holdBanners || CallFlow.showing) return
+        if (busy || holdBanners || CallFlow.showing || shade != null) return
         // Inside a conversation: its own messages show in the chat, not as banners, and other
         // apps' notices wait until you leave it. Messages from other people still come through.
         if (open != null) bannerQueue.removeAll { it.app == "chat" && it.ref == open }
@@ -698,7 +698,7 @@ class PhoneActivity : Activity(), PhoneHost {
         val lines = shown.map { n ->
             // A person's line starts with their name ("Bima: ..."), anything else with its app ("Cuaca: ...").
             val who = when (n.app) { "chat", "unlock" -> n.title; "phone" -> n.text.substringBefore(".").substringBefore(" meninggalkan"); else -> noteApp(n)?.name ?: n.title }
-            if (n.app == "phone") return@map "$who: panggilan tak terjawab"
+            if (n.app == "phone") return@map "$who: panggilan tak terjawab" + if ("pesan suara" in n.text) ", ada pesan suara" else ""
             val what = n.text.let { if (it.length > 42) it.take(40).trimEnd() + "…" else it }
             "$who: $what"
         }
@@ -788,6 +788,8 @@ class PhoneActivity : Activity(), PhoneHost {
     /** The notification shade, pulled down from the status bar. */
     private fun openShade() {
         if (shade != null || busy) return
+        // Everything a banner would say is in the shade: put the banner away and don't queue more over it.
+        bannerQueue.clear(); bannerHide?.invoke()
         val t = Themes.cur.t
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -810,11 +812,33 @@ class PhoneActivity : Activity(), PhoneHost {
         val notes = engine.w.notes
         if (notes.isEmpty()) list.addView(W.empty(this, "Tidak ada notifikasi."))
         // Percakapan first: each person's newest message, so a message from Aira is never under the news.
-        val talk = notes.filter { it.app == "chat" || (it.app == "phone" && it.ref.isNotEmpty()) }.distinctBy { it.app + ":" + it.ref.ifEmpty { it.title } }.take(6)
-        val others = notes.filter { it !in talk }.take(25)
+        // Percakapan: one card per person with something new (unread, or from today), newest first, their
+        // messages stacked in it. What was read on an earlier day goes under Lainnya.
+        val person = { n: Note -> n.app == "chat" || (n.app == "phone" && n.ref.isNotEmpty()) }
+        val talk = notes.filter(person).groupBy { if (it.app == "chat") "chat:" + it.ref.ifEmpty { it.title } else "phone:" + it.ref }
+            .values.filter { g -> g.any { !it.seen || it.day == engine.w.day } }
+            .sortedByDescending { g -> g.maxOf { it.id } }.take(6)
+        val inTalk = talk.flatten().toSet()
+        val others = notes.filter { it !in inTalk }.take(25)
         fun section(name: String) = list.addView(ptext(name.uppercase(), 12f, t.textDim, bold = true).apply { letterSpacing = 0.1f; setPadding(dp(4), dp(6), 0, dp(6)) })
         if (talk.isNotEmpty()) section("Percakapan")
-        for (n in talk + others) {
+        for (g in talk) {
+            val newest = g.maxByOrNull { it.id }!!
+            val name = if (newest.app == "phone") Content.contact(newest.ref)?.name ?: newest.text.substringBefore(".") else newest.title
+            val unread = g.any { !it.seen }
+            val row = W.card(this, 16f)
+            val top = W.row(this)
+            val what = if (newest.app == "phone") "Panggilan tak terjawab" else if (g.size > 1) "${g.size} pesan" else "Pesan"
+            top.addView(ptext("$name · $what", 12.5f, if (unread) t.accent else t.textDim, bold = true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            top.addView(ptext("H${newest.day} ${World.clockText(newest.minutes)}", 11f, t.textDim))
+            row.addView(top)
+            // Up to three of their latest, oldest of them first, as in a chat.
+            for (n in g.sortedByDescending { it.id }.take(3).reversed())
+                row.addView(ptext(n.text, 14f, t.text).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
+            W.tappable(row) { g.forEach { it.seen = true }; closeShade(); openApp(newest.app, newest.ref) }
+            list.addView(row, W.lp().apply { bottomMargin = dp(8) })
+        }
+        for (n in others) {
             if (n === others.firstOrNull() && talk.isNotEmpty()) section("Lainnya")
             val app = Apps.all.firstOrNull { it.id == n.app }
             val row = W.card(this, 16f)
