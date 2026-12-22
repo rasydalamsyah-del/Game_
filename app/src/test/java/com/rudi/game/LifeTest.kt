@@ -66,4 +66,26 @@ class LifeTest {
         assertFalse(Unlocks.contactOpen(e.w, "ayah"))
         assertEquals("Hari ${e.w.day} dari ${World.LAST_DAY}", Life.dayLabel(e.w))
     }
+
+    @Test
+    fun bab3BringsTheClass() {
+        val e = afterBab1()
+        while (e.w.day < 22) e.sleep()
+        AutoPlay.passTo(e, 21 * 60)
+        for (id in listOf("seno", "nayla", "fikri", "gilang", "grup_kelompok")) assertTrue(id, Unlocks.contactOpen(e.w, id))
+        assertTrue(e.messages("grup_kelompok").map { it.from }.toSet().containsAll(setOf("fikri", "gilang", "nayla")))
+        // Wulan is met in the campus canteen.
+        while (e.w.day < 24) e.sleep()
+        e.w.minutes = 11 * 60 + 30; e.w.location = "rumah"
+        val scene = e.travel("kantor")
+        assertNotNull(scene)
+        assertEquals("kantin_wulan", scene!!.id)
+        e.finishScene(scene)
+        assertTrue(Unlocks.contactOpen(e.w, "wulan"))
+        // The advisor is a lecturer: never in romance. Classmates are adults.
+        assertFalse(Romance.canRomance(e.w, "seno"))
+        for (id in listOf("nayla", "fikri", "gilang", "salsa", "reza", "putri", "wulan", "damar"))
+            assertTrue(id, Content.contact(id)!!.age >= 18)
+        assertTrue(Romance.canRomance(e.w, if (e.w.playerGender == "L") "nayla" else "fikri"))
+    }
 }

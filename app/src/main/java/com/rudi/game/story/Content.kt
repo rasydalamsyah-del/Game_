@@ -40,6 +40,15 @@ object Content {
         Contact("ayah", "Ayah", 0xFF4A7FB5.toInt(), "Rumah", "0812-7788-1010", gender = "L", age = 49, family = true),
         Contact("nadia", "Nadia", 0xFFF08CB4.toInt(), "gambar terus", "0838-5521-0707", gender = "P", age = 14, family = true),
         Contact("damar", "Damar", 0xFF6B8E3D.toInt(), "di bengkel", "0821-6640-3311", gender = "L", age = 19),
+        // Bab 3 (story/ChatBab3): Wulan from primary school, the class, and the class's academic advisor.
+        Contact("wulan", "Wulan", 0xFF4FA36B.toInt(), "Pendidikan Biologi", "0852-3310-4488", gender = "P", age = 18),
+        Contact("nayla", "Nayla", 0xFFE0A33A.toInt(), "menggambar", "0853-7712-2020", gender = "P", age = 18),
+        Contact("fikri", "Fikri", 0xFF4D8CC8.toInt(), "ketua kelas", "0812-9090-1414", gender = "L", age = 19),
+        Contact("gilang", "Gilang", 0xFFE86A3A.toInt(), "futsal dulu", "0813-2424-6565", gender = "L", age = 18),
+        Contact("salsa", "Salsa", 0xFF2FA8A8.toInt(), "cari cahaya bagus", "0857-8080-3131", gender = "P", age = 19),
+        Contact("reza", "Reza", 0xFF7B6CC8.toInt(), "main gitar", "0821-5151-7272", gender = "L", age = 20),
+        Contact("putri", "Putri", 0xFFC85A8C.toInt(), "belajar", "0838-1919-0303", gender = "P", age = 18),
+        Contact("seno", "Pak Seno", 0xFF5A7A4A.toInt(), "Dosen wali", "0811-3030-5050", gender = "L", age = 45),
     )
 
     /**
@@ -56,6 +65,8 @@ object Content {
         Contact("grup_kantor", "Tim TU Fakultas", 0xFFC88C46.toInt(), "Pak Harun, Dita, Yoga, kamu", "", members = listOf("harun", "dita", "yoga")),
         Contact("grup_sd", "Anak Tunas Senja", 0xFFEC628C.toInt(), "Aira, Bima, Sekar, kamu", "", members = listOf("aira", "bima", "sekar")),
         Contact("grup_keluarga", "Keluarga Kita", 0xFF46B482.toInt(), "Ayah, Ibu, Nadia, kamu", "", members = listOf("ayah", "ibu", "nadia")),
+        Contact("grup_kelompok", "Kelompok 3", 0xFF4D8CC8.toInt(), "Nayla, Fikri, Gilang, kamu", "", members = listOf("nayla", "fikri", "gilang")),
+        Contact("grup_kelas", "Kelas 1A Ilmu Sosial", 0xFF2FA8A8.toInt(), "teman sekelas", "", members = listOf("salsa", "reza", "putri", "gilang", "fikri", "nayla")),
     )
 
     /** Every chat thread: people first, then the groups. */
@@ -72,7 +83,7 @@ object Content {
      * Every chat, in story order (docs/CERITA.md): the one-to-one chats of each week and the two
      * group chats. The engine delivers them one conversation at a time (see Engine.deliverBeats).
      */
-    val beats: List<Beat> = ChatWeek1.beats + ChatWeek2.beats + GroupChats.beats + ChatBab2.beats
+    val beats: List<Beat> = ChatWeek1.beats + ChatWeek2.beats + GroupChats.beats + ChatBab2.beats + ChatBab3.beats
 
     // ------------------------------------------------------------------ places
 
@@ -206,7 +217,7 @@ object Content {
     )
 
     // Added after the main list so ids stay stable.
-    val moreScenes = ChatBab2.scenes + listOf(
+    val moreScenes = ChatBab2.scenes + ChatBab3.scenes + listOf(
         Scene("bima_4", "Taman Kota", Cond(dayFrom = Days.TICKET, dayTo = Days.TICKET, slots = setOf(Slot.SORE, Slot.MALAM), none = setOf("stasiun_4"), at = "taman", minVar = "bima" to 2), listOf(
             Say("", "Lampu taman baru menyala. Bima menendang bola ke dinding, sendirian."),
             Say("Bima", "Eh, datang juga. Aku kepikiran omonganmu soal Aira."),
@@ -542,7 +553,7 @@ object Content {
 
     // ---------------------------------------------------------------- calendar
 
-    val calendar = ChatBab2.calendar + listOf(
+    val calendar = ChatBab2.calendar + ChatBab3.calendar + listOf(
         CalEvent(1, "19.00", "Ketemu Aira di Bukit Senja", open = "map:bukit"),
         CalEvent(2, "16.00", "Futsal di Taman Kota", Cond(all = setOf("futsal_ya")), open = "map:taman"),
         CalEvent(Days.TICKET, "16.00", "Temani Aira beli tiket di Stasiun", Cond(all = setOf("temani")), open = "map:stasiun"),

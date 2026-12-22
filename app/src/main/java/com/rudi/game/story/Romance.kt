@@ -39,7 +39,8 @@ object Romance {
     /** No romance with someone this many years older or younger than the player (keeps out staff and lecturers). */
     const val MAX_AGE_GAP = 4
     /** Never romanceable whatever their fields say: authority figures. */
-    private val never = setOf("harun")
+    /** Staff and lecturers: never, whatever their age. */
+    private val never = setOf("harun", "seno")
 
     /** Places each person loves to go to: a date there brings you one step closer still. */
     val likes: Map<String, List<String>> = mapOf(
