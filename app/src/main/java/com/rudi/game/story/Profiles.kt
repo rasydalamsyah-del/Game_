@@ -69,8 +69,8 @@ object Profiles {
 
     // Aira's lines are shown as "Arya" for a female player, so they use no gendered words.
     val all: Map<String, Profile> = mapOf(
-        "aira" to Profile("Teman masa kecil", "Teman sejak SD, tinggal dua gang dari rumahmu. Pendiam di depan orang baru, tapi selalu jujur padamu.", listOf(
-            f(T, "Selalu memesan es krim vanila, lalu mencicipi punyamu.", talk(1)),
+        "aira" to Profile("Teman masa kecil", "Tetanggamu waktu kecil, dua gang dari rumah lamamu di Kota Senja. Sembilan tahun kalian hanya berkirim pesan sejak kamu pindah ke desa. Pendiam di depan orang baru, tapi selalu jujur padamu.", listOf(
+            f(T, "Selalu memesan es krim vanila, lalu mencicipi punyamu. Sejak kecil begitu.", talk(1)),
             f(T, "Takut petir, tapi suka sekali suara hujan di atap.", talk(4)),
             f(T, "Kalau gugup, memainkan tali tas tanpa sadar.", near(7)),
             f(T, "Suka kalau kamu jujur dan menepati janji, sekecil apa pun.", pleased(2)),
@@ -100,7 +100,7 @@ object Profiles {
             f(C, "Keretanya berangkat jam 7 pagi, sehari setelah festival.", story("tiket_peron")),
             f(C, "Gantungan kunci bulan darimu dipasang di tasnya.", story("gantungan_bulan")),
         )),
-        "bima" to Profile("Sahabat", "Sahabatmu sejak SMA. Kapten tim futsal kampung, berisik dan setia kawan. Kalau kamu diam saja, dia yang pertama bertanya ada apa.", listOf(
+        "bima" to Profile("Sahabat", "Sahabatmu sejak SD di Kota Senja. Dulu menangis paling keras waktu kamu pindah ke desa. Kapten tim futsal kampung, berisik dan setia kawan.", listOf(
             f(T, "Selalu ada bola di bagasi motornya, buat jaga-jaga.", talk(1)),
             f(T, "Tertawanya paling keras justru waktu sedang sedih.", near(3)),
             f(T, "Suka kalau kamu datang saat dia butuh teman.", pleased(2)),
@@ -179,19 +179,19 @@ object Profiles {
             f(C, "Memuji presentasimu bersama Dita.", story("presentasi")),
             f(C, "Merekomendasikanmu untuk pertukaran ke Universitas Pelabuhan.", story("rekomendasi")),
         )),
-        "ayah" to Profile("Ayah", "Mandor proyek jembatan. Setahun bekerja di luar kota, pulang di hari ke-15. Pendiam, sayangnya lewat perbuatan.", listOf(
+        "ayah" to Profile("Ayah", "Nelayan di Desa Tanjung Lentera, perahunya bernama Lentera Kecil. Menjengukmu di kota di hari ke-15. Pendiam, sayangnya lewat perbuatan.", listOf(
             f(T, "Membalas apa pun di grup dengan satu jempol.", ALWAYS),
             f(T, "Diam-diam melihat gambar Nadia berkali-kali.", story("ayah_pulang")),
             likes("kopi", "Kopi hitam tanpa gula, pagi dan sore.", near(1)),
-            likes("keripik", "Keripik singkong pedas, oleh-oleh wajib.", near(2)),
-            likesPlace("warung", "Warung Bu Sri, tempat makan keluarga dari dulu.", near(1)),
-            f(H, "Memperbaiki apa saja di rumah: pagar, sepeda, keran.", ALWAYS),
+            likes("keripik", "Keripik singkong pedas, teman mendengarkan radio.", near(2)),
+            likesPlace("pantai", "Pantai Senja: laut selalu membuatnya merasa di rumah.", near(1)),
+            f(H, "Memperbaiki jaring dan mendengarkan radio di teras.", ALWAYS),
             f(X, "Dibantu ketika ia merasa masih sanggup sendiri.", near(3)),
-            f(L, "Membangun jembatan di tiga kota. Fotonya disimpan di dompet.", near(2)),
+            f(L, "Melaut sejak umur 15. Fotomu waktu kecil disimpan di dompet, terbungkus plastik biar tidak basah.", near(2)),
             f(U, "3 Agustus. Lebih suka makan bersama daripada kado.", near(2)),
-            f(C, "Pulang dari proyek jembatan di hari ke-15.", story("ayah_pulang")),
+            f(C, "Datang menjengukmu ke Kota Senja di hari ke-15.", story("ayah_pulang")),
         )),
-        "nadia" to Profile("Adikmu", "Kelas 2 SMP. Suka menggambar dan badminton. Ribut di grup keluarga, tapi paling peka kalau ada yang sedih.", listOf(
+        "nadia" to Profile("Adikmu", "Kelas 2 SMP di Desa Tanjung Lentera. Suka menggambar dan badminton. Ribut di grup keluarga, tapi paling peka kalau ada yang sedih. Sejak kamu kuliah, kamarmu dipakainya untuk menggambar.", listOf(
             f(T, "Menggambar di pinggir buku tulis, sama seperti kamu dulu.", ALWAYS),
             f(T, "Juara 2 lomba poster sekolah.", talk(1)),
             likes("cokelat", "Cokelat batang, disimpan di kulkas biar tidak meleleh.", near(1)),
@@ -203,7 +203,7 @@ object Profiles {
             f(U, "Ulang tahunnya di hari libur semester. Ingin hadiah buatan tangan.", near(2)),
             f(C, "Membuat grup Keluarga Kita di hari ke-15.", ALWAYS),
         )),
-        "damar" to Profile("Teman masa kecil", "Teman sebangku di kelas 3 SD. Kuliah Teknik Mesin di Universitas Senja sambil membantu bengkel bapaknya di dekat Lapangan Kota.", listOf(
+        "damar" to Profile("Teman masa kecil", "Teman sebangku di kelas 3 SD, sebelum kamu pindah ke desa. Kuliah Teknik Mesin di Universitas Senja sambil membantu bengkel bapaknya di dekat Lapangan Kota.", listOf(
             f(T, "Paling jago bikin layangan waktu SD.", ALWAYS),
             f(T, "Wajahnya hampir selalu ada coreng oli.", near(1)),
             likes("kopi", "Kopi sachet dari warung sebelah bengkel.", near(1)),
@@ -215,7 +215,7 @@ object Profiles {
             f(U, "12 Februari. Biasanya lupa sendiri.", near(2)),
             f(C, "Bertemu lagi denganmu di bengkel, hari ke-16.", story("kenal_damar")),
         )),
-        "wulan" to Profile("Teman masa kecil", "Duduk di depanmu di kelas 3 SD, lalu pindah kota waktu kelas 4. Kembali sebagai mahasiswi Pendidikan Biologi.", listOf(
+        "wulan" to Profile("Teman masa kecil", "Duduk di depanmu di kelas 3 SD. Ia yang mengantarmu sampai gerbang sekolah waktu kamu pindah ke desa. Sekarang mahasiswi Pendidikan Biologi.", listOf(
             f(T, "Ingat hal-hal kecil dari masa SD yang kamu sendiri sudah lupa.", ALWAYS),
             f(T, "Selalu membawa botol minum berstiker daun.", near(1)),
             likes("bunga", "Bunga apa saja, asal masih hidup di pot.", near(1)),
@@ -310,14 +310,14 @@ object Profiles {
             f(C, "Bimbingan pertama di hari ke-29.", story("bimbingan_1")),
             f(U, "17 November. Mahasiswa kelasnya biasa membawakan kue.", near(2)),
         )),
-        "ibu" to Profile("Ibu", "Tinggal di rumah lama di ujung kota. Selalu menanyakan apakah kamu sudah makan.", listOf(
+        "ibu" to Profile("Ibu", "Tinggal di Desa Tanjung Lentera, berjualan gorengan di depan rumah. Selalu menanyakan apakah kamu sudah makan.", listOf(
             f(T, "Masih menyimpan rapor SD-mu di lemari.", near(2)),
             f(T, "Senang kalau kamu mengabari dan tidak lupa makan.", pleased(1)),
             likes("bunga", "Melati, untuk pot-pot di teras.", talk(1) or near(1)),
             likes("kue", "Kue yang manis, buat teman teh sore.", near(1)),
             likes("vitamin", "Katanya biar kuat ke pasar setiap pagi.", near(2)),
-            likesPlace("toko_bunga", "Toko Bunga Melati, langganannya sejak dulu.", near(2)),
-            likesPlace("pasar", "Pasar dekat stasiun, tempat ketemu tetangga lama.", told("ibu_4") or talk(2)),
+            likesPlace("toko_bunga", "Toko Bunga Melati, selalu mampir tiap kali ke kota.", near(2)),
+            likesPlace("pasar", "Pasar dekat stasiun, tempat belanja kalau ke kota.", told("ibu_4") or talk(2)),
             f(H, "Memasak opor ayam, apalagi kalau kamu pulang.", ALWAYS),
             f(H, "Merawat pot-pot melati di teras.", talk(1)),
             f(H, "Menonton sinetron sore sambil melipat baju.", talk(2)),
@@ -325,7 +325,7 @@ object Profiles {
             f(X, "Rumah yang terlalu sepi.", near(2)),
             f(X, "Telepon yang tidak diangkat.", Gate("Dekati lagi") { w, id -> w.calls.any { it.contact == id && it.incoming && !it.answered } || close(w, id) >= 3 }),
             dislikes("pizza", "Makanan cepat saji. Lebih baik masak sendiri, katanya.", 4),
-            f(L, "Membesarkanmu sambil berjualan kue di depan rumah.", near(1)),
+            f(L, "Membesarkanmu sambil berjualan gorengan di depan rumah.", near(1)),
             f(L, "Resep opornya warisan nenekmu. Rahasianya santan yang dimasak pelan-pelan.", together("ibu_call_3") or talk(3)),
             f(L, "Dulu bercita-cita jadi guru.", near(3)),
             f(U, "27 April. Hadiah favoritnya: kamu pulang.", near(2) or talk(2)),

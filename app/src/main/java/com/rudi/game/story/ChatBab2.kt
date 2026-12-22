@@ -4,8 +4,8 @@ import com.rudi.game.story.Line.Choose
 import com.rudi.game.story.Line.Say
 
 /**
- * Bab 2, "Setelah festival" (days 15 to 21, docs/CERITA-LANJUTAN.md): Ayah comes home from a year
- * away, Nadia (your little sister) fills the family group, and Damar, an old classmate from primary
+ * Bab 2, "Setelah festival" (days 15 to 21, docs/CERITA-LANJUTAN.md): Ayah and Nadia come from the
+ * village to visit, Nadia (your little sister) fills the family group, and Damar, an old classmate from primary
  * school, turns up at the garage by the town field. Everything here waits for Bab 1 to be over
  * (flag [Life.DONE]), so a game still in its first two weeks never sees it.
  */
@@ -54,17 +54,17 @@ object ChatBab2 {
 
         // 10.00 Ibu: Ayah is coming home.
         Beat("ibu_b2a", "ibu", d(15, 10), listOf(
-            t("Nak, kabar baik. Proyek jembatan Ayah sudah selesai"),
-            t("Ayah pulang sore ini, keretanya sampai jam 4 di Stasiun Senja"),
-            t("Bisa jemput Ayah? Ibu masih ada pesanan kue"),
+            t("Nak, kabar baik. Ayah dan Nadia mau menjengukmu ke kota"),
+            t("Keretanya sampai jam 4 sore di Stasiun Senja. Ibu titip ikan asin dan gorengan"),
+            t("Bisa jemput mereka? Ibu tidak ikut, warung lagi ramai"),
             t("Ini nomor Ayah, simpan ya"),
         ), listOf(
             Reply("Bisa, Bu. Aku yang jemput.", listOf(friend("ibu", 1), flag("jemput_ayah")), listOf(t("Alhamdulillah. Ayah pasti senang"))),
-            Reply("Aku usahakan, Bu.", listOf(flag("jemput_ayah")), listOf(t("Jangan telat ya. Ayah sudah setahun nggak pulang"))),
+            Reply("Aku usahakan, Bu.", listOf(flag("jemput_ayah")), listOf(t("Jangan telat ya. Adikmu sudah kangen dari kemarin"))),
         ), effects = listOf(unlock("contact:ayah"))),
         Beat("ayah_b2a", "ayah", d(15, 12, 30, after = "ibu_b2a"), listOf(
             t("Ini Ayah."),
-            t("Kereta sudah lewat kota sebelah. Sampai jam 4."),
+            t("Kereta sudah lewat Tanjung Lentera. Sampai jam 4."),
             t("Tidak usah repot. Kalau sempat saja."),
         ), listOf(
             Reply("Aku jemput, Yah. Sampai ketemu di stasiun.", listOf(friend("ayah", 1)), listOf(t("Baik."))),
@@ -140,7 +140,7 @@ object ChatBab2 {
             t("Ayah tidak pandai bilang begini di grup."),
         ), listOf(
             Reply("Bilang langsung ke Nadia, Yah. Dia pasti senang.", listOf(friend("ayah", 1), flag("ayah_bicara")), listOf(t("Nanti Ayah coba. Besok pagi."))),
-            Reply("Makasih, Yah. Aku juga senang Ayah pulang.", listOf(friend("ayah", 2)), listOf(t("Ayah juga."))),
+            Reply("Makasih, Yah. Aku juga senang Ayah datang.", listOf(friend("ayah", 2)), listOf(t("Ayah juga."))),
         )),
 
         // ------------------------------------------------------------ Day 19, Wednesday: the quiet garage
@@ -157,26 +157,26 @@ object ChatBab2 {
         // ------------------------------------------------------------ Day 21, Sunday: lunch, and Ayah's next job
         Beat("ibu_b2b", "ibu", d(21, 8), listOf(
             t("Nak, siang ini kita makan bersama di Warung Bu Sri ya, jam 12"),
-            t("Ayah yang traktir katanya"),
+            t("Sepupumu menikah, jadi semua datang ke kota. Ayah yang traktir katanya"),
         ), listOf(
             Reply("Siap, Bu. Aku datang.", emptyList(), listOf(t("Jangan telat. Adikmu sudah lapar dari pagi"))),
         )),
     )
 
     val scenes = listOf(
-        Scene("ayah_pulang", "Ayah pulang", Cond(dayFrom = 15, dayTo = 15, from = 15 * 60 + 30, until = 19 * 60, at = "stasiun", all = LIFE), listOf(
+        Scene("ayah_pulang", "Ayah menjenguk", Cond(dayFrom = 15, dayTo = 15, from = 15 * 60 + 30, until = 19 * 60, at = "stasiun", all = LIFE), listOf(
             Say("", "Kereta sore masuk pelan ke Stasiun Senja. Peron yang dua minggu lalu terasa berat, sore ini terasa lain."),
-            Say("", "Seorang laki-laki berkemeja kotak-kotak turun membawa tas besar dan kardus bertali rafia. Kulitnya lebih gelap dari yang kamu ingat."),
-            Say("Ayah", "Kamu tinggi sekali sekarang.", Mood.SENYUM),
+            Say("", "Ayah turun dengan kemeja kotak-kotak terbaiknya, membawa kardus bertali rafia. Nadia melompat turun di belakangnya dan langsung melambai."),
+            Say("Ayah", "Baru tiga minggu di kota, kamu sudah kelihatan kurus.", Mood.SENYUM),
             Choose(listOf(
                 Option("Memeluk Ayah", listOf(friend("ayah", 2)), listOf(
-                    Say("", "Ayah diam sebentar, lalu menepuk punggungmu dua kali. Itu caranya bilang rindu."))),
+                    Say("", "Ayah diam sebentar, lalu menepuk punggungmu dua kali. Itu caranya bilang rindu. Nadia ikut memeluk dari samping."))),
                 Option("\"Sini, Yah, aku bawakan.\"", listOf(friend("ayah", 1)), listOf(
-                    Say("Ayah", "Kardusnya berat. Isinya keripik untuk adikmu, jangan dibuka di jalan."))),
+                    Say("Ayah", "Kardusnya berat. Isinya ikan asin buat kamu dan teman kos, titipan ibumu."))),
             )),
-            Say("Ayah", "Bagaimana kuliahnya? Ibumu bilang kamu juga kerja di kantor kampus."),
+            Say("Ayah", "Bagaimana kuliahnya? Kosnya layak? Ibumu bilang kamu juga kerja di kantor kampus."),
             Say("Ayah", "Bagus. Asal jangan lupa makan.", Mood.SENYUM),
-            Say("", "Kalian berjalan pulang lewat jalan yang biasa. Di rumah, Ibu sudah memasak opor dan Nadia menunggu di depan pintu."),
+            Say("", "Malam itu kalian bertiga makan di warung dekat stasiun. Ayah dan Nadia menginap di penginapan sebelah, lalu pulang ke desa besok sore."),
         ), effects = listOf(flag("ayah_pulang"), friend("ibu", 1))),
         Scene("bengkel_damar", "Bengkel Damar", Cond(dayFrom = 16, dayTo = 20, from = 9 * 60, until = 17 * 60, at = "lapangan", all = LIFE), listOf(
             Say("", "Di sebelah Lapangan Kota ada bengkel kecil bercat biru yang pintunya setengah terbuka. Bau oli dan suara radio tua."),
@@ -193,25 +193,25 @@ object ChatBab2 {
             Say("Damar", "Minta nomormu dong. Jangan hilang sepuluh tahun lagi."),
         ), effects = listOf(flag("kenal_damar"), unlock("contact:damar"))),
         Scene("makan_keluarga", "Makan bersama", Cond(dayFrom = 21, dayTo = 21, from = 11 * 60 + 30, until = 15 * 60, at = "warung", all = LIFE), listOf(
-            Say("", "Warung Bu Sri penuh suara sendok. Nadia memesan dua es teh dan menghabiskan satu sebelum makanannya datang."),
-            Say("Ayah", "Ayah dapat kabar dari kantor. Bulan depan ada proyek baru, di kota lain lagi."),
+            Say("", "Sepupumu menikah di kota, jadi seluruh keluarga datang. Sepulang kondangan, Warung Bu Sri penuh suara sendok. Nadia menghabiskan satu es teh sebelum makanannya datang."),
+            Say("Ayah", "Sebentar lagi musim angin barat. Kalau ombak tinggi, Ayah tidak bisa melaut berminggu-minggu."),
             Say("", "Ibu diam. Nadia berhenti menyendok."),
-            Say("Ayah", "Paling lama empat bulan. Ayah usahakan pulang tiap ada libur."),
+            Say("Ayah", "Jangan dipikirkan. Kamu kuliah saja yang benar. Ayah sudah biasa."),
             Choose(listOf(
                 Option("\"Nanti aku telepon tiap minggu, Yah.\"", listOf(friend("ayah", 2), flag("ayah_dekat")), listOf(
                     Say("Ayah", "Ayah tunggu. Biar Ayah belajar ngetik lebih dari jempol.", Mood.SENYUM),
                     Say("", "Nadia tertawa paling keras."))),
-                Option("\"Kami baik-baik saja di sini, Yah.\"", listOf(friend("ayah", 1), flag("ayah_tenang")), listOf(
-                    Say("Ayah", "Ayah tahu. Kamu sudah bisa jaga ibu dan adikmu."))),
-                Option("\"Nggak bisa cari kerja di sini saja?\"", listOf(flag("ayah_tanya")), listOf(
-                    Say("Ayah", "Sudah Ayah coba. Belum ada. Nanti kita lihat lagi.", Mood.SEDIH))),
+                Option("\"Aku bisa kerja paruh waktu kalau perlu, Yah.\"", listOf(friend("ayah", 1), flag("ayah_tenang")), listOf(
+                    Say("Ayah", "Asal kuliahmu tidak keteteran. Itu janji, ya."))),
+                Option("\"Ayah tidak coba kerja di darat saja?\"", listOf(flag("ayah_tanya")), listOf(
+                    Say("Ayah", "Laut itu kerja Ayah dari kecil. Tapi nanti kita lihat.", Mood.SEDIH))),
             )),
             Say("", "Bu Sri datang membawa piring terakhir. Untuk siang ini, kalian berempat."),
         ), effects = listOf(flag("bab2_selesai"))),
     )
 
     val calendar = listOf(
-        CalEvent(15, "16.00", "Jemput Ayah di Stasiun Senja", Cond(all = LIFE), open = "map:stasiun"),
+        CalEvent(15, "16.00", "Jemput Ayah dan Nadia di Stasiun Senja", Cond(all = LIFE), open = "map:stasiun"),
         CalEvent(16, "10.00", "Antar Nadia latihan badminton", Cond(all = LIFE + setOf("antar_nadia")), open = "map:lapangan"),
         CalEvent(21, "12.00", "Makan bersama keluarga di Warung Bu Sri", Cond(all = LIFE), open = "map:warung"),
     )
@@ -221,7 +221,7 @@ object ChatBab2 {
             "Selamat pagi.\n\nTugas esai minggu ini: \"Orang yang paling berubah dalam hidupku\". Satu halaman, jujur, dengan contoh nyata. Pilih satu orang, lalu balas surel ini dengan pilihanmu agar saya bisa mencatatnya.\n\nSalam,\nLaras",
             Cond(dayFrom = 20, all = LIFE),
             listOf(
-                MailAction("Tentang Ayah", "Bu, saya memilih menulis tentang ayah saya, yang baru pulang setelah setahun bekerja di luar kota.", listOf(flag("esai_ayah"), friend("ayah", 1))),
+                MailAction("Tentang Ayah", "Bu, saya memilih menulis tentang ayah saya, nelayan di Desa Tanjung Lentera.", listOf(flag("esai_ayah"), friend("ayah", 1))),
                 MailAction("Tentang Aira", "Bu, saya memilih menulis tentang sahabat kecil saya yang baru pindah kota.", listOf(flag("esai_aira"), love(1))),
                 MailAction("Tentang Nadia", "Bu, saya memilih menulis tentang adik saya, yang ternyata sudah besar.", listOf(flag("esai_nadia"), friend("nadia", 1))),
             )),

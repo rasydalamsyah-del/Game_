@@ -10,10 +10,10 @@ import com.rudi.game.story.Line.Say
 object StoryCalls {
     val calls: List<Call> = listOf(
 
-        // Day 1, Saturday: Ibu heard Aira is back
+        // Day 1, Saturday: Ibu checks you arrived in the city
         Call("ibu_call_1", "ibu", true, Cond(dayFrom = 1, dayTo = 1, from = 21 * 60 + 30), listOf(
             Say("Ibu", "Halo, Nak? Sudah makan belum?"),
-            Say("Ibu", "Tadi Ibu dengar dari tetangga, Aira sudah pulang ya?"),
+            Say("Ibu", "Sudah sampai di kota? Ibu dengar dari ibunya Aira, kalian mau ketemu."),
             Say("Ibu", "Kalian sudah ketemu? Ibu senang kalian masih berteman."),
             Choose(listOf(
                 Option("\"Sudah, Bu. Tadi kami ketemu di bukit.\"", listOf(friend("ibu", 1)), listOf(
@@ -187,7 +187,7 @@ object StoryCalls {
      * their own voice, and it never gives away the choice the call would have offered.
      */
     val voicemail: Map<String, String> = mapOf(
-        "ibu_call_1" to "Nak, ini Ibu. Ibu dengar Aira sudah pulang. Telepon Ibu ya kalau sempat. Jangan lupa makan.",
+        "ibu_call_1" to "Nak, ini Ibu. Sudah sampai di kota? Jangan lupa cari kos yang bersih. Telepon Ibu ya kalau sempat. Jangan lupa makan.",
         "ibu_call_4" to "Nak, Ibu tadi ketemu ibunya Aira di pasar. Ada yang mau Ibu ceritakan. Telepon Ibu ya.",
         "ibu_call_3" to "Halo, Nak? Di sini hujan dari subuh. Ibu cuma mau dengar suaramu. Telepon balik ya.",
         "harun_call_9" to "Selamat sore, {nama}. Ini Pak Harun. Ada kabar soal pertukaran mahasiswa yang perlu kamu dengar langsung. Mohon telepon balik hari ini.",

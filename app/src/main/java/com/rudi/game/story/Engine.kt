@@ -94,10 +94,12 @@ class Engine(val w: World) {
         }
         w.day += 1
         Needs.sleep(w)
+        Kos.night(w)
         w.minutes = 7 * 60
         w.location = "rumah"
         w.markDayStart()
         Romance.nightly(this)   // closeness fades with someone you have ignored for days
+        Kos.morning(this)       // rent and Ibu's monthly transfer
         refresh()
     }
 
@@ -592,6 +594,7 @@ class Engine(val w: World) {
             val e = Engine(w)
             Needs.init(w)
             w.markDayStart()
+            e.addMemo("Cari kos", "Survei kos lewat aplikasi Rumah: Bu Ratmi (murah, dekat rel), Melati (dekat kampus), Senja Residence (mahal). Kalau sampai hari 3 belum pilih, Ibu yang pesankan.")
             e.addMemo("Janji hari 1, jam 7 malam", "Ketemu Aira di Bukit Senja. Jangan telat lagi!")
             e.addMemo("Belanja", "Roti, susu, kopi bubuk, baterai senter.")
             e.refresh()

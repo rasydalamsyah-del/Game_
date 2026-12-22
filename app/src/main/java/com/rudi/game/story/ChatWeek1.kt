@@ -15,8 +15,8 @@ object ChatWeek1 {
         // Sent before the game opens at 18.10: no stamp may be later than that.
         Beat("aira_1", "aira", Cond(dayFrom = 1, dayTo = 1), listOf(
             Msg(false, "Langitnya cantik banget sore ini", "18.02"),
-            Msg(false, "Aku pulang dari minggu lalu, lho, hehe", "18.03"),
-            Msg(false, "Maaf baru kabarin sekarang, baru sempat beres-beres kamar", "18.04"),
+            Msg(false, "Kamu sudah sampai di Kota Senja, kan? Akhirnya balik juga, hehe", "18.03"),
+            Msg(false, "Ibumu yang kabari aku kamu kuliah di sini. Sembilan tahun, lho", "18.04"),
             Msg(false, "Tadi aku naik ke Bukit Senja sebentar", "18.06"),
             Msg(false, "Lihat deh", "18.07", photo = 0),
             Msg(false, "Kamu masih ingat bangku kita di sana?", "18.07"),
@@ -37,7 +37,7 @@ object ChatWeek1 {
             t("Jujur aku sendiri belum kebayang Kota Pelabuhan kayak apa"),
             t("Yang aku tahu cuma dari foto: banyak kapal, ada mercusuar, anginnya kencang"),
             t("Eh, tadi pas turun aku lewat Taman Kota"),
-            t("Bima masih main futsal tiap Minggu, lho. Dia pasti heboh kalau tahu aku pulang"),
+            t("Bima masih main futsal tiap Minggu, lho. Dia pasti heboh kalau tahu kamu balik"),
             t("Pokoknya makasih untuk malam ini"),
         ), listOf(
             Reply("Aku senang kamu cerita.", listOf(love(1)), listOf(

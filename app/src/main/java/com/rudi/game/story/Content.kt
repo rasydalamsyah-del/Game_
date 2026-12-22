@@ -94,7 +94,7 @@ object Content {
      * the south. Hours are minutes of the day; null means always open.
      */
     val places = listOf(
-        Place("rumah", "Rumah", "Kamar kecilmu dengan jendela menghadap barat.", 0.17f, 0.57f, 0, Slot.values().toSet(), kind = "rumah"),
+        Place("rumah", "Kos", "Kamar kosmu di Kota Senja, jauh dari rumah di Desa Tanjung Lentera.", 0.17f, 0.57f, 0, Slot.values().toSet(), kind = "rumah"),
         Place("kantor", "Kampus", "Universitas Senja. Kamu kuliah di sini, dan kerja paruh waktu di ruang Tata Usaha fakultas.", 0.58f, 0.50f, 30, setOf(Slot.PAGI, Slot.SIANG, Slot.SORE), kind = "kerja"),
         Place("kafe", "Kafe Lentera", "Kafe hangat dengan lampu gantung kuning.", 0.58f, 0.30f, 20, setOf(Slot.PAGI, Slot.SIANG, Slot.SORE, Slot.MALAM), kind = "belanja"),
         Place("taman", "Taman Kota", "Lapangan futsal dan pohon-pohon tua.", 0.20f, 0.20f, 20, setOf(Slot.PAGI, Slot.SIANG, Slot.SORE, Slot.MALAM), kind = "alam"),
