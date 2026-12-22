@@ -347,11 +347,14 @@ object Social {
     /** The option you picked on [p], or null. */
     fun myComment(w: World, p: Post): Option? = w.socialComments[p.id]?.getOrNull(0)?.let { p.options.getOrNull(it) }
 
-    /** Comments close when the post's day is over, so nobody answers "I'm almost there" a week later. */
-    fun canComment(w: World, p: Post) = shown(w, p) && p.id !in w.socialComments && w.day <= p.day
+    /**
+     * Comments close at the end of the day after the post (a post from last night can still be answered
+     * in the morning), so nobody answers "I'm almost there" a week later.
+     */
+    fun canComment(w: World, p: Post) = shown(w, p) && p.id !in w.socialComments && w.day <= p.day + 1
 
-    /** The post can no longer take your comment (its day is over and you didn't write one). */
-    fun commentsClosed(w: World, p: Post) = shown(w, p) && p.id !in w.socialComments && w.day > p.day
+    /** The post can no longer take your comment (its time is over and you didn't write one). */
+    fun commentsClosed(w: World, p: Post) = shown(w, p) && p.id !in w.socialComments && w.day > p.day + 1
 
     /** Minutes the author takes to answer a comment. */
     fun replyDelay(who: String) = when (who) { "ibu" -> 10; "aira" -> 8; "bima" -> 15; "dita" -> 20; "harun" -> 45; else -> 15 }

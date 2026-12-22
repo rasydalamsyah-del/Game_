@@ -126,13 +126,27 @@ class SocialTest {
     @Test
     fun commentsGiveAtMostTheCapPerPerson() {
         val e = Engine(Engine.newWorld())
-        repeat(6) { e.sleep() }
-        e.advance(16 * 60)
-        val aira = Social.feed(e.w).mapNotNull { (it as? Social.Item.Theirs)?.post }.filter { it.author == "aira" }
-        assertTrue(aira.size > Social.COMMENT_CAP)
         val before = e.w.v("aira")
-        for (p in aira) Social.comment(e, p.id, p.options.indexOfFirst { it.fits })
+        var commented = 0
+        // A week of evenings, answering each of Aira's posts warmly while comments are still open.
+        repeat(7) {
+            e.advance(22 * 60 - e.w.minutes)
+            for (p in Social.feed(e.w).mapNotNull { (it as? Social.Item.Theirs)?.post }.filter { it.author == "aira" && Social.canComment(e.w, it) }) {
+                if (Social.comment(e, p.id, p.options.indexOfFirst { it.fits }) != null) commented++
+            }
+            e.sleep()
+        }
+        assertTrue("more comments than the cap: $commented", commented > Social.COMMENT_CAP)
         assertEquals(before + Social.COMMENT_CAP, e.w.v("aira"))
+    }
+
+    @Test
+    fun commentsCloseAfterTheDayAfterThePost() {
+        val e = Engine(Engine.newWorld())
+        repeat(5) { e.sleep() }
+        val p = Social.post("ibu_d1")!!
+        assertFalse(Social.canComment(e.w, p))
+        assertTrue(Social.commentsClosed(e.w, p))
     }
 
     @Test
