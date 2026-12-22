@@ -47,6 +47,13 @@ object Mimpi {
         Dream("setahun", 281, "Mimpi: kereta pertama") { _ ->
             "Dalam mimpi kamu berdiri di peron Tanjung Lentera, setahun lalu, dengan tas yang terlalu berat. Dirimu yang sekarang duduk di bangku seberang, ingin bilang sesuatu. Kereta datang sebelum kamu sempat bicara. Kamu terbangun dan tahu apa yang ingin kamu katakan: kamu akan baik-baik saja."
         },
+        // Year two: the village study, from the other side.
+        Dream("peneliti", 345, "Mimpi: dua meja") { _ ->
+            "Dalam mimpi kamu duduk di dua meja sekaligus. Di satu meja kamu menulis laporan penelitian, di meja lain kamu menjahit jaring bersama Ayah. Pak Seno dan Ayah sama-sama bertanya hal yang sama: sudah selesai? Kamu menjawab: belum, dan itu tidak apa-apa."
+        },
+        Dream("duatahun", 561, "Mimpi: jembatan") { _ ->
+            "Dalam mimpi ada jembatan dari Bukit Senja ke dermaga Tanjung Lentera. Kamu berjalan di tengahnya, dan dari kedua ujung orang-orang melambai: teman-temanmu di kota, keluargamu di desa. Kamu tidak perlu memilih ujung. Jembatan itu memang jalanmu."
+        },
         // The end of the first semester: a question, not an answer.
         Dream("semester", 114, "Mimpi: dua jalan") { _ ->
             "Dalam mimpi ada dua jalan di depan stasiun. Yang satu ke kampus, yang satu ke laut. Di ujung keduanya ada dirimu yang lain, melambai. Kamu tidak tahu siapa yang lebih bahagia. Kamu hanya tahu, keduanya masih dirimu."

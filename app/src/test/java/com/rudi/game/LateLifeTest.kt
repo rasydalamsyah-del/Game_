@@ -144,4 +144,22 @@ class LateLifeTest {
         assertTrue(Mimpi.dreamed(e.w).any { it.id == "setahun" })
         assertNull(e.w.ending)
     }
+
+    @Test
+    fun yearTwoRunsToTheEnd() {
+        assertEquals("Penelitian di desa", Life.chapter(340).title)
+        assertEquals(26, Life.chapter(560).number)
+        assertEquals(27, Life.chapter(561).number)
+        assertTrue(com.rudi.game.story.Campus.quizzes.any { it.title == "UAS" && it.day == 528 })
+        val e = afterBab1()
+        liveTo(e, 300)
+        assertTrue(e.w.has("asisten_seno"))   // the first reply says yes to Pak Seno
+        liveTo(e, 344)
+        e.w.minutes = 5 * 60 + 40; e.w.location = "rumah"
+        assertNotNull(e.travel("stasiun"))
+        liveTo(e, 562)
+        assertTrue(e.w.has("tahun2_selesai"))
+        assertTrue(Mimpi.dreamed(e.w).any { it.id == "duatahun" })
+        assertNull(e.w.ending)
+    }
 }

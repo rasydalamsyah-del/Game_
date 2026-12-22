@@ -137,11 +137,25 @@ Kalender: hari 1 Sabtu. Satu minggu kuliah = Senin sampai Jumat (aplikasi Kuliah
 6. Hari 133, Jumat. Rencana studi semester dua.
 7. Hari 140, Jumat. Malam sebelum semester dua, pesan dari keluarga.
 
-### Semester dua dan seterusnya (hari 141 ke atas)
-- Setiap semester punya pola yang sama: minggu awal, kelompok baru, UTS di minggu 8, acara kampus, UAS di minggu 16, libur.
-- Mata kuliah baru tiap semester, dosen yang sama atau yang baru.
-- Kejadian tokoh berganti tiap semester: Bima jadi pemain inti, Salsa pameran pertama, Reza merekam lagu, Putri belajar santai, Nadia masuk SMA.
-- Tidak ada akhir tetap. Pemain bisa terus menjalani hari.
+### Tahun pertama, semester dua (hari 141 sampai 280), sudah ada di kode (ChatSem2a.kt, ChatSem2b.kt)
+Bab 9 Semester dua, Bab 10 Malam keakraban, Bab 11 UTS kedua, Bab 12 Mesin perahu, Bab 13 UAS kedua, Bab 14 Setahun di Kota Senja.
+
+### Tahun kedua (hari 281 sampai 560), sudah ada di kode (ChatSem3.kt, ChatSem4.kt)
+- Bab 15 Adik tingkat (281): mendampingi mahasiswa baru, Nadia ingin SMA di kota.
+- Bab 16 Proyek Pak Seno (295): asisten penelitian nelayan Tanjung Lentera bersama Putri; bengkel Damar melayani mesin perahu; Nayla berani presentasi.
+- Bab 17 UTS ketiga (323, UTS hari 325 sampai 329): Gilang jadi tutor Statistika.
+- Bab 18 Penelitian di desa (337): Pak Seno ke Tanjung Lentera dan melaut bersama Ayah (hari 344), laporan masuk jurnal kampus.
+- Bab 19 UAS ketiga (372, UAS hari 388 sampai 392).
+- Bab 20 Buah pertama (393): mangga dari Bab 3 berbuah, dipetik bersama Wulan (hari 407).
+- Bab 21 Pemilihan himpunan (421): maju jadi ketua atau mendukung Putri (pemilihan hari 434).
+- Bab 22 Lomba karya tulis (435): tim bersama Putri dan Nayla, juara 2 provinsi (hari 456).
+- Bab 23 UTS keempat (463, UTS hari 465 sampai 469): lagu Peron Sore dari band Reza; usul KKN di Tanjung Lentera.
+- Bab 24 Nadia ke kota (477): Nadia SMA di kota (kos di Bu Hartini, diantar hari pertama) atau tetap di desa.
+- Bab 25 UAS keempat (512, UAS hari 528 sampai 532).
+- Bab 26 Dua tahun (533): foto ketiga di Bukit Senja, pesan keluarga.
+
+### Setelah hari 560
+Pola kuliah, kejadian harian, kerja dan kos berjalan terus; tahun ketiga (KKN di desa) bisa ditulis dengan pola yang sama.
 
 ## 3. Cabang, garis besar
 | Kode | Di mana | Pilihan | Ke mana |

@@ -44,16 +44,28 @@ object Life {
         Chapter(12, "Mesin perahu", 197),
         Chapter(13, "UAS kedua", 232),
         Chapter(14, "Setahun di Kota Senja", 253),
+        Chapter(15, "Adik tingkat", 281),
+        Chapter(16, "Proyek Pak Seno", 295),
+        Chapter(17, "UTS ketiga", 323),
+        Chapter(18, "Penelitian di desa", 337),
+        Chapter(19, "UAS ketiga", 372),
+        Chapter(20, "Buah pertama", 393),
+        Chapter(21, "Pemilihan himpunan", 421),
+        Chapter(22, "Lomba karya tulis", 435),
+        Chapter(23, "UTS keempat", 463),
+        Chapter(24, "Nadia ke kota", 477),
+        Chapter(25, "UAS keempat", 512),
+        Chapter(26, "Dua tahun", 533),
     )
-    /** The chapters written out: the first year (two semesters and their breaks). */
-    const val WRITTEN_DAYS = 280
+    /** The chapters written out: the first two years (four semesters and their breaks). */
+    const val WRITTEN_DAYS = 560
     /** One semester and its holiday: from here on the pattern repeats, semester after semester. */
     const val SEMESTER_DAYS = 140
 
     fun chapter(day: Int): Chapter {
         if (day > WRITTEN_DAYS) {
             val sem = (day - 1) / SEMESTER_DAYS + 1
-            return Chapter(14 + sem - 2, "Semester $sem", day)
+            return Chapter(26 + sem - 4, "Semester $sem", day)
         }
         return chapters.last { day >= it.from }
     }
