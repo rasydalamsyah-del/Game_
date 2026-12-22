@@ -289,7 +289,7 @@ class ChatApp(private val h: PhoneHost) {
 
         /** One of your own photos, sent in this chat: large, with where and when it was taken. */
         private fun showSnap(ph: com.rudi.game.story.Photo, m: Msg) {
-            viewer(PlaceView(c).apply { place = ph.location; slot = com.rudi.game.story.Slot.of(ph.minutes); ratio = 0.72f },
+            viewer(PlaceView(c).apply { photo(ph); ratio = 0.72f },
                 "${Content.place(ph.location).name} · Hari ${ph.day} · ${com.rudi.game.story.World.clockText(ph.minutes)}",
                 if (m.fromMe) "Fotomu. Aslinya ada di Galeri." else "Dari ${who(m)}")
         }
@@ -331,7 +331,7 @@ class ChatApp(private val h: PhoneHost) {
             val snap = if (m.snap >= 0) e.w.photos.firstOrNull { it.id == m.snap } else null
             if (snap != null) {
                 bubble.setPadding(c.dp(6), c.dp(6), c.dp(6), c.dp(7))
-                bubble.addView(PlaceView(c).apply { place = snap.location; slot = com.rudi.game.story.Slot.of(snap.minutes); ratio = 1.25f },
+                bubble.addView(PlaceView(c).apply { photo(snap); ratio = 1.25f },
                     LinearLayout.LayoutParams(c.dp(200), ViewGroup.LayoutParams.WRAP_CONTENT))
                 tapToView(bubble, m) { showSnap(snap, m) }
             } else if (m.snap >= 0) {
@@ -460,7 +460,7 @@ class ChatApp(private val h: PhoneHost) {
             photos.take(9).forEachIndexed { i, ph ->
                 if (i % 3 == 0) { line = W.row(c); grid.addView(line, W.lp().apply { bottomMargin = c.dp(8) }) }
                 val cell = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
-                cell.addView(PlaceView(c).apply { place = ph.location; slot = com.rudi.game.story.Slot.of(ph.minutes); ratio = 0.8f })
+                cell.addView(PlaceView(c).apply { photo(ph); ratio = 0.8f })
                 cell.addView(c.ptext("${com.rudi.game.story.Content.place(ph.location).name} · H${ph.day}", 11.5f, t.textDim, gravity = Gravity.CENTER))
                 cell.contentDescription = "Foto ${com.rudi.game.story.Content.place(ph.location).name} hari ${ph.day}"
                 W.tappable(cell) { h.overlay.pop(); sendPhoto(ph.id) }

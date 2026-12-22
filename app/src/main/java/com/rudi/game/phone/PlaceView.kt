@@ -123,7 +123,18 @@ class PlaceView(context: Context) : View(context) {
             val day = wholeDay && !rain && (slot == Slot.PAGI || slot == Slot.SIANG)
             // A part of the day with a painted colour table uses it (it carries its own wash); else the built-in look.
             val hasTable = wholeDay && !rain && com.rudi.game.art.Art.table(view.context, slotName) != null
-            val painted = if (hasTable) com.rudi.game.art.Art.painted(art, slotName, view) else null
+            // Android 13 and later: the table is applied on the GPU while drawing, nothing to wait for.
+            if (hasTable && android.os.Build.VERSION.SDK_INT >= 33) {
+                val base = if (day) com.rudi.game.art.Art.daylight(art, view) else art
+                val strip = com.rudi.game.art.Art.tableStrip(view.context, slotName)
+                if (base != null && strip != null) {
+                    p.colorFilter = null; p.alpha = 255
+                    p.shader = com.rudi.game.art.GpuGrade.shader(base, strip, r)
+                    c.drawRect(r, p); p.shader = null
+                    return
+                }
+            }
+            val painted = if (hasTable && android.os.Build.VERSION.SDK_INT < 33) com.rudi.game.art.Art.painted(art, slotName, view) else null
             val graded = painted ?: if (day && !hasTable) com.rudi.game.art.Art.daylight(art, view) else null
             p.shader = null; p.alpha = 255
             // Rain takes the colour out of the sky: a dusk painting's orange window or horizon would read as dry.
@@ -846,4 +857,10 @@ private class Brush(
             return (col and 0xFF000000.toInt()) or ch(16) or ch(8) or ch(0)
         }
     }
+}
+
+/** A photo's picture: its place in the light and weather of when it was taken (rain shows as rain everywhere). */
+fun PlaceView.photo(ph: com.rudi.game.story.Photo): PlaceView = apply {
+    val sky = com.rudi.game.story.Sky.at(ph.day, ph.minutes)
+    place = ph.location; slot = sky.slot; rain = sky.rain
 }

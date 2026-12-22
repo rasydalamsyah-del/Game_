@@ -60,7 +60,7 @@ class CameraApp(private val h: PhoneHost) {
                 return
             }
             last.contentDescription = "Buka Galeri"
-            last.addView(PlaceView(c).apply { place = ph.location; slot = Slot.of(ph.minutes) }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            last.addView(PlaceView(c).apply { photo(ph) }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
             last.clipToOutline = true
         }
         showLast()
@@ -106,7 +106,7 @@ class GalleryApp(private val h: PhoneHost) {
         body.addView(W.header(c, "Foto saya (${e.w.galleryPhotos.size})"))
         if (e.w.galleryPhotos.isEmpty()) body.addView(c.ptext("Belum ada foto. Buka Kamera untuk memotret tempat kamu berada.", 14f, t.textDim).apply { setPadding(c.dp(4), 0, 0, c.dp(6)) })
         grid(body, e.w.galleryPhotos.asReversed().map { ph ->
-            PlaceView(c).apply { place = ph.location; slot = Slot.of(ph.minutes); ratio = 0.8f; isClickable = true; bounceOnPress()
+            PlaceView(c).apply { photo(ph); ratio = 0.8f; isClickable = true; bounceOnPress()
                 setOnClickListener { haptic(); openPhoto(ph) } }
         })
         val store = SaveStore(c)
@@ -142,7 +142,7 @@ class GalleryApp(private val h: PhoneHost) {
 
     private fun openPhoto(ph: Photo) {
         val body = W.col(c)
-        body.addView(PlaceView(c).apply { place = ph.location; slot = Slot.of(ph.minutes); ratio = 0.7f })
+        body.addView(PlaceView(c).apply { photo(ph); ratio = 0.7f })
         body.addView(c.ptext("${Content.place(ph.location).name} · Hari ${ph.day} · ${World.clockText(ph.minutes)}", 14f, t.textDim, gravity = Gravity.CENTER), W.lp().apply { topMargin = c.dp(10) })
         body.addView(W.button(c, "Hapus foto", filled = false, color = 0xFFE5484D.toInt()) {
             h.overlay.confirm("Hapus foto ini?", "Hapus") {

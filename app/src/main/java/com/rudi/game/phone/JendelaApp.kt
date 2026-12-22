@@ -249,7 +249,7 @@ class JendelaApp(private val h: PhoneHost, private val ref: String = "") {
             if (i % 3 == 0) { row = W.row(c); box.addView(row, W.lp().apply { bottomMargin = c.dp(8) }) }
             val cell = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
             val frame = FrameLayout(c).apply { background = roundRect(t.surface2, c.dpf(10)); clipToOutline = true }
-            frame.addView(PlaceView(c).apply { place = ph.location; slot = Slot.of(ph.minutes); ratio = 0.8f })
+            frame.addView(PlaceView(c).apply { photo(ph); ratio = 0.8f })
             cell.addView(frame)
             val pname = Content.places.firstOrNull { it.id == ph.location }?.name ?: ph.location
             cell.addView(c.ptext("$pname · H${ph.day}", 11.5f, t.textDim, gravity = Gravity.CENTER).apply { maxLines = 1 })

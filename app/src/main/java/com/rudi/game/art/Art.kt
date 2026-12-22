@@ -56,28 +56,55 @@ object Art {
 
     // ------------------------------------------------------------ daylight
 
-    /** A few graded paintings, the most recently used kept (each is several megabytes). */
-    private val dayCache = object : LinkedHashMap<Bitmap, Bitmap>(4, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Bitmap, Bitmap>?) = size > 3
-    }
-    private val dayPending = HashSet<Bitmap>()
     private val worker = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
+
+    /** A finished look of [src]: "day", or a part of the day's painted table; [width] 0 = full size. */
+    private data class Key(val src: Bitmap, val look: String, val width: Int)
+
+    /** Full-size results (several megabytes each): a few, the most recently used kept. */
+    private val bigCache = object : LinkedHashMap<Key, Bitmap>(4, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Key, Bitmap>?) = size > 3
+    }
+    /** Small results for thumbnails (Galeri, chat, Jendela): under a megabyte each, enough for a full grid. */
+    private val smallCache = object : LinkedHashMap<Key, Bitmap>(32, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Key, Bitmap>?) = size > 30
+    }
+    private val pending = HashSet<Key>()
+
+    /** The width to work at for [view]: its own (rounded up to 120 px) when it is much smaller than [src]. */
+    private fun widthFor(src: Bitmap, view: View): Int {
+        val w = view.width
+        if (w <= 0 || w >= src.width * 0.6f) return 0
+        return ((w + 119) / 120 * 120).coerceAtMost(src.width)
+    }
+
+    /** The finished look from the cache, or null while it is made in the background ([view] redrawn then). */
+    private fun finished(src: Bitmap, look: String, view: View, make: (IntArray, Int, Int) -> Unit): Bitmap? {
+        val key = Key(src, look, widthFor(src, view))
+        val cache = if (key.width == 0) bigCache else smallCache
+        cache[key]?.let { return it }
+        if (pending.add(key)) worker.execute {
+            val out = runCatching {
+                val from = if (key.width == 0) src else Bitmap.createScaledBitmap(src, key.width, (src.height.toLong() * key.width / src.width).toInt().coerceAtLeast(1), true)
+                val w = from.width; val h = from.height
+                val px = IntArray(w * h); from.getPixels(px, 0, w, 0, 0, w, h)
+                if (from !== src) from.recycle()
+                make(px, w, h)
+                Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888)
+            }.getOrNull()
+            main.post { pending.remove(key); if (out != null) { cache[key] = out; view.invalidate() } }
+        } else main.postDelayed({ view.invalidate() }, 120)
+        return null
+    }
 
     /**
      * A daytime look for a painting made at dusk: purple and pink sky turns daylight blue and a strong
      * orange glow fades, mostly in the upper part of the picture (sky and windows), so the ground,
-     * flowers and lamps keep their colours. Worked out once in the background; until it is ready this
-     * returns null and [view] is redrawn when it is.
+     * flowers and lamps keep their colours. Worked out once in the background (at the view's size for a
+     * thumbnail); until it is ready this returns null and [view] is redrawn when it is.
      */
-    fun daylight(src: Bitmap, view: View): Bitmap? {
-        dayCache[src]?.let { return it }
-        if (dayPending.add(src)) worker.execute {
-            val out = runCatching { gradeDay(src) }.getOrNull()
-            main.post { dayPending.remove(src); if (out != null) { dayCache[src] = out; view.invalidate() } }
-        } else main.postDelayed({ view.invalidate() }, 200)
-        return null
-    }
+    fun daylight(src: Bitmap, view: View): Bitmap? = finished(src, "day", view) { px, w, h -> DayGrade.apply(px, w, h) }
 
     internal fun gradeDay(src: Bitmap): Bitmap {
         val w = src.width; val h = src.height
@@ -98,31 +125,23 @@ object Art {
         ColorTable.fromStrip(px, bmp.width, bmp.height)
     }
 
-    private val tableCache = object : LinkedHashMap<Pair<Bitmap, String>, Bitmap>(4, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Pair<Bitmap, String>, Bitmap>?) = size > 3
+    /** The strip image of [slot]'s painted table, for drawing it on the GPU (Android 13 and later). */
+    fun tableStrip(c: android.content.Context, slot: String): Bitmap? = strips.getOrPut(slot) {
+        runCatching { c.assets.open("art/grade_$slot.png").use { BitmapFactory.decodeStream(it) } }.getOrNull()
     }
-    private val tablePending = HashSet<Pair<Bitmap, String>>()
+    private val strips = HashMap<String, Bitmap?>()
 
     /**
      * A whole-day painting in the light of [slot] through its painted table (after the daylight grade in the
-     * morning and at noon). Worked out in the background; null until ready (and [view] redrawn then), or when
-     * that part of the day has no table.
+     * morning and at noon), on the CPU for phones before Android 13. Worked out in the background; null until
+     * ready (and [view] redrawn then), or when that part of the day has no table.
      */
     fun painted(src: Bitmap, slot: String, view: View): Bitmap? {
         val table = table(view.context, slot) ?: return null
-        val key = src to slot
-        tableCache[key]?.let { return it }
-        if (tablePending.add(key)) worker.execute {
-            val out = runCatching {
-                val w = src.width; val h = src.height
-                val px = IntArray(w * h); src.getPixels(px, 0, w, 0, 0, w, h)
-                if (slot == "pagi" || slot == "siang") DayGrade.apply(px, w, h)
-                table.apply(px)
-                Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888)
-            }.getOrNull()
-            main.post { tablePending.remove(key); if (out != null) { tableCache[key] = out; view.invalidate() } }
-        } else main.postDelayed({ view.invalidate() }, 200)
-        return null
+        return finished(src, "table_$slot", view) { px, w, h ->
+            if (slot == "pagi" || slot == "siang") DayGrade.apply(px, w, h)
+            table.apply(px)
+        }
     }
 
     /** Build the daylight table early (in the background), so the first daytime scene is quick. */
