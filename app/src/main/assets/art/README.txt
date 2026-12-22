@@ -23,3 +23,11 @@ place_<id>.* dipakai untuk semua waktu (malam digelapkan); place_<id>_<waktu>.* 
   sehingga wajah bisa berganti tanpa badan bergeser.
 - wall_senja_pagi.jpg, wall_senja_siang.jpg, wall_senja_malam.jpg: wallpaper layar utama tema Senja menurut waktu, Bing Image Creator (akun Rudi).
   Sore tetap wall_senja.jpg.
+
+Ditambahkan 22 Des 2026 (tokoh baru mylife), Bing Image Creator (akun Rudi), di atas latar hijau polos
+lalu latarnya dibuang (chroma key) dan dipotong ke 540x702, foto profil 192x192 dari wajahnya:
+- portrait_/avatar_ ayah, nadia, damar, wulan, laras, danu, wening, hadi, seno, fikri.
+  Ayah dibuat sendiri; yang lain dari lembar tiga tokoh sekaligus, lalu dipotong per tokoh.
+- Nayla, Gilang, Salsa, Reza, Putri belum punya potret: permintaan untuk mereka ditolak pemeriksa
+  konten Bing, jadi untuk sementara memakai gambar bawaan (inisial).
+Gambar mentah: /mnt/project-files/game/art/potret-baru/.
