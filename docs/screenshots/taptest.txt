@@ -55,7 +55,7 @@ ketuk "Tidur|" di 757 1564
 foto 90-tap-day2
 ketuk ikon "Kalender" di 665 611
 ketuk "Tunggu 1 jam" di 540 1807
-ketuk "ChatApp" di 123 190
+ketuk ikon "ChatApp" di 123 190
 foto 91-tap-chat-day2
 GAGAL: tidak menemukan "Ibu"
 GAGAL: tidak menemukan "Makasih banyak, Bu. Nanti aku sarapan."
@@ -75,7 +75,8 @@ ketuk "Rute" di 413 1359
 foto 96-tap-route
 ketuk "Rumah|" di 162 1111
 foto 97-tap-rumah
-GAGAL: tidak menemukan Minum di baris "Minum air putih"
+ketuk Minum di baris "Minum air putih" di 898 1106
+foto 98-tap-rumah-done
 ketuk "Peta|" di 917 611
 ketuk "Keterangan peta" di 990 574
 foto 99a-tap-peta-keterangan
@@ -97,7 +98,7 @@ ketuk "Aira|" di 497 905
 foto 104b-tap-hadiah-konfirmasi
 ketuk "Kirim|" di 768 1269
 foto 105-tap-hadiah-terkirim
-ketuk "ChatApp" di 254 2121
+ketuk ikon "ChatApp" di 254 2121
 ketuk "Aira" di 529 661
 lanjut obrolan Aira
 foto 106-tap-hadiah-chat
