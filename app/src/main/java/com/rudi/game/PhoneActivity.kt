@@ -829,6 +829,9 @@ class PhoneActivity : Activity(), PhoneHost {
             val row = W.card(this, 16f)
             val top = W.row(this)
             val what = if (newest.app == "phone") "Panggilan tak terjawab" else if (g.size > 1) "${g.size} pesan" else "Pesan"
+            // Their small portrait in front, as in a phone's conversation notifications.
+            val ct = Content.contact(newest.ref) ?: Content.contacts.firstOrNull { it.name == name }
+            top.addView(com.rudi.game.phone.Avatar(this, ct?.name ?: name, ct?.color ?: t.accent), LinearLayout.LayoutParams(dp(24), dp(24)).apply { marginEnd = dp(8) })
             top.addView(ptext("$name · $what", 12.5f, if (unread) t.accent else t.textDim, bold = true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             top.addView(ptext("H${newest.day} ${World.clockText(newest.minutes)}", 11f, t.textDim))
             row.addView(top)
