@@ -33,7 +33,7 @@ object SettingsPanel {
     var reopenAt = -1
 
 
-    private const val SAMPLE = "Beginilah kecepatan teks dan balasan chat di dalam cerita."
+    private const val SAMPLE = "Beginilah ukuran, huruf dan kecepatan teks di dalam cerita."
 
     /**
      * [onTextLook] runs after the text size, typeface or contrast changed, so the screen behind
@@ -44,20 +44,36 @@ object SettingsPanel {
         val body = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
         val full = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
 
-        val preview = c.label("", 15f, Palette.TEXT, Fonts.body).apply {
-            background = roundRect(0x33000000, c.dpf(12), Palette.GOLD_FAINT, c.dp(1))
-            setPadding(c.dp(14), c.dp(12), c.dp(14), c.dp(12))
-            minLines = 2
+        // A small story box that shows the text settings as they change: size, letters, contrast, box
+        // opacity and speed. The screens behind are rebuilt with the new look only when this panel closes.
+        val previewBox = LinearLayout(c).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(c.dp(14), c.dp(10), c.dp(14), c.dp(12))
         }
+        val previewName = c.label("Aira", 14f, Palette.GOLD, Fonts.medium)
+        val preview = c.label("", 15f, Palette.TEXT, Fonts.body).apply { minLines = 2 }
+        previewBox.addView(previewName); previewBox.addView(preview)
+        fun paintPreview() {
+            val look = com.rudi.game.ui.TextLook
+            previewName.typeface = look.face(Fonts.medium); preview.typeface = look.face(Fonts.body)
+            previewName.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14f * look.scale)
+            preview.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15f * look.scale)
+            val alpha = if (look.contrast) 0xFF else (s.boxOpacity * 255 / 100)
+            previewBox.background = roundRect((alpha shl 24) or 0x140C28, c.dpf(12), Palette.GOLD_FAINT, c.dp(1))
+            if (look.contrast) { preview.setShadowLayer(c.dpf(1.5f), 0f, 0f, 0xFF000000.toInt()); preview.setTextColor(0xFFFFFFFF.toInt()) }
+            else { preview.setShadowLayer(0f, 0f, 0f, 0); preview.setTextColor(Palette.TEXT) }
+        }
+        var lookDirty = false
         val typer = Typewriter(preview)
+        paintPreview()
         fun replay() = typer.type(SAMPLE, GameSettings.charsPerSecond(s.textSpeed))
 
         val textSpeed = SliderView(c, "Kecepatan teks", 0, 100, s.textSpeed, { GameSettings.speedName(it) }) {
             s.textSpeed = it; replay()
         }
-        val auto = SliderView(c, "Jeda mode Auto", 1, 10, s.autoDelay, { "$it detik" }) { s.autoDelay = it }
+        val auto = SliderView(c, "Jeda dasar mode Auto", 1, 10, s.autoDelay, { "$it detik" }) { s.autoDelay = it }
         val skip = ToggleView(c, "Lewati hanya teks yang sudah dibaca", s.skipRead) { s.skipRead = it }
-        val box = SliderView(c, "Kepekatan kotak teks", 50, 100, s.boxOpacity, { "$it%" }) { s.boxOpacity = it }
+        val box = SliderView(c, "Kepekatan kotak teks", 50, 100, s.boxOpacity, { "$it%" }) { s.boxOpacity = it; paintPreview() }
         val music = SliderView(c, "Volume musik", 0, 100, s.musicVolume, { "$it%" }) { s.musicVolume = it; com.rudi.game.audio.Audio.refreshVolume() }
         val sfx = SliderView(c, "Volume efek suara", 0, 100, s.sfxVolume, { "$it%" }) { s.sfxVolume = it; com.rudi.game.audio.Audio.sfx(com.rudi.game.phone.Sfx.TAP) }
         val vibrate = ToggleView(c, "Getar saat ketuk", s.vibrate) { s.vibrate = it }
@@ -81,8 +97,8 @@ object SettingsPanel {
         var boxPainter: () -> Unit = {}
         fun textLookChanged() {
             com.rudi.game.ui.TextLook.load(c)
-            reopenAt = (body.parent as? android.widget.ScrollView)?.scrollY ?: 0
-            onTextLook()
+            lookDirty = true
+            paintPreview(); replay()
         }
         val readable = ToggleView(c, "Huruf mudah dibaca", s.readableFont) { s.readableFont = it; textLookChanged() }
         val contrast = ToggleView(c, "Teks kontras tinggi", s.highContrast) { s.highContrast = it; boxPainter(); textLookChanged() }
@@ -104,10 +120,10 @@ object SettingsPanel {
         body.addView(sizeRow, LinearLayout.LayoutParams(full).apply { bottomMargin = c.dp(10) })
         body.addView(readable, full)
         body.addView(contrast, full)
+        body.addView(previewBox, LinearLayout.LayoutParams(full).apply { topMargin = c.dp(4); bottomMargin = c.dp(10) })
         body.addView(c.label("Ukuran dan huruf berlaku untuk cerita, pilihan, telepon dan semua aplikasi HP. Kontras tinggi membuat kotak teks cerita pekat dan teks redup jadi terang.", 12.5f, Palette.TEXT_DIM, Fonts.body),
             LinearLayout.LayoutParams(full).apply { bottomMargin = c.dp(10) })
         body.addView(textSpeed, full)
-        body.addView(preview, LinearLayout.LayoutParams(full).apply { bottomMargin = c.dp(10) })
         body.addView(auto, full)
         body.addView(skip, full)
         body.addView(box, full)
@@ -157,6 +173,8 @@ object SettingsPanel {
         body.addView(reminders, full)
         body.addView(readAloud, full)
         body.addView(voiceNote, LinearLayout.LayoutParams(full).apply { bottomMargin = c.dp(6) })
+        body.addView(c.label("Tekan lama kotak dialog untuk mendengar ulang satu baris. Tanpa suara, jeda Auto ditambah sesuai panjang baris.", 12.5f, Palette.TEXT_DIM, Fonts.body),
+            LinearLayout.LayoutParams(full).apply { bottomMargin = c.dp(6) })
         body.addView(sadNotice, full)
         body.addView(c.label("Kabar sejam sebelum janji di Kalender, dan pertanyaan dulu kalau kerja, jalan, menunggu atau tidur akan melewatkannya.", 12.5f, Palette.TEXT_DIM, Fonts.body),
             LinearLayout.LayoutParams(full).apply { bottomMargin = c.dp(6) })
@@ -172,7 +190,7 @@ object SettingsPanel {
                 readAloud.set(s.readAloud); sadNotice.set(s.sadNotice)
                 relaxed.set(s.relaxedGames)
                 readable.set(s.readableFont); contrast.set(s.highContrast); paintSizes()
-                com.rudi.game.ui.TextLook.load(c)
+                com.rudi.game.ui.TextLook.load(c); lookDirty = true; paintPreview()
                 onMotionChanged(s.backgroundMotion)
                 replay()
                 host.toast("Pengaturan dikembalikan")
@@ -189,6 +207,8 @@ object SettingsPanel {
 
         val panel = host.panel("Pengaturan", body)
         host.push(panel)
+        // The game's screens take the new text look once the player is done here.
+        host.whenTopCloses { if (lookDirty) onTextLook() }
         if (reopenAt >= 0) { val y = reopenAt; reopenAt = -1; body.post { (body.parent as? android.widget.ScrollView)?.scrollTo(0, y) } }
         preview.postDelayed({ replay() }, 350)
         panel.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {

@@ -24,7 +24,13 @@ object Social {
     const val MAX_POSTS_PER_DAY = 3
 
     /** A comment the player can leave: what the author answers, and whether it lands well. */
-    data class Option(val text: String, val answer: String, val fits: Boolean = true)
+    data class Option(val text: String, val answer: String, val fits: Boolean = true, val until: Int = -1)
+
+    /**
+     * What is left to say once a comment's moment has passed ([Option.until], minutes after the post):
+     * friendly, but late, so it brings nobody closer.
+     */
+    val LATE = Option("Baru lihat, seru!", "Hehe, makasih sudah mampir", fits = false)
 
     /**
      * A post by [author] at [day] [time], showing [place] at that hour (drawn by the phone's
@@ -70,7 +76,7 @@ object Social {
 
     // ------------------------------------------------------------------- posts
 
-    private fun o(text: String, answer: String, fits: Boolean = true) = Option(text, answer, fits)
+    private fun o(text: String, answer: String, fits: Boolean = true, until: Int = -1) = Option(text, answer, fits, until)
 
     val posts: List<Post> = listOf(
         // Day 1: the evening the story starts.
@@ -84,17 +90,17 @@ object Social {
             o("Futsal mulu, kerja kapan?", "Kerja jalan, futsal jalan. Hidup harus seimbang", fits = false))),
         Post("aira_d1", "aira", 1, "18.00", "bukit", "Tempat biasa. Langitnya lagi baik hati sore ini", 31, listOf(
             o("Bukit kita masih yang paling indah", "Iya. Aku bakal kangen tempat ini"),
-            o("Tunggu, aku hampir sampai", "Cepat, bulannya keburu naik!"),
+            o("Tunggu, aku hampir sampai", "Cepat, bulannya keburu naik!", until = 60),
             o("Biasa aja sih", "Ih. Lihat langsung dulu baru komentar", fits = false)),
             chatter = listOf("bima" to "Bukit lagi? Salam buat bangku legendarisnya"), cg = 0),
         Post("dita_d1", "dita", 1, "20.15", "kafe", "Lembur kecil-kecilan di Kafe Lentera. Kopi ketiga hari ini, jangan dihitung", 18, listOf(
             o("Halo, tim baru! Jangan kebanyakan kopi", "Hehe, siap. Besok kita ngobrol di kantor ya"),
             o("Kafe Lentera memang enak buat kerja", "Kan! Meja pojoknya juara"),
-            o("Kopi ketiga? Nggak bisa tidur nanti", "Tidurnya nanti aja setelah laporan beres", fits = false))),
+            o("Kopi ketiga? Nggak bisa tidur nanti", "Tidurnya nanti aja setelah laporan beres", fits = false, until = 180))),
 
         // Day 2: futsal or the presentation, the night market.
         Post("ibu_d2", "ibu", 2, "07.15", "rumah", "Sarapan nasi uduk. Selamat beraktivitas, semuanya", 12, listOf(
-            o("Selamat pagi, Bu!", "Pagi, Nak. Sudah sarapan belum?"),
+            o("Selamat pagi, Bu!", "Pagi, Nak. Sudah sarapan belum?", until = 240),
             o("Bagi satu dong, Bu", "Sini pulang, Ibu bungkusin"))),
         Post("dita_d2", "dita", 2, "10.30", "kantor", "Besok mulai pegang tim baru di kantor. Semoga orangnya asyik", 20, listOf(
             o("Semangat! Kita beresin bareng", "Makasih, rekan setim!"),
@@ -150,9 +156,9 @@ object Social {
 
         // Day 5: the report is due, the cinema.
         Post("harun_d5", "harun", 5, "08.00", "kantor", "Hari ini batas laporan mingguan. Selamat bekerja, tim administrasi.", 9, listOf(
-            o("Siap, Pak!", "Bagus. Saya tunggu."),
-            o("Laporannya hampir selesai, Pak", "Baik. Jangan lewat malam ini."),
-            o("Boleh minta perpanjangan, Pak?", "Tidak. Batasnya tetap hari ini.", fits = false))),
+            o("Siap, Pak!", "Bagus. Saya tunggu.", until = 540),
+            o("Laporannya hampir selesai, Pak", "Baik. Jangan lewat malam ini.", until = 540),
+            o("Boleh minta perpanjangan, Pak?", "Tidak. Batasnya tetap hari ini.", fits = false, until = 540))),
         Post("bima_d5", "bima", 5, "17.00", "taman", "Lari sore. Lutut bilang cukup, hati bilang satu putaran lagi", 21, listOf(
             o("Dengerin lututnya, bro", "Hahaha, oke oke"),
             o("Satu putaran lagi!", "Nah, ini baru teman"))),
@@ -170,7 +176,7 @@ object Social {
 
         // Day 6: the weekend, the beach.
         Post("bima_d6", "bima", 6, "11.00", "rumah", "Libur shift: main game seharian. Jangan ganggu", 17, listOf(
-            o("Mabar nanti malam?", "Gas! Aku kirim undangan"),
+            o("Mabar nanti malam?", "Gas! Aku kirim undangan", until = 660),
             o("Jangan lupa makan, bro", "Makan sambil main, tenang"))),
         Post("dita_d6", "dita", 6, "17.30", "mall", "Pulang kantor mampir ke mal baru. Toko bukunya bahaya buat dompet", 24, listOf(
             o("Beli buku apa?", "Novel tentang kota pelabuhan, hehe"),
@@ -190,7 +196,7 @@ object Social {
             o("Jangan sampai kardusnya basah", "Aman, sudah di dalam semua"))),
         Post("dita_d7", "dita", 7, "13.00", "kafe", "Hujan paling enak dinikmati dari balik kaca kafe", 23, listOf(
             o("Setuju. Apalagi sambil kopi", "Kopi susu, tentu"),
-            o("Aku ke sana ya", "Ditunggu di meja pojok"))),
+            o("Aku ke sana ya", "Ditunggu di meja pojok", until = 120))),
         Post("ibu_d7", "ibu", 7, "17.30", "rumah", "Di sini juga hujan. Jangan lupa jas hujan, Nak", 10, listOf(
             o("Iya Bu, sudah bawa payung", "Anak pintar"),
             o("Hujan bikin kangen rumah", "Rumah selalu menunggu"))),
@@ -216,7 +222,7 @@ object Social {
             o("Kirimin sambalnya, Bu", "Nanti Ibu titip ke tetangga"),
             o("Wah, tanaman Ibu subur", "Disiram tiap pagi, Nak"))),
         Post("bima_d9", "bima", 9, "16.30", "lapangan", "Latihan buat seleksi ulang. Besok penentuannya", 33, listOf(
-            o("Besok aku datang", "Janji? Aku jadi lebih tenang"),
+            o("Besok aku datang", "Janji? Aku jadi lebih tenang", until = 450),
             o("Gas terus, Bim!", "Gas!")),
             all = setOf("hibur_bima")),
 
@@ -345,7 +351,20 @@ object Social {
         p.chatter.withIndex().filter { (i, c) -> Unlocks.contactOpen(w, c.first) && now(w) >= p.stamp + 12 * (i + 1) }.map { it.value }
 
     /** The option you picked on [p], or null. */
-    fun myComment(w: World, p: Post): Option? = w.socialComments[p.id]?.getOrNull(0)?.let { p.options.getOrNull(it) }
+    fun myComment(w: World, p: Post): Option? = w.socialComments[p.id]?.getOrNull(0)?.let { optionAt(p, it) }
+
+    /** Option [i] of [p]; one past the last is [LATE]. */
+    fun optionAt(p: Post, i: Int): Option? = if (i == p.options.size) LATE else p.options.getOrNull(i)
+
+    /**
+     * The comments you can pick now, with their index: one tied to the moment ("Tunggu, aku hampir sampai")
+     * only until its time is up, and then a late "Baru lihat" in its place.
+     */
+    fun options(w: World, p: Post): List<Pair<Int, Option>> {
+        val age = now(w) - p.stamp
+        val open = p.options.withIndex().filter { it.value.until < 0 || age <= it.value.until }.map { it.index to it.value }
+        return if (open.size < p.options.size) open + (p.options.size to LATE) else open
+    }
 
     /**
      * Comments close at the end of the day after the post (a post from last night can still be answered
@@ -363,7 +382,7 @@ object Social {
     fun answer(w: World, p: Post): String? {
         val c = w.socialComments[p.id] ?: return null
         if (now(w) < c.getOrElse(1) { 0 } + replyDelay(p.author)) return null
-        return p.options.getOrNull(c[0])?.answer
+        return optionAt(p, c[0])?.answer
     }
 
     /** Closeness [who] has already given for comments. */
@@ -378,8 +397,8 @@ object Social {
     fun comment(e: Engine, id: String, index: Int): List<Effect>? {
         val w = e.w
         val p = post(id) ?: return null
-        if (!canComment(w, p) || index !in p.options.indices) return null
-        val warm = p.options[index].fits && commentGain(w, p.author) < COMMENT_CAP
+        if (!canComment(w, p) || options(w, p).none { it.first == index }) return null
+        val warm = optionAt(p, index)!!.fits && commentGain(w, p.author) < COMMENT_CAP
         w.socialComments[id] = listOf(index, now(w), if (warm) 1 else 0)
         val fx = if (warm) listOf(Effect.Var(p.author, 1)) else emptyList()
         e.apply(fx)

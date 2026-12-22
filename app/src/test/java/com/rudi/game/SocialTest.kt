@@ -150,6 +150,22 @@ class SocialTest {
     }
 
     @Test
+    fun aCommentForTheMomentIsGoneOnceItsTimeIsUp() {
+        val p = Social.post("aira_d1")!!
+        val w = Engine.newWorld()
+        w.day = 1; w.minutes = p.minutes + 30
+        val early = Social.options(w, p).map { it.second.text }
+        assertTrue(early.contains("Tunggu, aku hampir sampai"))
+        assertFalse(early.contains(Social.LATE.text))
+        w.minutes = p.minutes + 90
+        val late = Social.options(w, p)
+        assertFalse(late.any { it.second.text == "Tunggu, aku hampir sampai" })
+        assertEquals(Social.LATE, late.last().second)
+        assertEquals("the late option has its own index", p.options.size, late.last().first)
+        assertEquals(Social.LATE, Social.optionAt(p, p.options.size))
+    }
+
+    @Test
     fun yourPostGetsReactionsLater() {
         val e = day2()
         val w = e.w

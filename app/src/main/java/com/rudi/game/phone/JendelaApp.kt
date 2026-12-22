@@ -216,7 +216,7 @@ class JendelaApp(private val h: PhoneHost, private val ref: String = "") {
         val capped = Social.commentGain(e.w, p.author) >= Social.COMMENT_CAP
         box.addView(c.ptext("Satu komentar untuk setiap posting." + if (capped) " $name tetap senang membacanya, tapi komentar tidak lagi menambah kedekatan." else "",
             13f, t.textDim), W.lp().apply { topMargin = c.dp(2); bottomMargin = c.dp(10) })
-        for ((i, o) in p.options.withIndex()) {
+        for ((i, o) in Social.options(e.w, p)) {
             box.addView(W.button(c, o.text, filled = false, color = accent) {
                 h.overlay.pop()
                 val fx = Social.comment(e, p.id, i) ?: return@button

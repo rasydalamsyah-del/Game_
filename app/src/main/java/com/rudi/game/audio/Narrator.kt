@@ -56,6 +56,11 @@ object Narrator {
         waiting = then
     }
 
+    private var cutOff = false
+
+    /** Whether the last line was cut off by [stop]; asking clears it. */
+    fun takeCutOff(): Boolean = cutOff.also { cutOff = false }
+
     /** Said once per run of the game in a scene, when the phone has no Indonesian voice. */
     var toldMissing = false
 
@@ -64,6 +69,8 @@ object Narrator {
 
     /** Silence now: the game went to the background, the scene ended, or the player turned it off. */
     fun stop() {
+        // A line still being read (or waited on) is cut off: coming back to the game reads it again.
+        if (speaking || pending != null || waiting != null) cutOff = true
         waiting = null; pending = null; lastWho = null
         speaking = false
         tts?.stop()

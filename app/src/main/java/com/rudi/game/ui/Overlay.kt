@@ -21,6 +21,10 @@ class OverlayHost(private val root: FrameLayout) {
     private val ctx: Context get() = root.context
 
     val isEmpty: Boolean get() = stack.isEmpty()
+    private val onClose = HashMap<View, () -> Unit>()
+
+    /** Runs [then] once the panel just pushed is closed (by its back arrow, the backdrop or Back). */
+    fun whenTopCloses(then: () -> Unit) { stack.lastOrNull()?.let { onClose[it] = then } }
 
     /** [fullHeight] panels fill the screen with margins; others are centred dialogs. */
     fun push(content: View, fullHeight: Boolean = true) {
@@ -52,6 +56,7 @@ class OverlayHost(private val root: FrameLayout) {
     /** Close the top panel. Returns false if nothing was open. */
     fun pop(): Boolean {
         val scrim = stack.removeLastOrNull() ?: return false
+        onClose.remove(scrim)?.let { root.post(it) }
         val content = (scrim as ViewGroup).getChildAt(0)
         content.animate().translationY(ctx.dpf(30)).scaleX(0.97f).scaleY(0.97f)
             .setInterpolator(AccelerateInterpolator()).setDuration(180).start()

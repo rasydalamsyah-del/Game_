@@ -281,7 +281,7 @@ class SceneView(
             if (com.rudi.game.ui.TextLook.contrast) setShadowLayer(context.dpf(1.5f), 0f, 0f, 0xFF000000.toInt())
         }
         panel.addView(body)
-        arrow = context.label("▼", 18f, Palette.GOLD).apply { alpha = 0f; contentDescription = "Ketuk untuk lanjut" }
+        arrow = context.label("▼", 18f, Palette.GOLD).apply { alpha = 0f; contentDescription = "Ketuk untuk lanjut, tekan lama untuk mendengar ulang" }
         panel.setPadding(context.dp(20), context.dp(24), context.dp(20), context.dp(30))
         panel.addView(arrow, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, context.dp(2), -context.dp(18)) })
         box.addView(panel, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -321,7 +321,13 @@ class SceneView(
         if (skip && !waitingChoice) { removeCallbacks(advance); if (typer.isTyping) typer.finish() else post(advance) }
     }
 
+    /** Riwayat dialog is open: Auto waits, so no new line or choice slips by behind it. */
+    private var logOpen = false
+
     private fun showLog() {
+        logOpen = true
+        removeCallbacks(advance); autoToken++
+        com.rudi.game.audio.Narrator.stop(); com.rudi.game.audio.Narrator.takeCutOff()
         val box = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; setPadding(context.dp(20), context.dp(70), context.dp(20), context.dp(30)) }
         box.addView(context.label("Riwayat dialog", 20f, Palette.GOLD, Fonts.title))
         if (log.isEmpty()) box.addView(context.label("Belum ada dialog.", 14f, Palette.TEXT_DIM))
@@ -339,7 +345,12 @@ class SceneView(
         wrap.addView(scroll)
         wrap.addView(context.label("Tutup", 15f, Palette.TEXT, Fonts.medium, Gravity.CENTER).apply {
             background = roundRect(0x99140C28.toInt(), context.dpf(18), Palette.GOLD, context.dp(1)); setPadding(context.dp(20), context.dp(10), context.dp(20), context.dp(10))
-            isClickable = true; setOnClickListener { removeView(wrap) }
+            isClickable = true; setOnClickListener {
+                removeView(wrap); logOpen = false
+                com.rudi.game.audio.Narrator.stop(); com.rudi.game.audio.Narrator.takeCutOff()
+                // Auto carries on from the line on screen.
+                if (auto && !typer.isTyping && !waitingChoice && !finished) lineDone()
+            }
         }, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).apply { setMargins(0, context.dp(40), context.dp(14), 0) })
         addView(wrap, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         post { scroll.fullScroll(View.FOCUS_DOWN) }
@@ -381,23 +392,36 @@ class SceneView(
         typer.type(Persona.text(l.text), cps) { lineDone() }
         // "Bacakan teks cerita": the line read aloud, with who says it.
         current = l
-        if (settings.readAloud && !skip) read(l, again = false)
+        if (settings.readAloud && !skip) {
+            read(l, again = false)
+            if (!seen.getBoolean("hint_hear_again", false)) {
+                seen.edit().putBoolean("hint_hear_again", true).apply()
+                postDelayed({ if (!finished) showNote("Tekan lama kotak dialog untuk mendengar ulang") }, 600)
+            }
+        }
     }
 
     private fun lineDone() {
         arrow.alpha = 1f
         arrow.animate().alpha(0.2f).setDuration(600).withEndAction { if (!typer.isTyping && !finished) arrow.animate().alpha(1f).setDuration(600).start() }.start()
         removeCallbacks(advance)
+        if (logOpen) return
         when {
             skip -> postDelayed(advance, 120)
-            // With "Bacakan teks cerita" on, Auto waits for the line to be read out before its pause.
-            auto && settings.readAloud -> {
+            // With a line being read out (Bacakan teks, or a long-press replay), Auto waits for the voice, then its pause.
+            auto && (settings.readAloud || com.rudi.game.audio.Narrator.speaking) -> {
                 val token = ++autoToken
-                com.rudi.game.audio.Narrator.whenDone { if (token == autoToken && auto && !finished) postDelayed(advance, settings.autoDelay * 1000L) }
+                com.rudi.game.audio.Narrator.whenDone { if (token == autoToken && auto && !finished && !logOpen) postDelayed(advance, settings.autoDelay * 1000L) }
             }
-            auto -> postDelayed(advance, settings.autoDelay * 1000L)
+            auto -> postDelayed(advance, autoPause())
         }
     }
+
+    /**
+     * Auto without the voice: the base pause plus time to read the line, one second per 25 letters, so a
+     * three-sentence line is not gone before it is read (most of all with Instan text).
+     */
+    private fun autoPause(): Long = autoPauseMs(settings.autoDelay, current?.let { Persona.text(it.text).length } ?: 0)
 
     private var autoToken = 0
     private var current: Line.Say? = null
@@ -424,7 +448,9 @@ class SceneView(
         if (com.rudi.game.audio.Narrator.hasIndonesian == false) {
             com.rudi.game.audio.Narrator.toldMissing = false; missingVoice(); return
         }
+        removeCallbacks(advance); autoToken++
         read(l, again = true)
+        if (auto && !typer.isTyping && !logOpen) lineDone()
     }
 
     /**
@@ -433,8 +459,10 @@ class SceneView(
      */
     override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
         super.onWindowFocusChanged(hasWindowFocus)
-        if (!hasWindowFocus || !auto || finished || waitingChoice || typer.isTyping) return
-        if (com.rudi.game.audio.Narrator.speaking) return
+        if (!hasWindowFocus || !auto || finished || waitingChoice || typer.isTyping || logOpen) return
+        // The notification shade or a system dialog also takes focus, without a pause: the voice went on, so
+        // nothing is read again. Only a line stopped by onPause is.
+        if (!com.rudi.game.audio.Narrator.takeCutOff()) return
         val l = current ?: return
         removeCallbacks(advance)
         if (settings.readAloud) read(l, again = true)
@@ -518,3 +546,6 @@ class SceneView(
         }.start()
     }
 }
+
+/** Auto's pause without the voice: [baseSeconds] plus one second per 25 letters of the line. */
+fun autoPauseMs(baseSeconds: Int, letters: Int): Long = baseSeconds * 1000L + letters * 1000L / 25
