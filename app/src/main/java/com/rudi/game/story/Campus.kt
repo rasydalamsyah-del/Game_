@@ -101,7 +101,7 @@ object Campus {
         if (quiz != null) {
             val score = quizScore(w, quiz)
             w.vars[quizKey(quiz)] = score
-            line = "Kuis ${c.name}: nilaimu $score." + if (prepared(w, quiz)) " Belajarmu kemarin terbayar." else ""
+            line = "${quiz.title} ${c.name}: nilaimu $score." + if (prepared(w, quiz)) " Belajarmu kemarin terbayar." else ""
         }
         val wait = (c.end - w.minutes).coerceAtLeast(30)
         e.advance(wait)
@@ -113,11 +113,38 @@ object Campus {
 
     class Task(val id: String, val course: String, val title: String, val desc: String, val given: Int, val due: Int, val minutes: Int = 120)
 
-    val tasks = listOf(
+    /** Bu Laras's essay after Bab 1: you pick whom to write about by answering her mail (ChatBab2). */
+    const val ESSAY = "esai_berubah"
+
+    /** Week after week after Bab 1, one assignment from each course in turn: given on Monday, due the Sunday after. */
+    private val weeklyTitles = mapOf(
+        "bind" to listOf("Ringkasan artikel ilmiah" to "Ringkas satu artikel jurnal menjadi satu halaman dengan bahasa baku.",
+            "Surat resmi" to "Tulis surat permohonan izin kegiatan kepada dekan.",
+            "Resensi buku" to "Resensi satu buku nonfiksi dari perpustakaan kampus."),
+        "stat" to listOf("Lembar kerja: simpangan baku" to "Hitung simpangan baku harga ikan di Pasar Senja selama seminggu.",
+            "Diagram dan tabel" to "Buat diagram batang dari data penumpang Stasiun Senja.",
+            "Peluang sederhana" to "Kerjakan sepuluh soal peluang dari buku Pak Danu."),
+        "sej" to listOf("Peta kota lama" to "Bandingkan peta Kota Senja tahun 1950 dengan sekarang.",
+            "Riwayat pelabuhan" to "Tulis sejarah singkat Pelabuhan Senja dari arsip perpustakaan.",
+            "Cerita kampung nelayan" to "Kumpulkan satu cerita lama dari kampung nelayan di pesisir."),
+        "ing" to listOf("Self-introduction video script" to "Tulis naskah perkenalan diri dua menit dalam bahasa Inggris.",
+            "Reading report" to "Laporan bacaan satu cerpen berbahasa Inggris.",
+            "Describe your hometown" to "Satu halaman bahasa Inggris tentang kampung halamanmu."),
+        "sos" to listOf("Pengamatan pasar" to "Amati interaksi penjual dan pembeli di pasar selama satu jam, lalu catat.",
+            "Kuesioner kecil" to "Buat lima pertanyaan kuesioner tentang kebiasaan mahasiswa rantau.",
+            "Refleksi kelompok" to "Tulis refleksi tentang cara kelompokmu bekerja."),
+    )
+
+    val tasks: List<Task> = listOf(
         Task("esai", "bind", "Esai: tempat yang paling kamu rindukan", "Satu halaman tentang satu tempat di Kota Senja dan kenapa kamu merindukannya.", 3, 7),
         Task("lks", "stat", "Lembar kerja: rata-rata dan median", "Hitung rata-rata dan median dari data curah hujan Kota Senja.", 4, 11),
         Task("wawancara", "sej", "Laporan wawancara warga", "Tanyai warga tentang asal-usul Festival Lentera, lalu tulis laporannya.", 5, 13, minutes = 150),
-    )
+        Task(ESSAY, "bind", "Esai: orang yang paling berubah dalam hidupku", "Pilih orangnya dengan membalas surel Bu Laras, lalu tulis satu halaman yang jujur.", 20, 27),
+    ) + (0 until 50).map { k ->
+        val c = courses[(k + 1) % courses.size]
+        val (title, desc) = weeklyTitles.getValue(c.id)[(k / courses.size) % 3]
+        Task("tugas_${c.id}_$k", c.id, title, desc, 17 + 7 * k, 23 + 7 * k)
+    }
 
     fun task(id: String): Task = tasks.first { it.id == id }
     fun taskKey(t: Task) = "tugas_" + t.id
@@ -131,6 +158,7 @@ object Campus {
             w.ending != null -> "Cerita sudah selesai."
             w.day < t.given -> "Tugas ini baru diberikan hari ke-${t.given}."
             taskDone(w, t) -> "Sudah dikumpulkan."
+            t.id == ESSAY && listOf("esai_ayah", "esai_aira", "esai_nadia").none { w.has(it) } -> "Balas dulu surel Bu Laras untuk memilih orangnya."
             w.day > t.due -> "Batas waktunya sudah lewat."
             w.location != "rumah" && w.location != PLACE -> "Kerjakan di rumah atau di Kampus."
             w.minutes + t.minutes > 23 * 60 + 59 -> "Sudah terlalu malam untuk mulai."
@@ -154,9 +182,21 @@ object Campus {
 
     // ------------------------------------------------------------ quizzes
 
-    class Quiz(val id: String, val course: String, val day: Int)
+    class Quiz(val id: String, val course: String, val day: Int, val title: String = "Kuis")
 
-    val quizzes = listOf(Quiz("kuis_ing", "ing", 6), Quiz("kuis_stat", "stat", 11))
+    /** Midterms (Bab 4) and finals (Bab 7): every course that week. */
+    const val UTS_WEEK = 45
+    const val UAS_WEEK = 94
+
+    val quizzes: List<Quiz> = listOf(Quiz("kuis_ing", "ing", 6), Quiz("kuis_stat", "stat", 11)) +
+        (0 until 50).mapNotNull { k ->
+            val monday = 17 + 7 * k
+            if (monday == UTS_WEEK || monday == UAS_WEEK) return@mapNotNull null
+            val c = courses[(k + 3) % courses.size]
+            Quiz("kuis_${c.id}_$k", c.id, monday + c.weekday)
+        } +
+        courses.map { Quiz("uts_" + it.id, it.id, UTS_WEEK + it.weekday, "UTS") } +
+        courses.map { Quiz("uas_" + it.id, it.id, UAS_WEEK + it.weekday, "UAS") }
 
     fun quizKey(q: Quiz) = "kuis_nilai_" + q.id
     fun quizScore(w: World, q: Quiz): Int = (35 + stat(w, AKADEMIK) / 2 + if (prepared(w, q)) 15 else 0).coerceAtMost(100)
@@ -304,6 +344,6 @@ object Campus {
         for (t in tasks) if (t.given <= w.day && w.day <= t.due && !taskDone(w, t))
             once("tugas:" + t.id, "Tugas baru · " + course(t.course).name, t.title + " · batas " + dayName(t.due) + ", hari ke-" + t.due)
         for (q in quizzes) if (w.day == q.day - 1)
-            once("kuis:" + q.id, "Kuis besok", course(q.course).name + " pukul " + World.clockText(course(q.course).start) + ". Belajar dulu biar siap.")
+            once("kuis:" + q.id, q.title + " besok", course(q.course).name + " pukul " + World.clockText(course(q.course).start) + ". Belajar dulu biar siap.")
     }
 }

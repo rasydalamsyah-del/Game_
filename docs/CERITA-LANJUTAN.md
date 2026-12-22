@@ -3,6 +3,8 @@
 Disusun 22 Desember 2026 atas permintaan Rudi. Cerita dua minggu pertama (docs/CERITA.md) tetap utuh dan menjadi Bab 1.
 Malam purnama bukan lagi akhir game: setelah Festival Lentera, hidup berjalan terus, hari demi hari.
 
+Latar (diperbarui 22 Des atas permintaan Rudi, diambil dari Threads of Destiny): kamu baru tamat SMA di Desa Tanjung Lentera, kampung nelayan di pesisir. Sampai kelas 4 SD kamu tinggal di Kota Senja, lalu keluarga pindah ke desa. Sekarang kamu kembali ke kota untuk kuliah di Universitas Senja dan mencari kos sendiri, dari yang murah sampai yang mahal. Ayah, Ibu dan Nadia tetap di desa.
+
 Cara menyusun (permintaan Rudi):
 1. Garis lurus poin besar.
 2. Tiap poin besar dijabarkan sangat detail.
@@ -17,8 +19,8 @@ Keluarga, dosen dan staf kampus tidak pernah bisa didekati. Tidak ada konten sek
 ### Keluarga (tidak bisa didekati)
 | Tokoh | Umur | Siapa dia | Cerita kecilnya |
 |---|---|---|---|
-| Ayah (Pak Wira) | 49 | Mandor proyek jembatan, setahun terakhir bekerja di luar kota | Pulang di Bab 2. Pendiam, menunjukkan sayang lewat perbuatan: memperbaiki sepeda, menjemput hujan-hujan. Proyek berikutnya batal di Bab 6. |
-| Ibu | 46 | Ibu rumah tangga, jualan kue pesanan | Sudah ada di Bab 1. Di Bab 6 pesanan kuenya jadi penopang keluarga. |
+| Ayah (Pak Wira) | 49 | Nelayan di Desa Tanjung Lentera, perahunya bernama Lentera Kecil | Menjenguk ke kota di Bab 2 bersama Nadia. Pendiam, menunjukkan sayang lewat perbuatan. Di Bab 6 musim angin barat membuatnya berminggu-minggu tidak melaut. |
+| Ibu | 46 | Berjualan gorengan di depan rumah di desa | Sudah ada di Bab 1. Mengirim uang bulanan Rp 1.000.000 dan membantu sewa kos pertama. Di Bab 6 warung gorengannya jadi penopang keluarga. |
 | Nadia | 14 | Adik perempuanmu, kelas 2 SMP | Suka menggambar dan badminton. Sering minta tolong (PR, antar ke sekolah, pinjam uang). Tokoh keluarga dan di bawah umur, tidak pernah ikut romansa. |
 
 ### Teman masa kecil
@@ -65,16 +67,16 @@ Kalender: hari 1 Sabtu. Satu minggu kuliah = Senin sampai Jumat (aplikasi Kuliah
 ## 2. Tiap poin besar, dijabarkan
 
 ### Bab 2: Setelah festival (hari 15 sampai 21)
-1. Hari 15, Sabtu pagi. Rumah terasa sepi. Pesan pertama datang dari Aira (bila ia pergi) atau dari Aira yang tidur di kamar sebelah rumah Sekar (bila kamu ikut pindah, lihat Cabang A2).
-2. Hari 15, 10.00. Ibu mengabari: Ayah pulang sore ini, proyek jembatannya selesai. Kamu diminta menjemput di Stasiun Senja pukul 16.00.
-3. Hari 15, 16.00, Stasiun. Adegan bertemu Ayah. Ia membawa oleh-oleh dan langsung bertanya soal kuliahmu. Kenangan baru: "Ayah pulang".
-4. Hari 15, malam. Makan malam berempat. Nadia muncul pertama kali (kontak baru, juga grup "Keluarga"). Ia minta diajari PR matematika besok.
+1. Hari 15, Sabtu pagi. Kamar kos terasa sepi. Pesan pertama datang dari Aira (bila ia pergi) atau dari Aira yang tidur di kamar sebelah rumah Sekar (bila kamu ikut pindah, lihat Cabang A2).
+2. Hari 15, 10.00. Ibu mengabari: Ayah dan Nadia datang dari desa untuk menjengukmu. Kamu diminta menjemput di Stasiun Senja pukul 16.00.
+3. Hari 15, 16.00, Stasiun. Adegan bertemu Ayah dan Nadia. Ayah membawa ikan asin titipan Ibu dan langsung bertanya soal kuliah dan kosmu.
+4. Hari 15, malam. Makan malam bertiga di warung dekat stasiun; mereka menginap di penginapan. Nadia muncul pertama kali (kontak baru, juga grup "Keluarga"). Ia minta diajari PR matematika besok.
 5. Hari 16, Minggu. Nadia minta diantar ke lapangan badminton. Di jalan kamu lewat Bengkel Damar (tempat baru) dan bertemu Damar setelah sepuluh tahun. Damar minta nomormu.
 6. Hari 17, Senin. Kuliah seperti biasa. Pak Harun mengumumkan rapat evaluasi TU: kerja paruh waktumu lanjut, jam ditambah bila mau.
 7. Hari 18. Nadia mengirim gambar buatannya di grup Keluarga. Ayah membalas dengan satu jempol, lalu menelepon kamu diam-diam: ia bangga, tapi sulit bilang langsung.
 8. Hari 19. Damar mengajak nongkrong di bengkel malam hari. Ia bercerita bengkelnya sepi sejak ada bengkel besar di jalan utama.
 9. Hari 20. Tugas esai baru dari Bu Laras: "Orang yang paling berubah dalam hidupku". Kamu memilih menulis tentang siapa (pilihan, lihat Cabang B).
-10. Hari 21, Minggu. Makan bersama keluarga di Warung Bu Sri. Ayah bilang proyek berikutnya mulai bulan depan di kota lain. Kamu diminta memutuskan apakah akan sering pulang atau tidak (pilihan, tercatat untuk Bab 6).
+10. Hari 21, Minggu. Keluarga datang ke kondangan sepupu di kota, lalu makan di Warung Bu Sri. Ayah bilang musim angin barat sebentar lagi datang. Kamu diminta memutuskan apakah akan sering pulang atau tidak (pilihan, tercatat untuk Bab 6).
 
 ### Bab 3: Kelas mulai ramai (hari 22 sampai 42)
 1. Hari 22. Pak Seno membagi kelompok belajar tetap untuk satu semester: kamu, Nayla, Fikri, Gilang (kelompok tetap). Salsa, Reza dan Putri di kelompok lain tapi sering bersinggungan.
@@ -111,12 +113,12 @@ Kalender: hari 1 Sabtu. Satu minggu kuliah = Senin sampai Jumat (aplikasi Kuliah
 9. Hari 70. Grup kelas ramai foto-foto. Siapa yang paling dekat denganmu mengirim pesan pribadi.
 
 ### Bab 6: Ujian di rumah (hari 71 sampai 91)
-1. Hari 71. Ayah pulang lebih cepat dari biasanya. Proyek berikutnya batal.
+1. Hari 71. Musim angin barat. Ombak tinggi, Ayah tidak bisa melaut, dan kiriman dari rumah bisa telat (kejadian "Musim angin barat").
 2. Hari 72. Malam hari kamu mendengar Ayah dan Ibu bicara soal uang. Uang kuliah semester depan belum ada.
-3. Hari 73. Pilihan: menambah sif di TU, mencari kerja lain (bengkel Damar, warung Fikri, foto produk bersama Salsa), atau membantu jualan kue Ibu.
+3. Hari 73. Pilihan: menambah sif di TU, mencari kerja lain (bengkel Damar, warung Fikri, foto produk bersama Salsa), atau pulang membantu jualan gorengan Ibu.
 4. Hari 75. Damar bercerita bengkelnya mau ditutup. Masalah yang sama, cara yang berbeda.
 5. Hari 78. Nadia butuh uang untuk lomba badminton tingkat kota. Ia malu minta ke orang tua dan minta ke kamu.
-6. Hari 80. Ayah mencoba kerja serabutan. Harga dirinya terluka. Ia tidak mau dibantu.
+6. Hari 80. Ayah mencoba kerja serabutan di darat. Harga dirinya terluka. Ia tidak mau dibantu.
 7. Hari 84. Pak Seno memanggil: ada beasiswa darurat untuk mahasiswa yang keluarganya kesulitan. Perlu surat dan esai.
 8. Hari 88. Ide bersama: Ayah, Damar dan kamu membuka jasa servis sepeda di bengkel Damar. Pilihan mendorong atau tidak.
 9. Hari 91. Hasil keputusan-keputusanmu (lihat Cabang F). Keluarga makan malam lagi berempat.
@@ -208,3 +210,19 @@ Kalender: hari 1 Sabtu. Satu minggu kuliah = Senin sampai Jumat (aplikasi Kuliah
 4. Bab 3, lalu bab berikutnya satu per satu, masing-masing dengan uji.
 5. Kalender semester dan UTS/UAS di aplikasi Kuliah.
 6. Judul baru setelah Rudi memilih.
+
+## 6. Yang dibawa dari Threads of Destiny (22 Des)
+
+Threads of Destiny adalah game Rudi sendiri. Bagian ini mencatat apa yang diambil dan bagaimana disesuaikan dengan mylife.
+
+| Dari Threads of Destiny | Di mylife | Status |
+|---|---|---|
+| Dari desa nelayan ke kota | Desa Tanjung Lentera ke Kota Senja; kamu kembali ke kota tempat masa kecilmu untuk kuliah | Selesai |
+| Ayah nelayan, Ibu jualan gorengan, adik perempuan | Ayah (perahu Lentera Kecil), Ibu, Nadia; Bab 2 jadi kunjungan dari desa | Selesai |
+| Pilihan kos murah sampai mahal, sewa tiap 30 hari, dua kali telat diusir | Aplikasi Rumah: Kos Bu Ratmi Rp 400 ribu (bisa ditawar), Kos Melati Rp 650 ribu (jam malam 22.00), Senja Residence Rp 1,3 juta + deposit; tiap kos punya efek tidur sendiri | Selesai |
+| Kiriman uang orang tua | Ibu membantu sewa kos pertama Rp 700 ribu, lalu kirim Rp 1 juta tiap 30 hari | Selesai |
+| Kejadian acak, paling banyak satu per hari, pilihan A/B | 24 kejadian setelah Bab 1: kesehatan, uang dan kota, kos, kerja serabutan, keluarga, teman, kampus | Selesai |
+| Lamaran kerja: berkas, tes, wawancara, orang dalam | Lowongan di aplikasi Kerja: warung tenda ibu Fikri, bengkel bapak Damar, kurir, barista, les privat; diuji nilai Kuliah, orang dalam menurunkan syarat 10 | Selesai |
+| Musim angin barat | Bab 6: Ayah tidak melaut, kiriman bisa ditunda | Selesai (kejadian) |
+| Makanan basi, kepercayaan dan kebohongan, mimpi paralel | Belum: direncanakan untuk tahap berikutnya | Belum |
+

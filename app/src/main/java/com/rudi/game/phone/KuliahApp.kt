@@ -128,7 +128,7 @@ class KuliahApp(private val h: PhoneHost) {
     // ------------------------------------------------------------ assignments
 
     private fun tasks() {
-        val shown = Campus.tasks.filter { it.given <= w.day }
+        val shown = Campus.tasks.filter { it.given <= w.day && w.day - it.due <= 14 }
         body.addView(W.header(c, "Tugas"))
         if (shown.isEmpty()) { gap(W.empty(c, "Belum ada tugas."), 12); return }
         for (task in shown.sortedBy { (if (Campus.taskDone(w, it) || w.day > it.due) 100 else 0) + it.due }) {
@@ -150,7 +150,11 @@ class KuliahApp(private val h: PhoneHost) {
                             h.sfx(Sfx.SUCCESS); h.toast(r); h.changed(); fill()
                         }
                     }, W.lp().apply { topMargin = c.dp(8) })
-                    else reason(box, why, if (why.startsWith("Kerjakan di rumah")) small("Pulang lewat Peta") { h.openApp("map", "rumah") } else null)
+                    else reason(box, why, when {
+                        why.startsWith("Kerjakan di rumah") -> small("Pulang lewat Peta") { h.openApp("map", "rumah") }
+                        task.id == Campus.ESSAY -> small("Buka surel") { h.openApp("mail", "m_esai_laras") }
+                        else -> null
+                    })
                 }
             }
             gap(box)
@@ -165,7 +169,7 @@ class KuliahApp(private val h: PhoneHost) {
         Campus.nextQuiz(w)?.let { q ->
             val ready = Campus.prepared(w, q)
             val when_ = if (q.day == w.day) "hari ini" else if (q.day == w.day + 1) "besok" else "hari ke-${q.day}"
-            gap(c.ptext("Kuis ${Campus.course(q.course).name} $when_. " + if (ready) "Kamu sudah belajar untuk kuis ini." else "Belajar dulu supaya nilainya lebih baik.", 13f, t.textDim))
+            gap(c.ptext("${q.title} ${Campus.course(q.course).name} $when_. " + if (ready) "Kamu sudah belajar untuk kuis ini." else "Belajar dulu supaya nilainya lebih baik.", 13f, t.textDim))
         }
         for (a in Campus.study) {
             val why = Campus.activityBlocked(e, a)

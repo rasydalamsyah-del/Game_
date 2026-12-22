@@ -126,4 +126,25 @@ class CampusTest {
         assertTrue(Unlocks.appOpen(e.w, Campus.APP))
         assertTrue(e.w.notes.any { it.app == Campus.APP && it.title.startsWith("Tugas baru") })
     }
+
+    @Test
+    fun theWeeksKeepComingAfterBab1() {
+        val t = Campus.tasks.filter { it.given > 14 }
+        assertTrue(t.size >= 40)
+        for (task in t) assertTrue(task.id, task.due > task.given)
+        assertEquals(t.size, t.map { it.id }.toSet().size)
+        for (q in Campus.quizzes.filter { it.day > 14 }) assertEquals(q.id, Campus.course(q.course).weekday, Campus.weekday(q.day))
+        assertEquals(5, Campus.quizzes.count { it.title == "UTS" })
+        assertEquals(5, Campus.quizzes.count { it.title == "UAS" })
+    }
+
+    @Test
+    fun buLarasEssayWaitsForYourPick() {
+        val e = Engine(Engine.newWorld())
+        val t = Campus.task(Campus.ESSAY)
+        e.w.day = t.given; e.w.minutes = 10 * 60; e.w.location = "rumah"
+        assertEquals("Balas dulu surel Bu Laras untuk memilih orangnya.", Campus.taskBlocked(e, t))
+        e.w.flags += "esai_ayah"
+        assertNull(Campus.taskBlocked(e, t))
+    }
 }
