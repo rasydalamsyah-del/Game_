@@ -126,4 +126,22 @@ class LateLifeTest {
         assertTrue(e.w.has("beasiswa_prestasi_0"))
         assertEquals(m + com.rudi.game.story.Campus.SCHOLARSHIP, e.w.money)
     }
+
+    @Test
+    fun theSecondSemesterHasItsOwnStory() {
+        assertEquals(9, Life.chapter(141).number)
+        assertEquals("Mesin perahu", Life.chapter(200).title)
+        assertEquals(14, Life.chapter(280).number)
+        assertEquals(15, Life.chapter(281).number)
+        val e = afterBab1()
+        liveTo(e, 200)
+        assertTrue(e.w.has("tanya_damar_mesin"))   // the first reply asks Damar
+        assertTrue(e.messages("damar").any { it.text.contains("pompa injeksi") })
+        liveTo(e, 205)
+        e.w.minutes = 5 * 60 + 40; e.w.location = "rumah"
+        liveTo(e, 281)
+        assertTrue(e.w.has("tahun1_selesai"))
+        assertTrue(Mimpi.dreamed(e.w).any { it.id == "setahun" })
+        assertNull(e.w.ending)
+    }
 }

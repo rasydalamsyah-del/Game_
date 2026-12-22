@@ -43,6 +43,10 @@ object Mimpi {
         Dream("desa", 72, "Mimpi: kalau kamu tidak kuliah") { _ ->
             "Dalam mimpi kamu tidak pernah naik kereta ke kota. Kamu di perahu Lentera Kecil bersama Ayah, tanganmu kasar karena tali jaring. Ombak angin barat menghantam lambung perahu, dan Ayah tertawa: \"Anak Ayah sudah jadi nelayan.\" Kamu terbangun di kamar kos, dan untuk sesaat tidak tahu harus merasa lega atau rindu."
         },
+        // A year on: the first train, seen from the other side.
+        Dream("setahun", 281, "Mimpi: kereta pertama") { _ ->
+            "Dalam mimpi kamu berdiri di peron Tanjung Lentera, setahun lalu, dengan tas yang terlalu berat. Dirimu yang sekarang duduk di bangku seberang, ingin bilang sesuatu. Kereta datang sebelum kamu sempat bicara. Kamu terbangun dan tahu apa yang ingin kamu katakan: kamu akan baik-baik saja."
+        },
         // The end of the first semester: a question, not an answer.
         Dream("semester", 114, "Mimpi: dua jalan") { _ ->
             "Dalam mimpi ada dua jalan di depan stasiun. Yang satu ke kampus, yang satu ke laut. Di ujung keduanya ada dirimu yang lain, melambai. Kamu tidak tahu siapa yang lebih bahagia. Kamu hanya tahu, keduanya masih dirimu."

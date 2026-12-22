@@ -83,7 +83,7 @@ object Content {
      * Every chat, in story order (docs/CERITA.md): the one-to-one chats of each week and the two
      * group chats. The engine delivers them one conversation at a time (see Engine.deliverBeats).
      */
-    val beats: List<Beat> = ChatWeek1.beats + ChatWeek2.beats + GroupChats.beats + ChatBab2.beats + ChatBab3.beats + ChatBab4.beats + ChatBab5.beats + ChatBab6.beats + ChatBab7.beats
+    val beats: List<Beat> = ChatWeek1.beats + ChatWeek2.beats + GroupChats.beats + ChatBab2.beats + ChatBab3.beats + ChatBab4.beats + ChatBab5.beats + ChatBab6.beats + ChatBab7.beats + ChatSem2a.beats + ChatSem2b.beats
 
     // ------------------------------------------------------------------ places
 
@@ -217,7 +217,7 @@ object Content {
     )
 
     // Added after the main list so ids stay stable.
-    val moreScenes = ChatBab2.scenes + ChatBab3.scenes + ChatBab4.scenes + ChatBab5.scenes + ChatBab6.scenes + ChatBab7.scenes + listOf(
+    val moreScenes = ChatBab2.scenes + ChatBab3.scenes + ChatBab4.scenes + ChatBab5.scenes + ChatBab6.scenes + ChatBab7.scenes + ChatSem2a.scenes + ChatSem2b.scenes + listOf(
         Scene("bima_4", "Taman Kota", Cond(dayFrom = Days.TICKET, dayTo = Days.TICKET, slots = setOf(Slot.SORE, Slot.MALAM), none = setOf("stasiun_4"), at = "taman", minVar = "bima" to 2), listOf(
             Say("", "Lampu taman baru menyala. Bima menendang bola ke dinding, sendirian."),
             Say("Bima", "Eh, datang juga. Aku kepikiran omonganmu soal Aira."),
@@ -564,7 +564,7 @@ object Content {
 
     // ---------------------------------------------------------------- calendar
 
-    val calendar = ChatBab2.calendar + ChatBab3.calendar + ChatBab4.calendar + ChatBab5.calendar + ChatBab6.calendar + ChatBab7.calendar + listOf(
+    val calendar = ChatBab2.calendar + ChatBab3.calendar + ChatBab4.calendar + ChatBab5.calendar + ChatBab6.calendar + ChatBab7.calendar + ChatSem2a.calendar + ChatSem2b.calendar + listOf(
         CalEvent(1, "19.00", "Ketemu Aira di Bukit Senja", open = "map:bukit"),
         CalEvent(2, "16.00", "Futsal di Taman Kota", Cond(all = setOf("futsal_ya")), open = "map:taman"),
         CalEvent(Days.TICKET, "16.00", "Temani Aira beli tiket di Stasiun", Cond(all = setOf("temani")), open = "map:stasiun"),
