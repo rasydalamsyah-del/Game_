@@ -1,0 +1,64 @@
+package com.rudi.game
+
+import com.rudi.game.story.AutoPlay
+import com.rudi.game.story.Engine
+import com.rudi.game.story.Kejadian
+import com.rudi.game.story.Kos
+import com.rudi.game.story.Life
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class KejadianTest {
+
+    private fun afterBab1(): Engine {
+        val e = Engine(Engine.newWorld())
+        assertNotNull(AutoPlay.run(e, "janji"))
+        Life.goOn(e)
+        return e
+    }
+
+    @Test
+    fun nothingHappensInBab1() {
+        val e = Engine(Engine.newWorld())
+        repeat(10) { e.sleep() }
+        assertTrue(e.w.flags.none { it.startsWith("kej_hari_") })
+    }
+
+    @Test
+    fun smallThingsHappenInTheFreeLife() {
+        val e = afterBab1()
+        e.w.vars["kej_seed"] = 7
+        repeat(40) { e.sleep() }
+        val days = e.w.flags.count { it.startsWith("kej_hari_") }
+        assertTrue("only $days events in 40 days", days in 8..32)
+        assertNull(e.w.ending)
+    }
+
+    @Test
+    fun aChoiceWaitsAndIsAnsweredOnce() {
+        val e = afterBab1()
+        e.w.money = 500_000
+        val ev = Kejadian.event("hp_murah")
+        Kejadian.happen(e, ev)
+        assertEquals("hp_murah", Kejadian.pending(e.w)?.id)
+        assertEquals("hp_murah", Kejadian.today(e.w)?.id)
+        val before = e.w.money
+        assertNotNull(Kejadian.choose(e, 1))
+        assertEquals(before, e.w.money)
+        assertNull(Kejadian.pending(e.w))
+        assertNull(Kejadian.choose(e, 0))
+    }
+
+    @Test
+    fun theGangOnlyAtBuRatmis() {
+        val e = afterBab1()
+        e.w.money = 500_000
+        Kos.choose(e, Kos.option("residence"))
+        assertTrue(!Kejadian.event("dipalak").cond(e))
+        Kos.choose(e, Kos.option("ratmi"))
+        assertTrue(Kejadian.event("dipalak").cond(e))
+    }
+}

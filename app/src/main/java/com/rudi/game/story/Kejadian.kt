@@ -1,0 +1,208 @@
+package com.rudi.game.story
+
+import kotlin.random.Random
+
+/**
+ * Small things that happen on their own (taken from "kejadian acak" in Rudi's own game, Threads of
+ * Destiny, and fitted to a student's life in Kota Senja). Bab 1 is a written fortnight, so these start
+ * with the free life after it: each morning at most one may happen. Some only change something
+ * ("you got caught in the rain"); others wait in the Rumah app with two choices until the day ends.
+ * What happens depends on your kos, the weather, your money and who you know.
+ */
+object Kejadian {
+    class Pick(val label: String, val result: String, val act: (Engine) -> Unit)
+    class Event(
+        val id: String, val title: String, val text: String,
+        /** Weight among the events that can happen today (bigger is likelier). */
+        val weight: Int,
+        val cond: (Engine) -> Boolean = { true },
+        /** Happens at most once in a game. */
+        val once: Boolean = false,
+        /** What it does as soon as it happens. */
+        val now: (Engine) -> Unit = {},
+        val picks: List<Pick> = emptyList(),
+        /** A note for Memo, when it is worth remembering. */
+        val memo: String? = null,
+    )
+
+    /** Chance in percent that something happens on a given morning. */
+    const val CHANCE = 45
+    const val APP = "rumah"
+    private const val SEED = "kej_seed"
+    private const val TODAY = "kejadian:"
+    private const val DONE = "kej_sudah_"
+    private const val LAST = "kej_terakhir"
+
+    private fun need(n: String, v: Int): (Engine) -> Unit = { Needs.add(it.w, n, v) }
+    private fun knows(e: Engine, id: String) = Unlocks.contactOpen(e.w, id)
+    private fun rain(e: Engine) = e.weather.kind == "hujan"
+    private fun rp(n: Long) = "Rp " + "%,d".format(n).replace(',', '.')
+
+    val all: List<Event> = listOf(
+        // --- kesehatan
+        Event("flu", "Demam dan flu", "Kepalamu berat dan badanmu panas. Sepertinya kamu kena flu.", 4,
+            now = { Needs.add(it.w, Needs.SEHAT, -12); Needs.add(it.w, Needs.ENERGI, -15) },
+            picks = listOf(
+                Pick("Beli obat di apotek (Rp 15.000)", "Setelah minum obat dan tidur sebentar, badanmu terasa lebih ringan.") {
+                    it.pay(-15_000, "Obat flu"); Needs.add(it.w, Needs.SEHAT, 12) },
+                Pick("Tahan saja, minum air hangat", "Kamu meringkuk di balik selimut. Semoga cepat sembuh.") {
+                    Needs.add(it.w, Needs.ENERGI, 5); Needs.add(it.w, Needs.WARAS, -4) })),
+        Event("kehujanan", "Kehujanan", "Hujan turun tiba-tiba waktu kamu keluar beli sarapan. Kamu basah kuyup sebelum sempat berteduh.", 6,
+            cond = ::rain, now = { Needs.add(it.w, Needs.SEHAT, -6); Needs.add(it.w, Needs.ENERGI, -6) }),
+        Event("begadang", "Kurang tidur", "Tetangga kamar menyetel musik sampai lewat tengah malam. Pagi ini matamu berat.", 4,
+            cond = { Kos.current(it.w)?.id != "melati" }, now = need(Needs.ENERGI, -12)),
+
+        // --- uang dan kota
+        Event("dompet_hilang", "Dompet hilang", "Di angkot yang penuh sesak, kamu baru sadar dompetmu sudah tidak ada di saku.", 3,
+            cond = { it.w.money >= 50_000 }, once = true,
+            now = { val lost = it.w.money * 3 / 10; it.pay(-lost, "Dompet hilang di angkot"); Needs.add(it.w, Needs.WARAS, -12) },
+            memo = "Dompet hilang di angkot. Lain kali taruh di saku depan."),
+        Event("hp_murah", "Tawaran mencurigakan", "Seorang laki-laki di depan stasiun menawarkan HP bagus seharga Rp 300.000. \"Butuh uang cepat, Dek. Masih mulus.\"", 3,
+            cond = { it.w.money >= 300_000 }, once = true,
+            picks = listOf(
+                Pick("Beli", "Begitu dicoba di kos, HP itu mati total. Kamu kena tipu.") {
+                    it.pay(-300_000, "HP bekas di stasiun"); Needs.add(it.w, Needs.WARAS, -12) },
+                Pick("Tolak dan pergi", "Kamu menggeleng dan berjalan cepat. Terlalu bagus untuk jadi kenyataan.") {
+                    Needs.add(it.w, Needs.WARAS, 2) })),
+        Event("dipalak", "Dipalak di gang", "Dua pemuda menghadang di gang sempit dekat rel. \"Bagi duit dong, anak baru.\"", 4,
+            cond = { Kos.current(it.w)?.id == "ratmi" && it.w.money >= 20_000 },
+            picks = listOf(
+                Pick("Serahkan Rp 20.000", "Mereka tertawa dan pergi. Kamu gemetar sampai tiba di kos.") {
+                    it.pay(-20_000, "Dipalak di Gang Rel"); Needs.add(it.w, Needs.WARAS, -8) },
+                Pick("Lari ke rumah Bu Ratmi", "Bu Ratmi keluar membawa sapu, dan mereka bubar. \"Lain kali lewat jalan besar, Nak.\"") {
+                    Needs.add(it.w, Needs.ENERGI, -10); Needs.add(it.w, Needs.WARAS, 2) })),
+        Event("banjir", "Kamar kebanjiran", "Hujan semalam membuat air masuk dari bawah pintu. Kardus bukumu basah.", 5,
+            cond = { Kos.current(it.w)?.id == "ratmi" && rain(it) },
+            now = { it.pay(-25_000, "Ganti barang yang basah"); Needs.add(it.w, Needs.WARAS, -8) }),
+        Event("uang_jalan", "Uang di jalan", "Ada selembar Rp 50.000 tergeletak di trotoar depan kampus.", 3, once = true,
+            picks = listOf(
+                Pick("Titipkan ke pos satpam", "Pak satpam mencatat namamu. Siang itu pemiliknya datang dan mengucapkan terima kasih.") {
+                    Needs.add(it.w, Needs.WARAS, 4); it.w.flags += "jujur_uang" },
+                Pick("Masukkan saku", "Uangnya kamu simpan. Rasanya tidak seenak yang kamu kira.") {
+                    it.pay(50_000, "Uang di jalan"); Needs.add(it.w, Needs.WARAS, -3) })),
+        Event("harga_naik", "Harga naik", "Warung langgananmu menaikkan harga nasi bungkus. \"Cabai lagi mahal, Mas.\"", 2, once = true,
+            now = need(Needs.WARAS, -2), memo = "Nasi bungkus di warung sekarang lebih mahal. Masak sendiri lebih hemat."),
+
+        // --- kos
+        Event("teh_ratmi", "Teh dari Bu Ratmi", "Bu Ratmi mengetuk pintu membawa segelas teh manis. \"Anak rantau harus kuat, ya.\"", 4,
+            cond = { Kos.current(it.w)?.id == "ratmi" }, now = { Needs.add(it.w, Needs.WARAS, 4); Needs.add(it.w, Needs.MINUM, 15) }),
+        Event("listrik_padam", "Listrik padam", "Listrik di kosmu padam sejak subuh. HP-mu tinggal sedikit baterai.", 3,
+            now = { Needs.add(it.w, Needs.WARAS, -4) }),
+        Event("jam_malam", "Ditegur Bu Hartini", "Bu Hartini mengingatkan semua penghuni: pintu dikunci pukul 22.00, tidak ada tawar-menawar.", 2,
+            cond = { Kos.current(it.w)?.id == "melati" }, once = true,
+            memo = "Kos Melati: pintu dikunci pukul 22.00."),
+        Event("galon", "Galon kos habis", "Galon di dapur kos habis, dan Mas Bram minta tolong angkat galon baru ke lantai dua.", 3,
+            cond = { Kos.current(it.w)?.id == "residence" },
+            picks = listOf(
+                Pick("Bantu angkat", "Mas Bram memotong sedikit uang Wi-Fi bulan ini sebagai terima kasih.") {
+                    Needs.add(it.w, Needs.ENERGI, -10); it.pay(20_000, "Bantu Mas Bram") },
+                Pick("Bilang sedang buru-buru", "Mas Bram mengangguk dan memanggil penghuni lain.") {})),
+
+        // --- kerja serabutan (odd jobs in the city)
+        Event("serabutan_warung", "Warung Bu Sri kekurangan orang", "Bu Sri kewalahan pagi ini. \"Bisa bantu cuci piring dua jam? Ibu bayar.\"", 4,
+            picks = listOf(
+                Pick("Bantu dua jam (Rp 40.000)", "Tanganmu keriput kena air sabun, tapi Bu Sri menambahkan sebungkus nasi.") {
+                    it.advance(120); it.pay(40_000, "Bantu warung Bu Sri"); Needs.add(it.w, Needs.ENERGI, -12); Needs.add(it.w, Needs.MAKAN, 30) },
+                Pick("Tidak bisa hari ini", "Bu Sri tersenyum. \"Lain kali ya.\"") {})),
+        Event("serabutan_paket", "Titip antar paket", "Tetangga kos minta tolong antar paket ke kantor pos sebelum siang.", 3,
+            picks = listOf(
+                Pick("Antar (Rp 15.000)", "Paket sampai tepat waktu. Kamu dapat uang jajan dan jalan pagi.") {
+                    it.advance(45); it.pay(15_000, "Antar paket tetangga"); Needs.add(it.w, Needs.ENERGI, -5) },
+                Pick("Tolak dengan sopan", "Ia mengerti dan memesan kurir.") {})),
+
+        // --- keluarga dan teman
+        Event("ibu_butuh", "Pesan dari Ibu", "Ibu bercerita warung gorengan sepi seminggu ini, dan obat darah tinggi Ayah sudah habis.", 3,
+            cond = { it.w.money >= 100_000 },
+            picks = listOf(
+                Pick("Kirim Rp 50.000 untuk obat Ayah", "\"Ya Allah, Nak. Terima kasih. Uangmu cukup untuk makan, kan?\"") {
+                    it.pay(-50_000, "Kirim ke Ibu"); it.w.vars["ibu"] = it.w.v("ibu") + 2; it.w.vars["ayah"] = it.w.v("ayah") + 1 },
+                Pick("Bilang uangmu juga sedang seret", "\"Tidak apa-apa. Ibu cuma cerita. Jaga dirimu.\"") {
+                    Needs.add(it.w, Needs.WARAS, -3) })),
+        Event("tangkapan_besar", "Tangkapan besar Ayah", "Ayah mengirim foto perahu Lentera Kecil penuh ikan tongkol. \"Rezeki. Ini sedikit buat jajanmu.\"", 3,
+            cond = { knows(it, "ayah") && it.w.day < 71 },
+            now = { it.pay(100_000, "Kiriman Ayah"); it.w.vars["ayah"] = it.w.v("ayah") + 1; Needs.add(it.w, Needs.WARAS, 4) }),
+        Event("angin_barat", "Musim angin barat", "Ombak di Tanjung Lentera sedang tinggi. Ayah sudah seminggu tidak melaut, dan kiriman bulan ini mungkin telat.", 6,
+            cond = { knows(it, "ayah") && it.w.day >= 71 }, once = true,
+            picks = listOf(
+                Pick("Bilang tidak usah kirim bulan ini", "Ibu diam lama di telepon. \"Anak Ibu sudah besar.\" Kiriman bulan ini tidak datang.") {
+                    it.w.vars["kiriman_berikut"]?.let { d -> it.w.vars["kiriman_berikut"] = d + Kos.PERIOD }
+                    it.w.vars["ibu"] = it.w.v("ibu") + 3; it.w.vars["ayah"] = it.w.v("ayah") + 3; it.w.flags += "tolak_kiriman" },
+                Pick("Bilang kamu masih butuh", "\"Iya, Ibu usahakan. Jangan khawatir.\"") { Needs.add(it.w, Needs.WARAS, -4) }),
+            memo = "Musim angin barat. Ayah tidak melaut; kiriman dari rumah bisa telat."),
+        Event("nadia_pulsa", "Nadia minta pulsa", "\"Kak, pulsaku habis, mau kirim tugas. Pinjam dua puluh lima ribu, nanti diganti pakai doa.\"", 3,
+            cond = { knows(it, "nadia") && it.w.money >= 25_000 },
+            picks = listOf(
+                Pick("Kirimkan (Rp 25.000)", "\"Kakak terbaik sedunia. Bulan ini.\"") {
+                    it.pay(-25_000, "Pulsa untuk Nadia"); it.w.vars["nadia"] = it.w.v("nadia") + 2 },
+                Pick("Suruh minta ke Ibu", "\"Pelit.\" Lalu stiker kucing marah.") { it.w.vars["nadia"] = it.w.v("nadia") - 1 })),
+        Event("damar_pinjam", "Damar butuh pinjaman", "Damar menelepon: ada pelanggan bengkel yang belum bayar, dan ia butuh Rp 50.000 untuk beli onderdil.", 3,
+            cond = { knows(it, "damar") && it.w.money >= 50_000 && !it.w.has("damar_utang") },
+            picks = listOf(
+                Pick("Pinjamkan", "\"Minggu depan kuganti, sumpah.\" Ia terdengar lega.") {
+                    it.pay(-50_000, "Pinjamkan ke Damar"); it.w.vars["damar"] = it.w.v("damar") + 2; it.w.flags += "damar_utang" },
+                Pick("Maaf, sedang tidak ada", "\"Santai, aku cari jalan lain.\"") {})),
+        Event("damar_bayar", "Damar membayar utang", "Damar mengirim Rp 50.000 dan satu foto motor yang sudah jalan lagi. \"Lunas, ya.\"", 6,
+            cond = { it.w.has("damar_utang") }, now = {
+                it.pay(50_000, "Damar bayar utang"); it.w.flags -= "damar_utang"; it.w.vars["damar"] = it.w.v("damar") + 1 }),
+        Event("bima_traktir", "Ditraktir Bima", "Bima menang lomba desain kecil-kecilan dan mentraktirmu bakso di depan kampus.", 3,
+            cond = { knows(it, "bima") }, now = {
+                Needs.add(it.w, Needs.MAKAN, 35); Needs.add(it.w, Needs.WARAS, 4); it.w.vars["bima"] = it.w.v("bima") + 1 }),
+        Event("bekal_wulan", "Bekal dari Wulan", "Wulan menitipkan sekotak nasi goreng di kantin. \"Kebanyakan masak. Jangan geer.\"", 3,
+            cond = { knows(it, "wulan") }, now = {
+                Needs.add(it.w, Needs.MAKAN, 30); it.w.vars["wulan"] = it.w.v("wulan") + 1 }),
+
+        // --- kampus
+        Event("kuliah_batal", "Kuliah dibatalkan", "Grup kelas ramai: dosen pagi ini berhalangan, kuliah diganti tugas baca.", 3,
+            cond = { knows(it, "grup_kelas") }, now = need(Needs.WARAS, 3)),
+        Event("fotokopi", "Fotokopi antre panjang", "Semua orang memfotokopi bahan kuis di tempat yang sama. Kamu menunggu setengah jam.", 3,
+            now = { it.advance(30); Needs.add(it.w, Needs.WARAS, -2) }),
+    )
+
+    fun event(id: String) = all.first { it.id == id }
+
+    /** Today's event that still waits for your choice, or null. */
+    fun pending(w: World): Event? = w.flags.firstOrNull { it.startsWith(TODAY) }?.let { f -> all.firstOrNull { TODAY + it.id == f } }
+
+    /** What happened today, for the Rumah app, or null. */
+    fun today(w: World): Event? = w.vars[LAST]?.takeIf { it == w.day }?.let { all.firstOrNull { e -> w.has("kej_hari_" + e.id + "@" + w.day) } }
+
+    /** Each morning after Bab 1: maybe one event. Yesterday's unanswered choice goes away. */
+    fun morning(e: Engine, rng: Random? = null) {
+        val w = e.w
+        w.flags.removeAll { it.startsWith(TODAY) }
+        if (!Life.bab1Done(w)) return
+        val seed = w.vars.getOrPut(SEED) { Random.nextInt() }
+        val r = rng ?: Random(seed * 31 + w.day)
+        if (r.nextInt(100) >= CHANCE) return
+        val can = all.filter { (!it.once || !w.has(DONE + it.id)) && it.cond(e) }
+        if (can.isEmpty()) return
+        var n = r.nextInt(can.sumOf { it.weight })
+        val ev = can.first { n -= it.weight; n < 0 }
+        happen(e, ev)
+    }
+
+    /** Make [ev] happen now (also used by tests). */
+    fun happen(e: Engine, ev: Event) {
+        val w = e.w
+        w.flags += DONE + ev.id
+        w.flags += "kej_hari_" + ev.id + "@" + w.day
+        w.vars[LAST] = w.day
+        ev.now(e)
+        ev.memo?.let { e.addMemo(ev.title, it) }
+        if (ev.picks.isNotEmpty()) w.flags += TODAY + ev.id
+        e.notify(APP, ev.title, ev.text, ev.id)
+    }
+
+    /** Answer today's event with its [index]th choice. Returns the result line, or null. */
+    fun choose(e: Engine, index: Int): String? {
+        val ev = pending(e.w) ?: return null
+        val p = ev.picks.getOrNull(index) ?: return null
+        e.w.flags -= TODAY + ev.id
+        p.act(e)
+        e.w.flags += "kej_pilih_" + ev.id + "_" + index
+        e.refresh()
+        return p.result
+    }
+
+    fun cost(n: Long) = rp(n)
+}

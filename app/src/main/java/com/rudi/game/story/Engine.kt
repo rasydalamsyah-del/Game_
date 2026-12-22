@@ -100,6 +100,7 @@ class Engine(val w: World) {
         w.markDayStart()
         Romance.nightly(this)   // closeness fades with someone you have ignored for days
         Kos.morning(this)       // rent and Ibu's monthly transfer
+        Kejadian.morning(this)  // after Bab 1, maybe one small event (Kejadian.kt)
         refresh()
     }
 

@@ -7,6 +7,7 @@ import android.widget.LinearLayout
 import com.rudi.game.story.Content
 import com.rudi.game.story.Effect
 import com.rudi.game.story.HomeLife
+import com.rudi.game.story.Kejadian
 import com.rudi.game.story.Kos
 import com.rudi.game.story.Needs
 import com.rudi.game.story.Reminders
@@ -41,6 +42,7 @@ class HomeApp(private val h: PhoneHost) {
     private fun fill() {
         body.removeAllViews()
         body.addView(NeedsView(c, { e.w }, t.text, t.surface).apply { setPadding(c.dp(4), c.dp(4), c.dp(4), c.dp(8)) }, W.lp())
+        kejadian()
         kos()
         val home = e.w.location == "rumah"
         if (home) {
@@ -53,6 +55,27 @@ class HomeApp(private val h: PhoneHost) {
         }
         section("Di rumah", HomeLife.at("rumah"), showAway = false)
         section("Di luar", HomeLife.all.filter { it.place != "rumah" }, showAway = true)
+    }
+
+    /** Something that happened today: what it did, and two choices when it waits for you. */
+    private fun kejadian() {
+        val ev = Kejadian.today(e.w) ?: return
+        val box = W.card(c)
+        box.addView(c.ptext("Hari ini: " + ev.title, 16f, t.text, bold = true))
+        box.addView(c.ptext(ev.text, 13f, t.textDim), W.lp().apply { topMargin = c.dp(2) })
+        val waiting = Kejadian.pending(e.w)
+        if (waiting?.id == ev.id) {
+            ev.picks.forEachIndexed { i, p ->
+                box.addView(W.button(c, p.label, filled = i == 0, color = Apps.HOME.color) {
+                    val r = Kejadian.choose(e, i) ?: return@button
+                    h.sfx(Sfx.POP); h.toast(r); h.changed(); fill()
+                }, W.lp().apply { topMargin = c.dp(8) })
+            }
+        } else {
+            val i = ev.picks.indices.firstOrNull { e.w.has("kej_pilih_" + ev.id + "_" + it) }
+            if (i != null) box.addView(c.ptext(ev.picks[i].result, 13f, t.text), W.lp().apply { topMargin = c.dp(6) })
+        }
+        body.addView(box, W.lp().apply { bottomMargin = c.dp(10) })
     }
 
     /** Your room in the city: where, what it costs, when rent is next, and a way to look for another. */
