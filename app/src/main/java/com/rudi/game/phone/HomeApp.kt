@@ -73,14 +73,15 @@ class HomeApp(private val h: PhoneHost) {
     private fun card(a: HomeLife.Activity, why: String?, dim: Boolean = false): View {
         val box = W.card(c)
         val top = W.row(c)
-        val text = W.col(c, padH = 0)
+        // No padding of its own (W.col adds a screen's worth at the bottom): the card's padding is enough.
+        val text = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
         val head = W.row(c)
         head.addView(c.ptext(a.label, 16f, t.text, bold = true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         text.addView(head)
         text.addView(c.ptext(a.desc, 13f, t.textDim), W.lp().apply { topMargin = c.dp(2) })
         // How long, and (when it can start now) when it would end, in one pill under the title, so the card stays low.
         val end = World.clockText((e.w.minutes + a.minutes).coerceAtMost(24 * 60 - 1))
-        text.addView(W.pill(c, Reminders.duration(a.minutes) + if (dim) "" else " · selesai $end", Apps.HOME.color), W.lp().apply { topMargin = c.dp(6) })
+        text.addView(W.pill(c, Reminders.duration(a.minutes) + if (dim) "" else " · selesai $end", Apps.HOME.color), ShopUi.wrap().apply { topMargin = c.dp(6) })
         top.addView(text, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         if (!dim) {
             // A compact button on the right, named for what it does, so more cards fit on the screen.
