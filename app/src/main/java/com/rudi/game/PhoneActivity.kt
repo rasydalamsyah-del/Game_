@@ -696,7 +696,9 @@ class PhoneActivity : Activity(), PhoneHost {
         val rest = notes.filterNot(person).sortedByDescending { it.id }
         val shown = (chats + rest).take(3)
         val lines = shown.map { n ->
-            val who = if (n.app == "unlock") n.title else noteTitle(noteApp(n)?.name, n.title)
+            // A person's line starts with their name ("Bima: ..."), anything else with its app ("Cuaca: ...").
+            val who = when (n.app) { "chat", "unlock" -> n.title; "phone" -> n.text.substringBefore(".").substringBefore(" meninggalkan"); else -> noteApp(n)?.name ?: n.title }
+            if (n.app == "phone") return@map "$who: panggilan tak terjawab"
             val what = n.text.let { if (it.length > 42) it.take(40).trimEnd() + "…" else it }
             "$who: $what"
         }
