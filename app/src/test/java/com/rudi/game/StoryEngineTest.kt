@@ -382,13 +382,28 @@ class StoryEngineTest {
     }
 
     @Test
+    fun followingAiraIsOnlyPromisedWhenItCanHappen() {
+        fun finalOptions(close: Int): List<com.rudi.game.story.Option> {
+            val w = Engine.newWorld()
+            w.vars["aira"] = close
+            w.flags += "lamaran"
+            return Content.festivalScene(w).lines.filterIsInstance<com.rudi.game.story.Line.Choose>().last().options
+        }
+        val near = finalOptions(Content.CLOSE_FOLLOW - 2).first { it.text.contains("menyusul") }
+        assertTrue("close but not enough: she answers with a promise", com.rudi.game.story.Effect.Flag("final_janji") in near.effects)
+        assertFalse(com.rudi.game.story.Effect.Flag("final_susul") in near.effects)
+        val close = finalOptions(Content.CLOSE_FOLLOW).first { it.text.contains("menyusul") }
+        assertTrue(com.rudi.game.story.Effect.Flag("final_susul") in close.effects)
+    }
+
+    @Test
     fun calendarHelpsThePlayerWait() {
         val e = Engine(Engine.newWorld())
         val ev = e.nextEvent()
         assertNotNull(ev)
         assertEquals("bukit", ev!!.place)
         e.waitFor(ev)
-        assertEquals(ev.minutes - 10, e.w.minutes)
+        assertEquals("an evening scene starts on the hour, so the wait ends at 19.00", ev.arrive, e.w.minutes)
         assertNotNull(e.sceneAt("bukit"))
         assertEquals("rumah", e.w.location)
         assertTrue(e.jobsOn(3).any { it.id == "laporan" })
@@ -452,6 +467,8 @@ class StoryEngineTest {
         assertTrue(lines.toString(), lines.any { "Dita" in it })
         assertTrue(lines.toString(), lines.any { "Bima" in it })
         assertTrue(lines.toString(), lines.any { it.startsWith("Uang hari ini: +Rp") })
+        assertTrue(lines.toString(), lines.any { it.startsWith("Kerja: Presentasi bersama Dita, nilai 100") })
+        assertTrue(DaySummary.parts(e).map { it.title }.containsAll(listOf("Orang", "Kerja dan uang", "Tubuh")))
         assertTrue(lines.toString(), lines.any { it.contains("Bima kecewa") || it.contains("Dita terbantu") })
         val back = World.fromJson(e.w.toJson())
         assertEquals(e.w.startMoney, back.startMoney)

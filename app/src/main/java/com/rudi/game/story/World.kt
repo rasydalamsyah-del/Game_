@@ -73,6 +73,8 @@ class World {
     val notes = ArrayList<Note>()
     /** Mail, news, jobs and reminders already announced with a notification. */
     val announced = LinkedHashSet<String>()
+    /** Choices that count (ChoiceMap branch keys) in the order they were made, for the recap card. */
+    val picks = LinkedHashSet<String>()
     /** Texts of the scene and call options the player picked (for the choice map). */
     val picked = LinkedHashSet<String>()
     /** Romance (see Romance): the day of the last time you and each person did something together, */
@@ -122,6 +124,7 @@ class World {
         "memos" to memos.map { listOf(it.id, it.title, it.text, it.day) },
         "notes" to notes.map { listOf(it.id, it.app, it.title, it.text, it.ref, it.day, it.minutes, it.seen) },
         "announced" to announced.toList(),
+        "picks" to picks.toList(),
         "picked" to picked.toList(),
         "playerName" to playerName, "playerGender" to playerGender, "seen" to seen,
         "lastTouch" to lastTouch, "romance" to romance, "romanceLog" to romanceLog,
@@ -183,6 +186,7 @@ class World {
             m["memos"].asList().forEach { val l = it.asList(); w.memos += Memo(l[0].asInt(), l[1].asStr(), l[2].asStr(), l[3].asInt()) }
             m["notes"].asList().forEach { val l = it.asList(); w.notes += Note(l[0].asInt(), l[1].asStr(), l[2].asStr(), l[3].asStr(), l[4].asStr(), l[5].asInt(), l[6].asInt(), l[7].asBool()) }
             m["announced"].asList().forEach { w.announced += it.asStr() }
+            m["picks"].asList().forEach { w.picks += it.asStr() }
             return w
         }
     }

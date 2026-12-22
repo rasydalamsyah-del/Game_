@@ -100,6 +100,8 @@ class Engine(val w: World) {
 
     /** Deliver new chat beats and record notices. Call after anything changes. */
     fun refresh() {
+        // Note any choice made since the last look, in order: the recap names the newest one.
+        for (k in ChoiceMap.keysTaken(w)) if (k !in w.picks) w.picks += k
         syncWeatherFlags()
         checkDeliveries()   // online orders whose time has come (Shopping.kt)
         Unlocks.auto(this)
@@ -554,10 +556,10 @@ class Engine(val w: World) {
     fun calendarFor(day: Int): List<CalEvent> = Content.calendar.filter { it.day == day && it.cond.ok(w) }.sortedBy { it.minutes }
 
     /** The next event today worth waiting for, at least [lead] minutes away. */
-    fun nextEvent(lead: Int = 10): CalEvent? = calendarFor(w.day).firstOrNull { it.waitable && it.minutes - lead > w.minutes }
+    fun nextEvent(): CalEvent? = calendarFor(w.day).firstOrNull { it.waitable && it.arrive > w.minutes }
 
-    /** Pass the time until [lead] minutes before [ev]. */
-    fun waitFor(ev: CalEvent, lead: Int = 10) { if (ev.minutes - lead > w.minutes) advance(ev.minutes - lead - w.minutes) }
+    /** Pass the time until [ev] can be joined: ten minutes early, or on the hour when its scene starts then. */
+    fun waitFor(ev: CalEvent) { if (ev.arrive > w.minutes) advance(ev.arrive - w.minutes) }
 
     /** The scene that would play at [placeId] right now, without going there. */
     fun sceneAt(placeId: String): Scene? {

@@ -9,11 +9,11 @@ import com.rudi.game.story.Reminders
  * [dest] is where the player ends up. Off with the "Pengingat acara" setting.
  */
 fun PhoneHost.unlessSkipping(minutes: Int, what: String, dest: String? = engine.w.location, go: () -> Unit) =
-    ask(Reminders.wouldSkip(engine, minutes, dest)?.let { Reminders.question(what, it) }, go)
+    ask(Reminders.wouldSkip(engine, minutes, dest)?.let { Reminders.question(what, it, engine.w.minutes) }, go)
 
 /** The same before sleeping: every appointment still ahead today would be missed. */
 fun PhoneHost.unlessSkippingSleep(go: () -> Unit) =
-    ask(Reminders.wouldSkipSleep(engine)?.let { Reminders.question("tidur sekarang", it) }, go)
+    ask(Reminders.wouldSkipSleep(engine)?.let { Reminders.question("tidur sekarang", it, engine.w.minutes) }, go)
 
 private fun PhoneHost.ask(question: String?, go: () -> Unit) {
     if (question == null) go() else overlay.confirm(question, "Tetap lanjut", "Batal") { go() }

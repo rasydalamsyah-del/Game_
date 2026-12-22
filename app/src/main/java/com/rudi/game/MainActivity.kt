@@ -157,7 +157,8 @@ class MainActivity : Activity() {
             return b
         }
         add("Mulai Baru") { newGame() }
-        continueButton = add("Lanjutkan") { startPhone(recap = true) }
+        // Back within the hour: straight in. After longer, the "Sebelumnya" card helps you pick up the thread.
+        continueButton = add("Lanjutkan") { startPhone(recap = GameStore.awayMillis(this) > 60 * 60 * 1000L) }
         add("Muat") {
             SaveLoadPanel.open(host, this, saving = false) { slot ->
                 host.pop(); GameStore.restore(this, slot.data); startPhone(recap = true)

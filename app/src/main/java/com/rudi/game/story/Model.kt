@@ -168,6 +168,14 @@ data class WebPage(val url: String, val title: String, val body: String, val con
 data class CalEvent(val day: Int, val time: String, val title: String, val cond: Cond = Cond.ALWAYS, val open: String = "", val waitable: Boolean = true) {
     val minutes: Int get() = time.split(".").let { it[0].toInt() * 60 + it[1].toInt() }
     val place: String? get() = if (open.startsWith("map:")) open.removePrefix("map:") else null
+    /**
+     * Until when it can still be joined: the end of its part of the day, when its scene stops playing
+     * (19.00 Pamitan until midnight, 13.00 at the school until 16.00). One rule for Kalender, Peta,
+     * Pengingat and the recap card.
+     */
+    val until: Int get() = Slot.values().getOrNull(Slot.of(minutes).ordinal + 1)?.start ?: (24 * 60)
+    /** The time to wait until for it: ten minutes early, unless its scene only starts on the hour (19.00). */
+    val arrive: Int get() = if (Slot.of(minutes - 10) == Slot.of(minutes)) minutes - 10 else minutes
 }
 
 /** [hint] is a soft clue shown while the ending is still undiscovered. */

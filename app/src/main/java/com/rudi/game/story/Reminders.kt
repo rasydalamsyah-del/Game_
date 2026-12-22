@@ -39,7 +39,8 @@ object Reminders {
     fun upcoming(e: Engine): List<CalEvent> {
         val w = e.w
         if (w.ending != null) return emptyList()
-        return e.calendarFor(w.day).filter { it.waitable && it.minutes > w.minutes && !attended(w, it) }
+        // An appointment whose hour has come still counts while its scene can be played.
+        return e.calendarFor(w.day).filter { it.waitable && (it.minutes > w.minutes || (it.place != null && w.minutes < it.until)) && !attended(w, it) }
     }
 
     private fun key(ev: CalEvent) = "pengingat:" + ev.day + "@" + ev.time + ":" + ev.title
@@ -56,7 +57,7 @@ object Reminders {
             val k = key(ev)
             if (k in w.announced) continue
             w.announced += k
-            e.notify("calendar", "Pengingat", ev.title + " pukul " + ev.time + " (" + duration(ev.minutes - w.minutes) + " lagi)", ev.day.toString())
+            e.notify("calendar", "Pengingat", ev.title + " pukul " + ev.time + (if (ev.minutes > w.minutes) " (" + duration(ev.minutes - w.minutes) + " lagi)" else " (sudah mulai, masih sempat sampai " + World.clockText(ev.until) + ")"), ev.day.toString())
         }
     }
 
@@ -71,7 +72,9 @@ object Reminders {
         val w = e.w
         val end = (w.minutes + minutes).coerceAtMost(24 * 60)
         return upcoming(e).firstOrNull { ev ->
-            ev.minutes < end && ev.open != "work" && (ev.place == null || ev.place != dest)
+            // One not started yet is missed once the clock passes its hour; one under way, once its scene has closed.
+            val missAt = if (ev.minutes > w.minutes) ev.minutes else ev.until
+            missAt < end && ev.open != "work" && (ev.place == null || ev.place != dest)
         }
     }
 
@@ -83,8 +86,9 @@ object Reminders {
      * Ketemu Aira di Bukit Senja pukul 19.00. Tetap lanjut?". [what] says what the
      * player is about to do ("bekerja 3 jam", "tidur sekarang").
      */
-    fun question(what: String, ev: CalEvent): String =
-        "Kalau $what, kamu akan melewatkan ${ev.title} pukul ${ev.time}. Tetap lanjut?"
+    fun question(what: String, ev: CalEvent, now: Int = 0): String =
+        if (now >= ev.minutes) "Kalau $what, kamu akan melewatkan ${ev.title}. Acaranya sudah mulai pukul ${ev.time}, tapi masih sempat sampai ${World.clockText(ev.until)}. Tetap lanjut?"
+        else "Kalau $what, kamu akan melewatkan ${ev.title} pukul ${ev.time}. Tetap lanjut?"
 
     /** "1 jam", "1 jam 30 menit", "45 menit". */
     fun duration(minutes: Int): String {

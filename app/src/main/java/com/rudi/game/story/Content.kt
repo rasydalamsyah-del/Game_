@@ -692,7 +692,7 @@ object Content {
         val close = closeness(w)
         val ending = mutableListOf<Option>()
         if (close >= CLOSE_PROMISE) {
-            if (canFollow(w) && Romance.festivalFollowOk(w)) {
+            if (canFollow(w) && Romance.festivalFollowOk(w) && close >= CLOSE_FOLLOW) {
                 val how = when {
                     w.has("rekomendasi") -> "Pak Harun merekomendasikanku ke kantor cabang di sana."
                     w.has("lamaran") -> "Aku sudah melamar kerja di Kota Pelabuhan."
@@ -703,6 +703,14 @@ object Content {
                     Say("", "Kamu menjelaskan pelan-pelan. " + how),
                     Say("", "Aira menutup mulutnya, matanya berkaca-kaca."),
                     Say("Aira", if (w.has("alamat_aira")) "Kamu sudah tahu alamatku. Jadi ini bukan perpisahan, cuma sampai jumpa sebentar." else "Kalau begitu ini bukan perpisahan. Ini cuma... sampai jumpa sebentar.", Mood.SENYUM)))
+            } else if (canFollow(w) && Romance.festivalFollowOk(w)) {
+                // Close, but not yet close enough for her to let you uproot your life: she answers
+                // with a promise instead, which is the ending this leads to.
+                ending += Option("\"Aku akan menyusulmu ke Kota Pelabuhan.\"", listOf(flag("final_janji"), flag("tawar_susul")), listOf(
+                    Say("Aira", "Kamu serius?", Mood.KAGET),
+                    Say("", "Aira tersenyum, tapi matanya ragu."),
+                    Say("Aira", "Aku senang mendengarnya. Tapi aku belum bisa minta kamu pindah sejauh itu demi aku."),
+                    Say("Aira", "Kita mulai dari janji dulu, ya? Bulan purnama berikutnya, kita lihat lagi. Di mana pun kita berada.", Mood.SENYUM)))
             }
             ending += Option("\"Purnama berikutnya, kita lihat bulan lagi.\"", listOf(flag("final_janji")), listOf(
                 Say("Aira", "Ayo terbangkan lentera kita bareng."),

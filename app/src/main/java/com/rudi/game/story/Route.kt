@@ -180,9 +180,40 @@ object Route {
     /** Whether [s] can be taken today: its first day has come. */
     fun ready(w: World, s: Step): Boolean = w.day >= s.dayFrom
 
+    /** Whether the hour of [s] has come today (a step for the evening waits until 19.00); true when it has no hour. */
+    fun hourCome(w: World, s: Step): Boolean = s.slot == null || w.day > s.dayFrom || w.minutes >= s.slot.start
+
+    /** On its last day, the hour of [s] has gone by (its part of the day is over). */
+    fun hourGone(w: World, s: Step): Boolean {
+        val slot = s.slot ?: return false
+        val end = Slot.values().getOrNull(slot.ordinal + 1)?.start ?: (24 * 60)
+        return w.day == s.dayTo && w.minutes >= end
+    }
+
     /** Today is the last day an open step can still be taken. */
     fun lastChance(w: World, s: Shown): Boolean =
         (s.state == State.NEXT || s.state == State.LATER) && w.day == s.step.dayTo && ready(w, s.step)
+
+    /** A step open for one day only: its "last day" is every day it has, so it is said more gently. */
+    fun oneDay(s: Step): Boolean = s.dayFrom == s.dayTo
+
+    /**
+     * What an ending found before needs, each with whether it holds now, so a second run has a goal
+     * (only shown for endings already seen).
+     */
+    fun endingNeeds(w: World, id: String): List<Pair<String, Boolean>> = when (id) {
+        "susul" -> listOf(
+            "Sangat dekat dengan Aira" to (Content.closeness(w) >= Content.CLOSE_FOLLOW),
+            "Punya jalan ke Kota Pelabuhan: lamaran, rekomendasi Pak Harun, atau tawaran Bima" to Content.canFollow(w),
+            "Tidak berpacaran dengan orang lain" to Romance.festivalFollowOk(w),
+            "Datang ke festival dan memilih menyusul" to w.has("final_susul"))
+        "janji" -> listOf(
+            "Dekat dengan Aira" to (Content.closeness(w) >= Content.CLOSE_PROMISE),
+            "Datang ke festival dan berjanji bertemu lagi" to w.has("final_janji"))
+        "pisah" -> listOf("Datang ke festival tanpa banyak mendekat pada Aira" to (w.has("final_pisah") || w.has("final_tahan")))
+        "terlambat" -> listOf("Tidak datang ke festival" to (w.ending == "terlambat"))
+        else -> emptyList()
+    }
 
     /**
      * What can be done now on each route, main line first: the first open step whose day has

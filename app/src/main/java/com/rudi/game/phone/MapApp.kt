@@ -919,7 +919,7 @@ class MapApp(private val h: PhoneHost, private val focus: String = "") {
             val badges = HashMap<Place, Badge>()
             for (pl in shown) {
                 if (!known(pl)) continue
-                val ev = dayEvents.firstOrNull { it.place == pl.id && it.minutes >= e.w.minutes - 120 }
+                val ev = dayEvents.firstOrNull { it.place == pl.id && e.w.minutes < it.until }
                 val waiting = e.placeOpen(pl) && e.sceneAt(pl.id) != null
                 if (ev == null && !waiting) continue
                 val text = if (waiting) "★ Sekarang" else ev!!.time

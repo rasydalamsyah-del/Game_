@@ -17,6 +17,9 @@ object GameStore {
 
     fun started(c: Context): Boolean = prefs(c).contains("world")
 
+    /** How long ago the game was last saved, in real time (0 when unknown). */
+    fun awayMillis(c: Context): Long = prefs(c).getLong("played_at", 0L).let { if (it == 0L) 0L else System.currentTimeMillis() - it }
+
     fun engine(c: Context): Engine {
         com.rudi.game.story.Reminders.enabled = GameSettings(c).reminders   // the "Pengingat acara" setting
         engine?.let { return it }
@@ -75,7 +78,7 @@ object GameStore {
     fun commit(c: Context): List<Int> {
         val e = engine(c)
         val json = e.w.toJson()
-        val ed = prefs(c).edit().putString("world", json)
+        val ed = prefs(c).edit().putString("world", json).putLong("played_at", System.currentTimeMillis())
         if (e.w.ending == null && atDayStart(e.w) && !prefs(c).contains("start_${e.w.day}")) ed.putString("start_${e.w.day}", json)
         ed.apply()
         val store = SaveStore(c)

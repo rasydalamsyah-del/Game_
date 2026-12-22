@@ -50,28 +50,47 @@ class CalendarApp(private val h: PhoneHost) {
                 // A thin band in each route's color on the days one of its open steps can be taken.
                 val bands = com.rudi.game.story.Route.openOn(e.w, d).map { routeColor(it.first) }.distinct()
                 cell.addView(RouteBands(c, bands), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, c.dp(4)).apply { setMargins(c.dp(5), c.dp(2), c.dp(5), 0) })
-                if (bands.isNotEmpty()) cell.contentDescription = "Hari $d, ${bands.size} langkah rute bisa dijalani"
+                if (bands.isNotEmpty()) cell.contentDescription = "Hari $d, langkah rute " +
+                    com.rudi.game.story.Route.openOn(e.w, d).map { it.first.name }.distinct().joinToString(", ") + " bisa dijalani"
                 strip.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(c.dp(2), 0, c.dp(2), 0) })
             }
             body.addView(strip, W.lp().apply { bottomMargin = c.dp(4) })
         }
-        body.addView(c.ptext("Pita warna di bawah tanggal: hari-hari sebuah langkah rute bisa dijalani.", 12f, t.textDim).apply { setPadding(c.dp(4), c.dp(2), 0, c.dp(4)) })
+        // What each band colour means: a dot and the route's name.
+        val legend = W.row(c).apply { setPadding(c.dp(4), c.dp(2), 0, c.dp(6)) }
+        legend.addView(c.ptext("Pita rute:", 12f, t.textDim), LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = c.dp(6) })
+        for (p in com.rudi.game.story.Route.paths.filter { com.rudi.game.story.Route.visible(e.w, it) }) {
+            legend.addView(View(c).apply { background = roundRect(routeColor(p), c.dpf(5)) }, LinearLayout.LayoutParams(c.dp(10), c.dp(10)).apply { marginEnd = c.dp(4) })
+            legend.addView(c.ptext(p.name, 12f, t.text), LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = c.dp(10) })
+        }
+        body.addView(android.widget.HorizontalScrollView(c).apply { isHorizontalScrollBarEnabled = false; addView(legend) })
         for (d in e.w.day..World.LAST_DAY) {
             val events = e.calendarFor(d)
             // Route steps show on the first day they can be taken from now, and on their last day.
-            val steps = com.rudi.game.story.Route.openOn(e.w, d).filter { (_, s) -> d == maxOf(e.w.day, s.step.dayFrom) || d == s.step.dayTo }
+            val all = com.rudi.game.story.Route.openOn(e.w, d).filter { (_, s) -> d == maxOf(e.w.day, s.step.dayFrom) || d == s.step.dayTo }
+            // A step that has its own appointment that day is shown once, on the appointment, with its route's colour.
+            fun stepOf(ev: com.rudi.game.story.CalEvent) = all.firstOrNull { (_, s) -> ev.open.isNotEmpty() && s.step.open == ev.open }
+            val steps = all.filter { st -> events.none { stepOf(it) == st } }
             // Later days with nothing planned are left out, so the list stays short.
             if (events.isEmpty() && steps.isEmpty() && d != e.w.day) continue
             body.addView(W.header(c, if (d == e.w.day) "Hari ini (hari $d)" else "Hari $d"))
             if (events.isEmpty() && steps.isEmpty()) body.addView(c.ptext("Tidak ada acara.", 14f, t.textDim).apply { setPadding(c.dp(4), 0, 0, c.dp(4)) })
-            for ((p, s) in steps) body.addView(routeRow(d, p, s), W.lp().apply { bottomMargin = c.dp(8) })
+            // Steps and appointments in one list by time: a step without an hour goes first, one with a part of
+            // the day sits where that part begins.
+            val items = ArrayList<Pair<Int, View>>()
+            for ((p, s) in steps) items += (s.step.slot?.start ?: 0) to routeRow(d, p, s)
             for (ev in events) {
                 val card = W.card(c)
                 val row = W.row(c)
-                // Earlier today: shown as past, so the list reads as what's still ahead.
-                if (d == e.w.day && ev.minutes < e.w.minutes - 30) card.alpha = 0.5f
-                row.addView(c.ptext(ev.time, 15f, W.ink(Apps.CALENDAR.color), bold = true), LinearLayout.LayoutParams(c.dp(64), ViewGroup.LayoutParams.WRAP_CONTENT))
-                row.addView(c.ptext(ev.title, 15f, t.text), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                // Earlier today and over (its scene can no longer be played): shown as past.
+                if (d == e.w.day && e.w.minutes >= ev.until) card.alpha = 0.5f
+                val route = stepOf(ev)
+                if (route != null) row.addView(View(c).apply { background = roundRect(routeColor(route.first), c.dpf(3)) }, LinearLayout.LayoutParams(c.dp(5), c.dp(34)).apply { marginEnd = c.dp(8) })
+                row.addView(c.ptext(ev.time, 15f, W.ink(Apps.CALENDAR.color), bold = true), LinearLayout.LayoutParams(c.dp(56), ViewGroup.LayoutParams.WRAP_CONTENT))
+                val mid = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
+                mid.addView(c.ptext(ev.title, 15f, t.text))
+                if (route != null) mid.addView(LinearLayout(c).apply { addView(W.pill(c, "Rute ${route.first.name}", routeColor(route.first))) }, W.lp().apply { topMargin = c.dp(3) })
+                row.addView(mid, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                 if (ev.open.isNotEmpty() && d == e.w.day) {
                     // Today's events open where they happen: the place on the map, or the Kerja app.
                     row.addView(c.ptext("›", 22f, t.textDim))
@@ -80,16 +99,17 @@ class CalendarApp(private val h: PhoneHost) {
                     W.tappable(card) { h.nav.back(); h.openApp(app, ref) }
                 }
                 card.addView(row)
-                body.addView(card, W.lp().apply { bottomMargin = c.dp(8) })
+                items += ev.minutes to card
             }
+            for ((_, v) in items.sortedBy { it.first }) body.addView(v, W.lp().apply { bottomMargin = c.dp(8) })
         }
         body.addView(W.header(c, "Waktu"))
         e.nextEvent()?.let { ev ->
             val until = W.button(c, "Tunggu sampai ${ev.time} (${ev.title.substringBefore(" (")})", color = Apps.CALENDAR.color) {
                 // One question: about the appointment it would skip, or else the usual one.
-                val skip = com.rudi.game.story.Reminders.wouldSkip(e, ev.minutes - 10 - e.w.minutes)
-                if (skip != null) h.unlessSkipping(ev.minutes - 10 - e.w.minutes, "menunggu sampai pukul ${World.clockText(ev.minutes - 10)}") { e.waitFor(ev); h.changed(); refresh() }
-                else h.overlay.confirm("Tunggu sampai pukul ${World.clockText(ev.minutes - 10)}, 10 menit sebelum acara?", "Tunggu") {
+                val skip = com.rudi.game.story.Reminders.wouldSkip(e, ev.arrive - e.w.minutes)
+                if (skip != null) h.unlessSkipping(ev.arrive - e.w.minutes, "menunggu sampai pukul ${World.clockText(ev.arrive)}") { e.waitFor(ev); h.changed(); refresh() }
+                else h.overlay.confirm(if (ev.arrive == ev.minutes) "Tunggu sampai pukul ${ev.time}, saat acara dimulai?" else "Tunggu sampai pukul ${World.clockText(ev.arrive)}, 10 menit sebelum acara?", "Tunggu") {
                     e.waitFor(ev); h.changed(); refresh()
                 }
             }

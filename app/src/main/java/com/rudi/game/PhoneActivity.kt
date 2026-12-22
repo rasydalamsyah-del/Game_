@@ -869,7 +869,8 @@ class PhoneActivity : Activity(), PhoneHost {
     /** "Akhir Hari N": what changed today, then sleep. */
     fun showDaySummary(onSleep: () -> Unit) {
         val t = Themes.cur.t
-        val lines = com.rudi.game.story.DaySummary.lines(engine)
+        val parts = com.rudi.game.story.DaySummary.parts(engine)
+        val warnings = com.rudi.game.story.DaySummary.warnings(engine)
         val wrap = FrameLayout(this).apply { setBackgroundColor(0xCC05030C.toInt()); isClickable = true; alpha = 0f }
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -877,9 +878,31 @@ class PhoneActivity : Activity(), PhoneHost {
         }
         card.addView(ptext("AKHIR HARI ${engine.w.day}", 12f, W.ink(t.accent), bold = true).apply { letterSpacing = 0.2f })
         card.addView(ptext("Yang terjadi hari ini", 20f, t.text, bold = true), W.lp().apply { topMargin = dp(6) })
-        for (l in lines) card.addView(ptext("•  $l", 15f, if (l.startsWith("Besok")) t.textDim else t.text).apply { setLineSpacing(0f, 1.25f) }, W.lp().apply { topMargin = dp(8) })
         holdBanners = true
         fun close(after: () -> Unit) { wrap.animate().alpha(0f).setDuration(200).withEndAction { root.removeView(wrap); holdBanners = false; after(); showNextBanner() }.start() }
+        // Fixed parts, each with a small coloured mark: people, work and money, body, routes.
+        val marks = mapOf("Orang" to 0xFFE8739A.toInt(), "Kerja dan uang" to Apps.PAY.color, "Tubuh" to 0xFF3CAA78.toInt(), "Rute" to Apps.ROUTE.color)
+        for (p in parts) {
+            val head = W.row(this).apply { setPadding(0, dp(12), 0, 0) }
+            head.addView(View(this).apply { background = roundRect(marks[p.title] ?: t.accent, dpf(5)) }, LinearLayout.LayoutParams(dp(10), dp(10)).apply { marginEnd = dp(8) })
+            head.addView(ptext(p.title.uppercase(), 11.5f, t.textDim, bold = true).apply { letterSpacing = 0.12f })
+            card.addView(head)
+            for (l in p.lines) card.addView(ptext(l, 15f, t.text).apply { setLineSpacing(0f, 1.25f) }, W.lp().apply { topMargin = dp(4) })
+        }
+        com.rudi.game.story.DaySummary.tomorrow(engine)?.let { card.addView(ptext(it, 14f, t.textDim), W.lp().apply { topMargin = dp(12) }) }
+        // What sleeping now would cost, in amber, each with a way to act on it first.
+        for (wn in warnings) {
+            val box = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                background = roundRect((0xFFD98A00.toInt() and 0x00FFFFFF) or 0x22000000, dpf(14), 0xFFD98A00.toInt(), dp(1))
+                setPadding(dp(12), dp(10), dp(12), dp(10))
+            }
+            box.addView(ptext(wn.text, 14f, t.text))
+            box.addView(W.button(this, wn.action, filled = false, color = 0xFFD98A00.toInt()) {
+                close { if (wn.open == "needs") com.rudi.game.phone.NeedsCard.open(this) else openApp(wn.open.substringBefore(":"), wn.open.substringAfter(":", "")) }
+            }.apply { textSize = 13f; setPadding(dp(14), dp(6), dp(14), dp(6)); minHeight = dp(40) }, W.lp(ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(6) })
+            card.addView(box, W.lp().apply { topMargin = dp(12) })
+        }
         val row = W.row(this).apply { setPadding(0, dp(18), 0, 0) }
         row.addView(W.button(this, "Nanti dulu", filled = false) { close {} }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(6) })
         row.addView(W.button(this, "Tidur") { close(onSleep) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(6) })
@@ -899,9 +922,17 @@ class PhoneActivity : Activity(), PhoneHost {
             background = roundRect(t.surface, dpf(24)); setPadding(dp(22), dp(22), dp(22), dp(18)); elevation = dpf(12)
         }
         card.addView(ptext("SEBELUMNYA DI LANGIT SENJA", 12f, W.ink(t.accent), bold = true).apply { letterSpacing = 0.15f })
-        for ((i, l) in lines.withIndex()) card.addView(ptext(l, if (i == 0) 17f else 15f, t.text, bold = i == 0).apply { setLineSpacing(0f, 1.25f) }, W.lp().apply { topMargin = dp(if (i == 0) 8 else 10) })
         holdBanners = true
-        fun close() { wrap.animate().alpha(0f).setDuration(200).withEndAction { root.removeView(wrap); holdBanners = false; showNextBanner() }.start() }
+        fun close(after: () -> Unit = {}) { wrap.animate().alpha(0f).setDuration(200).withEndAction { root.removeView(wrap); holdBanners = false; after(); showNextBanner() }.start() }
+        for ((i, l) in lines.withIndex()) {
+            val line = ptext(l, if (i == 0) 17f else 15f, t.text, bold = i == 0).apply { setLineSpacing(0f, 1.25f) }
+            // "Menunggumu" opens what waits: the chats, or the body card when a bar is low.
+            if (l.startsWith("Menunggumu")) {
+                line.setTextColor(W.ink(t.accent)); line.text = "$l  ›"
+                W.tappable(line) { close { if (l.contains("chat")) openApp("chat") else if (l.contains("telepon")) openApp("phone") else if (l.contains("surel")) openApp("mail") else com.rudi.game.phone.NeedsCard.open(this) } }
+            }
+            card.addView(line, W.lp().apply { topMargin = dp(if (i == 0) 8 else 10) })
+        }
         card.addView(W.button(this, "Lanjutkan cerita") { close() }, W.lp().apply { topMargin = dp(18) })
         wrap.addView(card, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER).apply { setMargins(dp(24), 0, dp(24), 0) })
         wrap.setOnClickListener { close() }

@@ -59,8 +59,13 @@ class ReminderTest {
     @Test
     fun noReminderOnceTheEventIsOverOrAttended() {
         val e = futsalDay()
-        e.advance(10 * 60)   // 17.00, straight past both marks
-        assertTrue(reminders(e).isEmpty())
+        e.advance(10 * 60)   // 17.00, past its hour but its scene still plays until 19.00
+        val r = reminders(e)
+        assertEquals(1, r.size)
+        assertEquals("Futsal di Taman Kota pukul 16.00 (sudah mulai, masih sempat sampai 19.00)", r[0].text)
+        val late = futsalDay()
+        late.advance(12 * 60 + 10)   // 19.10: over
+        assertTrue(reminders(late).isEmpty())
 
         val f = futsalDay()
         at(f, 14, 0)
@@ -101,7 +106,11 @@ class ReminderTest {
     fun startedEventsAndDeadlinesDontAsk() {
         val e = futsalDay()
         at(e, 16, 10)
-        assertNull("already started", Reminders.wouldSkip(e, 3 * 60, dest = "kantor"))
+        // Started, but still open until 19.00: three hours of work would miss it, one would not.
+        val ev = Reminders.wouldSkip(e, 3 * 60, dest = "kantor")
+        assertNotNull("still open", ev)
+        assertTrue(Reminders.question("bekerja 3 jam", ev!!, e.w.minutes).contains("masih sempat sampai 19.00"))
+        assertNull("ends while it is still open", Reminders.wouldSkip(e, 60, dest = "kantor"))
         // Day 5: the weekly report deadline at 23.59 is not an appointment.
         val d = Engine(Engine.newWorld())
         repeat(4) { d.sleep() }
