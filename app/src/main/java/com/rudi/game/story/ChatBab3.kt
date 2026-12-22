@@ -21,16 +21,16 @@ object ChatBab3 {
     private fun g(who: String, text: String) = Msg(false, text, from = who)
 
     val beats: List<Beat> = listOf(
-        // ------------------------------------------------------------ Day 22, Monday: groups for the semester
-        Beat("seno_b3a", "seno", d(22, 7, 30), listOf(
+        // ------------------------------------------------------------ Day 24, Monday: groups for the semester
+        Beat("seno_b3a", "seno", d(24, 7, 30), listOf(
             t("Selamat pagi. Saya Seno, dosen wali kelas kalian sekaligus pengampu Pengantar Ilmu Sosial."),
             t("Mulai minggu ini saya bagi kelompok belajar tetap untuk satu semester. Kamu di Kelompok 3 bersama Nayla, Fikri dan Gilang."),
-            t("Bimbingan pertama hari Kamis depan, hari ke-29, di ruang dosen lantai dua. Datang antara pukul 10.00 dan 14.00."),
+            t("Bimbingan pertama hari Kamis ini, hari ke-27, di ruang dosen lantai dua. Datang antara pukul 10.00 dan 14.00."),
         ), listOf(
             Reply("Baik, Pak. Terima kasih.", listOf(friend("seno", 1)), listOf(t("Sama-sama. Semoga kelompoknya cocok."))),
             Reply("Siap, Pak. Saya datang Kamis.", listOf(flag("janji_bimbingan")), listOf(t("Baik. Saya tunggu."))),
         ), effects = listOf(unlock("contact:seno"))),
-        Beat("gk3_b3a", "grup_kelompok", d(22, 10, 30), listOf(
+        Beat("gk3_b3a", "grup_kelompok", d(24, 10, 30), listOf(
             g("fikri", "Assalamualaikum. Aku bikin grup Kelompok 3 ya, biar gampang koordinasi"),
             g("gilang", "WAALAIKUMSALAM KETUA"),
             g("gilang", "Kita kelompok paling ganteng dan cantik se-fakultas"),
@@ -40,7 +40,7 @@ object ChatBab3 {
             Reply("Halo! Besok aku datang.", listOf(friend("fikri", 1)), listOf(g("fikri", "Mantap. Jangan telat ya"), g("gilang", "Aku telat 10 menit, sudah tradisi"))),
             Reply("Gilang, kamu yang bawa camilan ya.", listOf(friend("gilang", 1)), listOf(g("gilang", "Siap. Kerupuk satu kaleng"), g("nayla", "Hehe"))),
         ), effects = listOf(unlock("contact:fikri"), unlock("contact:gilang"), unlock("contact:nayla"), unlock("contact:grup_kelompok"))),
-        Beat("nayla_b3a", "nayla", d(22, 20, after = "gk3_b3a"), listOf(
+        Beat("nayla_b3a", "nayla", d(24, 20, after = "gk3_b3a"), listOf(
             t("Maaf ganggu malam-malam"),
             t("Aku cuma mau bilang, aku agak susah ngomong di depan banyak orang"),
             t("Jadi kalau besok aku diam aja, bukan karena nggak peduli ya"),
@@ -54,7 +54,7 @@ object ChatBab3 {
             t("Ini Wulan! Yang tadi di kantin"),
             t("Aku masih nggak percaya kamu sudah sebesar ini, padahal dulu kamu nangis gara-gara pensil warnamu patah"),
             t("Eh, kamu ingat janji kita di kelas 3? Tanam pohon mangga di halaman sekolah kalau sudah besar"),
-            t("Hari Minggu, hari ke-28, aku mau ke SD. Ikut yuk, kita tepati janjinya"),
+            t("Hari Minggu, hari ke-30, aku mau ke SD. Ikut yuk, kita tepati janjinya"),
         ), listOf(
             Reply("Ingat! Ayo, Minggu aku ikut.", listOf(friend("wulan", 2), flag("janji_mangga")), listOf(t("Aku bawa bibitnya. Kamu bawa sekop ya!"))),
             Reply("Maaf, aku lupa janjinya. Tapi ayo.", listOf(friend("wulan", 1), flag("janji_mangga")), listOf(t("Hehe nggak apa-apa. Aku yang ingat buat kita berdua"))),
@@ -65,8 +65,8 @@ object ChatBab3 {
         Beat("gkelas_b3a", "grup_kelas", d(27, 12), listOf(
             g("salsa", "Guys aku mau foto-foto kelas buat Jendela kampus. Boleh ya?"),
             g("reza", "Asal aku di belakang aja"),
-            g("putri", "Jangan lupa minggu depan Kuis Statistika kedua. Aku sudah mulai belajar"),
-            g("gilang", "PUTRI TOLONG KITA BARU HARI SELASA"),
+            g("putri", "Jangan lupa Kuis Statistika kedua hari Selasa, hari ke-39. Aku sudah mulai belajar"),
+            g("gilang", "PUTRI TOLONG ITU MASIH DUA MINGGU LAGI"),
             g("salsa", "Hahaha. Sore ini Reza main gitar di taman kampus, mampir yuk"),
         ), listOf(
             Reply("Aku mampir! Penasaran sama gitarnya Reza.", listOf(friend("reza", 1), friend("salsa", 1)), listOf(g("reza", "Jangan berharap banyak"), g("salsa", "Dia jago kok, cuma malu"))),
@@ -80,8 +80,8 @@ object ChatBab3 {
             Reply("Jangan yang itu, aku jelek hehe.", listOf(friend("salsa", 1)), listOf(t("Hahaha oke, aku cari yang lain"))),
         )),
 
-        // ------------------------------------------------------------ Day 31: Fikri asleep in class
-        Beat("fikri_b3a", "fikri", d(31, 21), listOf(
+        // ------------------------------------------------------------ Day 32, Tuesday: Fikri asleep in class
+        Beat("fikri_b3a", "fikri", d(32, 21), listOf(
             t("Maaf tadi aku ketiduran di kelas Pak Danu"),
             t("Semalam warung ibu ramai sampai jam 1. Aku nggak tega ninggal"),
             t("Kamu sempat catat materinya?"),
@@ -91,9 +91,9 @@ object ChatBab3 {
             Reply("Bilang ke Pak Seno aja, Fik. Siapa tahu bisa dibantu.", listOf(flag("lapor_fikri")), listOf(t("Hmm. Aku pikir dulu ya. Malu sebenarnya"))),
         )),
 
-        // ------------------------------------------------------------ Day 34: Putri's challenge
-        Beat("putri_b3a", "putri", d(34, 19), listOf(
-            t("Kuis Statistika kemarin, kamu dapat berapa?"),
+        // ------------------------------------------------------------ Day 39, Tuesday: Putri after the quiz
+        Beat("putri_b3a", "putri", d(39, 19), listOf(
+            t("Kuis Statistika tadi pagi, kamu dapat berapa?"),
             t("Aku 88. Masih kurang. Ayahku bilang minimal 90"),
         ), listOf(
             Reply("88 itu bagus banget, Put. Jangan terlalu keras sama dirimu.", listOf(friend("putri", 2), flag("hibur_putri")), listOf(t("...Makasih. Jarang ada yang bilang gitu"))),
@@ -120,20 +120,38 @@ object ChatBab3 {
             Reply("Kamu pasti bisa, Nay. Tidur cepat ya.", listOf(friend("nayla", 1)), listOf(t("Iya. Aku coba"))),
         )),
 
-        // ------------------------------------------------------------ Day 42, Saturday: celebration
-        Beat("gk3_b3b", "grup_kelompok", d(42, 10), listOf(
+        // ------------------------------------------------------------ Day 28: the missed appointment, if it was missed
+        Beat("seno_b3b", "seno", d(28, 8, none = setOf("bimbingan_1")), listOf(
+            t("Selamat pagi. Kemarin saya menunggu sampai pukul 14.00 untuk bimbingan."),
+            t("Kalau berhalangan, kabari saya sebelumnya. Bimbingan pengganti hari Senin, hari ke-31, jam yang sama."),
+        ), listOf(
+            Reply("Maaf, Pak. Saya lupa. Senin saya datang.", listOf(flag("janji_bimbingan")), listOf(t("Baik. Jangan diulangi."))),
+            Reply("Maaf, Pak. Saya sedang kerja.", listOf(flag("seno_tahu_kerja")), listOf(t("Saya paham. Tapi kuliah tetap yang utama. Senin, ya."))),
+        ), effects = listOf(friend("seno", -1), flag("bolos_bimbingan"))),
+
+        // ------------------------------------------------------------ Day 42, Friday: the grade, and whether you were there
+        Beat("gk3_b3c", "grup_kelompok", d(42, 10, none = setOf("presentasi_kelompok")), listOf(
+            g("fikri", "Nilai presentasi keluar. Kelompok kita dapat B."),
+            g("fikri", "Bu Laras bilang nilainya dipotong karena satu anggota tidak hadir."),
+            g("nayla", "Aku yang menggantikan bagianmu. Tanganku gemetar terus"),
+            g("gilang", "Tapi Nayla keren banget lho. Nanti malam jam 7 kita tetap makan di Kafe Lentera"),
+        ), listOf(
+            Reply("Maaf, semuanya. Nayla, makasih sudah menggantikan. Aku datang nanti.", listOf(friend("nayla", 1), flag("rayakan_kelompok")), listOf(g("nayla", "Iya... lain kali datang ya"))),
+            Reply("Maaf. Aku nggak bisa datang nanti.", listOf(friend("fikri", -1), friend("nayla", -1)), listOf(g("fikri", "Oke. Semoga urusanmu beres"))),
+        ), effects = listOf(friend("fikri", -1), friend("nayla", -1))),
+        Beat("gk3_b3b", "grup_kelompok", d(42, 10, all = setOf("presentasi_kelompok")), listOf(
             g("fikri", "Nilai presentasi keluar. Kelompok kita dapat A-!"),
             g("gilang", "SUDAH KUBILANG KITA KELOMPOK PALING KEREN"),
             g("nayla", "Aku masih nggak percaya"),
             g("fikri", "Nanti malam jam 7 kita rayakan di Kafe Lentera ya. Aku traktir es teh"),
         ), listOf(
-            Reply("Datang! Nayla, kamu hebat kemarin.", listOf(friend("nayla", 1), flag("rayakan_kelompok")), listOf(g("nayla", "Hehe. Itu karena kalian"))),
+            Reply("Datang! Nayla, kamu hebat waktu presentasi.", listOf(friend("nayla", 1), flag("rayakan_kelompok")), listOf(g("nayla", "Hehe. Itu karena kalian"))),
             Reply("Datang. Es teh doang, Fik?", listOf(flag("rayakan_kelompok")), listOf(g("fikri", "Plus kerupuk, kalau Gilang nggak habisin duluan"))),
         )),
     )
 
     val scenes = listOf(
-        Scene("kerja_kelompok", "Kerja kelompok", Cond(dayFrom = 23, dayTo = 23, from = 12 * 60 + 30, until = 17 * 60, at = "kantor", all = LIFE), listOf(
+        Scene("kerja_kelompok", "Kerja kelompok", Cond(dayFrom = 25, dayTo = 25, from = 12 * 60 + 30, until = 17 * 60, at = "kantor", all = LIFE), listOf(
             Say("", "Perpustakaan fakultas sejuk dan sepi. Fikri sudah menyusun empat kursi di meja panjang dekat jendela."),
             Say("Fikri", "Tugasnya presentasi tentang pasar tradisional. Kita bagi: data, wawancara, slide, dan yang bicara.", Mood.SENYUM),
             Say("Gilang", "Aku wawancara! Aku jago ngobrol sama ibu-ibu pasar."),
@@ -151,16 +169,16 @@ object ChatBab3 {
         Scene("kantin_wulan", "Kantin kampus", Cond(dayFrom = 24, dayTo = 26, from = 11 * 60, until = 15 * 60, at = "kantor", all = LIFE), listOf(
             Say("", "Kantin ramai. Kamu baru duduk ketika seseorang berdiri di depan mejamu, menunjuk dengan sendok."),
             Say("Wulan", "Kamu! Anak yang dulu duduk di belakangku di kelas 3, yang selalu pinjam penghapus!", Mood.KAGET),
-            Say("Wulan", "Aku Wulan. Aku pindah waktu kelas 4, ingat? Sekarang aku kuliah Pendidikan Biologi di sini.", Mood.SENYUM),
+            Say("Wulan", "Aku Wulan. Kamu yang pindah ke desa waktu kelas 4, ingat? Sekarang aku kuliah Pendidikan Biologi di sini.", Mood.SENYUM),
             Say("", "Kalian mengobrol sampai bel kantin berbunyi. Wulan ingat hal-hal kecil yang sudah lama kamu lupakan."),
         ), effects = listOf(flag("kenal_wulan"), unlock("contact:wulan"))),
-        Scene("pohon_mangga", "Pohon mangga", Cond(dayFrom = 28, dayTo = 28, from = 7 * 60, until = 15 * 60, at = "sekolah", all = LIFE + setOf("janji_mangga")), listOf(
+        Scene("pohon_mangga", "Pohon mangga", Cond(dayFrom = 30, dayTo = 30, from = 7 * 60, until = 15 * 60, at = "sekolah", all = LIFE + setOf("janji_mangga")), listOf(
             Say("", "Halaman SD Tunas Senja masih sama: ayunan tua, tiang bendera, dan pojok tanah kosong di dekat pagar."),
             Say("Wulan", "Di sini! Dulu kita gambar pohonnya pakai kapur di tembok.", Mood.SENYUM),
             Say("", "Kalian menggali bergantian. Bibit mangga itu kecil sekali, tapi Wulan menepuk tanahnya dengan hati-hati."),
             Say("Wulan", "Nanti kalau sudah berbuah, buah pertamanya buat kita berdua ya.", Mood.SENYUM),
         ), effects = listOf(flag("mangga_ditanam"), friend("wulan", 2))),
-        Scene("bimbingan_seno", "Bimbingan dosen wali", Cond(dayFrom = 29, dayTo = 29, from = 10 * 60, until = 14 * 60, at = "kantor", all = LIFE), listOf(
+        Scene("bimbingan_seno", "Bimbingan dosen wali", Cond(dayFrom = 27, dayTo = 31, from = 10 * 60, until = 14 * 60, at = "kantor", all = LIFE), listOf(
             Say("", "Ruang dosen lantai dua berbau kopi dan kertas. Pak Seno membuka berkasmu dan aplikasi nilai di laptopnya."),
             Say("Pak Seno", "Mari kita lihat. Kehadiran, tugas, kuis..."),
             Say("Pak Seno", "Apa pun angkanya, yang penting kamu tahu kenapa angkanya begitu. Ada yang ingin kamu tanyakan?"),
@@ -187,9 +205,10 @@ object ChatBab3 {
     )
 
     val calendar = listOf(
-        CalEvent(23, "13.00", "Kerja kelompok di perpustakaan kampus", Cond(all = LIFE), open = "map:kantor"),
-        CalEvent(28, "09.00", "Menanam pohon mangga bersama Wulan di SD", Cond(all = LIFE + setOf("janji_mangga")), open = "map:sekolah"),
-        CalEvent(29, "10.00", "Bimbingan dengan Pak Seno", Cond(all = LIFE), open = "map:kantor"),
+        CalEvent(25, "13.00", "Kerja kelompok di perpustakaan kampus", Cond(all = LIFE), open = "map:kantor"),
+        CalEvent(30, "09.00", "Menanam pohon mangga bersama Wulan di SD", Cond(all = LIFE + setOf("janji_mangga")), open = "map:sekolah"),
+        CalEvent(27, "10.00", "Bimbingan dengan Pak Seno", Cond(all = LIFE), open = "map:kantor"),
+        CalEvent(31, "10.00", "Bimbingan pengganti dengan Pak Seno", Cond(all = LIFE + setOf("bolos_bimbingan"), none = setOf("bimbingan_1")), open = "map:kantor"),
         CalEvent(38, "08.00", "Presentasi kelompok di kelas Bu Laras", Cond(all = LIFE), open = "map:kantor"),
         CalEvent(42, "19.00", "Merayakan nilai di Kafe Lentera", Cond(all = LIFE + setOf("rayakan_kelompok")), open = "map:kafe"),
     )

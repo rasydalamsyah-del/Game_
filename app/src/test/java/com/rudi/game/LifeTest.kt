@@ -70,12 +70,12 @@ class LifeTest {
     @Test
     fun bab3BringsTheClass() {
         val e = afterBab1()
-        while (e.w.day < 22) e.sleep()
+        while (e.w.day < 24) e.sleep()   // Monday of the third week
         AutoPlay.passTo(e, 21 * 60)
         for (id in listOf("seno", "nayla", "fikri", "gilang", "grup_kelompok")) assertTrue(id, Unlocks.contactOpen(e.w, id))
         assertTrue(e.messages("grup_kelompok").map { it.from }.toSet().containsAll(setOf("fikri", "gilang", "nayla")))
         // Wulan is met in the campus canteen.
-        while (e.w.day < 24) e.sleep()
+        e.sleep()
         e.w.minutes = 11 * 60 + 30; e.w.location = "rumah"
         val scene = e.travel("kantor")
         assertNotNull(scene)
