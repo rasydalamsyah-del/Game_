@@ -78,13 +78,13 @@ ketuk "Rute" di 413 1493
 foto 96-tap-route
 ketuk "Rumah|" di 162 1245
 foto 97-tap-rumah
-ketuk Minum di baris "Minum air putih" di 898 935
+ketuk Minum di baris "Minum air putih" di 898 1269
 foto 98-tap-rumah-done
 ketuk "Peta|" di 917 745
 ketuk "Keterangan peta" di 990 574
 foto 99a-tap-peta-keterangan
 ketuk "Keterangan peta" di 717 669
-ketuk "Pin Warung Bu Sri" di 464 880
+ketuk "Pin Warung Bu Sri" di 464 858
 foto 99-tap-peta-warung
 ketuk "Pergi ke sini" di 301 2223
 foto 100-tap-tiba-warung
