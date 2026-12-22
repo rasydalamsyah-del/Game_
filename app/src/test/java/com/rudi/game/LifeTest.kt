@@ -88,4 +88,19 @@ class LifeTest {
             assertTrue(id, Content.contact(id)!!.age >= 18)
         assertTrue(Romance.canRomance(e.w, if (e.w.playerGender == "L") "nayla" else "fikri"))
     }
+
+    @Test
+    fun bab4IsTheMidterms() {
+        val e = afterBab1()
+        // Live every day (answering what comes) up to the Saturday before the midterms.
+        while (e.w.day < 43) { AutoPlay.passTo(e, 21 * 60); e.sleep() }
+        AutoPlay.passTo(e, 21 * 60)
+        assertTrue(e.messages("seno").any { it.text.contains("hari ke-45 sampai 49") })
+        // One midterm a day, Monday to Friday.
+        for (d in 45..49) assertEquals(1, com.rudi.game.story.Campus.quizzes.count { it.title == "UTS" && it.day == d })
+        while (e.w.day < 55) { AutoPlay.passTo(e, 21 * 60); e.sleep() }
+        AutoPlay.passTo(e, 21 * 60)
+        assertTrue(e.w.has("info_beasiswa"))
+        assertNull(e.w.ending)
+    }
 }

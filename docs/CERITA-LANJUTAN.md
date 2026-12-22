@@ -92,14 +92,14 @@ Kalender: hari 1 Sabtu. Satu minggu kuliah = Senin sampai Jumat (aplikasi Kuliah
 11. Hari 38. Presentasi kelompok pertama di kelas Bu Laras. Nayla harus bicara. Hasilnya tergantung apa yang kamu lakukan di poin 3.
 12. Hari 42. Malam Minggu: kelompok merayakan nilai presentasi di Kafe Lentera. Semua tokoh teman sekelas sudah dikenal. Mulai hari ini teman sekelas bisa diajak jalan.
 
-### Bab 4: UTS (hari 43 sampai 56)
-1. Hari 43. Jadwal UTS keluar di aplikasi Kuliah: hari 50 sampai 54, satu mata kuliah per hari.
-2. Hari 44 sampai 49. Minggu belajar. Ajakan datang bersamaan: belajar kelompok, futsal Gilang, sif tambahan TU, kencan. Energi dan waktu tidak cukup untuk semuanya.
-3. Hari 46. Nadia sakit demam, Ibu sedang mengantar pesanan kue. Kamu yang mengantar Nadia ke Rumah Sakit Senja (pilihan: bolos belajar kelompok).
-4. Hari 48. Putri tidak masuk. Ia pingsan karena belajar semalaman. Kelompok menjenguk.
-5. Hari 50 sampai 54. UTS. Setiap pagi ujian di Kampus. Nilai dari Akademik, persiapan malam sebelumnya, dan tidur cukup.
-6. Hari 55. Nilai UTS keluar. Info beasiswa prestasi kampus: syaratnya IP 3,50 ke atas di akhir semester.
-7. Hari 56. Kelompok makan di Pasar Malam (baru buka lagi). Tiap teman bercerita soal nilainya. Gilang dapat nilai jelek dan memintamu jangan bilang siapa-siapa.
+### Bab 4: UTS (hari 43 sampai 56), sudah ada di kode (story/ChatBab4.kt)
+1. Hari 43, Sabtu. Pak Seno mengabari jadwal UTS: Senin sampai Jumat, hari 45 sampai 49, satu mata kuliah tiap pagi pukul 08.00.
+2. Hari 44, Minggu. Nayla mengajak belajar bareng, Gilang mengajak futsal. Pilih salah satu.
+3. Hari 46, Selasa. Nadia demam di desa. Ibu melarangmu pulang karena ujian. Pilihan: telepon Nadia, kirim uang obat, atau fokus ujian.
+4. Hari 47, Rabu. Putri pingsan setelah UTS Sejarah karena belajar sampai subuh. Menjenguk di Rumah Sakit Harapan sore hari.
+5. Hari 50, Sabtu. UTS selesai.
+6. Hari 55, Kamis. Nilai UTS keluar. Pak Seno mengabari beasiswa prestasi (syarat IP semester 3,50). Gilang diam-diam cerita nilainya jelek dan minta dirahasiakan.
+7. Hari 56, Jumat. Kelompok makan di Pasar Malam. Gilang tidak membahas nilainya.
 
 ### Bab 5: Dies Natalis kampus (hari 57 sampai 70)
 1. Hari 57. Pengumuman Dies Natalis Universitas Senja hari 68: lomba antar-UKM, pentas, bazar.
@@ -225,4 +225,5 @@ Threads of Destiny adalah game Rudi sendiri. Bagian ini mencatat apa yang diambi
 | Lamaran kerja: berkas, tes, wawancara, orang dalam | Lowongan di aplikasi Kerja: warung tenda ibu Fikri, bengkel bapak Damar, kurir, barista, les privat; diuji nilai Kuliah, orang dalam menurunkan syarat 10 | Selesai |
 | Musim angin barat | Bab 6: Ayah tidak melaut, kiriman bisa ditunda | Selesai (kejadian) |
 | Makanan basi, kepercayaan dan kebohongan, mimpi paralel | Belum: direncanakan untuk tahap berikutnya | Belum |
+| Potret tokoh | Nayla memakai gambar Kak Wulan (24 tahun). Tokoh muda lain di sana berumur 15, jadi tidak dipakai untuk teman kuliah 18 tahun ke atas | Sebagian |
 
