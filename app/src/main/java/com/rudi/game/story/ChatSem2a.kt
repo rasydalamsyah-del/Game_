@@ -84,8 +84,8 @@ object ChatSem2a {
             g("gilang", "Aku bawa gitar Reza. Reza belum tahu"),
             g("nayla", "Aku belum pernah kemah"),
         ), listOf(
-            Reply("Aku ikut. Nayla, nanti kita satu tenda kelompok.", listOf(friend("nayla", 1), flag("ikut_makrab"), Effect.Money(-75_000, "Iuran malam keakraban")), listOf(g("nayla", "Hehe. Aku bawa senter dua"), g("fikri", "Sudah aku catat"))),
-            Reply("Aku sif kerja hari itu.", emptyList(), listOf(g("gilang", "Yaaah"), g("fikri", "Nanti kami kirim foto"))),
+            Reply("Aku ikut. Nayla, nanti kita satu tenda kelompok.", listOf(friend("nayla", 1), flag("ikut_makrab")), listOf(g("nayla", "Hehe. Aku bawa senter dua"), g("fikri", "Sudah aku catat"))),
+            Reply("Aku sif kerja hari itu.", listOf(flag("batal_makrab")), listOf(g("gilang", "Yaaah"), g("fikri", "Nanti kami kirim foto"))),
         ), effects = listOf(unlock("place:pantai"))),
 
         // ------------------------------------------------------------ Day 157, Monday: Salsa's contest
@@ -148,7 +148,7 @@ object ChatSem2a {
         )),
 
         // ------------------------------------------------------------ Day 186, Tuesday: Gilang
-        Beat("gilang_s2a", "gilang", d(186, 13, all = setOf("ajari_gilang")), listOf(
+        Beat("gilang_s2a", "gilang", d(186, 13, all = setOf("ajari_gilang"), none = setOf("gilang_uts2_jelek")), listOf(
             t("UTS Statistika barusan"),
             t("AKU BISA KERJAKAN SEMUA. Pertama kali seumur hidup"),
             t("Ini gara-gara belajar tiap Selasa sama kamu"),
@@ -162,10 +162,10 @@ object ChatSem2a {
         ), listOf(
             Reply("Bukan soal bakat. Mulai minggu ini kita belajar bareng tiap Selasa.", listOf(friend("gilang", 2), flag("ajari_gilang")), listOf(t("Serius kamu mau?"), t("Aku traktir es teh tiap Selasa"))),
             Reply("Masih ada UAS, Lang. Tenang.", listOf(friend("gilang", 1)), listOf(t("Iya... semoga"), t("Makasih"))),
-        )),
+        ), effects = listOf(flag("gilang_uts2_jelek"))),
 
         // ------------------------------------------------------------ Day 190, Saturday: Putri decides
-        Beat("putri_s2b", "putri", d(190, 19, all = setOf("putri_bicara")), listOf(
+        Beat("putri_s2b", "putri", d(190, 19, all = setOf("putri_bicara"), none = setOf("putri_belum_bicara")), listOf(
             t("Aku sudah bicara sama Ayah. Ditemani Pak Seno"),
             t("Aku bilang aku suka ilmu sosial, dan aku mau jadi peneliti"),
             t("Ayah diam lama. Lalu bilang: kalau begitu, jadilah peneliti yang baik"),
@@ -179,7 +179,7 @@ object ChatSem2a {
         ), listOf(
             Reply("Iya. Kamu berhak memilih jalanmu sendiri.", listOf(friend("putri", 2), flag("putri_bicara")), listOf(t("Aku coba minggu depan. Pak Seno mau menemani"), t("Doakan ya"))),
             Reply("Pelan-pelan saja. Yang penting kamu sehat.", listOf(friend("putri", 1)), listOf(t("Iya. Makasih"), t("Kamu teman yang baik"))),
-        )),
+        ), effects = listOf(flag("putri_belum_bicara"))),
     )
 
     val scenes = listOf(
@@ -189,7 +189,7 @@ object ChatSem2a {
             Say("", "Kereta pertama lewat. Salsa memotret tanpa bernapas. Penjaga palang itu tersenyum tepat ketika lampu kereta menyorot wajahnya."),
             Say("Salsa", "Itu. Itu fotonya.", Mood.KAGET),
         ), effects = listOf(friend("salsa", 1), Effect.Need(Needs.ENERGI, -10))),
-        Scene("makrab", "Malam keakraban", Cond(dayFrom = 162, dayTo = 162, from = 15 * 60, until = 22 * 60, at = "pantai", all = LIFE + setOf("ikut_makrab")), listOf(
+        Scene("makrab", "Malam keakraban", Cond(dayFrom = 162, dayTo = 162, from = 15 * 60, until = 22 * 60, at = "pantai", all = LIFE + setOf("ikut_makrab"), none = setOf("batal_makrab")), listOf(
             Say("", "Tenda-tenda berdiri di pasir. Matahari turun ke laut, dan api unggun mulai menyala."),
             Say("Gilang", "Permainan wajib malam keakraban: jujur atau tantangan!", Mood.SENYUM),
             Say("", "Botol berputar dan berhenti di depanmu. Nayla yang bertanya, pelan."),
@@ -203,7 +203,7 @@ object ChatSem2a {
                     Say("", "Semua tertawa. Nayla ikut tersenyum, tapi matanya masih menunggu jawaban yang lain."))),
             )),
             Say("", "Malam itu kalian tidur dengan pasir di mana-mana dan suara ombak sebagai lagu pengantar."),
-        ), effects = listOf(flag("makrab"), friend("fikri", 1), Effect.Need(Needs.WARAS, 15), Effect.Need(Needs.ENERGI, -10))),
+        ), effects = listOf(flag("makrab"), friend("fikri", 1), Effect.Need(Needs.WARAS, 15), Effect.Need(Needs.ENERGI, -10), Effect.Money(-75_000, "Iuran malam keakraban"))),
         Scene("relawan_sd", "Perpustakaan SD", Cond(dayFrom = 183, dayTo = 183, from = 7 * 60 + 30, until = 12 * 60, at = "sekolah", all = LIFE + setOf("relawan_sd")), listOf(
             Say("", "Perpustakaan SD Tunas Senja kecil dan berdebu. Lima belas anak duduk bersila di tikar."),
             Say("", "Kamu membacakan cerita tentang nelayan dan perahunya. Seorang anak bertanya apakah nelayan takut ombak."),
@@ -214,7 +214,7 @@ object ChatSem2a {
 
     val calendar = listOf(
         CalEvent(162, "05.00", "Memotret subuh bersama Salsa di Stasiun", Cond(all = LIFE + setOf("bantu_salsa")), open = "map:stasiun"),
-        CalEvent(162, "15.00", "Malam keakraban di Pantai Senja", Cond(all = LIFE + setOf("ikut_makrab")), open = "map:pantai"),
+        CalEvent(162, "15.00", "Malam keakraban di Pantai Senja (iuran Rp 75.000)", Cond(all = LIFE + setOf("ikut_makrab"), none = setOf("batal_makrab")), open = "map:pantai"),
         CalEvent(183, "08.00", "Relawan perpustakaan SD bersama Wulan", Cond(all = LIFE + setOf("relawan_sd")), open = "map:sekolah"),
         CalEvent(185, "08.00", "UTS semester dua mulai", Cond(all = LIFE), open = "map:kantor"),
     )

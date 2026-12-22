@@ -775,16 +775,16 @@ object Content {
         if (w.has("tiket_peron") && w.ending != "terlambat") out += "Pagi itu kamu mengantar Aira di peron, tepat jam 7."
         if (w.has("gantungan_bulan")) out += "Aira mengirim foto tasnya di kereta. Gantungan bulan itu ikut pergi."
         if (w.has("kotak_kenangan")) out += "Kelereng dari kotak kenangan kini ada di meja belajarmu."
-        if (w.has("alamat_aira") && w.ending == "susul") out += "Alamat di Memo itu akhirnya kamu datangi sebulan kemudian."
-        if (w.ending == "susul" && w.has("suka_laut")) out += "Akhir pekan pertama di Kota Pelabuhan, kamu dan Aira duduk di dermaga mendengar ombak."
-        if (w.ending == "susul" && w.has("suka_hutan")) out += "Akhir pekan pertama di Kota Pelabuhan, kamu dan Aira mendaki hutan pinus di atas kota."
+        if (w.has("alamat_aira") && w.ending == "susul") out += "Alamat di Memo itu kamu simpan baik-baik. Semester depan kamu akan ke sana."
+        if (w.ending == "susul" && w.has("suka_laut")) out += "Kalian sudah berjanji: akhir pekan pertama di Kota Pelabuhan nanti, duduk di dermaga mendengar ombak."
+        if (w.ending == "susul" && w.has("suka_hutan")) out += "Kalian sudah berjanji: akhir pekan pertama di Kota Pelabuhan nanti, mendaki hutan pinus di atas kota."
         if (w.has("lentera_12") && w.ending != "terlambat") out += "Kata Dita, lentera buatan kalian terbang paling tinggi malam itu. Mitos sanggar itu ternyata benar."
         if (w.has("janji_warung")) out += when (w.ending) {
             "susul" -> "Di Kota Pelabuhan, kalian mencari warung yang nasi gorengnya seenak buatan Bu Sri. Belum ketemu juga."
             "janji" -> "Setiap Aira pulang, kalian sarapan di Warung Bu Sri. Bu Sri selalu ingat: kecapnya yang banyak."
             else -> "Kadang kamu sarapan sendiri di Warung Bu Sri. Bu Sri selalu menanyakan kabar Aira."
         }
-        out += Romance.epilogue(w)   // dating on, or the wedding a few months later
+        out += Romance.epilogue(w)   // where the two of you stand as life goes on
         return out
     }
 

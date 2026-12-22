@@ -285,7 +285,7 @@ class RomanceTest {
         val f = world("P")
         f.w.romance["aira"] = "tunangan"
         assertEquals("susul", AutoPlay.run(f, "susul"))
-        assertTrue(Content.epilogue(f.w).any { it.contains("menikah di Kota Pelabuhan") })
+        assertTrue(Content.epilogue(f.w).any { it.contains("bertunangan") && it.contains("Kota Pelabuhan") })
         // Engaged and staying: a long-distance engagement.
         val g = world("L")
         g.w.romance["aira"] = "tunangan"

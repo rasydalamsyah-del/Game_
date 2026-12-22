@@ -482,7 +482,16 @@ class Engine(val w: World) {
     fun jobsOn(day: Int): List<Job> = Content.jobs.filter { j ->
         day in j.cond.dayFrom..j.cond.dayTo && j.cond.all.all { w.has(it) } && j.cond.none.none { w.has(it) } && Unlocks.jobOpen(w, j.id)
     }
-    fun canWork(j: Job): Boolean = j.cond.ok(w) && Unlocks.jobOpen(w, j.id) && jobKey(j) !in w.jobsDone && w.location != "bukit" && Needs.workReason(w) == null
+    fun canWork(j: Job): Boolean = workBlocked(j) == null
+
+    /** Why [j] can't be started now, or null. Jobs in the city are done where they are; nothing runs past midnight. */
+    fun workBlocked(j: Job): String? = when {
+        !(j.cond.ok(w) && Unlocks.jobOpen(w, j.id)) || jobKey(j) in w.jobsDone -> "Bisa dikerjakan saat: " + j.cond.slots.joinToString(", ") { it.label }.ifEmpty { "kapan saja" }
+        w.location == "bukit" -> "Tidak bisa bekerja dari sini."
+        j.at != Campus.PLACE && w.location != j.at -> "Datang dulu ke ${Content.place(j.at).name} lewat Peta."
+        w.minutes + j.minutes > 24 * 60 -> "Sudah terlalu malam untuk shift ${Reminders.duration(j.minutes)}."
+        else -> Needs.workReason(w)
+    }
 
     /** How many times today's [j] was started (see [startJob]). */
     fun jobTries(j: Job): Int = w.flags.count { it.startsWith(JOB_TRY + jobKey(j) + "#") }

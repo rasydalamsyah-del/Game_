@@ -197,15 +197,15 @@ object Romance {
         val n = name(p)
         val engaged = w.romance[p] == "tunangan"
         if (p == "aira") return listOf(when {
-            engaged && w.ending == "susul" -> "Beberapa bulan kemudian, kalian menikah di Kota Pelabuhan, di aula kecil dekat dermaga. Ibu menangis bahagia di barisan depan."
-            engaged && w.ending == "janji" -> "Kalian bertunangan jarak jauh: telepon setiap malam, bertemu setiap purnama. Beberapa bulan kemudian, kalian menikah di Bukit Senja, di bawah bulan purnama."
-            engaged -> "Cincinmu ikut pergi bersama $n. Jaraknya jauh, tapi beberapa bulan kemudian kalian menikah juga."
-            w.ending == "susul" -> "Di Kota Pelabuhan, kalian berpacaran sambil membangun hidup baru, pelan-pelan."
+            engaged && w.ending == "susul" -> "Kalian bertunangan. Semester depan kamu menyusul ke Kota Pelabuhan, dan kalian mulai membicarakan hari pernikahan."
+            engaged && w.ending == "janji" -> "Kalian bertunangan jarak jauh: telepon setiap malam, bertemu setiap purnama. Kalian ingin menikah di Bukit Senja, kelak, di bawah bulan purnama."
+            engaged -> "Cincinmu ikut pergi bersama $n. Jaraknya jauh, tapi kalian sudah berjanji untuk menikah kelak."
+            w.ending == "susul" -> "Kalian berpacaran, dan semester depan kamu menyusul ke Kota Pelabuhan."
             w.ending == "janji" -> "Kalian berpacaran jarak jauh, dan tak pernah melewatkan satu purnama pun."
             else -> "Kalian masih saling mengirim pesan setiap malam, walau jaraknya jauh."
         })
         val place = likes[p]?.firstOrNull()?.let { Content.place(it).name } ?: "Taman Kota"
-        return listOf(if (engaged) "Beberapa bulan kemudian, kamu dan $n menikah. Pestanya sederhana di $place, penuh lampu kecil dan teman-teman."
+        return listOf(if (engaged) "Kamu dan $n bertunangan, dan mulai membayangkan pesta sederhana di $place, penuh lampu kecil dan teman-teman."
             else "$n dan kamu masih berpacaran, dan sedang merencanakan liburan pertama berdua.")
     }
 

@@ -26,7 +26,7 @@ object Basi {
         if (!perishable(id)) return
         val w = e.w
         val have = w.bag[id] ?: 0
-        if (have <= 0) { w.vars.remove(fresh(id)); w.flags -= staleFlag(id); return }
+        if (have <= 0) { w.vars.remove(fresh(id)); w.vars.remove(newer(id)); w.vars.remove(newerCount(id)); w.flags -= staleFlag(id); return }
         if (count <= 0) return
         if (stale(w, id)) {
             // New ones came in: the stale ones go in the bin.
@@ -36,7 +36,15 @@ object Basi {
             w.vars[fresh(id)] = w.day
             if (old > 0) e.notify("bag", "Makanan basi dibuang", "$old ${Catalog.item(id)?.name?.lowercase() ?: id} yang basi kamu buang.", "bag")
         } else if (fresh(id) !in w.vars) w.vars[fresh(id)] = w.day
+        else if (w.vars[fresh(id)] != w.day) {
+            // A newer batch: remembered apart, so it doesn't go off with the old ones.
+            if (newer(id) !in w.vars) w.vars[newer(id)] = w.day
+            w.vars[newerCount(id)] = w.v(newerCount(id)) + count
+        }
     }
+
+    private fun newer(id: String) = "segar_baru_$id"
+    private fun newerCount(id: String) = "segar_baru_n_$id"
 
     /** Every morning: what went off overnight. */
     fun morning(e: Engine) {
@@ -45,6 +53,16 @@ object Basi {
             if ((w.bag[id] ?: 0) <= 0 || stale(w, id)) continue
             val since = w.vars[fresh(id)] ?: continue
             if (w.day > since + days) {
+                val fresher = w.vars[newer(id)]
+                val n = w.v(newerCount(id)).coerceAtMost(w.bag[id] ?: 0)
+                if (fresher != null && n > 0 && w.day <= fresher + days) {
+                    // Only the old ones went off: they go in the bin, the newer ones stay.
+                    val old = (w.bag[id] ?: 0) - n
+                    w.bag[id] = n
+                    w.vars[fresh(id)] = fresher; w.vars.remove(newer(id)); w.vars.remove(newerCount(id))
+                    if (old > 0) e.notify("bag", "Makanan basi dibuang", "$old ${Catalog.item(id)?.name?.lowercase() ?: id} yang lama basi dan kamu buang. Yang baru masih bagus.", "bag")
+                    continue
+                }
                 w.flags += staleFlag(id)
                 e.notify("bag", "Makanan basi", "${Catalog.item(id)?.name ?: id} di tasmu sudah basi. Jangan dimakan.", "bag")
             }

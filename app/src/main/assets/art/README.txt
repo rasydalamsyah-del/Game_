@@ -32,8 +32,9 @@ lalu latarnya dibuang (chroma key) dan dipotong ke 540x702, foto profil 192x192 
   Rudi 22 Des), tokoh dewasa 24 tahun; dipotong setengah badan atas.
 - portrait_/avatar_ reza: dari karakter/bram.webp di Threads of Destiny (Mas Bram, 27 tahun), papan
   nama "BRAM" dan lambang di jas dihapus (inpaint), dipotong setengah badan atas. Izin Rudi 22 Des.
-- Putri belum punya potret: tokoh dewasa perempuan di Threads of Destiny selain Kak Wulan berumur
-  30 tahun ke atas (Mbak Yati, buruh gudang ikan, termuda), tidak cocok untuk mahasiswi 18 tahun.
-  Tokoh muda di sana berumur 15 tahun dan tidak dipakai. Untuk sementara memakai inisial.
-- Gilang dan Salsa: menunggu gambar dari Canva.
+- portrait_/avatar_ putri: sementara digambar dengan kode (SVG, sumber di
+  /mnt/project-files/game/art/kode/sumber/putri.py, memakai gen.py yang sama dengan Dita, Harun, Ibu),
+  sampai kuota Canva pulih. Tidak ada tokoh dewasa perempuan seumur mahasiswa di Threads of Destiny.
+- portrait_/avatar_ gilang dan salsa: dari Canva (kiriman Rudi 22 Des), latar hijau dibuang, dipotong
+  setengah badan atas. Mentah: potret-baru/gilang_raw.png dan salsa_raw.png.
 Gambar mentah: /mnt/project-files/game/art/potret-baru/.

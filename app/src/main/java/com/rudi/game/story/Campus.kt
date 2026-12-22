@@ -225,6 +225,8 @@ object Campus {
         }
 
     fun quizKey(q: Quiz) = "kuis_nilai_" + q.id
+    fun weight(q: Quiz): Int = if (q.title == "Kuis") 1 else 3
+    fun isExam(q: Quiz): Boolean = q.title != "Kuis"
     fun quizScore(w: World, q: Quiz): Int = (35 + stat(w, AKADEMIK) / 2 + if (prepared(w, q)) 15 else 0).coerceAtMost(100)
     private fun prepKey(q: Quiz) = "siap_" + q.id
     fun prepared(w: World, q: Quiz): Boolean = w.has(prepKey(q))
@@ -258,8 +260,8 @@ object Campus {
         statOf[a.id]?.let { (k, add) -> raise(w, k, add) }
         if (a.id != "kantin" && quiz != null) w.flags += prepKey(quiz)
         return when (a.id) {
-            "perpus" -> if (quiz != null) "Kamu belajar untuk kuis ${course(quiz.course).name}." else "Perpustakaan sepi. Kamu bisa fokus."
-            "belajar" -> if (quiz != null) "Kamu mengulang materi untuk kuis ${course(quiz.course).name}." else "Satu bab selesai dibaca."
+            "perpus" -> if (quiz != null) "Kamu belajar untuk ${quiz.title} ${course(quiz.course).name}." else "Perpustakaan sepi. Kamu bisa fokus."
+            "belajar" -> if (quiz != null) "Kamu mengulang materi untuk ${quiz.title} ${course(quiz.course).name}." else "Satu bab selesai dibaca."
             "kantin" -> "Teman sekelasmu ternyata seru diajak ngobrol."
             else -> r
         }
@@ -332,7 +334,8 @@ object Campus {
         val ts = tasks.filter { it.course == c.id && (sem == null || semester(it.given) == sem) && (taskDone(w, it) || w.day > it.due) }
         if (ts.isNotEmpty()) parts += (ts.sumOf { taskScore(w, it) ?: 0 } / ts.size) to 40
         val qs = quizzes.filter { it.course == c.id && (sem == null || semester(it.day) == sem) && (quizKey(it) in w.vars || w.day > it.day || (w.day == it.day && w.minutes > c.start + LATE)) }
-        if (qs.isNotEmpty()) parts += (qs.sumOf { w.vars[quizKey(it)] ?: 0 } / qs.size) to 30
+        // Midterms and finals count three times as much as a weekly quiz.
+        if (qs.isNotEmpty()) parts += (qs.sumOf { (w.vars[quizKey(it)] ?: 0) * weight(it) } / qs.sumOf { weight(it) }) to 30
         return parts.sumOf { it.first * it.second } / parts.sumOf { it.second }
     }
 
@@ -361,6 +364,16 @@ object Campus {
     /** New assignments and tomorrow's quiz, once each, in the Kuliah app's badge. */
     fun tick(e: Engine) {
         val w = e.w
+        // What the story reads about you (ChatBab5, ChatBab6): midterm grades and money, set once.
+        if (w.day >= 55 && w.day < 66 && "uts_dicek" !in w.flags) {
+            w.flags += "uts_dicek"
+            val uts = quizzes.filter { it.title == "UTS" && semester(it.day) == 0 }
+            if (uts.all { (w.vars[quizKey(it)] ?: 0) >= 70 }) w.flags += "uts_bagus"
+        }
+        if (w.day >= 70 && w.day < 71 + 1 && "uang_dicek" !in w.flags) {
+            w.flags += "uang_dicek"
+            if (w.money < 400_000 || Kos.owed(w) > 0) w.flags += "uang_tipis"
+        }
         if (!Unlocks.appOpen(w, APP) || w.ending != null) return
         fun once(key: String, title: String, text: String) {
             if (key in w.announced) return
@@ -384,6 +397,9 @@ object Campus {
                 }
             }
         }
+        // A quiz or exam missed (not there, or later than the door): say so once, it counts as 0.
+        for (q in quizzes) if (q.day <= w.day && quizKey(q) !in w.vars && (q.day < w.day || w.minutes > course(q.course).start + LATE) && q.day >= w.day - 1)
+            once("lewat:" + q.id, q.title + " terlewat", course(q.course).name + ": kamu tidak ikut, jadi nilainya 0." + if (isExam(q)) " Tanyakan ujian susulan ke Pak Seno lewat chat." else "")
         for (q in quizzes) if (w.day == q.day - 1)
             once("kuis:" + q.id, q.title + " besok", course(q.course).name + " pukul " + World.clockText(course(q.course).start) + ". Belajar dulu biar siap.")
     }

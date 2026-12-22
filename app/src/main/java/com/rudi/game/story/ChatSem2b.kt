@@ -27,11 +27,11 @@ object ChatSem2b {
             t("Ibu cuma cerita. Jangan dipikirkan, kuliah saja"),
         ), listOf(
             Reply("Bu, aku cari teman yang paham mesin dulu.", listOf(friend("ibu", 1), flag("tanya_damar_mesin"), Percaya.honest("ibu")), listOf(t("Oh ya? Kalau bisa, Ayah pasti lega"), t("Tapi jangan merepotkan temanmu ya"))),
-            Reply("Aku kirim tabunganku Rp 500.000, Bu.", listOf(friend("ibu", 2), friend("ayah", 1), Effect.Money(-500_000, "Bantu perbaikan mesin perahu Ayah")), listOf(t("Ya Allah, Nak... Itu uang makanmu"), t("Ayah pasti menangis kalau tahu. Terima kasih"))),
+            Reply("Aku kirim tabunganku Rp 500.000, Bu.", listOf(friend("ibu", 2), friend("ayah", 1), Effect.Money(-500_000, "Bantu perbaikan mesin perahu Ayah"), flag("kirim_mesin")), listOf(t("Ya Allah, Nak... Itu uang makanmu"), t("Ayah pasti menangis kalau tahu. Terima kasih"))),
             Reply("Jangan pinjam ke juragan, Bu. Nanti kita cari jalan.", listOf(friend("ibu", 1)), listOf(t("Iya. Ibu bilang ke Ayah"), t("Doakan ya"))),
         )),
         Beat("damar_s2b", "damar", d(199, 19, all = setOf("tanya_damar_mesin")), listOf(
-            t("Ini Damar. Ibumu cerita ke ibuku soal mesin perahu ayahmu. Ibu-ibu kita masih saling telepon ternyata"),
+            t("Ibumu cerita ke ibuku soal mesin perahu ayahmu. Ibu-ibu kita masih saling telepon ternyata"),
             t("Mesinnya diesel kecil, kan"),
             t("Kemungkinan cuma pompa injeksi atau ring piston. Kalau ganti onderdil saja paling Rp 300.000"),
             t("Sabtu, hari ke-204, aku ikut ke desamu. Bawa kunci-kunci dari bengkel Bapak"),
@@ -116,9 +116,25 @@ object ChatSem2b {
         ), effects = listOf(flag("ke_bukit_setahun"))),
 
         // ------------------------------------------------------------ Day 280, Friday: the night before year two
-        Beat("gkel_s2a", "grup_keluarga", d(280, 19), listOf(
+        Beat("gkel_s2a", "grup_keluarga", d(280, 19, all = setOf("mesin_diperbaiki")), listOf(
             g("nadia", "Kak, besok tahun kedua kuliah ya"),
             g("ayah", "Lentera Kecil sekarang paling kencang di desa. Berkat temanmu"),
+            g("ibu", "Setahun lalu Ibu menangis di stasiun. Sekarang Ibu bangga"),
+            g("nadia", "Aku juga mau kuliah di kota nanti"),
+        ), listOf(
+            Reply("Kita sama-sama sampai sejauh ini. Aku sayang kalian.", listOf(friend("ibu", 1), friend("ayah", 1), friend("nadia", 1)), listOf(g("ayah", "Ayah juga."), g("nadia", "Kakak lebay. Tapi aku juga"))),
+        ), effects = listOf(flag("tahun1_selesai"))),
+        Beat("gkel_s2b", "grup_keluarga", d(280, 19, all = setOf("kirim_mesin"), none = setOf("mesin_diperbaiki")), listOf(
+            g("nadia", "Kak, besok tahun kedua kuliah ya"),
+            g("ayah", "Mesin perahu sudah jalan lagi. Berkat kirimanmu, Ayah tidak jadi pinjam ke juragan"),
+            g("ibu", "Setahun lalu Ibu menangis di stasiun. Sekarang Ibu bangga"),
+            g("nadia", "Aku juga mau kuliah di kota nanti"),
+        ), listOf(
+            Reply("Kita sama-sama sampai sejauh ini. Aku sayang kalian.", listOf(friend("ibu", 1), friend("ayah", 1), friend("nadia", 1)), listOf(g("ayah", "Ayah juga."), g("nadia", "Kakak lebay. Tapi aku juga"))),
+        ), effects = listOf(flag("tahun1_selesai"))),
+        Beat("gkel_s2c", "grup_keluarga", d(280, 19, none = setOf("mesin_diperbaiki", "kirim_mesin")), listOf(
+            g("nadia", "Kak, besok tahun kedua kuliah ya"),
+            g("ayah", "Mesin perahu sudah jalan lagi. Ayah cicil pelan-pelan, tidak ke juragan"),
             g("ibu", "Setahun lalu Ibu menangis di stasiun. Sekarang Ibu bangga"),
             g("nadia", "Aku juga mau kuliah di kota nanti"),
         ), listOf(
@@ -141,6 +157,7 @@ object ChatSem2b {
                     Say("Ayah", "Ini urusan Ayah. Kamu sudah bawa orang yang tepat.", Mood.SENYUM))),
             )),
             Say("", "Sore itu Ibu menyuguhkan ikan bakar. Damar makan tiga piring dan tidak berhenti memuji sambalnya."),
+            Say("", "Kereta malam membawa kalian kembali ke Stasiun Senja. Damar tertidur lagi, kali ini sambil tersenyum."),
         ), effects = listOf(friend("damar", 2), Effect.Money(-80_000, "Tiket kereta dua orang"), Effect.Time(10 * 60), flag("mesin_diperbaiki"))),
         Scene("final_nadia", "Final lomba Nadia", Cond(dayFrom = 211, dayTo = 211, from = 8 * 60, until = 14 * 60, at = "lapangan", all = LIFE + setOf("nonton_nadia")), listOf(
             Say("", "Lapangan Kota dipasangi tenda dan jaring badminton. Nadia memakai kaus biru dengan nomor punggung yang kebesaran."),

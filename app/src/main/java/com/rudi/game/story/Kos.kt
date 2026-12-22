@@ -132,6 +132,7 @@ object Kos {
         }
         w.vars[OWED] = w.v(OWED) + (rent / 1000).toInt()
         w.flags += "kos_pernah_telat"
+        if (w.day in 71..91) w.flags += "kos_telat_b6"   // read by Bab 6 (ChatBab6)
         w.vars[LATE] = late(w) + 1
         if (late(w) >= 2) {
             options.forEach { w.flags -= "kos_" + it.id }

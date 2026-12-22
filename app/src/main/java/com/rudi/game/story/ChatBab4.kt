@@ -36,8 +36,8 @@ object ChatBab4 {
             g("gilang", "Ayo ikut, kurang satu pemain. Habis itu baru belajar, janji"),
             g("fikri", "Gilang, besok UTS..."),
         ), listOf(
-            Reply("Aku belajar bareng Nayla dan Fikri.", listOf(friend("nayla", 1), friend("fikri", 1), flag("belajar_uts")), listOf(g("nayla", "Aku bawa catatan lengkap"), g("gilang", "Pengkhianat. Tapi oke"))),
-            Reply("Aku ikut futsal, belajarnya malam.", listOf(friend("gilang", 2), flag("futsal_uts")), listOf(g("gilang", "TERBAIK"), g("fikri", "Jangan begadang ya kalian"))),
+            Reply("Aku belajar bareng Nayla dan Fikri.", listOf(friend("nayla", 1), friend("fikri", 1), flag("belajar_uts"), flag("siap_uts1_bind"), Effect.Var(Campus.AKADEMIK, 2)), listOf(g("nayla", "Aku bawa catatan lengkap"), g("gilang", "Pengkhianat. Tapi oke"))),
+            Reply("Aku ikut futsal, belajarnya malam.", listOf(friend("gilang", 2), flag("futsal_uts"), Effect.Var(Campus.FISIK, 2), Effect.Need(Needs.ENERGI, -15)), listOf(g("gilang", "TERBAIK"), g("fikri", "Jangan begadang ya kalian"))),
         )),
 
         // ------------------------------------------------------------ Day 46, Tuesday: Nadia's fever

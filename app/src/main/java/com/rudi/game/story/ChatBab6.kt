@@ -24,13 +24,21 @@ object ChatBab6 {
 
     val beats: List<Beat> = listOf(
         // ------------------------------------------------------------ Day 71, Saturday: the west wind
-        Beat("ibu_b6a", "ibu", d(71, 19), listOf(
+        Beat("ibu_b6a", "ibu", d(71, 19, all = setOf("uang_tipis")), listOf(
             t("Nak, angin barat sudah datang. Ombak tinggi, Ayah sudah seminggu tidak melaut"),
             t("Warung gorengan juga sepi, orang-orang menahan uang"),
             t("Kiriman bulan ini mungkin telat. Uangmu masih cukup?"),
         ), listOf(
             Reply("Agak tipis, Bu. Aku cari kerja tambahan.", listOf(Percaya.honest("ibu"), flag("jujur_uang")), listOf(t("Maaf ya, Nak. Jangan sampai kuliahmu keteteran"), t("Doakan Ayah ya. Dia diam saja, tapi Ibu tahu dia pusing"))),
             Reply("Masih banyak, Bu. Jangan khawatir.", Percaya.lie("ibu", "uang_ibu"), listOf(t("Syukurlah. Ibu jadi tenang"))),
+        )),
+        Beat("ibu_b6d", "ibu", d(71, 19, none = setOf("uang_tipis")), listOf(
+            t("Nak, angin barat sudah datang. Ombak tinggi, Ayah sudah seminggu tidak melaut"),
+            t("Warung gorengan juga sepi, orang-orang menahan uang"),
+            t("Kiriman bulan ini mungkin telat. Uangmu masih cukup?"),
+        ), listOf(
+            Reply("Masih cukup, Bu. Aku juga kerja paruh waktu.", listOf(Percaya.honest("ibu")), listOf(t("Syukurlah. Hemat-hemat ya"), t("Doakan Ayah ya. Dia diam saja, tapi Ibu tahu dia pusing"))),
+            Reply("Masih, Bu. Kalau perlu, aku bisa kirim sedikit.", listOf(Percaya.honest("ibu"), friend("ibu", 1)), listOf(t("Jangan. Simpan untukmu"), t("Tapi Ibu terharu, Nak"))),
         )),
         Beat("gkel_b6a", "grup_keluarga", d(72, 7), listOf(
             g("nadia", "Pagi ini laut kayak marah. Ombaknya sampai ke jalan"),
@@ -85,7 +93,7 @@ object ChatBab6 {
         ), effects = listOf(flag("berkas_beasiswa"))),
 
         // ------------------------------------------------------------ Day 84 onwards: the money lie comes out if the rent was late
-        Beat("ibu_b6c", "ibu", span(84, 91, 19, setOf("bohong_uang_ibu", "kos_pernah_telat")), listOf(
+        Beat("ibu_b6c", "ibu", span(84, 91, 19, setOf("bohong_uang_ibu", "kos_telat_b6")), listOf(
             t("Nak, ibu kosmu menelepon Ibu. Katanya sewamu telat"),
             t("Kemarin kamu bilang uangmu masih banyak..."),
         ), listOf(

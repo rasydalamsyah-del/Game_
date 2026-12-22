@@ -91,7 +91,7 @@ class KuliahApp(private val h: PhoneHost) {
         box.addView(c.ptext(course.name, 16f, t.text, bold = true))
         box.addView(c.ptext("${World.clockText(course.start)} sampai ${World.clockText(course.end)} · ${course.lecturer} · Kampus", 13f, t.textDim), W.lp().apply { topMargin = c.dp(2) })
         Campus.quizzes.firstOrNull { it.course == course.id && it.day == w.day }?.let {
-            box.addView(W.pill(c, "Ada kuis hari ini", WorkApp.CLASH), ShopUi.wrap().apply { topMargin = c.dp(6) })
+            box.addView(W.pill(c, "Ada ${it.title} hari ini", WorkApp.CLASH), ShopUi.wrap().apply { topMargin = c.dp(6) })
         }
         val why = Campus.attendBlocked(e)
         when {
@@ -173,7 +173,7 @@ class KuliahApp(private val h: PhoneHost) {
         Campus.nextQuiz(w)?.let { q ->
             val ready = Campus.prepared(w, q)
             val when_ = if (q.day == w.day) "hari ini" else if (q.day == w.day + 1) "besok" else "hari ke-${q.day}"
-            gap(c.ptext("${q.title} ${Campus.course(q.course).name} $when_. " + if (ready) "Kamu sudah belajar untuk kuis ini." else "Belajar dulu supaya nilainya lebih baik.", 13f, t.textDim))
+            gap(c.ptext("${q.title} ${Campus.course(q.course).name} $when_. " + if (ready) "Kamu sudah belajar untuk ${q.title} ini." else "Belajar dulu supaya nilainya lebih baik.", 13f, t.textDim))
         }
         for (a in Campus.study) {
             val why = Campus.activityBlocked(e, a)

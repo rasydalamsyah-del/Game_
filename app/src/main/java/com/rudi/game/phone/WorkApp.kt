@@ -135,7 +135,7 @@ class WorkApp(private val h: PhoneHost) {
             e.canWork(j) -> W.button(c, "Mulai kerja", color = Apps.WORK.color) {
                 h.unlessSkipping(j.minutes, "bekerja " + com.rudi.game.story.Reminders.duration(j.minutes), dest = j.at) { start(j) }
             }
-            else -> c.ptext(com.rudi.game.story.Needs.workReason(e.w) ?: "Bisa dikerjakan saat: $slots", 13f, t.textDim)
+            else -> c.ptext(e.workBlocked(j) ?: "Bisa dikerjakan saat: $slots", 13f, t.textDim)
         }
         card.addView(action, W.lp().apply { topMargin = c.dp(10) })
         return card

@@ -57,7 +57,7 @@ object ChatBab2 {
             t("Nak, kabar baik. Ayah dan Nadia mau menjengukmu ke kota"),
             t("Keretanya sampai jam 4 sore di Stasiun Senja. Ibu titip ikan asin dan gorengan"),
             t("Bisa jemput mereka? Ibu tidak ikut, warung lagi ramai"),
-            t("Ini nomor Ayah, simpan ya"),
+            t("Ayah sekarang pakai HP baru, nomornya ganti. Simpan ya"),
         ), listOf(
             Reply("Bisa, Bu. Aku yang jemput.", listOf(friend("ibu", 1), flag("jemput_ayah")), listOf(t("Alhamdulillah. Ayah pasti senang"))),
             Reply("Aku usahakan, Bu.", listOf(flag("jemput_ayah")), listOf(t("Jangan telat ya. Adikmu sudah kangen dari kemarin"))),
@@ -71,14 +71,23 @@ object ChatBab2 {
             Reply("Siap, Yah.", emptyList(), listOf(t("Baik."))),
         )),
 
-        // 19.30 Dinner at home: Nadia makes a family group.
+        // 19.10 If nobody came to the station: Ayah and Nadia found their own way.
+        Beat("ayah_b2c", "ayah", d(15, 19, 10, none = setOf("ayah_pulang")), listOf(
+            t("Kami sudah sampai penginapan. Naik angkot dari stasiun."),
+            t("Tidak apa-apa. Kamu pasti sibuk."),
+        ), listOf(
+            Reply("Maaf, Yah. Besok pagi aku ke penginapan.", listOf(friend("ayah", 1)), listOf(t("Baik. Nadia menunggu."), t("Bawa sarapan kalau sempat."))),
+            Reply("Maaf, Yah. Aku lupa.", emptyList(), listOf(t("Ya sudah."), t("Istirahat."))),
+        ), effects = listOf(friend("ayah", -1), friend("nadia", -1), flag("lupa_jemput"))),
+
+        // 19.30 From the inn: Nadia makes a family group, Ibu reads it in the village.
         Beat("gkel_b2a", "grup_keluarga", d(15, 19, 30), listOf(
-            g("nadia", "Aku bikin grup keluarga!! Biar Ayah nggak cuma bales jempol"),
-            g("ibu", "Pintar adikmu. Makan malam sudah siap, cepat turun"),
+            g("nadia", "Aku bikin grup keluarga dari penginapan!! Biar Ayah nggak cuma bales jempol"),
+            g("ibu", "Pintar adikmu. Sudah makan semua? Jangan jajan sembarangan di kota"),
             g("ayah", "👍"),
             g("nadia", "TUH KAN"),
         ), listOf(
-            Reply("Hahaha. Aku turun sekarang.", emptyList(), listOf(g("nadia", "Kak, nanti ajarin PR matematikaku ya. Plis"))),
+            Reply("Hahaha. Sudah, Bu. Tadi makan bareng.", emptyList(), listOf(g("nadia", "Kak, nanti ajarin PR matematikaku ya. Plis"))),
             Reply("Ayah, coba ketik satu kalimat.", emptyList(), listOf(g("ayah", "Selamat makan."), g("nadia", "MAJU PESAT"))),
         ), effects = listOf(unlock("contact:nadia"), unlock("contact:grup_keluarga"))),
         Beat("nadia_b2a", "nadia", d(15, 21, after = "gkel_b2a"), listOf(
@@ -97,11 +106,19 @@ object ChatBab2 {
         // ------------------------------------------------------------ Day 16, Sunday: badminton and Damar
         Beat("nadia_b2b", "nadia", d(16, 8, 30), listOf(
             t("Kak, anterin aku ke Lapangan Kota jam 10 dong"),
-            t("Latihan badminton. Ayah lagi benerin pagar"),
+            t("Latihan badminton sebelum pulang ke desa. Ayah lagi ngopi di penginapan"),
         ), listOf(
             Reply("Oke, jam 10 kita berangkat.", listOf(friend("nadia", 1), flag("antar_nadia")), listOf(t("Asik. Aku bawa dua raket, kakak ikut main"))),
             Reply("Naik sepeda sendiri bisa kan?", emptyList(), listOf(t("Yaudah deh. Hati-hati sendiri nanti kalau aku diculik"), t("BERCANDA"))),
         )),
+        Beat("nadia_b2c", "nadia", d(16, 12, 15, all = setOf("antar_nadia"), none = setOf("main_badminton")), listOf(
+            t("Kakak nggak datang"),
+            t("Aku naik angkot sama Ayah ke lapangan"),
+            t("Nggak apa-apa sih. Cuma aku sudah bawa dua raket"),
+        ), listOf(
+            Reply("Maaf, Dik. Kakak ketiduran.", listOf(friend("nadia", 1)), listOf(t("Hmm. Lain kali di desa, Kakak harus main"), t("Janji ya"))),
+            Reply("Maaf. Nanti Kakak ganti, traktir es.", emptyList(), listOf(t("Dua es"), t("Deal"))),
+        ), effects = listOf(friend("nadia", -1))),
         Beat("damar_b2a", "damar", Cond(dayFrom = 16, dayTo = 18, from = 13 * 60, all = LIFE + setOf("kenal_damar")), listOf(
             t("Ini Damar. Yang tadi di bengkel"),
             t("Sumpah aku masih kaget. Terakhir ketemu kita masih main layangan di lapangan itu"),
@@ -154,7 +171,7 @@ object ChatBab2 {
             Reply("Semoga cepat ramai lagi ya.", listOf(friend("damar", 1)), listOf(t("Amin. Eh, nggak usah dipikirin. Kuliah aja yang bener"))),
         )),
 
-        // ------------------------------------------------------------ Day 21, Sunday: lunch, and Ayah's next job
+        // ------------------------------------------------------------ Day 21, Friday: a cousin's wedding, lunch, and the west wind ahead
         Beat("ibu_b2b", "ibu", d(21, 8), listOf(
             t("Nak, siang ini kita makan bersama di Warung Bu Sri ya, jam 12"),
             t("Sepupumu menikah, jadi semua datang ke kota. Ayah yang traktir katanya"),
@@ -167,7 +184,7 @@ object ChatBab2 {
         Scene("ayah_pulang", "Ayah menjenguk", Cond(dayFrom = 15, dayTo = 15, from = 15 * 60 + 30, until = 19 * 60, at = "stasiun", all = LIFE), listOf(
             Say("", "Kereta sore masuk pelan ke Stasiun Senja. Peron yang dua minggu lalu terasa berat, sore ini terasa lain."),
             Say("", "Ayah turun dengan kemeja kotak-kotak terbaiknya, membawa kardus bertali rafia. Nadia melompat turun di belakangnya dan langsung melambai."),
-            Say("Ayah", "Baru tiga minggu di kota, kamu sudah kelihatan kurus.", Mood.SENYUM),
+            Say("Ayah", "Baru dua minggu di kota, kamu sudah kelihatan kurus.", Mood.SENYUM),
             Choose(listOf(
                 Option("Memeluk Ayah", listOf(friend("ayah", 2)), listOf(
                     Say("", "Ayah diam sebentar, lalu menepuk punggungmu dua kali. Itu caranya bilang rindu. Nadia ikut memeluk dari samping."))),
@@ -178,6 +195,12 @@ object ChatBab2 {
             Say("Ayah", "Bagus. Asal jangan lupa makan.", Mood.SENYUM),
             Say("", "Malam itu kalian bertiga makan di warung dekat stasiun. Ayah dan Nadia menginap di penginapan sebelah, lalu pulang ke desa besok sore."),
         ), effects = listOf(flag("ayah_pulang"), friend("ibu", 1))),
+        Scene("badminton_nadia", "Badminton bersama Nadia", Cond(dayFrom = 16, dayTo = 16, from = 9 * 60 + 30, until = 12 * 60, at = "lapangan", all = LIFE + setOf("antar_nadia")), listOf(
+            Say("", "Lapangan Kota ramai anak-anak latihan. Nadia mengikat tali sepatunya dua kali, lalu menyodorkan raket."),
+            Say("Nadia", "Kakak jaga belakang. Kalau kalah, traktir es.", Mood.SENYUM),
+            Say("", "Kamu kalah 15-21. Nadia tertawa sampai terduduk, lalu membelikanmu es dengan uang jajannya sendiri."),
+            Say("Nadia", "Besok aku pulang. Kakak jangan lupa makan, ya.", Mood.SENYUM),
+        ), effects = listOf(friend("nadia", 2), flag("main_badminton"))),
         Scene("bengkel_damar", "Bengkel Damar", Cond(dayFrom = 16, dayTo = 20, from = 9 * 60, until = 17 * 60, at = "lapangan", all = LIFE), listOf(
             Say("", "Di sebelah Lapangan Kota ada bengkel kecil bercat biru yang pintunya setengah terbuka. Bau oli dan suara radio tua."),
             Say("", "Seorang pemuda berwajah coreng oli menoleh, lalu menjatuhkan kunci inggrisnya."),

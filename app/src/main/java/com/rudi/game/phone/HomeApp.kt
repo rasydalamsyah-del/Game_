@@ -65,6 +65,7 @@ class HomeApp(private val h: PhoneHost) {
         box.addView(c.ptext(ev.text, 13f, t.textDim), W.lp().apply { topMargin = c.dp(2) })
         val waiting = Kejadian.pending(e.w)
         if (waiting?.id == ev.id) {
+            box.addView(c.ptext("Bisa dijawab sampai malam ini. Besok pagi kejadian ini lewat.", 12f, t.textDim), W.lp().apply { topMargin = c.dp(4) })
             ev.picks.forEachIndexed { i, p ->
                 val why = Kejadian.pickBlocked(e.w, p)
                 if (why != null) box.addView(c.ptext(p.label + ": " + why, 12.5f, t.textDim), W.lp().apply { topMargin = c.dp(8) })
@@ -74,7 +75,7 @@ class HomeApp(private val h: PhoneHost) {
                 }, W.lp().apply { topMargin = c.dp(8) })
             }
         } else {
-            val i = ev.picks.indices.firstOrNull { e.w.has("kej_pilih_" + ev.id + "_" + it) }
+            val i = Kejadian.picked(e.w, ev)
             if (i != null) box.addView(c.ptext(ev.picks[i].result, 13f, t.text), W.lp().apply { topMargin = c.dp(6) })
         }
         body.addView(box, W.lp().apply { bottomMargin = c.dp(10) })

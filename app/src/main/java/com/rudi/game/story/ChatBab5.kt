@@ -61,7 +61,7 @@ object ChatBab5 {
         )),
 
         // ------------------------------------------------------------ Day 66, Monday: Ibu asks about grades
-        Beat("ibu_b5a", "ibu", d(66, 19), listOf(
+        Beat("ibu_b5a", "ibu", d(66, 19, none = setOf("uts_bagus")), listOf(
             t("Nak, Rabu Ibu, Ayah sama Nadia mau datang ke Dies Natalis kampusmu. Nadia yang paling semangat"),
             t("Oh iya, nilai UTS-mu kemarin bagaimana? Kerja paruh waktunya nggak ganggu kuliah, kan?"),
         ), listOf(
@@ -69,13 +69,35 @@ object ChatBab5 {
             Reply("Bagus semua, Bu. Tenang saja.", Percaya.lie("ibu", "nilai_ibu"), listOf(t("Alhamdulillah. Ibu bangga"))),
         )),
 
+        Beat("ibu_b5c", "ibu", d(66, 19, all = setOf("uts_bagus")), listOf(
+            t("Nak, Rabu Ibu, Ayah sama Nadia mau datang ke Dies Natalis kampusmu. Nadia yang paling semangat"),
+            t("Oh iya, nilai UTS-mu kemarin bagaimana? Kerja paruh waktunya nggak ganggu kuliah, kan?"),
+        ), listOf(
+            Reply("Bagus semua, Bu. Nggak ada yang di bawah B.", listOf(Percaya.honest("ibu"), flag("jujur_nilai")), listOf(t("Alhamdulillah. Ibu bangga"), t("Ibu bawakan gorengan untuk teman-temanmu"))),
+            Reply("Lumayan, Bu. Masih bisa lebih baik.", listOf(Percaya.honest("ibu")), listOf(t("Rendah hati seperti ayahmu"), t("Ibu bawakan gorengan untuk teman-temanmu"))),
+        )),
+
         // ------------------------------------------------------------ Day 69, Thursday: results, and maybe the truth
         Beat("gkelas_b5b", "grup_kelas", d(69, 10), listOf(
             g("salsa", "Hasil lomba sudah keluar! Sanggar juara 2 lentera raksasa"),
-            g("salsa", "Dan fotoku dibeli satu pengunjung. Mamaku lihat sendiri"),
+            g("salsa", "Dan fotoku dibeli satu pengunjung"),
             g("reza", "Aku masih gemetar dari semalam"),
         ), listOf(
             Reply("Selamat, Sal! Reza, kamu keren semalam.", listOf(friend("salsa", 1), friend("reza", 1)), listOf(g("reza", "Jangan dibahas, malu"), g("putri", "Sekarang kembali belajar, semuanya"))),
+        )),
+        Beat("salsa_b5b", "salsa", d(69, 20, all = setOf("salsa_ajak_mama")), listOf(
+            t("Mama datang ke pameran kemarin. Kamu benar"),
+            t("Dia lama berdiri di depan fotoku, lalu tanya harga lensa"),
+            t("Kameraku nggak jadi dijual"),
+        ), listOf(
+            Reply("Ikut senang, Sal. Mamamu akhirnya lihat sendiri.", listOf(friend("salsa", 2)), listOf(t("Makasih sudah nyuruh aku ajak dia"), t("Kamu orang pertama yang aku kabari"))),
+        ), effects = listOf(flag("mama_salsa_setuju"))),
+        Beat("ukm_b5a", "grup_kelas", d(69, 13, all = setOf("peserta_dies")), listOf(
+            g("salsa", "Eh, UKM kalian juga dapat juara harapan lho!"),
+            g("reza", "Itu berkat yang latihan tiap sore"),
+            g("gilang", "Berarti aku juga. Aku dukung dari pinggir lapangan"),
+        ), listOf(
+            Reply("Itu kerja satu UKM. Makasih semua.", listOf(Effect.Var(Campus.SOSIAL, 3)), listOf(g("salsa", "Rendah hati amat"), g("putri", "Selamat ya"))),
         )),
         Beat("ibu_b5b", "ibu", d(69, 20, all = setOf("bohong_nilai_ibu")), listOf(
             t("Nak, kemarin di Dies Natalis Ibu sempat ngobrol sama dosen walimu, Pak Seno"),
