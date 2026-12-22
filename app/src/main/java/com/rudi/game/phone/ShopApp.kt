@@ -201,7 +201,8 @@ class ShopApp(private val h: PhoneHost) {
             }
             main.addView(box)
         }
-        val recent = e.w.orders.filter { it.arrived }.takeLast(3).asReversed()
+        // Only what came today or yesterday is "new"; older parcels are just things you own.
+        val recent = e.w.orders.filter { it.arrived && it.day >= e.w.day - 1 }.takeLast(3).asReversed()
         if (recent.isNotEmpty()) {
             main.addView(c.ptext("Baru tiba: " + recent.joinToString(", ") { Catalog.item(it.item)?.name ?: it.item }, 12.5f, t.textDim).apply {
                 setPadding(c.dp(4), c.dp(6), 0, 0)

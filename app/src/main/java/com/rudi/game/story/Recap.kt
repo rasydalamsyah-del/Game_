@@ -11,7 +11,7 @@ object Recap {
         out += "Hari ${w.day}, ${w.slot.label.lowercase()} pukul ${w.clock}. Kamu di ${Content.place(w.location).name}."
         // The newest decision that counted, in the order it was made (not the day it could first appear).
         val byKey = ChoiceMap.forks.filter { it.branches.size > 1 }.flatMap { f -> f.branches.map { it.key to (f to it) } }.toMap()
-        val last = w.picks.reversed().firstNotNullOfOrNull { byKey[it] }
+        val last = w.picks.asReversed().firstNotNullOfOrNull { byKey[it] }
             ?: ChoiceMap.forks.lastOrNull { f -> f.branches.size > 1 && ChoiceMap.taken(f, w) != null }?.let { f -> f to f.branches[ChoiceMap.taken(f, w)!!] }
         if (last != null) out += "Pilihan terakhirmu (${last.first.who}): \"${last.second.label}\""
         // What waits for you: unanswered chats, a call to return, new mail, a low bar.

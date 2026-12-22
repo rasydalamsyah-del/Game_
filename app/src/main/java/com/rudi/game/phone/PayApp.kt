@@ -73,7 +73,8 @@ class PayApp(private val h: PhoneHost) {
             val out = txs.filter { it.amount < 0 }.sumOf { -it.amount }
             val head = W.row(c).apply { setPadding(c.dp(4), c.dp(12), c.dp(4), c.dp(4)) }
             head.addView(c.ptext(if (day == e.w.day) "Hari ini" else "Hari $day", 14f, t.text, bold = true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            head.addView(c.ptext("Masuk ${SaveStore.money(inn)} · Keluar ${SaveStore.money(out)}", 12f, t.textDim))
+            // Only the parts that happened: a day with no income says nothing about "Masuk Rp 0".
+            head.addView(c.ptext(listOfNotNull(if (inn > 0) "Masuk ${SaveStore.money(inn)}" else null, if (out > 0) "Keluar ${SaveStore.money(out)}" else null).joinToString(" · "), 12f, t.textDim))
             body.addView(head)
             for (tx in txs) {
                 val row = W.row(c).apply { setPadding(c.dp(4), c.dp(10), c.dp(4), c.dp(10)) }
