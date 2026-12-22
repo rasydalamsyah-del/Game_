@@ -79,7 +79,8 @@ object SaveLoadPanel {
             bounceOnPress()
         }
         // An empty slot is a dashed frame (with + when saving), not the gallery's padlock: nothing is locked.
-        val thumb = if (slot != null) CgView(c, 0, locked = false).apply { ratio = 1.5f } else EmptyThumb(c, saving)
+        // A saved game shows where and when it was saved (the place's painting at that hour), with your portrait.
+        val thumb = if (slot != null) slotThumb(c, slot) else EmptyThumb(c, saving)
         row.addView(thumb, LinearLayout.LayoutParams(c.dp(96), ViewGroup.LayoutParams.WRAP_CONTENT))
         val texts = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; setPadding(c.dp(14), 0, 0, 0) }
         val name = when {
@@ -96,6 +97,18 @@ object SaveLoadPanel {
         }
         row.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         return row
+    }
+
+    private fun slotThumb(c: Context, slot: SaveSlot): android.view.View {
+        val w = runCatching { com.rudi.game.story.World.fromJson(slot.data) }.getOrNull()
+            ?: return CgView(c, 0, locked = false).apply { ratio = 1.5f }
+        val box = android.widget.FrameLayout(c).apply { clipToOutline = true; background = roundRect(0xFF000000.toInt(), c.dpf(8)) }
+        box.addView(com.rudi.game.phone.PlaceView(c).apply {
+            place = w.location; this.slot = com.rudi.game.story.Slot.of(w.minutes); rain = w.has("hujan"); ratio = 1.5f
+        })
+        box.addView(com.rudi.game.phone.PlayerAvatar(c, female = w.playerGender == com.rudi.game.story.Persona.FEMALE),
+            android.widget.FrameLayout.LayoutParams(c.dp(26), c.dp(26), Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, c.dp(4), c.dp(4)) })
+        return box
     }
 
     private val dateFormat = SimpleDateFormat("d MMM yyyy, HH:mm", Locale("id", "ID"))

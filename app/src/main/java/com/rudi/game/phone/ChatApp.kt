@@ -230,7 +230,7 @@ class ChatApp(private val h: PhoneHost) {
             val next = queue.firstOrNull() ?: return finishQueue()
             if (next.fromMe && stopAtMine) { running = false; showContinueHint(); return }
             if (next.fromMe) { bubbles.postDelayed({ revealNext(); runAuto(stopAtMine) }, firstDelay + 400); return }
-            val typing = (2200 - GameSettings(c).textSpeed * 16).toLong().coerceAtLeast(300)
+            val typing = typingFor(next, GameSettings(c).textSpeed)
             bubbles.postDelayed({
                 showTypingDots(typing)
                 bubbles.postDelayed({ revealNext(); runAuto(stopAtMine) }, typing)
@@ -479,13 +479,20 @@ class ChatApp(private val h: PhoneHost) {
         }
 
         /** Shows new messages one by one: yours at once, theirs after a typing indicator. */
+        /** How long "typing..." shows before [m]: a short reply comes quickly, a long one takes a while to write. */
+        private fun typingFor(m: Msg, speed: Int): Long {
+            val base = (2200 - speed * 16).toLong().coerceAtLeast(300)
+            val len = minOf(m.text.length, 120)
+            return (base * (0.45f + len / 80f)).toLong().coerceIn(250L, 3500L)
+        }
+
         private fun playFresh(fresh: List<Msg>, first: Long, after: () -> Unit = {}) {
             if (fresh.any { !it.fromMe }) showStatus(WAITING) else { bottom.removeAllViews(); status = null }
             val speed = GameSettings(c).textSpeed
-            val typing = (2200 - speed * 16).toLong().coerceAtLeast(300)
             var delay = first
             for (m in fresh) {
                 if (m.fromMe) { bubbles.postDelayed({ addBubble(m, true); scrollToEnd(true) }, delay); delay += 400; continue }
+                val typing = typingFor(m, speed)
                 bubbles.postDelayed({ showTypingDots(typing) }, delay)
                 delay += typing
                 bubbles.postDelayed({ addBubble(m, animate = true); h.sfx(Sfx.POP); scrollToEnd(true) }, delay)
@@ -505,7 +512,6 @@ class ChatApp(private val h: PhoneHost) {
             addBubble(Msg(true, r.text, e.w.clock), animate = true)
             scrollToEnd(true)
             val speed = GameSettings(c).textSpeed
-            val typing = (2200 - speed * 16).toLong().coerceAtLeast(300)
             var delay = 600L
             // New messages = the answer plus anything delivered because of this reply.
             val fresh = e.messages(ct.id).drop(before + 1)
@@ -513,6 +519,7 @@ class ChatApp(private val h: PhoneHost) {
             for (m in fresh) {
                 if (m.fromMe) { bubbles.postDelayed({ addBubble(m, true); scrollToEnd(true) }, delay); delay += 300; continue }
                 val showAt = delay
+                val typing = typingFor(m, speed)
                 bubbles.postDelayed({ showTypingDots(typing) }, showAt)
                 delay += typing
                 bubbles.postDelayed({ addBubble(m, animate = true); h.sfx(Sfx.POP); scrollToEnd(true) }, delay)

@@ -305,6 +305,16 @@ class SettingsApp(private val h: PhoneHost, private val onLook: () -> Unit, priv
     fun build(): View {
         val s = GameSettings(c)
         val body = W.col(c)
+        // Whose phone this is: your portrait and name, as on Tokohmu.
+        val me = W.card(c)
+        val meRow = W.row(c)
+        meRow.addView(PlayerAvatar(c), LinearLayout.LayoutParams(c.dp(56), c.dp(56)))
+        val meText = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; setPadding(c.dp(14), 0, 0, 0) }
+        meText.addView(c.ptext(h.engine.w.playerName, 18f, t.text, bold = true))
+        meText.addView(c.ptext("HP-mu · Hari ${h.engine.w.day} dari ${com.rudi.game.story.World.LAST_DAY}", 13f, t.textDim))
+        meRow.addView(meText, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        me.addView(meRow)
+        body.addView(me, W.lp().apply { bottomMargin = c.dp(6) })
         body.addView(W.header(c, "Tema HP"))
         val themes = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL }
         for (th in Themes.all) {

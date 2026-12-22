@@ -115,7 +115,7 @@ object Content {
     /** Scenes that play when the player arrives somewhere. The first one whose condition holds plays once. */
     val scenes = listOf(
         Scene("bukit_1", "Bukit Senja", Cond(dayFrom = 1, dayTo = 1, at = "bukit"), listOf(
-            Say("", "Angin sore membawa bau rumput basah. Aira duduk di bangku dekat pohon, menatap kota di bawah."),
+            Say("", "Angin sore membawa bau rumput basah. Aira berdiri di dekat bangku di bawah pohon, menatap kota di bawah."),
             Say("Aira", "Akhirnya datang juga, {nama}. Lihat, lampu-lampu kota mulai menyala."),
             Say("Aira", "Aku mau bilang sesuatu... Dua minggu lagi, pas bulan purnama, aku pindah ke Kota Pelabuhan.", Mood.SEDIH),
             Choose(listOf(
@@ -254,7 +254,7 @@ object Content {
         ), listOf(flag("sekolah_4"), Effect.Need(Needs.WARAS, 10), Effect.Time(60))),
 
         Scene("bioskop_5", "Bioskop Lentera", Cond(dayFrom = Days.CINEMA, dayTo = Days.CINEMA, slots = setOf(Slot.MALAM), all = setOf("nonton_dita"), at = "bioskop"), listOf(
-            Say("", "Papan nama bioskop berkedip-kedip. Dita melambai sambil memegang dua gelas teh."),
+            Say("", "Papan nama bioskop berkedip-kedip. Dita sudah menunggu di depan pintu, dua gelas teh di meja loket di sampingnya."),
             Say("Dita", "Tiketnya sudah aku beli, kamu ganti nanti aja."),
             Say("", "Filmnya tentang seorang penjaga mercusuar di kota pelabuhan. Dita menonton sambil sesekali melirikmu."),
             Say("Dita", "Kantor cabang kita di Kota Pelabuhan lagi cari orang. Pak Harun yang pilih siapa yang direkomendasikan."),
@@ -438,6 +438,10 @@ object Content {
         News("n_lentera", "Kota", "Warga mulai membuat lentera kertas", "Sanggar di taman kota membagikan rangka bambu gratis bagi warga yang ingin membuat lentera sendiri untuk festival.", Cond(dayFrom = Days.FAREWELL), 8, place = "taman", at = Slot.SORE),
         News("n_hujan", "Cuaca", "Hujan seharian, jalan ke bukit ditutup", "Jalur menuju Bukit Senja ditutup sementara karena licin. Diperkirakan dibuka kembali besok.", Cond(dayFrom = Days.RAIN, dayTo = Days.RAIN), 3, place = "bukit", at = Slot.SIANG, rainy = true),
         News("n_pelabuhan", "Ekonomi", "Kota Pelabuhan butuh banyak tenaga muda", "Pembangunan dermaga baru membuka puluhan lowongan, dari teknisi sampai staf administrasi.", Cond(dayFrom = Days.RAIN), 8, place = "stasiun", at = Slot.SIANG),
+        // Small items that follow what the player did: the town notices.
+        News("n_alumni", "Kota", "Alumni mampir sebelum SD Tunas Senja dicat ulang", "Beberapa alumni datang melihat kelas lama mereka. Coretan di meja kelas 6B ternyata masih ada.", Cond(dayFrom = Days.SCHOOL + 1, dayTo = Days.SCHOOL + 3, all = setOf("sekolah_4")), 0, place = "sekolah", at = Slot.SIANG),
+        News("n_kiper", "Olahraga", "Seleksi ulang futsal: satu nama baru masuk tim kota", "Seorang pemain yang sempat gagal di seleksi pertama akhirnya lolos seleksi ulang. Katanya ia berlatih tiap sore bersama seorang teman yang jadi kipernya.", Cond(dayFrom = Days.TRIAL + 1, all = setOf("bima_lolos")), 7, place = "lapangan", at = Slot.SORE),
+        News("n_cabang", "Ekonomi", "Kantor cabang Kota Pelabuhan menyambut staf dari Kota Senja", "Rekomendasi dari kantor pusat membuka jalan bagi beberapa staf muda untuk pindah tugas.", Cond(dayFrom = Days.TRIAL, all = setOf("rekomendasi")), 8, place = "stasiun", at = Slot.PAGI),
         News("n_purnama", "Kota", "Malam ini bulan purnama", "Langit diperkirakan cerah. Festival Lentera siap menerbangkan ratusan lentera kertas.", Cond(dayFrom = World.LAST_DAY), 9, place = "bukit", at = Slot.MALAM, festival = true),
     )
 
@@ -502,7 +506,7 @@ object Content {
         ForumPost(1, "Bu Ratna (RT 03)", "Festival Lentera tahun ini di Bukit Senja, malam purnama. Siapa yang mau bantu panitia?",
             listOf("Pak Darto" to "Saya bisa bantu angkat bambu, Bu.", "Nining" to "Katanya mulai jam 7 malam ya?")),
         ForumPost(2, "Yoga Futsal", "Ada yang lihat tim futsal kota latihan di Taman Kota? Ramai banget sore tadi.",
-            listOf("Ardi" to "Iya, katanya mau seleksi ulang minggu depan.")),
+            listOf("Ardi" to "Iya, katanya sebentar lagi ada seleksi tim kota.")),
         ForumPost(3, "Mbak Lilis", "Warung Bu Sri sekarang buka dari jam 6 pagi. Nasi gorengnya masih juara.", emptyList()),
         ForumPost(Days.SCHOOL, "Pak Guru Hendra", "SD Tunas Senja mau dicat ulang. Kalau ada alumni yang mau mampir sebelum dicat, silakan siang ini.",
             listOf("Nining" to "Wah, kelas 6B masih ada nggak ya coretan di mejanya?")),
@@ -511,7 +515,7 @@ object Content {
         ForumPost(Days.RAIN, "Bu Ratna (RT 03)", "Hujan dari pagi. Jalan ke Bukit Senja licin, jangan naik dulu ya.",
             listOf("Mbak Lilis" to "Kafe Lentera tetap buka kok, hangat di dalam.")),
         ForumPost(Days.TRIAL, "Yoga Futsal", "Seleksi ulang tim futsal kota jam 4 sore di Lapangan Kota. Ayo dukung!",
-            listOf("Ardi" to "Semoga yang dulu cedera bisa lolos kali ini.")),
+            listOf("Ardi" to "Semoga yang gagal kemarin bisa lolos kali ini.")),
         ForumPost(Days.FAREWELL, "Mbak Lilis", "Kafe Lentera ramai malam ini, ada yang bikin acara perpisahan katanya.", emptyList()),
         ForumPost(Days.TICKET, "Nining", "Ada yang lihat lentera kertas dijual? Toko Bunga katanya sudah stok.",
             listOf("Bu Ratna (RT 03)" to "Bikin sendiri juga bisa, kertasnya ada di minimarket.")),

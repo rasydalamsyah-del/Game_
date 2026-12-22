@@ -55,6 +55,16 @@ class GameSettings(context: Context) {
         get() = p.getBoolean("bgMotion", true)
         set(v) = p.edit().putBoolean("bgMotion", v).apply()
 
+    /** "Bacakan teks cerita": story lines are read aloud by the phone's own voice (id-ID). */
+    var readAloud: Boolean
+        get() = p.getBoolean("readAloud", false)
+        set(v) = p.edit().putBoolean("readAloud", v).apply()
+
+    /** "Beri tahu sebelum adegan sedih": a short notice before a scene full of goodbyes. Off by default. */
+    var sadNotice: Boolean
+        get() = p.getBoolean("sadNotice", false)
+        set(v) = p.edit().putBoolean("sadNotice", v).apply()
+
     /** "Pengingat acara": a notice before today's appointments and a question before skipping one. */
     var reminders: Boolean
         get() = p.getBoolean("reminders", true)

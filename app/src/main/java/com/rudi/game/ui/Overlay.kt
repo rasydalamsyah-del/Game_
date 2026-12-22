@@ -108,8 +108,9 @@ class OverlayHost(private val root: FrameLayout) {
             setLineSpacing(0f, 1.2f)
         })
         val row = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-        row.addView(c.pillButton(no, filled = safeNo) { pop() }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = c.dp(8) })
-        row.addView(c.pillButton(yes, filled = !safeNo) { pop(); onYes() }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = c.dp(8) })
+        // An empty [no] gives a single button: a notice, not a question.
+        if (no.isNotEmpty()) row.addView(c.pillButton(no, filled = safeNo) { pop() }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = c.dp(8) })
+        row.addView(c.pillButton(yes, filled = !safeNo || no.isEmpty()) { pop(); onYes() }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = if (no.isNotEmpty()) c.dp(8) else 0 })
         box.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = c.dp(22) })
         push(box, fullHeight = false)
     }

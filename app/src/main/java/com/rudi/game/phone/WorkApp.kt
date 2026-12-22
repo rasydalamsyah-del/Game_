@@ -147,7 +147,7 @@ class WorkApp(private val h: PhoneHost) {
                         com.rudi.game.data.GameSettings(c).relaxedGames = true
                         h.toast("Mini game santai menyala. Bisa dimatikan di Pengaturan game.")
                     }
-                } else h.overlay.confirm(result, "Oke", "Tutup") {}
+                } else h.overlay.confirm(result, "Oke", "") {}
                 h.nav.back(); h.nav.back(); h.openApp("work")
             }
         }, W.lp().apply { topMargin = c.dp(12) })

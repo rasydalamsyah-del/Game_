@@ -602,6 +602,10 @@ class PhoneActivity : Activity(), PhoneHost {
             "Disimpan di simpanan otomatis (awal adegan ini)"
         }
         root.addView(view, root.indexOfChild(fade), full())
+        // "Beri tahu sebelum adegan sedih": a quiet note on top of a scene full of sad faces, before it begins.
+        val sad = lines.count { it is Line.Say && it.mood == com.rudi.game.story.Mood.SEDIH } +
+            lines.filterIsInstance<Line.Choose>().sumOf { ch -> ch.options.sumOf { o -> o.then.count { it is Line.Say && it.mood == com.rudi.game.story.Mood.SEDIH } } }
+        if (GameSettings(this).sadNotice && sad >= 2) overlay.confirm("Adegan berikut bernuansa sedih.", "Lanjutkan", "") {}
         // Each place has its own music during its scene; the phone's track comes back after.
         if (!title.startsWith("Telepon")) {
             sfx(Sfx.SCENE)
@@ -1157,6 +1161,10 @@ class PhoneActivity : Activity(), PhoneHost {
                     e.w.bag["pizza"] = 1; e.w.bag["bunga"] = 1; e.w.bag["konsol"] = 1
                     e.w.points = 42
                     e.advance(4 * 60)
+                    // A call ringing over the app would hide it in the picture: the day's calls count as taken,
+                    // and the notices of four hours are cleared.
+                    for (call in Content.calls.filter { it.incoming && it.cond.ok(e.w) }) e.w.doneEvents += call.id
+                    e.takeNotices()
                     refreshHome()
                     when (val what = parts.getOrNull(1) ?: "map") {
                         "needs" -> NeedsCard.open(this)

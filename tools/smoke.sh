@@ -84,6 +84,8 @@ for try in 1 2 3 4 5 6; do
   adb shell input swipe 540 700 540 1900 300 </dev/null; sleep 1   # scroll up to older messages
 done
 if [ -n "$b" ]; then
+  # The picture of the chat is taken again now that the photo bubble is on screen.
+  adb exec-out screencap -p </dev/null > "$OUT/a15-16-chat-foto.png"; echo "captured a15-16-chat-foto (photo in view)"
   set -- $(echo "$b" | tr -c '0-9' ' ')
   adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 )) </dev/null; sleep 2
   adb exec-out screencap -p </dev/null > "$OUT/a15-17-foto-besar.png"; echo "captured a15-17-foto-besar"
@@ -102,6 +104,17 @@ shot a15-25-teks-besar-pengaturan phone:played:3@9:settings --ei theme 0 --ei lo
 shot a15-26-pengaturan-game menu:settings
 # Back to the usual look for anything that runs after.
 shot a15-27-teks-biasa phone --ei theme 0 --ei look 1
+# Review round "Kerjakan semuanya" (22 Des): the reworked screens.
+shot a15-28-rumah phone:played:3@10:rumah --ei theme 0
+shot a15-29-cuaca-malam phone:played:3@20:weather --ei theme 0
+shot a15-30-jelajah phone:played:4@12:web --ei theme 0
+shot a15-31-rute phone:played:2@10:route --ei theme 0
+shot a15-32-kalender phone:played:4@10:calendar --ei theme 0
+shot a15-33-pay phone:played:5@20:pay --ei theme 0
+shot a15-34-galeri phone:played:6@20:gallery --ei theme 0
+shot a15-35-berita phone:played:7@12:news --ei theme 0
+shot a15-36-telepon phone:played:3@20:phone --ei theme 0
+shot a15-37-pengaturan-hp phone:played:3@20:settings --ei theme 0
 adb logcat -d > "$OUT/logcat.txt"
 grep -A 30 "FATAL EXCEPTION" "$OUT/logcat.txt" > "$OUT/crashes.txt" || true
 if [ -s "$OUT/crashes.txt" ]; then echo "App crashed on Android 15:"; cat "$OUT/crashes.txt"; exit 1; fi

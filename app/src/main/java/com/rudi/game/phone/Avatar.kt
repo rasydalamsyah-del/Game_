@@ -61,3 +61,36 @@ class Avatar(context: Context, private val name: String, private val color: Int)
         canvas.drawText(Persona.text(name).take(1), width / 2f, height / 2f - (t.descent() + t.ascent()) / 2, t)
     }
 }
+
+/**
+ * The player's own round picture: the painted portrait chosen on Tokohmu (art/create_male or
+ * create_female), framed on the face. Used where you appear: your Jendela posts, the phone's
+ * settings and the save slots.
+ */
+class PlayerAvatar(context: Context, female: Boolean = Persona.female) : View(context) {
+    private val art = com.rudi.game.art.Art.bitmap(context, if (female) "create_female.png" else "create_male.png")
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private val clip = android.graphics.Path()
+    private val src = android.graphics.Rect()
+    private val dst = android.graphics.RectF()
+
+    override fun onDraw(canvas: Canvas) {
+        val r = minOf(width, height) / 2f
+        clip.reset(); clip.addCircle(width / 2f, height / 2f, r, android.graphics.Path.Direction.CW)
+        canvas.save(); canvas.clipPath(clip)
+        p.color = 0xFF3A2A5A.toInt(); canvas.drawCircle(width / 2f, height / 2f, r, p)
+        val a = art
+        if (a != null) {
+            // The face sits in the upper middle of the portrait: a square around it.
+            val side = (a.width * 0.62f).toInt()
+            val left = (a.width - side) / 2
+            val top = (a.height * 0.06f).toInt()
+            src.set(left, top, left + side, top + side)
+            dst.set(width / 2f - r, height / 2f - r, width / 2f + r, height / 2f + r)
+            canvas.drawBitmap(a, src, dst, p)
+        }
+        canvas.restore()
+        p.style = Paint.Style.STROKE; p.strokeWidth = r * 0.06f; p.color = 0xCCFFE0A8.toInt()
+        canvas.drawCircle(width / 2f, height / 2f, r - p.strokeWidth / 2, p); p.style = Paint.Style.FILL
+    }
+}

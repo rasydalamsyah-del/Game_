@@ -27,6 +27,11 @@ class PlaceView(context: Context) : View(context) {
     var festival = false; set(v) { field = v; invalidate() }
     /** 0 = fill the view; otherwise height = width / ratio. */
     var ratio = 0f
+    /**
+     * How far (a part of the height) the painting's bottom is raised. A scene raises it so the horizon
+     * and the town sit above the story box instead of behind it (Bukit Senja showed only sky).
+     */
+    var lift = 0f
 
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val path = Path()
@@ -47,8 +52,17 @@ class PlaceView(context: Context) : View(context) {
             val scale = maxOf(w / art.width, h / art.height)
             val dw = art.width * scale; val dh = art.height * scale
             p.shader = null; p.alpha = 255
-            r.set((w - dw) / 2, h - dh, (w + dw) / 2, h)
+            val bottom = h * (1f - lift)
+            r.set((w - dw) / 2, bottom - dh, (w + dw) / 2, bottom)
             drawArt(c, this, art, found.second, place, slot, rain, w, h, r, p)
+            if (lift > 0f) {
+                // Under the raised painting: its last row stretched down, then darkened, behind the story box.
+                p.shader = null
+                val src = android.graphics.Rect(0, art.height - 2, art.width, art.height)
+                c.drawBitmap(art, src, RectF(r.left, bottom, r.right, h), p)
+                p.shader = LinearGradient(0f, bottom - h * 0.04f, 0f, h, 0x00000000, 0xE6000000.toInt(), Shader.TileMode.CLAMP)
+                c.drawRect(0f, bottom - h * 0.04f, w, h, p); p.shader = null
+            }
             if (festival) lanterns(c, w, h, p, RectF(), r.left + dw * 0.73f, r.top + dh * 0.74f)
             return
         }

@@ -234,7 +234,7 @@ class SceneView(
     init {
         isClickable = true
         setBackgroundColor(0xFF000000.toInt())
-        addView(PlaceView(context).also { it.place = place; it.slot = slot; it.rain = rain; it.festival = festival },
+        addView(PlaceView(context).also { it.place = place; it.slot = slot; it.rain = rain; it.festival = festival; it.lift = 0.2f },
             LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         portraitHolder = FrameLayout(context)
         // Drawn busts are raised so the face sits clear of the text box; painted artwork
@@ -372,6 +372,8 @@ class SceneView(
         arrow.animate().cancel(); arrow.alpha = 0f
         val cps = if (skip) Float.POSITIVE_INFINITY else GameSettings.charsPerSecond(settings.textSpeed)
         typer.type(Persona.text(l.text), cps) { lineDone() }
+        // "Bacakan teks cerita": the line read aloud, with who says it.
+        if (settings.readAloud && !skip) com.rudi.game.audio.Narrator.say(context, (if (l.who.isNotEmpty()) Persona.text(l.who) + ". " else "") + Persona.text(l.text))
     }
 
     private fun lineDone() {

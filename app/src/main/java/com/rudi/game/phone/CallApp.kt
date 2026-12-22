@@ -141,7 +141,7 @@ class CallFlow(private val h: PhoneHost) {
                     W.lp(ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = c.dp(22); leftMargin = c.dp(32); rightMargin = c.dp(32) })
                 h.changed()
                 // Nobody to talk to: the screen closes by itself after a moment, as a phone does.
-                root.postDelayed({ close() }, 3500)
+                root.postDelayed({ close() }, 4000)
                 return@postDelayed
             }
             container.removeView(root); hangUp = null; showing = false

@@ -152,8 +152,9 @@ home; sleep 1
 # Calling Aira now: nobody is waiting for a call, so she doesn't pick up and nothing happens.
 tap "Telepon|" 3
 tap_row "Aira" "Panggil" 4
-sleep 2 && snap 88e-tap-tidak-diangkat
-tap "Tutup" 2
+snap 88e-tap-tidak-diangkat
+# The calling screen closes by itself a few seconds after "Tidak diangkat".
+sleep 6
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
 home; sleep 1
 snap 88g-tap-home-malam

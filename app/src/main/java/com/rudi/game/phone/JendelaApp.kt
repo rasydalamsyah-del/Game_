@@ -108,9 +108,7 @@ class JendelaApp(private val h: PhoneHost, private val ref: String = "") {
     /** A post's top line. [me]: the player, whose name is shown as typed and drawn as an initial. */
     private fun head(name: String, color: Int, sub: String, me: Boolean, onTap: (() -> Unit)?): View {
         val row = W.row(c).apply { setPadding(0, 0, 0, c.dp(10)) }
-        val face: View = if (!me) Avatar(c, name, color) else c.ptext("", 16f, 0xFFFFFFFF.toInt(), bold = true, gravity = Gravity.CENTER).apply {
-            text = name.take(1).uppercase(); background = roundRect(W.darkenFor(color), c.dpf(19))
-        }
+        val face: View = if (!me) Avatar(c, name, color) else PlayerAvatar(c)
         row.addView(face, LinearLayout.LayoutParams(c.dp(38), c.dp(38)))
         val col = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; setPadding(c.dp(10), 0, 0, 0) }
         col.addView(c.ptext("", 15f, t.text, bold = true).apply { text = if (me) name else Persona.text(name) })

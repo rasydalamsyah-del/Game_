@@ -63,6 +63,8 @@ object SettingsPanel {
         val vibrate = ToggleView(c, "Getar saat ketuk", s.vibrate) { s.vibrate = it }
         val motion = ToggleView(c, "Gerakan latar", s.backgroundMotion) { s.backgroundMotion = it; onMotionChanged(it) }
         val reminders = ToggleView(c, "Pengingat acara", s.reminders) { s.reminders = it; com.rudi.game.story.Reminders.enabled = it }
+        val readAloud = ToggleView(c, "Bacakan teks cerita", s.readAloud) { s.readAloud = it; if (!it) com.rudi.game.audio.Narrator.stop() }
+        val sadNotice = ToggleView(c, "Beri tahu sebelum adegan sedih", s.sadNotice) { s.sadNotice = it }
         val relaxed = ToggleView(c, "Mini game santai", s.relaxedGames) { s.relaxedGames = it }
         var boxPainter: () -> Unit = {}
         fun textLookChanged() {
@@ -141,6 +143,8 @@ object SettingsPanel {
         body.addView(vibrate, full)
         body.addView(motion, full)
         body.addView(reminders, full)
+        body.addView(readAloud, full)
+        body.addView(sadNotice, full)
         body.addView(c.label("Kabar sejam sebelum janji di Kalender, dan pertanyaan dulu kalau kerja, jalan, menunggu atau tidur akan melewatkannya.", 12.5f, Palette.TEXT_DIM, Fonts.body),
             LinearLayout.LayoutParams(full).apply { bottomMargin = c.dp(6) })
 
@@ -152,6 +156,7 @@ object SettingsPanel {
                 music.setValue(s.musicVolume); sfx.setValue(s.sfxVolume)
                 vibrate.set(s.vibrate); motion.set(s.backgroundMotion)
                 reminders.set(s.reminders); com.rudi.game.story.Reminders.enabled = s.reminders
+                readAloud.set(s.readAloud); sadNotice.set(s.sadNotice)
                 relaxed.set(s.relaxedGames)
                 readable.set(s.readableFont); contrast.set(s.highContrast); paintSizes()
                 com.rudi.game.ui.TextLook.load(c)
