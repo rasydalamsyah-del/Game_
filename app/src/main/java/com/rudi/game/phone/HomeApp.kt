@@ -87,9 +87,17 @@ class HomeApp(private val h: PhoneHost) {
             cur != null -> {
                 box.addView(c.ptext(cur.name, 16f, t.text, bold = true))
                 val due = Kos.dueDay(w)
-                box.addView(c.ptext("Sewa Rp ${Kos.price(w, cur) / 1000}.000 per 30 hari" + (due?.let { " · berikutnya hari ke-$it" } ?: ""), 13f, t.textDim), W.lp().apply { topMargin = c.dp(2) })
+                box.addView(c.ptext("Sewa ${Kos.rp(Kos.price(w, cur))} per 30 hari · ${cur.toCampus} menit ke kampus" + (due?.let { " · berikutnya hari ke-$it" } ?: ""), 13f, t.textDim), W.lp().apply { topMargin = c.dp(2) })
                 box.addView(c.ptext(cur.nights, 12.5f, t.textDim), W.lp().apply { topMargin = c.dp(2) })
-                if (Kos.late(w) > 0) box.addView(W.pill(c, "Sewa belum dibayar. Telat sekali lagi, kamu harus keluar.", WorkApp.CLASH), ShopUi.wrap().apply { topMargin = c.dp(6) })
+                if (cur.id == "melati") box.addView(c.ptext("Pintu dikunci pukul 22.00. Pulang lebih malam, kamu tidur di teras.", 12.5f, t.textDim), W.lp().apply { topMargin = c.dp(2) })
+                if (Kos.owed(w) > 0) {
+                    box.addView(W.pill(c, "Tunggakan ${Kos.rp(Kos.owed(w))}. Telat sekali lagi, kamu harus keluar.", WorkApp.CLASH), ShopUi.wrap().apply { topMargin = c.dp(6) })
+                    if (w.money >= Kos.owed(w)) box.addView(W.button(c, "Bayar sewa ${Kos.rp(Kos.owed(w))}", color = Apps.HOME.color) {
+                        val r = Kos.payOwed(e) ?: return@button
+                        h.sfx(Sfx.COIN); h.toast(r); h.changed(); fill()
+                    }, W.lp().apply { topMargin = c.dp(8) })
+                    else box.addView(c.ptext("Uangmu belum cukup untuk melunasinya. Cari kerja di aplikasi Kerja.", 12.5f, WorkApp.CLASH), W.lp().apply { topMargin = c.dp(6) })
+                }
             }
             w.has(Kos.EVICTED) -> box.addView(c.ptext("Kamu tidak punya kamar. Tidur di mana saja membuat badan remuk: cari kos baru.", 14f, t.text, bold = true))
             else -> box.addView(c.ptext("Kamu baru tiba dari Desa Tanjung Lentera dan belum punya kos. Pilih satu, Ibu membantu sewa pertamanya.", 14f, t.text, bold = true))
@@ -104,14 +112,14 @@ class HomeApp(private val h: PhoneHost) {
         for (o in Kos.options) {
             val box = W.card(c)
             box.addView(c.ptext(o.name, 16f, t.text, bold = true))
-            box.addView(c.ptext("Rp ${o.price / 1000}.000 per 30 hari" + (if (o.deposit > 0) " + deposit Rp ${o.deposit / 1000}.000" else "") + " · ${o.toCampus} menit ke kampus", 13f, t.text), W.lp().apply { topMargin = c.dp(2) })
+            box.addView(c.ptext("${Kos.rp(o.price)} per 30 hari" + (if (o.deposit > 0) " + deposit ${Kos.rp(o.deposit)}, kembali saat pindah" else "") + " · ${o.toCampus} menit ke kampus", 13f, t.text), W.lp().apply { topMargin = c.dp(2) })
             box.addView(c.ptext(o.desc, 12.5f, t.textDim), W.lp().apply { topMargin = c.dp(2) })
             box.addView(c.ptext(o.nights, 12.5f, t.textDim), W.lp().apply { topMargin = c.dp(2) })
             val why = Kos.whyNot(e, o)
             if (why != null) box.addView(c.ptext(why, 12.5f, WorkApp.CLASH), W.lp().apply { topMargin = c.dp(6) })
             else box.addView(W.button(c, "Sewa", color = Apps.HOME.color) { take(o, false) }, W.lp().apply { topMargin = c.dp(8) })
             if (Kos.canNego(e.w, o) && Kos.whyNot(e, o, true) == null)
-                box.addView(W.button(c, "Tawar: bantu sapu halaman, Rp ${Kos.NEGO_PRICE / 1000}.000", filled = false, color = Apps.HOME.color) { take(o, true) }, W.lp().apply { topMargin = c.dp(6) })
+                box.addView(W.button(c, "Tawar: bantu sapu halaman, ${Kos.rp(Kos.NEGO_PRICE)}", filled = false, color = Apps.HOME.color) { take(o, true) }, W.lp().apply { topMargin = c.dp(6) })
             list.addView(box, W.lp().apply { bottomMargin = c.dp(8) })
         }
         h.overlay.push(h.overlay.panel("Cari kos", list))
@@ -119,7 +127,18 @@ class HomeApp(private val h: PhoneHost) {
 
     private fun take(o: Kos.Option, nego: Boolean) {
         val cost = Kos.moveCost(e.w, o, nego)
-        h.overlay.confirm("Sewa ${o.name}? Bayar Rp ${cost / 1000}.000 sekarang.", "Sewa") {
+        val help = Kos.firstHelp(e.w)
+        val back = Kos.refund(e.w)
+        val net = cost - help - back
+        val text = buildString {
+            append("Sewa ${o.name}? Biayanya ${Kos.rp(cost)}")
+            if (o.deposit > 0) append(" termasuk deposit")
+            append(".")
+            if (help > 0) append("\nIbu membantu ${Kos.rp(help)}.")
+            if (back > 0) append("\nDeposit kos lamamu ${Kos.rp(back)} kembali.")
+            append(if (net >= 0) "\nUangmu berkurang ${Kos.rp(net)}." else "\nUangmu bertambah ${Kos.rp(-net)}.")
+        }
+        h.overlay.confirm(text, "Sewa") {
             val r = Kos.choose(e, o, nego) ?: return@confirm
             h.overlay.pop(); h.sfx(Sfx.COIN); h.toast(r); h.changed(); fill()
         }

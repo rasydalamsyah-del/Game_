@@ -336,7 +336,12 @@ class Engine(val w: World) {
         notify("unlock", "Terbuka", Unlocks.label(key), key)
     }
 
-    fun travelCost(p: Place): Int = if (p.id == w.location) 0 else p.travel
+    fun travelCost(p: Place): Int = when {
+        p.id == w.location -> 0
+        // Between your kos and the campus: as far as the kos you chose (see Kos.toCampus).
+        p.id == Campus.PLACE || (p.id == "rumah" && w.location == Campus.PLACE) -> Kos.toCampus(w) ?: p.travel
+        else -> p.travel
+    }
 
     /** Energy the trip to [p] costs (0 when already there). */
     fun travelEnergy(p: Place): Int = if (p.id == w.location) 0 else Needs.travelEnergy(p)
@@ -353,6 +358,10 @@ class Engine(val w: World) {
         doing = 2
         try { advance(travelCost(p)) } finally { doing = 0 }
         w.location = placeId
+        if (placeId == "rumah") {
+            Kos.arriveHome(w)
+            if (w.has(Kos.LOCKED_OUT)) notify("rumah", "Pintu kos sudah dikunci", "Lewat pukul 22.00, Bu Hartini sudah mengunci pintu. Malam ini kamu tidur di teras.")
+        }
         refresh()
         return sceneHere()
     }

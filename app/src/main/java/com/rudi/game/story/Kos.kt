@@ -39,6 +39,11 @@ object Kos {
     const val FALLBACK_DAY = 3
 
     private const val DUE = "kos_bayar"
+    /** Rent that is owed and not yet paid (in thousands of rupiah, since vars are Int). */
+    private const val OWED = "kos_utang_rb"
+    /** Kos Melati locks its door at 22.00 (after the first fortnight, when Bu Hartini still lets it go). */
+    const val CURFEW = 22 * 60
+    const val LOCKED_OUT = "kos_terkunci"
     private const val LATE = "kos_tunggak"
     private const val NEXT_TRANSFER = "kiriman_berikut"
     const val EVICTED = "kos_diusir"
@@ -49,6 +54,11 @@ object Kos {
     fun price(w: World, o: Option): Long = if (o.id == "ratmi" && w.has(NEGO)) NEGO_PRICE else o.price
     fun dueDay(w: World): Int? = w.vars[DUE]
     fun late(w: World): Int = w.v(LATE)
+    fun owed(w: World): Long = w.v(OWED) * 1000L
+    fun nextTransfer(w: World): Int? = w.vars[NEXT_TRANSFER]
+    fun rp(n: Long): String = "Rp " + "%,d".format(n).replace(',', '.')
+    /** Minutes between your kos and the campus (the faculty office place, "kantor"). */
+    fun toCampus(w: World): Int? = current(w)?.toCampus
     fun canNego(w: World, o: Option): Boolean = o.id == "ratmi" && !w.has(NEGO)
 
     /** What moving into [o] costs now: the first 30 days, plus the deposit. Ibu helps with the very first room. */
@@ -59,12 +69,15 @@ object Kos {
         val w = e.w
         return when {
             current(w)?.id == o.id -> "Kamu sudah tinggal di sini."
-            w.money + firstHelp(w) < moveCost(w, o, nego) -> "Uangmu belum cukup untuk sewa pertama" + if (o.deposit > 0) " dan deposit." else "."
+            owed(w) > 0 -> "Lunasi dulu sewa yang tertunggak (${rp(owed(w))})."
+            w.money + firstHelp(w) + refund(w) < moveCost(w, o, nego) -> "Uangmu belum cukup untuk sewa pertama" + if (o.deposit > 0) " dan deposit." else "."
             else -> null
         }
     }
 
-    private fun firstHelp(w: World): Long = if (w.has("kos_pernah")) 0 else FIRST_HELP
+    fun firstHelp(w: World): Long = if (w.has("kos_pernah")) 0 else FIRST_HELP
+    /** The deposit you get back when you move out of a room that took one. */
+    fun refund(w: World): Long = current(w)?.deposit ?: 0
 
     /** Move into [o] (haggled at Bu Ratmi's when [nego]). Returns a line for the toast, or null. */
     fun choose(e: Engine, o: Option, nego: Boolean = false): String? {
@@ -76,13 +89,14 @@ object Kos {
             if (NEXT_TRANSFER !in w.vars) w.vars[NEXT_TRANSFER] = w.day + PERIOD
         }
         if (nego && o.id == "ratmi") w.flags += NEGO
+        current(w)?.let { old -> if (old.deposit > 0) e.pay(old.deposit, "Deposit ${old.name} kembali") }
         options.forEach { w.flags -= "kos_" + it.id }
         w.flags -= EVICTED
         w.flags += "kos_" + o.id
         e.pay(-moveCost(w, o, nego), "Sewa ${o.name}" + if (o.deposit > 0) " + deposit" else "")
         w.vars[DUE] = w.day + PERIOD
         w.vars[LATE] = 0
-        e.notify("rumah", "Kos baru", "${o.name}. Sewa berikutnya hari ke-${w.day + PERIOD}.")
+        e.notify("rumah", "Kos baru", "${o.name}. Sewa berikutnya hari ke-${w.day + PERIOD}." + if (o.id == "melati") " Pintu dikunci pukul 22.00." else "")
         return "Kamu pindah ke ${o.name}."
     }
 
@@ -103,27 +117,59 @@ object Kos {
         val o = current(w) ?: return
         val due = w.vars[DUE] ?: return
         if (w.day < due) return
+        if (w.day < due) {
+            // Rent still owed from before: paid by itself as soon as the money is there.
+            if (owed(w) > 0 && w.money >= owed(w)) payOwed(e)
+            return
+        }
         val rent = price(w, o)
-        if (w.money >= rent) {
+        w.vars[DUE] = due + PERIOD
+        if (owed(w) == 0L && w.money >= rent) {
             e.pay(-rent, "Sewa ${o.name}")
             w.vars[LATE] = 0
-            e.notify("rumah", "Sewa kos dibayar", "${o.name}: Rp ${rent / 1000}.000. Berikutnya hari ke-${due + PERIOD}.")
-        } else {
-            w.vars[LATE] = late(w) + 1
-            if (late(w) >= 2) {
-                options.forEach { w.flags -= "kos_" + it.id }
-                w.flags += EVICTED
-                w.vars.remove(DUE)
-                e.notify("rumah", "Kamu harus keluar dari kos", "${o.owner} meminta kamarmu dikosongkan. Cari kos lain lewat aplikasi Rumah.")
-                return
-            }
-            e.notify("rumah", "Sewa kos belum dibayar", "${o.owner} menagih Rp ${rent / 1000}.000. Telat dua kali, kamu harus keluar.")
+            e.notify("rumah", "Sewa kos dibayar", "${o.name}: ${rp(rent)}. Berikutnya hari ke-${due + PERIOD}.")
+            return
         }
-        w.vars[DUE] = due + PERIOD
+        w.vars[OWED] = w.v(OWED) + (rent / 1000).toInt()
+        w.vars[LATE] = late(w) + 1
+        if (late(w) >= 2) {
+            options.forEach { w.flags -= "kos_" + it.id }
+            w.flags += EVICTED
+            w.vars.remove(DUE)
+            // The deposit (if any) goes to what is owed; the rest is forgiven by the owner.
+            if (o.deposit > 0) e.notify("pay", "Deposit dipakai", "${o.owner} memakai deposit ${rp(o.deposit)} untuk menutup tunggakan.")
+            w.vars[OWED] = 0; w.vars[LATE] = 0
+            e.notify("rumah", "Kamu harus keluar dari kos", "${o.owner} meminta kamarmu dikosongkan. Cari kos lain lewat aplikasi Rumah.")
+            return
+        }
+        e.notify("rumah", "Sewa kos belum dibayar", "${o.owner} menagih ${rp(owed(w))}. Bayar lewat aplikasi Rumah sebelum hari ke-${due + PERIOD}, atau kamu harus keluar.")
+    }
+
+    /** Pay what is owed now. Returns a line for the toast, or null if the money isn't enough. */
+    fun payOwed(e: Engine): String? {
+        val w = e.w
+        val o = current(w) ?: return null
+        val n = owed(w)
+        if (n <= 0 || w.money < n) return null
+        e.pay(-n, "Tunggakan sewa ${o.name}")
+        w.vars[OWED] = 0
+        w.vars[LATE] = 0
+        e.notify("rumah", "Tunggakan lunas", "${o.owner} berterima kasih. Sewa berikutnya hari ke-${dueDay(w)}.")
+        return "Tunggakan sewa ${rp(n)} lunas."
+    }
+
+    /** Coming home to Kos Melati after the door is locked (only after Bab 1). */
+    fun arriveHome(w: World) {
+        if (current(w)?.id == "melati" && Life.bab1Done(w) && w.minutes >= CURFEW) w.flags += LOCKED_OUT
     }
 
     /** What the night did, on top of Needs.sleep. */
     fun night(w: World) {
+        if (w.has(LOCKED_OUT)) {
+            w.flags -= LOCKED_OUT
+            Needs.add(w, Needs.ENERGI, -20); Needs.add(w, Needs.WARAS, -6)
+            return
+        }
         if (w.has(EVICTED)) {
             Needs.add(w, Needs.ENERGI, -30); Needs.add(w, Needs.WARAS, -10)
             return

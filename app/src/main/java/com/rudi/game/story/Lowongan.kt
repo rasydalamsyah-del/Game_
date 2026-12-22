@@ -42,7 +42,30 @@ object Lowongan {
     fun hired(w: World, job: String): Boolean = "job:$job" in w.unlocked
     fun appliedDay(w: World, job: String): Int? = w.vars["lamar_$job"]
     fun waiting(w: World, job: String): Boolean = w.has("lamar_tunggu_$job")
-    fun helped(w: World, o: Opening): Boolean = o.insider != null && Unlocks.contactOpen(w, o.insider)
+    /** How close you must be to someone before you can ask them to put in a word for you. */
+    const val CLOSE = 3
+    /** Whether you can ask [o]'s insider for help now: you know them, are close enough, and haven't asked yet. */
+    fun canAsk(w: World, o: Opening): Boolean = o.insider != null && Unlocks.contactOpen(w, o.insider) && w.v(o.insider) >= CLOSE && !helped(w, o)
+    /** Why you can't ask the insider yet, or null (also null when there is no insider). */
+    fun askHint(w: World, o: Opening): String? {
+        val who = o.insider ?: return null
+        if (helped(w, o)) return null
+        val name = Content.contact(who)?.name ?: who
+        return when {
+            !Unlocks.contactOpen(w, who) -> "Kenal $name? Ia bisa membantumu masuk."
+            w.v(who) < CLOSE -> "Akrabkan diri dengan $name dulu supaya bisa minta tolong."
+            else -> null
+        }
+    }
+    /** Ask the insider to put in a word (they only do it once you are close). */
+    fun ask(e: Engine, o: Opening): String? {
+        if (!canAsk(e.w, o)) return null
+        e.w.flags += "orang_dalam_" + o.job
+        val name = Content.contact(o.insider!!)?.name
+        e.notify("work", "$name mau membantu", "$name akan menitipkan namamu ke ${o.employer}. Syaratnya turun 10.")
+        return "$name akan menitipkan namamu."
+    }
+    fun helped(w: World, o: Opening): Boolean = w.has("orang_dalam_" + o.job)
     fun asked(w: World, o: Opening): Int = o.needs - if (helped(w, o)) 10 else 0
     fun passes(w: World, o: Opening): Boolean = Campus.stat(w, o.stat) >= asked(w, o)
 
@@ -53,6 +76,7 @@ object Lowongan {
             hired(w, o.job) -> "Kamu sudah bekerja di sini."
             waiting(w, o.job) -> "Lamaranmu sedang dibaca. Jawabannya besok pagi."
             last != null && w.day < last + RETRY -> "Kamu bisa melamar lagi hari ke-${last + RETRY}."
+            !passes(w, o) -> "Belum memenuhi syarat: ${Campus.statName(o.stat)} ${Campus.stat(w, o.stat)} dari ${asked(w, o)}. ${Campus.statHint(o.stat)}"
             w.money < FEE -> "Butuh Rp 5.000 untuk fotokopi berkas."
             w.minutes + MINUTES > 21 * 60 -> "Sudah terlalu malam untuk melamar."
             else -> null
@@ -80,7 +104,7 @@ object Lowongan {
             val inside = if (helped(w, o)) " ${Content.contact(o.insider!!)?.name} sudah menitipkan namamu." else ""
             if (passes(w, o)) {
                 e.unlock("job:${o.job}")
-                e.notify("work", "Lamaran diterima", "${o.employer}: kamu mulai bekerja. ${job.title}, Rp ${job.pay / 1000}.000 per shift.$inside")
+                e.notify("work", "Lamaran diterima", "${o.employer}: kamu mulai bekerja. ${job.title}, ${Kos.rp(job.pay)} per shift.$inside")
             } else {
                 e.notify("work", "Lamaran belum diterima", "${o.employer} mencari yang ${Campus.statName(o.stat)}-nya minimal ${asked(w, o)}. Coba lagi setelah seminggu.$inside")
             }

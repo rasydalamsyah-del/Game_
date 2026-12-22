@@ -53,27 +53,28 @@ class LowonganTest {
     }
 
     @Test
-    fun tooLowMeansTryAgainNextWeek() {
+    fun noApplyingWithoutTheScore() {
         val e = afterBab1()
         val o = Lowongan.opening("barista")
         e.w.vars[o.stat] = 0
-        assertNotNull(Lowongan.apply(e, o))
-        e.sleep()
-        assertFalse(Lowongan.hired(e.w, "barista"))
-        e.w.minutes = 9 * 60
-        assertNotNull(Lowongan.whyNot(e, o))
-        repeat(Lowongan.RETRY) { e.sleep() }
-        e.w.minutes = 9 * 60
-        assertNull(Lowongan.whyNot(e, o))
+        assertTrue(Lowongan.whyNot(e, o)!!.startsWith("Belum memenuhi syarat"))
+        assertNull(Lowongan.apply(e, o))
+        assertEquals(200_000L, e.w.money)
     }
 
     @Test
-    fun knowingSomeoneInsideHelps() {
+    fun anInsiderHelpsOnlyWhenYouAreClose() {
         val e = afterBab1()
         val o = Lowongan.opening("bengkel")
         val before = Lowongan.asked(e.w, o)
         e.unlock("contact:damar")
+        e.w.vars["damar"] = 0
+        assertFalse(Lowongan.canAsk(e.w, o))
+        assertEquals(before, Lowongan.asked(e.w, o))
+        e.w.vars["damar"] = Lowongan.CLOSE
+        assertNotNull(Lowongan.ask(e, o))
         assertEquals(before - 10, Lowongan.asked(e.w, o))
+        assertFalse(Lowongan.canAsk(e.w, o))
         assertTrue(Campus.stat(e.w, o.stat) >= 0)
     }
 }

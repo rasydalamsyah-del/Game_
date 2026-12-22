@@ -91,6 +91,11 @@ class WorkApp(private val h: PhoneHost) {
             val mine = Campus.stat(e.w, o.stat)
             val inside = if (Lowongan.helped(e.w, o)) " (dibantu ${Content.contact(o.insider!!)?.name})" else ""
             card.addView(c.ptext("Syarat: ${Campus.statName(o.stat)} ${Lowongan.asked(e.w, o)}$inside · punyamu $mine", 13f, if (mine >= Lowongan.asked(e.w, o)) t.text else CLASH), W.lp().apply { topMargin = c.dp(4) })
+            Lowongan.askHint(e.w, o)?.let { card.addView(c.ptext(it, 12.5f, t.textDim), W.lp().apply { topMargin = c.dp(4) }) }
+            if (Lowongan.canAsk(e.w, o)) card.addView(W.button(c, "Minta ${Content.contact(o.insider!!)?.name} membantu", filled = false, color = Apps.WORK.color) {
+                val r = Lowongan.ask(e, o) ?: return@button
+                h.toast(r); h.changed(); h.nav.back(); h.openApp("work")
+            }, W.lp().apply { topMargin = c.dp(8) })
             val why = Lowongan.whyNot(e, o)
             if (why != null) card.addView(c.ptext(why, 13f, t.textDim), W.lp().apply { topMargin = c.dp(6) })
             else card.addView(W.button(c, "Lamar", color = Apps.WORK.color) {

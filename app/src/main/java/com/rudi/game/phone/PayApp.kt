@@ -21,6 +21,26 @@ class PayApp(private val h: PhoneHost) {
     private val t get() = Themes.cur.t
     private val e get() = h.engine
 
+    /** "Bulan ini": the next rent and Ibu's next transfer, so the money of the month can be planned. */
+    private fun month(body: LinearLayout) {
+        val w = e.w
+        val kos = com.rudi.game.story.Kos
+        val cur = kos.current(w)
+        val transfer = kos.nextTransfer(w)
+        if (cur == null && transfer == null) return
+        body.addView(W.header(c, "Bulan ini"))
+        val box = W.card(c)
+        fun line(label: String, value: String, color: Int = t.text) = box.addView(W.row(c).apply {
+            setPadding(0, c.dp(2), 0, c.dp(2))
+            addView(c.ptext(label, 14f, t.textDim), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            addView(c.ptext(value, 14f, color, bold = true))
+        })
+        if (cur != null) kos.dueDay(w)?.let { line("Sewa ${cur.name}, hari ke-$it", "-" + kos.rp(kos.price(w, cur)), W.ink(WorkApp.CLASH)) }
+        if (kos.owed(w) > 0) line("Tunggakan sewa", "-" + kos.rp(kos.owed(w)), W.ink(WorkApp.CLASH))
+        transfer?.let { line("Kiriman Ibu, hari ke-$it", "+" + kos.rp(kos.MONTHLY), W.ink(Apps.PAY.color)) }
+        body.addView(box, W.lp().apply { bottomMargin = c.dp(6) })
+    }
+
     fun build(): View {
         e.markSeen("pay")
         val body = W.col(c)
@@ -41,6 +61,7 @@ class PayApp(private val h: PhoneHost) {
             h.overlay.confirm("Uang didapat dari aplikasi Kerja. Selesaikan pekerjaan untuk menerima gaji di Pay.", "Buka Kerja") { h.openApp("work") }
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = c.dp(6) })
         body.addView(actions)
+        month(body)
 
         // Where the money went, by kind, over the last seven days (today included), said in the title.
         val spent = e.w.txns.filter { it.amount < 0 && it.day > e.w.day - 7 }.groupBy { kindOf(it.label) }.mapValues { (_, l) -> l.sumOf { -it.amount } }
