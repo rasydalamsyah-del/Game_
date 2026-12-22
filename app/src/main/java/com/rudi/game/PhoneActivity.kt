@@ -691,8 +691,9 @@ class PhoneActivity : Activity(), PhoneHost {
      */
     private fun summaryLines(notes: List<Note>): String {
         // People's messages first (one line per person, their newest), then everything else; newest first.
-        val chats = notes.filter { it.app == "chat" }.sortedByDescending { it.id }.distinctBy { it.title }
-        val rest = notes.filter { it.app != "chat" }.sortedByDescending { it.id }
+        val person = { n: Note -> n.app == "chat" || (n.app == "phone" && n.ref.isNotEmpty()) }
+        val chats = notes.filter(person).sortedByDescending { it.id }.distinctBy { it.app + ":" + it.title + ":" + it.ref }
+        val rest = notes.filterNot(person).sortedByDescending { it.id }
         val shown = (chats + rest).take(3)
         val lines = shown.map { n ->
             val who = if (n.app == "unlock") n.title else noteTitle(noteApp(n)?.name, n.title)
@@ -807,7 +808,7 @@ class PhoneActivity : Activity(), PhoneHost {
         val notes = engine.w.notes
         if (notes.isEmpty()) list.addView(W.empty(this, "Tidak ada notifikasi."))
         // Percakapan first: each person's newest message, so a message from Aira is never under the news.
-        val talk = notes.filter { it.app == "chat" }.distinctBy { it.ref.ifEmpty { it.title } }.take(6)
+        val talk = notes.filter { it.app == "chat" || (it.app == "phone" && it.ref.isNotEmpty()) }.distinctBy { it.app + ":" + it.ref.ifEmpty { it.title } }.take(6)
         val others = notes.filter { it !in talk }.take(25)
         fun section(name: String) = list.addView(ptext(name.uppercase(), 12f, t.textDim, bold = true).apply { letterSpacing = 0.1f; setPadding(dp(4), dp(6), 0, dp(6)) })
         if (talk.isNotEmpty()) section("Percakapan")
