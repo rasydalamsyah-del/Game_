@@ -20,7 +20,7 @@ object PhotoViewer {
         val c = h.ctx
         val box = LinearLayout(c).apply {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
-            background = roundRect(0xF0100C1E.toInt(), c.dpf(22)); setPadding(c.dp(12), c.dp(12), c.dp(12), c.dp(14))
+            background = roundRect(0xFF100C1E.toInt(), c.dpf(22))  // solid: no chat text shows through; setPadding(c.dp(12), c.dp(12), c.dp(12), c.dp(14))
         }
         val frame = FrameLayout(c).apply { clipToOutline = true; background = roundRect(0xFF000000.toInt(), c.dpf(16)) }
         frame.addView(picture, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))

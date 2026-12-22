@@ -28,6 +28,10 @@ class CallFlow(private val h: PhoneHost) {
 
         /** True while a ringing or calling screen is up: banners wait instead of covering it. */
         var showing = false
+            set(v) { field = v; if (v) onScreen?.invoke() }
+
+        /** Told when a ringing or calling screen comes up, so a banner already showing is put away. */
+        var onScreen: (() -> Unit)? = null
     }
 
     private val c: Context = h.ctx

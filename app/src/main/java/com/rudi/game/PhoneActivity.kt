@@ -119,6 +119,8 @@ class PhoneActivity : Activity(), PhoneHost {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // A banner already up when the phone starts ringing goes away, so the caller's screen is clear.
+        CallFlow.onScreen = { bannerHide?.invoke() }
         Audio.init(this)
         com.rudi.game.art.Art.warm()
         if (DebugShots.allowed(this)) intent.getIntExtra("theme", -1).let { if (it >= 0) GameSettings(this).theme = it }
@@ -556,7 +558,7 @@ class PhoneActivity : Activity(), PhoneHost {
             if (opened > 0) parts += "$opened hal baru terbuka"
             if (other > 0) parts += "$other kabar lain"
             val head = if (engine.w.slot == Slot.PAGI) "Pagi ini" else "Kabar baru"
-            bannerQueue += Note(0, "summary", head, parts.joinToString(" · ") + ". Ketuk untuk melihat.", "", 0, 0)
+            bannerQueue += Note(0, "summary", head, summaryLines(news), "", 0, 0)
         } else for (n in news) bannerQueue += n
         if (nav.isHome) refreshHome() else { for (i in icons) i.badge = engine.badge(i.app.id); status.invalidate() }
         homeMusic()
@@ -659,7 +661,7 @@ class PhoneActivity : Activity(), PhoneHost {
             LinearLayout.LayoutParams(dp(50), dp(46)))
         val texts = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(8), 0, 0, 0) }
         texts.addView(ptext(if (n.app == "unlock" || n.app == "summary") n.title else noteTitle(app?.name, n.title), 12.5f, t.accent, bold = true).apply { maxLines = 1 })
-        texts.addView(ptext(n.text, 14.5f, t.text).apply { maxLines = 2 })
+        texts.addView(ptext(n.text, if (n.app == "summary") 13.5f else 14.5f, t.text).apply { maxLines = if (n.app == "summary") 4 else 2 })
         card.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         root.addView(card, root.indexOfChild(fade), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP).apply {
             setMargins(dp(10), dp(36), dp(10), 0)
@@ -667,6 +669,20 @@ class PhoneActivity : Activity(), PhoneHost {
         card.tag = n
         card.contentDescription = noteTitle(app?.name, n.title) + ": " + n.text
         animateBanner(card, bannerMs(n.title + n.text, 2600), -dpf(160)) { if (n.app == "summary") openShade() else openApp(n.app, n.ref) }
+    }
+
+    /**
+     * A few short lines for a summary banner, newest first: who or what, and the start of what it says,
+     * then how many more. The banner opens the full list of notifications.
+     */
+    private fun summaryLines(notes: List<Note>): String {
+        val lines = notes.take(3).map { n ->
+            val who = if (n.app == "unlock") n.title else noteTitle(noteApp(n)?.name, n.title)
+            val what = n.text.let { if (it.length > 42) it.take(40).trimEnd() + "…" else it }
+            "$who: $what"
+        }
+        val more = notes.size - lines.size
+        return (lines + if (more > 0) listOf("dan $more lainnya. Ketuk untuk melihat semua.") else listOf("Ketuk untuk melihat semua.")).joinToString("\n")
     }
 
     /** A slim banner shown inside a conversation, below its top bar so the name stays readable. */
@@ -718,7 +734,8 @@ class PhoneActivity : Activity(), PhoneHost {
             root.postDelayed({ root.removeView(card); bannerShowing = false; bannerHide = null; bannerInChat = null; after(); showNextBanner() }, 230)
         }
         bannerHide = { hide() }
-        card.setOnClickListener { if (!gone) { card.haptic(); (card.tag as? Note)?.seen = true; hide(onTap) } }
+        // While the phone rings, a tap only puts the banner away: nothing opens over the call.
+        card.setOnClickListener { if (!gone) { card.haptic(); if (CallFlow.showing) hide() else { (card.tag as? Note)?.seen = true; hide(onTap) } } }
         card.swipeUpToDismiss { hide() }
         card.translationY = from; card.alpha = 0f
         card.animate().translationY(0f).alpha(1f).setDuration(380).setInterpolator(DecelerateInterpolator(2f)).start()
@@ -1004,8 +1021,8 @@ class PhoneActivity : Activity(), PhoneHost {
             // On opening the phone, sum up what's new in one banner instead of replaying each one.
             val unseen = engine.w.notes.filter { !it.seen }
             if (unseen.size == 1) bannerQueue += unseen[0]
-            else if (unseen.size > 1) bannerQueue += Note(0, unseen[0].app, "${unseen.size} notifikasi baru",
-                "Terbaru: " + unseen[0].text + ". Ketuk status bar untuk melihat semua.", unseen[0].ref, 0, 0)
+            // A tap opens the list of all of them (not just the newest), so none is missed.
+            else if (unseen.size > 1) bannerQueue += Note(0, "summary", "${unseen.size} notifikasi baru", summaryLines(unseen), "", 0, 0)
             changed()
         }, 1300)
     }
@@ -1039,6 +1056,7 @@ class PhoneActivity : Activity(), PhoneHost {
     }
 
     override fun onDestroy() {
+        if (CallFlow.onScreen != null) CallFlow.onScreen = null
         if (isFinishing) com.rudi.game.audio.Narrator.shutdown()
         super.onDestroy()
     }
