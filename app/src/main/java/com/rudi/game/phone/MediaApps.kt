@@ -26,7 +26,7 @@ class CameraApp(private val h: PhoneHost) {
     fun build(): View {
         val root = FrameLayout(c).apply { setBackgroundColor(0xFF000000.toInt()) }
         val view = PlaceView(c).apply {
-            place = e.w.location; slot = e.w.slot; rain = e.w.has("hujan")
+            place = e.w.location; slot = e.sky.slot; rain = e.sky.rain
             festival = e.w.day == World.LAST_DAY && e.w.slot == Slot.MALAM && e.w.location == "bukit"
         }
         // The viewfinder fills the screen, like a phone camera; the controls sit on a soft shade at the bottom.

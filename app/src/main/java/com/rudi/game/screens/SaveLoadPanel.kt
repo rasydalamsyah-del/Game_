@@ -104,7 +104,7 @@ object SaveLoadPanel {
             ?: return CgView(c, 0, locked = false).apply { ratio = 1.5f }
         val box = android.widget.FrameLayout(c).apply { clipToOutline = true; background = roundRect(0xFF000000.toInt(), c.dpf(8)) }
         box.addView(com.rudi.game.phone.PlaceView(c).apply {
-            place = w.location; this.slot = com.rudi.game.story.Slot.of(w.minutes); rain = w.has("hujan"); ratio = 1.5f
+            place = w.location; com.rudi.game.story.Sky.of(w).let { sky -> this.slot = sky.slot; rain = sky.rain }; ratio = 1.5f
         })
         box.addView(com.rudi.game.phone.PlayerAvatar(c, female = w.playerGender == com.rudi.game.story.Persona.FEMALE),
             android.widget.FrameLayout.LayoutParams(c.dp(26), c.dp(26), Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, c.dp(4), c.dp(4)) })

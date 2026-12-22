@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import com.rudi.game.story.Content
+import com.rudi.game.story.Sky
 import com.rudi.game.story.Slot
 import com.rudi.game.story.Mail
 import com.rudi.game.story.News
@@ -33,8 +34,9 @@ class CalendarApp(private val h: PhoneHost) {
             for (i in 0 until 7) {
                 val d = week * 7 + i + 1
                 if (d > World.LAST_DAY) { strip.addView(View(c), LinearLayout.LayoutParams(0, 1, 1f)); continue }
-                val wx = Content.weatherOn(d)
                 val today = d == e.w.day
+                // Today's cell shows the sky now (a moon at night); other days their weather.
+                val sky = if (today) e.sky else Sky.at(d, 12 * 60)
                 val cell = LinearLayout(c).apply {
                     orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
                     background = roundRect(if (today) Apps.CALENDAR.color else t.surface, c.dpf(12))
@@ -43,7 +45,7 @@ class CalendarApp(private val h: PhoneHost) {
                 }
                 val fg = if (today) 0xFFFFFFFF.toInt() else t.text
                 cell.addView(c.ptext("$d", 17f, fg, bold = true, gravity = Gravity.CENTER))
-                cell.addView(WeatherIcon(c, wx.kind).apply { layoutParams = LinearLayout.LayoutParams(c.dp(20), c.dp(20)) })
+                cell.addView(WeatherIcon(c, sky.kind, night = today && sky.night).apply { layoutParams = LinearLayout.LayoutParams(c.dp(20), c.dp(20)) })
                 // A dot under days that have something planned; the last day says Purnama.
                 val mark = if (d == World.LAST_DAY) "Purnama" else if (e.calendarFor(d).isNotEmpty()) "•" else " "
                 cell.addView(c.ptext(mark, if (d == World.LAST_DAY) 8.5f else 12f, fg, bold = d != World.LAST_DAY, gravity = Gravity.CENTER).apply { maxLines = 1; layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, c.dp(16)) })
@@ -299,24 +301,26 @@ class WeatherApp(private val h: PhoneHost) {
     fun build(): View {
         e.markSeen("weather")
         val body = W.col(c)
-        val now = e.weather
-        val night = e.w.slot == Slot.MALAM
+        // Everything here reads the one sky the rest of the phone uses.
+        val sky = e.sky
+        val now = sky.weather
+        val night = sky.night
         val hero = W.card(c, 24f).apply { gravity = Gravity.CENTER_HORIZONTAL; setPadding(c.dp(20), c.dp(24), c.dp(20), c.dp(24)) }
         // The big symbol and the reading follow the hour: a moon at night, cooler mornings and nights.
-        hero.addView(WeatherIcon(c, now.kind, animated = true, night = night), LinearLayout.LayoutParams(c.dp(120), c.dp(120)))
-        hero.addView(c.ptext("${e.tempNow}°", 54f, t.text, bold = true, gravity = Gravity.CENTER))
-        hero.addView(c.ptext(if (night && now.kind == "cerah") "Cerah, langit berbintang" else now.text, 17f, t.text, gravity = Gravity.CENTER))
+        hero.addView(WeatherIcon(c, sky.kind, animated = true, night = night), LinearLayout.LayoutParams(c.dp(120), c.dp(120)))
+        hero.addView(c.ptext("${sky.temp}°", 54f, t.text, bold = true, gravity = Gravity.CENTER))
+        hero.addView(c.ptext(if (night && sky.kind == "cerah") "Cerah, langit berbintang" else now.text, 17f, t.text, gravity = Gravity.CENTER))
         hero.addView(c.ptext("Kota Senja · Hari ${e.w.day} · ${e.w.slot.label}", 13f, t.textDim, gravity = Gravity.CENTER), W.lp().apply { topMargin = c.dp(6) })
         body.addView(hero)
-        if (now.kind == "hujan") body.addView(c.ptext("Jalan ke Bukit Senja ditutup karena licin.", 14f, W.ink(0xFFE5484D.toInt(), t.bg), gravity = Gravity.CENTER), W.lp().apply { topMargin = c.dp(10) })
+        if (sky.rain) body.addView(c.ptext("Jalan ke Bukit Senja ditutup karena licin.", 14f, W.ink(0xFFE5484D.toInt(), t.bg), gravity = Gravity.CENTER), W.lp().apply { topMargin = c.dp(10) })
         // Today by part of the day, like a phone's hourly strip.
         body.addView(W.header(c, "Hari ini"))
         val strip = W.row(c).apply { setPadding(0, c.dp(4), 0, c.dp(4)) }
         for (s in Slot.values()) {
             val cell = W.col(c, padH = 0, padV = 6).apply { gravity = Gravity.CENTER_HORIZONTAL; if (s == e.w.slot) background = com.rudi.game.ui.roundRect(t.surface, c.dpf(14)) }
             cell.addView(c.ptext(s.label, 13f, if (s == e.w.slot) t.text else t.textDim, bold = s == e.w.slot, gravity = Gravity.CENTER))
-            cell.addView(WeatherIcon(c, now.kind, night = s == Slot.MALAM), LinearLayout.LayoutParams(c.dp(30), c.dp(30)).apply { topMargin = c.dp(4); bottomMargin = c.dp(4) })
-            cell.addView(c.ptext("${e.tempAt(now, s)}°", 15f, t.text, bold = true, gravity = Gravity.CENTER))
+            cell.addView(WeatherIcon(c, sky.kind, night = s == Slot.MALAM), LinearLayout.LayoutParams(c.dp(30), c.dp(30)).apply { topMargin = c.dp(4); bottomMargin = c.dp(4) })
+            cell.addView(c.ptext("${sky.tempAt(s)}°", 15f, t.text, bold = true, gravity = Gravity.CENTER))
             strip.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(c.dp(2), 0, c.dp(2), 0) })
         }
         body.addView(strip)
@@ -327,7 +331,7 @@ class WeatherApp(private val h: PhoneHost) {
             row.addView(c.ptext("Hari ${wx.day}", 15f, t.text), LinearLayout.LayoutParams(c.dp(90), ViewGroup.LayoutParams.WRAP_CONTENT))
             row.addView(WeatherIcon(c, wx.kind), LinearLayout.LayoutParams(c.dp(30), c.dp(30)))
             row.addView(c.ptext(wx.text, 14f, t.textDim).apply { setPadding(c.dp(12), 0, 0, 0) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            row.addView(c.ptext("${e.tempAt(wx, Slot.PAGI)}° / ${e.tempAt(wx, Slot.SIANG)}°", 15f, t.text, bold = true))
+            row.addView(c.ptext("${Sky.at(wx.day, 0).tempAt(Slot.PAGI)}° / ${Sky.at(wx.day, 0).tempAt(Slot.SIANG)}°", 15f, t.text, bold = true))
             body.addView(row)
         }
         return h.nav.page(Apps.WEATHER.name, Apps.WEATHER.color, W.scroll(c, body))

@@ -10,6 +10,7 @@ import com.rudi.game.story.Json
 import com.rudi.game.story.Line
 import com.rudi.game.story.Mood
 import com.rudi.game.story.Recap
+import com.rudi.game.story.Sky
 import com.rudi.game.story.Scene
 import com.rudi.game.story.Slot
 import com.rudi.game.story.World
@@ -570,5 +571,19 @@ class StoryEngineTest {
         e.outgoingCall(call.contact)
         assertTrue(e.w.calls.last().answered)
         assertNull("only once", e.callWaiting(call.contact))
+    }
+
+    @Test
+    fun everyScreenReadsTheSameSky() {
+        val e = Engine(Engine.newWorld())
+        val sky = e.sky
+        assertEquals(e.tempNow, sky.temp)
+        assertEquals(e.w.slot, sky.slot)
+        assertEquals(e.weather, sky.weather)
+        val rainy = Sky.at(Days.RAIN, 13 * 60)
+        assertTrue(rainy.rain)
+        assertFalse(Sky.at(Days.RAIN, 13 * 60).night)
+        assertTrue(Sky.at(1, 21 * 60).night)
+        assertTrue("a cool morning, a warm noon", rainy.tempAt(Slot.PAGI) < rainy.tempAt(Slot.SIANG))
     }
 }

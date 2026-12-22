@@ -59,13 +59,16 @@ class Engine(val w: World) {
 
     // ------------------------------------------------------------------ time
 
+    /** The sky now: every screen's weather, rain, night and temperature come from here. */
+    val sky: Sky get() = Sky.of(w)
+
     val weather: Weather get() = Content.weatherOn(w.day)
 
-    /** The temperature at [slot] of a day whose midday reading is [wx]: cool mornings, warm noons, cooler nights. */
-    fun tempAt(wx: Weather, slot: Slot): Int = wx.temp + when (slot) { Slot.PAGI -> -3; Slot.SIANG -> 2; Slot.SORE -> 0; Slot.MALAM -> -4 }
+    /** The temperature at [slot] of a day whose midday reading is [wx]. */
+    fun tempAt(wx: Weather, slot: Slot): Int = Sky(w.day, w.minutes, wx).tempAt(slot)
 
     /** The temperature now. */
-    val tempNow: Int get() = tempAt(weather, w.slot)
+    val tempNow: Int get() = sky.temp
 
     private fun syncWeatherFlags() {
         if (weather.kind == "hujan") w.flags += "hujan" else w.flags -= "hujan"

@@ -320,7 +320,7 @@ class PhoneActivity : Activity(), PhoneHost {
         val t = Themes.cur.t
         val e = engine
         glance.removeAllViews()
-        val wx = e.weather
+        val sky = e.sky
         glance.addView(ptext("Hari ${e.w.day} dari ${World.LAST_DAY} · ${e.w.slot.label}", 24f, t.homeText, bold = true).apply {
             if (android.graphics.Color.alpha(t.homeShadow) > 0) setShadowLayer(dpf(4), 0f, dpf(1), t.homeShadow)
         })
@@ -329,7 +329,7 @@ class PhoneActivity : Activity(), PhoneHost {
         }
         // The next event on one line (cut with … when long), the weather on its own line under it.
         val eventLine = next?.let { (d, ev) -> (if (d == e.w.day) "" else "Hari $d · ") + "${ev.time} ${ev.title}" } ?: "Tidak ada acara"
-        for ((text, top) in listOf(eventLine to dp(4), "${wx.text} · ${e.tempNow}°" to dp(1))) {
+        for ((text, top) in listOf(eventLine to dp(4), "${sky.weather.text} · ${sky.temp}°" to dp(1))) {
             glance.addView(ptext(text, 13.5f, t.homeText).apply {
                 maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
                 if (android.graphics.Color.alpha(t.homeShadow) > 0) setShadowLayer(dpf(4), 0f, dpf(1), t.homeShadow)
@@ -351,9 +351,9 @@ class PhoneActivity : Activity(), PhoneHost {
         hint.setOnClickListener { hint.haptic(); if (app != null) openApp(app.substringBefore(":"), app.substringAfter(":", "")) }
         hint.isClickable = app != null
         // The painted wallpaper follows the time of day.
-        (wallpaper as? com.rudi.game.phone.TimedWallpaper)?.slot = e.w.slot
+        (wallpaper as? com.rudi.game.phone.TimedWallpaper)?.slot = sky.slot
         // Rain over the wallpaper on rainy days.
-        val raining = e.w.has("hujan")
+        val raining = sky.rain
         if (raining && rain == null) { rain = RainView(this); root.addView(rain, 1, full()) }
         if (!raining && rain != null) { root.removeView(rain); rain = null }
         status.invalidate()
@@ -590,7 +590,7 @@ class PhoneActivity : Activity(), PhoneHost {
         // The game as it was when the scene began: a save made mid-scene replays the scene from its start.
         val atStart = e.w.toJson()
         val label = if (title.startsWith("Telepon")) title else "$title  ·  Hari ${e.w.day}, ${e.w.clock}"
-        val view = SceneView(this, place, e.w.slot, e.w.has("hujan"),
+        val view = SceneView(this, place, e.sky.slot, e.sky.rain,
             e.w.day == World.LAST_DAY && e.w.slot == Slot.MALAM && place == "bukit", label, lines, guarded) {
             busy = false
             onDone()
@@ -610,7 +610,7 @@ class PhoneActivity : Activity(), PhoneHost {
         if (!title.startsWith("Telepon")) {
             sfx(Sfx.SCENE)
             inScene = true
-            Audio.play(Content.sceneTrack(place, e.w.slot, e.w.has("hujan")))
+            Audio.play(Content.sceneTrack(place, e.sky.slot, e.sky.rain))
             view.onEnd = { inScene = false; if (!endingShown) homeMusic() }
         }
     }
@@ -624,7 +624,7 @@ class PhoneActivity : Activity(), PhoneHost {
     private fun homeMusic() {
         if (inScene || endingShown) return
         val slot = engine.w.slot
-        Audio.play(Audio.chosen ?: Content.homeTrack(slot, engine.w.has("hujan")))
+        Audio.play(Audio.chosen ?: Content.homeTrack(slot, engine.sky.rain))
     }
 
     // ------------------------------------------------------------ notifications

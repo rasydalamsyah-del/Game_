@@ -12,6 +12,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.rudi.game.story.Content
 import com.rudi.game.story.Persona
+import com.rudi.game.story.Sky
 import com.rudi.game.story.Slot
 import com.rudi.game.story.Social
 import com.rudi.game.story.World
@@ -124,7 +125,7 @@ class JendelaApp(private val h: PhoneHost, private val ref: String = "") {
         val slot = Slot.of(minutes)
         val pic: View = if (cg >= 0) CgView(c, cg, false).apply { ratio = 1.25f } else PlaceView(c).apply {
             this.place = place; this.slot = slot; ratio = 1.25f
-            rain = Content.weatherOn(day).kind == "hujan"
+            rain = Sky.at(day, minutes).rain
             festival = day == World.LAST_DAY && place == "bukit" && slot == Slot.MALAM
         }
         pic.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -139,7 +140,7 @@ class JendelaApp(private val h: PhoneHost, private val ref: String = "") {
                 if (cg >= 0) PhotoViewer.memory(h, cg, "Posting $by · Hari $day")
                 else PhotoViewer.show(h, PlaceView(c).apply {
                     this.place = place; this.slot = slot; ratio = 0.72f
-                    rain = Content.weatherOn(day).kind == "hujan"
+                    rain = Sky.at(day, minutes).rain
                     festival = day == World.LAST_DAY && place == "bukit" && slot == Slot.MALAM
                 }, name, "Posting $by · Hari $day · ${World.clockText(minutes)}")
             }
