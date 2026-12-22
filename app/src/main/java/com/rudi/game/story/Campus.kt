@@ -58,16 +58,29 @@ object Campus {
     )
 
     fun course(id: String): Course = courses.first { it.id == id }
-    fun courseOn(day: Int): Course? = if (day < FIRST_DAY) null else courses.firstOrNull { it.weekday == weekday(day) }
+    // ------------------------------------------------------------ semesters
+
+    /** A semester is 140 days (20 weeks): lectures until day 112 of it, then the semester break. */
+    const val SEMESTER = 140
+    const val LECTURE_END = 112
+    /** 0 for the first semester, 1 for the second, and so on. */
+    fun semester(day: Int): Int = (day - 1) / SEMESTER
+    fun dayInSemester(day: Int): Int = (day - 1) % SEMESTER + 1
+    fun inLectures(day: Int): Boolean = dayInSemester(day) in FIRST_DAY..LECTURE_END
+    fun onBreak(day: Int): Boolean = dayInSemester(day) > LECTURE_END
+    /** The first day of lectures in the next semester (a Monday). */
+    fun nextSemesterStart(day: Int): Int = (semester(day) + 1) * SEMESTER + FIRST_DAY
+
+    fun courseOn(day: Int): Course? = if (!inLectures(day)) null else courses.firstOrNull { it.weekday == weekday(day) }
     /** The class days of [c] up to and including [upTo]. */
-    fun classDays(c: Course, upTo: Int): List<Int> = (FIRST_DAY..upTo).filter { weekday(it) == c.weekday }
+    fun classDays(c: Course, upTo: Int): List<Int> = (FIRST_DAY..upTo).filter { inLectures(it) && weekday(it) == c.weekday }
 
     private fun attendKey(c: Course, day: Int) = "hadir_${c.id}@$day"
     fun attended(w: World, c: Course, day: Int): Boolean = w.has(attendKey(c, day))
 
     /** Classes of [c] that are over: earlier days, and today's once the door has closed or you went. */
-    fun held(w: World, c: Course): List<Int> = classDays(c, w.day).filter { d ->
-        d < w.day || attended(w, c, d) || w.minutes > c.start + LATE
+    fun held(w: World, c: Course, sem: Int? = null): List<Int> = classDays(c, w.day).filter { d ->
+        (sem == null || semester(d) == sem) && (d < w.day || attended(w, c, d) || w.minutes > c.start + LATE)
     }
     fun absences(w: World, c: Course): Int = held(w, c).count { !attended(w, c, it) }
 
@@ -140,10 +153,19 @@ object Campus {
         Task("lks", "stat", "Lembar kerja: rata-rata dan median", "Hitung rata-rata dan median dari data curah hujan Kota Senja.", 4, 11),
         Task("wawancara", "sej", "Laporan wawancara warga", "Tanyai warga tentang asal-usul Festival Lentera, lalu tulis laporannya.", 5, 13, minutes = 150),
         Task(ESSAY, "bind", "Esai: orang yang paling berubah dalam hidupku", "Pilih orangnya dengan membalas surel Bu Laras, lalu tulis satu halaman yang jujur.", 20, 27),
-    ) + (0 until 50).map { k ->
+    ) + weeks().mapIndexed { k, monday ->
         val c = courses[(k + 1) % courses.size]
         val (title, desc) = weeklyTitles.getValue(c.id)[(k / courses.size) % 3]
-        Task("tugas_${c.id}_$k", c.id, title, desc, 17 + 7 * k, 23 + 7 * k)
+        Task("tugas_${c.id}_$k", c.id, title, desc, monday, monday + 6)
+    }
+
+    /** How many semesters are written out ahead (a long game simply repeats the pattern this far). */
+    const val SEMESTERS = 4
+
+    /** Every Monday after Bab 1 that starts a whole week of lectures: from day 17 in the first semester, from the first Monday in the others. */
+    fun weeks(): List<Int> = (0 until SEMESTERS).flatMap { s ->
+        val base = s * SEMESTER
+        generateSequence(base + if (s == 0) 17 else FIRST_DAY) { it + 7 }.takeWhile { it + 4 <= base + LECTURE_END }.toList()
     }
 
     fun task(id: String): Task = tasks.first { it.id == id }
@@ -184,19 +206,21 @@ object Campus {
 
     class Quiz(val id: String, val course: String, val day: Int, val title: String = "Kuis")
 
-    /** Midterms (Bab 4) and finals (Bab 7): every course that week. */
+    /** Midterms (Bab 4) and finals (Bab 7) start on these days of every semester: every course that week. */
     const val UTS_WEEK = 45
     const val UAS_WEEK = 94
 
     val quizzes: List<Quiz> = listOf(Quiz("kuis_ing", "ing", 6), Quiz("kuis_stat", "stat", 11)) +
-        (0 until 50).mapNotNull { k ->
-            val monday = 17 + 7 * k
-            if (monday == UTS_WEEK || monday == UAS_WEEK) return@mapNotNull null
+        weeks().mapIndexedNotNull { k, monday ->
+            if (dayInSemester(monday) == UTS_WEEK || dayInSemester(monday) == UAS_WEEK) return@mapIndexedNotNull null
             val c = courses[(k + 3) % courses.size]
             Quiz("kuis_${c.id}_$k", c.id, monday + c.weekday)
         } +
-        courses.map { Quiz("uts_" + it.id, it.id, UTS_WEEK + it.weekday, "UTS") } +
-        courses.map { Quiz("uas_" + it.id, it.id, UAS_WEEK + it.weekday, "UAS") }
+        (0 until SEMESTERS).flatMap { s ->
+            val base = s * SEMESTER
+            courses.map { Quiz("uts${s + 1}_" + it.id, it.id, base + UTS_WEEK + it.weekday, "UTS") } +
+                courses.map { Quiz("uas${s + 1}_" + it.id, it.id, base + UAS_WEEK + it.weekday, "UAS") }
+        }
 
     fun quizKey(q: Quiz) = "kuis_nilai_" + q.id
     fun quizScore(w: World, q: Quiz): Int = (35 + stat(w, AKADEMIK) / 2 + if (prepared(w, q)) 15 else 0).coerceAtMost(100)
@@ -298,14 +322,14 @@ object Campus {
     // ------------------------------------------------------------ grades
 
     /** A course's score so far (0..100), or null before its first class: attendance 30%, assignments 40%, quizzes 30%. */
-    fun courseScore(w: World, c: Course): Int? {
-        val held = held(w, c)
+    fun courseScore(w: World, c: Course, sem: Int? = null): Int? {
+        val held = held(w, c, sem)
         if (held.isEmpty()) return null
         val parts = mutableListOf<Pair<Int, Int>>()   // score to weight
         parts += (100 * held.count { attended(w, c, it) } / held.size) to 30
-        val ts = tasks.filter { it.course == c.id && (taskDone(w, it) || w.day > it.due) }
+        val ts = tasks.filter { it.course == c.id && (sem == null || semester(it.given) == sem) && (taskDone(w, it) || w.day > it.due) }
         if (ts.isNotEmpty()) parts += (ts.sumOf { taskScore(w, it) ?: 0 } / ts.size) to 40
-        val qs = quizzes.filter { it.course == c.id && (quizKey(it) in w.vars || w.day > it.day || (w.day == it.day && w.minutes > c.start + LATE)) }
+        val qs = quizzes.filter { it.course == c.id && (sem == null || semester(it.day) == sem) && (quizKey(it) in w.vars || w.day > it.day || (w.day == it.day && w.minutes > c.start + LATE)) }
         if (qs.isNotEmpty()) parts += (qs.sumOf { w.vars[quizKey(it)] ?: 0 } / qs.size) to 30
         return parts.sumOf { it.first * it.second } / parts.sumOf { it.second }
     }
@@ -323,8 +347,8 @@ object Campus {
     }
 
     /** The running IP over the courses that have started, or null before the first class. */
-    fun ip(w: World): Double? {
-        val pts = courses.mapNotNull { courseScore(w, it) }.map { letter(it).second }
+    fun ip(w: World, sem: Int? = null): Double? {
+        val pts = courses.mapNotNull { courseScore(w, it, sem) }.map { letter(it).second }
         return if (pts.isEmpty()) null else pts.average()
     }
 
@@ -343,6 +367,15 @@ object Campus {
         }
         for (t in tasks) if (t.given <= w.day && w.day <= t.due && !taskDone(w, t))
             once("tugas:" + t.id, "Tugas baru · " + course(t.course).name, t.title + " · batas " + dayName(t.due) + ", hari ke-" + t.due)
+        // The report at the start of each semester break: the semester's IP (IPS), kept for the Nilai page.
+        if (onBreak(w.day)) {
+            val s = semester(w.day)
+            val key = "rapor:$s"
+            if (key !in w.announced) ip(w, s)?.let {
+                w.vars["ips_$s"] = (it * 100).toInt()
+                once(key, "Rapor semester ${s + 1}", "IP semestermu ${ipText(it)}. Libur sampai hari ke-${nextSemesterStart(w.day) - 1}.")
+            }
+        }
         for (q in quizzes) if (w.day == q.day - 1)
             once("kuis:" + q.id, q.title + " besok", course(q.course).name + " pukul " + World.clockText(course(q.course).start) + ". Belajar dulu biar siap.")
     }

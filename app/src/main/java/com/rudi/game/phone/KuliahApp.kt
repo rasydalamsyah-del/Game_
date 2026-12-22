@@ -81,7 +81,11 @@ class KuliahApp(private val h: PhoneHost) {
         val course = Campus.courseOn(w.day)
         val box = W.card(c)
         if (course == null) {
-            box.addView(c.ptext(if (w.day < Campus.FIRST_DAY) "Kuliah mulai hari Senin, hari ke-${Campus.FIRST_DAY}." else "Hari ini libur kuliah. Waktu yang pas untuk mengerjakan tugas atau bertemu teman.", 14f, t.text))
+            box.addView(c.ptext(when {
+                w.day < Campus.FIRST_DAY -> "Kuliah mulai hari Senin, hari ke-${Campus.FIRST_DAY}."
+                Campus.onBreak(w.day) -> "Libur semester. Kuliah semester ${Campus.semester(w.day) + 2} mulai Senin, hari ke-${Campus.nextSemesterStart(w.day)}."
+                else -> "Hari ini libur kuliah. Waktu yang pas untuk mengerjakan tugas atau bertemu teman."
+            }, 14f, t.text))
             gap(box, 12); return
         }
         box.addView(c.ptext(course.name, 16f, t.text, bold = true))
@@ -246,15 +250,19 @@ class KuliahApp(private val h: PhoneHost) {
     private fun grades() {
         body.addView(W.header(c, "Nilai"))
         val box = W.card(c)
-        val ip = Campus.ip(w)
-        box.addView(c.ptext(if (ip == null) "IP sementara: belum ada" else "IP sementara: ${Campus.ipText(ip)}", 16f, t.text, bold = true))
+        val sem = Campus.semester(w.day)
+        val ip = Campus.ip(w, sem)
+        val label = if (Campus.onBreak(w.day)) "IP semester ${sem + 1}" else "IP sementara semester ${sem + 1}"
+        box.addView(c.ptext(if (ip == null) "$label: belum ada" else "$label: ${Campus.ipText(ip)}", 16f, t.text, bold = true))
+        // Earlier semesters' reports.
+        for (s in 0 until sem) w.vars["ips_$s"]?.let { box.addView(c.ptext("Rapor semester ${s + 1}: IP ${Campus.ipText(it / 100.0)}", 13f, t.textDim)) }
         box.addView(c.ptext("Dari kehadiran (30%), tugas (40%) dan kuis (30%).", 12f, t.textDim), W.lp().apply { topMargin = c.dp(2); bottomMargin = c.dp(6) })
         for (course in Campus.courses) {
-            val score = Campus.courseScore(w, course)
+            val score = Campus.courseScore(w, course, sem)
             val row = W.row(c).apply { setPadding(0, c.dp(5), 0, c.dp(5)) }
             val name = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
             name.addView(c.ptext(course.name, 14f, t.text))
-            val absent = Campus.absences(w, course)
+            val absent = Campus.held(w, course, sem).count { !Campus.attended(w, course, it) }
             if (absent > 0) name.addView(c.ptext("Tidak hadir $absent kali", 12f, t.textDim))
             row.addView(name, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             row.addView(c.ptext(if (score == null) "-" else "${Campus.letter(score).first} · $score", 14f, if (score == null) t.textDim else t.text, bold = score != null))

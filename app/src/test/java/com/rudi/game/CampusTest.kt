@@ -134,8 +134,14 @@ class CampusTest {
         for (task in t) assertTrue(task.id, task.due > task.given)
         assertEquals(t.size, t.map { it.id }.toSet().size)
         for (q in Campus.quizzes.filter { it.day > 14 }) assertEquals(q.id, Campus.course(q.course).weekday, Campus.weekday(q.day))
-        assertEquals(5, Campus.quizzes.count { it.title == "UTS" })
-        assertEquals(5, Campus.quizzes.count { it.title == "UAS" })
+        assertEquals(5 * Campus.SEMESTERS, Campus.quizzes.count { it.title == "UTS" })
+        assertEquals(5 * Campus.SEMESTERS, Campus.quizzes.count { it.title == "UAS" })
+        // Nothing during the semester break, and the second semester has its own exams.
+        for (task in Campus.tasks) assertTrue(task.id, Campus.inLectures(task.given))
+        for (q in Campus.quizzes) assertTrue(q.id, Campus.inLectures(q.day))
+        assertNull(Campus.courseOn(120))
+        assertTrue(Campus.quizzes.any { it.title == "UAS" && Campus.semester(it.day) == 1 })
+        assertEquals(143, Campus.nextSemesterStart(120))
     }
 
     @Test
