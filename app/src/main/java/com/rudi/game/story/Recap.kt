@@ -1,7 +1,7 @@
 package com.rudi.game.story
 
 /**
- * "Sebelumnya di Langit Senja": three short lines for a player coming back to a
+ * "Sebelumnya di mylife": three short lines for a player coming back to a
  * saved game. Where they are, the last choice that counted, and what's next.
  */
 object Recap {
@@ -25,7 +25,7 @@ object Recap {
         if (waiting.isNotEmpty()) out += "Menunggumu: " + waiting.joinToString(" · ")
         // Next: an appointment still ahead, or one under way that can still be joined.
         val next = e.calendarFor(w.day).firstOrNull { it.minutes >= w.minutes || (it.place != null && w.minutes < it.until && !Reminders.attended(w, it)) }
-            ?: (w.day + 1..World.LAST_DAY).firstNotNullOfOrNull { d -> e.calendarFor(d).firstOrNull() }
+            ?: (w.day + 1..Life.horizon(w)).firstNotNullOfOrNull { d -> e.calendarFor(d).firstOrNull() }
         if (next != null) out += when {
             next.day != w.day -> "Berikutnya hari ${next.day}, ${next.time}: ${next.title}"
             next.minutes < w.minutes -> "Sedang berlangsung sejak ${next.time}, masih sempat sampai ${World.clockText(next.until)}: ${next.title}"

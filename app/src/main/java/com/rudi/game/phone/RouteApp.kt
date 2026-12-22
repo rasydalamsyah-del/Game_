@@ -39,7 +39,7 @@ class RouteApp(private val h: PhoneHost) {
         e.markSeen("route")
         val w = e.w
         val body = W.col(c)
-        body.addView(c.ptext("Hari ${w.day} dari ${World.LAST_DAY} · ${w.slot.label} ${w.clock}", 14f, t.textDim))
+        body.addView(c.ptext("${com.rudi.game.story.Life.dayLabel(w)} · ${w.slot.label} ${w.clock}", 14f, t.textDim))
         body.addView(c.ptext("Ke mana cerita ini mengarah. Langkah yang belum terbuka tertulis ???. Ketuk langkah yang masih bisa dijalani untuk menuju ke sana.", 13f, t.textDim).apply {
             setLineSpacing(0f, 1.2f); setPadding(0, c.dp(4), 0, c.dp(6))
         })

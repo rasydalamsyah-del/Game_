@@ -1,4 +1,4 @@
-# Uji main Langit Senja (untuk Rudi)
+# Uji main mylife (untuk Rudi)
 
 Pasang APK terbaru dari GitHub Actions (artefak **game-debug-apk** di run terakhir), lalu mulai dari **Mulai Baru**.
 Main 2 sampai 3 hari di game. Catat apa saja yang terasa aneh, lambat, membingungkan atau salah, beserta hari dan jamnya di game.

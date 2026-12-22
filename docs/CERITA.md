@@ -1,4 +1,4 @@
-# Cerita Langit Senja
+# Cerita mylife
 
 Dokumen ini adalah rancangan cerita yang ditulis berlapis, atas permintaan Rudi:
 

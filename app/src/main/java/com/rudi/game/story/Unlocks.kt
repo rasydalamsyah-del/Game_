@@ -32,7 +32,7 @@ object Unlocks {
     /** People whose number you already have. */
     val startContacts = setOf("aira", "bima", "ibu", "harun")
     /** People you meet later: someone else shares their number in a chat. */
-    val lockedContacts = setOf("dita", "grup_kantor", "grup_sd")
+    val lockedContacts = setOf("dita", "grup_kantor", "grup_sd", "ayah", "nadia", "damar", "grup_keluarga")
 
     /** Jobs that open when someone asks for them. */
     val lockedJobs = setOf("presentasi", "lembur")

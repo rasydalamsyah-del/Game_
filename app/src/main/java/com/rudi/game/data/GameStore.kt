@@ -70,7 +70,7 @@ object GameStore {
 
     private fun clearDayStarts(c: Context, keepDaysUpTo: Int) {
         val ed = prefs(c).edit()
-        for (d in keepDaysUpTo + 1..World.LAST_DAY) ed.remove("start_$d")
+        for (d in keepDaysUpTo + 1..maxOf(World.LAST_DAY, engine(c).w.day + 1)) ed.remove("start_$d")
         ed.commit()
     }
 

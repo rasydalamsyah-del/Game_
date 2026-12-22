@@ -64,7 +64,8 @@ object ChoiceMap {
             Branch("f:pisah", "Terima kasih untuk dua minggu ini.", { w -> w.has("final_pisah") }),
             Branch("f:tahan", "Jangan pergi.", { w -> w.has("final_tahan") }),
         ))
-        out.sortedBy { it.day }
+        // The map is Bab 1's: the chapters after the festival have no fixed shape to map.
+        out.filter { it.day <= World.LAST_DAY }.sortedBy { it.day }
     }
 
     /** Index of the branch taken in this game, or null. */

@@ -58,7 +58,7 @@ object DaySummary {
     }
 
     /** Tomorrow's first appointment, if any. */
-    fun tomorrow(e: Engine): String? = if (e.w.day < World.LAST_DAY) e.calendarFor(e.w.day + 1).firstOrNull()?.let { "Besok ${it.time}: ${it.title}" } else null
+    fun tomorrow(e: Engine): String? = if (e.w.day < Life.horizon(e.w)) e.calendarFor(e.w.day + 1).firstOrNull()?.let { "Besok ${it.time}: ${it.title}" } else null
 
     /** Route steps whose last day is today: missed already, or still possible tonight. */
     fun routes(e: Engine): List<String> {

@@ -36,6 +36,10 @@ object Content {
         Contact("harun", "Pak Harun", 0xFFC88C46.toInt(), "Kepala TU fakultas", "0811-2000-4567", gender = "L", age = 48),
         Contact("ibu", "Ibu", 0xFF46B482.toInt(), "Rumah", "0812-7788-2020", gender = "P", age = 46, family = true),
         Contact("dita", "Dita", 0xFFA06EDC.toInt(), "kakak tingkat", "0857-1212-3434", gender = "P", age = 20),
+        // Bab 2 (story/ChatBab2): the rest of your family, and an old friend from primary school.
+        Contact("ayah", "Ayah", 0xFF4A7FB5.toInt(), "Rumah", "0812-7788-1010", gender = "L", age = 49, family = true),
+        Contact("nadia", "Nadia", 0xFFF08CB4.toInt(), "gambar terus", "0838-5521-0707", gender = "P", age = 14, family = true),
+        Contact("damar", "Damar", 0xFF6B8E3D.toInt(), "di bengkel", "0821-6640-3311", gender = "L", age = 19),
     )
 
     /**
@@ -51,6 +55,7 @@ object Content {
     val groups = listOf(
         Contact("grup_kantor", "Tim TU Fakultas", 0xFFC88C46.toInt(), "Pak Harun, Dita, Yoga, kamu", "", members = listOf("harun", "dita", "yoga")),
         Contact("grup_sd", "Anak Tunas Senja", 0xFFEC628C.toInt(), "Aira, Bima, Sekar, kamu", "", members = listOf("aira", "bima", "sekar")),
+        Contact("grup_keluarga", "Keluarga Kita", 0xFF46B482.toInt(), "Ayah, Ibu, Nadia, kamu", "", members = listOf("ayah", "ibu", "nadia")),
     )
 
     /** Every chat thread: people first, then the groups. */
@@ -67,7 +72,7 @@ object Content {
      * Every chat, in story order (docs/CERITA.md): the one-to-one chats of each week and the two
      * group chats. The engine delivers them one conversation at a time (see Engine.deliverBeats).
      */
-    val beats: List<Beat> = ChatWeek1.beats + ChatWeek2.beats + GroupChats.beats
+    val beats: List<Beat> = ChatWeek1.beats + ChatWeek2.beats + GroupChats.beats + ChatBab2.beats
 
     // ------------------------------------------------------------------ places
 
@@ -201,7 +206,7 @@ object Content {
     )
 
     // Added after the main list so ids stay stable.
-    val moreScenes = listOf(
+    val moreScenes = ChatBab2.scenes + listOf(
         Scene("bima_4", "Taman Kota", Cond(dayFrom = Days.TICKET, dayTo = Days.TICKET, slots = setOf(Slot.SORE, Slot.MALAM), none = setOf("stasiun_4"), at = "taman", minVar = "bima" to 2), listOf(
             Say("", "Lampu taman baru menyala. Bima menendang bola ke dinding, sendirian."),
             Say("Bima", "Eh, datang juga. Aku kepikiran omonganmu soal Aira."),
@@ -396,7 +401,9 @@ object Content {
 
     // -------------------------------------------------------------------- mail
 
-    val mails = listOf(
+    /** Newest last: the inbox shows them newest first, so later chapters' mail is added at the end. */
+    val mails: List<Mail> by lazy { baseMails + ChatBab2.mails }
+    private val baseMails = listOf(
         Mail("m_selamat", "Toko HP Senja Seluler", "layanan@senjaseluler.sj", "Selamat datang di HP barumu",
             "Terima kasih sudah membeli HP di Senja Seluler. Beberapa tips agar HP barumu terasa akrab:\n\n" +
                 "Aplikasi lain akan muncul di HP ini seiring cerita, lewat obrolan dengan orang-orang di sekitarmu. Waktu berjalan saat kamu kuliah, kerja paruh waktu, bepergian, atau tidur.\n\n" +
@@ -480,7 +487,9 @@ object Content {
         Weather(World.LAST_DAY, "cerah", 25, "Cerah, bulan purnama"),
     )
 
-    fun weatherOn(day: Int) = weather.firstOrNull { it.day == day } ?: weather.last()
+    /** After Bab 1 the days borrow the first two weeks' weather in turn (never the festival's full moon). */
+    fun weatherOn(day: Int): Weather = weather.firstOrNull { it.day == day }
+        ?: weather[(day - 1).mod(weather.size - 2)].let { it.copy(day = day, text = it.text.replace(", bulan hampir bulat", "")) }
 
     // ------------------------------------------------------------------- music
 
@@ -533,7 +542,7 @@ object Content {
 
     // ---------------------------------------------------------------- calendar
 
-    val calendar = listOf(
+    val calendar = ChatBab2.calendar + listOf(
         CalEvent(1, "19.00", "Ketemu Aira di Bukit Senja", open = "map:bukit"),
         CalEvent(2, "16.00", "Futsal di Taman Kota", Cond(all = setOf("futsal_ya")), open = "map:taman"),
         CalEvent(Days.TICKET, "16.00", "Temani Aira beli tiket di Stasiun", Cond(all = setOf("temani")), open = "map:stasiun"),

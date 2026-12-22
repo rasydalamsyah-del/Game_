@@ -47,9 +47,8 @@ class StatusBar(context: Context, private val info: () -> Triple<String, Int, In
         s.alpha = 90
         canvas.drawCircle(mx, cy, mr, s)
         s.alpha = 255
-        val last = com.rudi.game.story.World.LAST_DAY
-        // A visible crescent on day 1, growing evenly to full on the last day.
-        val frac = 0.18f + 0.82f * (day.coerceIn(1, last) - 1) / (last - 1).coerceAtLeast(1)
+        // A visible crescent on day 1, growing evenly to full on the festival, then waning and waxing (Life.moon).
+        val frac = com.rudi.game.story.Life.moon(day)
         r.set(mx - mr, cy - mr, mx + mr, cy + mr)
         if (frac >= 1f) canvas.drawCircle(mx, cy, mr, p)
         else {

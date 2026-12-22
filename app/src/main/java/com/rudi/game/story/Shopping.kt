@@ -18,9 +18,11 @@ data class Quote(
     val price: Long, val discount: Long, val pointsUsed: Int, val total: Long,
     val pointsEarned: Int, val arriveDay: Int, val arriveMinutes: Int,
     val qty: Int = 1, val pointsWithout: Int = pointsEarned,
+    /** Bab 1 is over and life goes on: nothing arrives too late any more. */
+    val lifeGoesOn: Boolean = false,
 ) {
-    /** It would arrive after the last day of the story, so it can't be ordered. */
-    val tooLate: Boolean get() = arriveDay > World.LAST_DAY
+    /** It would arrive after the last day of Bab 1 (the story still ends there), so it can't be ordered. */
+    val tooLate: Boolean get() = !lifeGoesOn && arriveDay > World.LAST_DAY
 }
 
 const val POINT_VALUE = 100L
@@ -108,7 +110,7 @@ fun Engine.quote(s: Shop, item: Item, usePoints: Boolean, qty: Int = 1): Quote {
     val discount = used * POINT_VALUE
     val total = price - discount
     val (d, m) = arrivalOf(s)
-    return Quote(price, discount, used, total, pointsFor(s, total), d, m, n, pointsFor(s, price))
+    return Quote(price, discount, used, total, pointsFor(s, total), d, m, n, pointsFor(s, price), Life.bab1Done(w))
 }
 
 /** Order from an online shop: pay now (less a points discount), earn points, and wait for delivery. */

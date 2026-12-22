@@ -82,7 +82,7 @@ import com.rudi.game.ui.roundRect
 class PhoneActivity : Activity(), PhoneHost {
 
     companion object {
-        /** Intent extra: show "Sebelumnya di Langit Senja" on opening (Lanjutkan, Muat). */
+        /** Intent extra: show "Sebelumnya di mylife" on opening (Lanjutkan, Muat). */
         const val EXTRA_RECAP = "recap"
         /** The note that a later morning save was kept is shown once per launch. */
         private var keptNoticeShown = false
@@ -329,10 +329,10 @@ class PhoneActivity : Activity(), PhoneHost {
         val e = engine
         glance.removeAllViews()
         val sky = e.sky
-        glance.addView(ptext("Hari ${e.w.day} dari ${World.LAST_DAY} · ${e.w.slot.label}", 24f, t.homeText, bold = true).apply {
+        glance.addView(ptext("${com.rudi.game.story.Life.dayLabel(e.w)} · ${e.w.slot.label}", 24f, t.homeText, bold = true).apply {
             if (android.graphics.Color.alpha(t.homeShadow) > 0) setShadowLayer(dpf(4), 0f, dpf(1), t.homeShadow)
         })
-        val next = (e.w.day..World.LAST_DAY).flatMap { d -> e.calendarFor(d).map { d to it } }.firstOrNull { (d, ev) ->
+        val next = (e.w.day..com.rudi.game.story.Life.horizon(e.w)).flatMap { d -> e.calendarFor(d).map { d to it } }.firstOrNull { (d, ev) ->
             d > e.w.day || ev.time >= e.w.clock
         }
         // The next event on one line (cut with … when long), the weather on its own line under it.
@@ -524,7 +524,7 @@ class PhoneActivity : Activity(), PhoneHost {
             val apps = Apps.all.filter { it.name.contains(q, true) && Unlocks.appOpen(w, it.id) }
             val people = Unlocks.contacts(w).filter { com.rudi.game.story.Persona.text(it.name).contains(q, true) }
             val places = Content.places.filter { it.name.contains(q, true) && engine.isUnlocked("place:" + it.id, it.locked) }
-            val events = (w.day..World.LAST_DAY).flatMap { d -> engine.calendarFor(d).map { d to it } }.filter { it.second.title.contains(q, true) }
+            val events = (w.day..com.rudi.game.story.Life.horizon(w)).flatMap { d -> engine.calendarFor(d).map { d to it } }.filter { it.second.title.contains(q, true) }
             val memos = w.memos.filter { it.title.contains(q, true) || it.text.contains(q, true) }
             apps.forEach { a -> item(a.name, "Aplikasi") { openApp(a.id) } }
             people.forEach { p -> item(p.name, "Kontak · ${p.phone}") { openApp("chat", p.id) } }
@@ -894,16 +894,24 @@ class PhoneActivity : Activity(), PhoneHost {
         val view = FrameLayout(this).apply { setBackgroundColor(0xFF07060F.toInt()); isClickable = true; alpha = 0f }
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(dp(24), dp(70), dp(24), dp(40)) }
         col.addView(CgView(this, end.cg, false).apply { ratio = 1.25f })
-        col.addView(ptext("AKHIR CERITA", 13f, 0xFFFFD696.toInt(), bold = true, gravity = Gravity.CENTER).apply { letterSpacing = 0.3f }, W.lp().apply { topMargin = dp(20) })
+        col.addView(ptext("AKHIR BAB 1", 13f, 0xFFFFD696.toInt(), bold = true, gravity = Gravity.CENTER).apply { letterSpacing = 0.3f }, W.lp().apply { topMargin = dp(20) })
         col.addView(ptext(end.title, 32f, 0xFFFFF8EC.toInt(), bold = true, gravity = Gravity.CENTER).apply { typeface = com.rudi.game.ui.Fonts.title }, W.lp().apply { topMargin = dp(6) })
         col.addView(ptext(end.text, 16f, 0xCCFFFFFF.toInt(), gravity = Gravity.CENTER).apply { setLineSpacing(0f, 1.35f) }, W.lp().apply { topMargin = dp(12) })
         // The way out stays in view, right under the ending text.
         val buttons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        // Bab 1 is over, life is not: the main way on.
+        col.addView(pillButton("Lanjutkan hidup: Bab 2", filled = true) {
+            view.animate().alpha(0f).setDuration(300).withEndAction {
+                root.removeView(view); busy = false; endingShown = false
+                com.rudi.game.story.Life.goOn(engine); changed(); refreshHome(); homeMusic()
+                toast("Bab 2: Setelah festival. Hari ${engine.w.day}.")
+            }.start()
+        }, W.lp().apply { topMargin = dp(20) })
         buttons.addView(pillButton("Peta Pilihan") {
             view.animate().alpha(0f).setDuration(300).withEndAction { root.removeView(view); busy = false; openChoiceMap() }.start()
         }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(6) })
-        buttons.addView(pillButton("Menu utama", filled = true) { leave() }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(6) })
-        col.addView(buttons, W.lp().apply { topMargin = dp(20) })
+        buttons.addView(pillButton("Menu utama") { leave() }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(6) })
+        col.addView(buttons, W.lp().apply { topMargin = dp(10) })
         val epi = Content.epilogue(e.w)
         if (epi.isNotEmpty()) {
             col.addView(ptext("EPILOG", 12f, 0xFFFFD696.toInt(), bold = true, gravity = Gravity.CENTER).apply { letterSpacing = 0.25f }, W.lp().apply { topMargin = dp(26) })
@@ -924,7 +932,7 @@ class PhoneActivity : Activity(), PhoneHost {
         // All four endings: found ones by name, the rest as a silhouette with a soft clue.
         val store = SaveStore(this)
         val seen = Content.endings.count { store.endingSeen(it.id) }
-        col.addView(ptext("AKHIR CERITA DITEMUKAN · $seen / ${Content.endings.size}", 12f, 0xFFFFD696.toInt(), bold = true, gravity = Gravity.CENTER).apply { letterSpacing = 0.2f }, W.lp().apply { topMargin = dp(26) })
+        col.addView(ptext("AKHIR BAB 1 DITEMUKAN · $seen / ${Content.endings.size}", 12f, 0xFFFFD696.toInt(), bold = true, gravity = Gravity.CENTER).apply { letterSpacing = 0.2f }, W.lp().apply { topMargin = dp(26) })
         for (en in Content.endings) {
             val found = store.endingSeen(en.id)
             val row = LinearLayout(this).apply {
@@ -1034,7 +1042,7 @@ class PhoneActivity : Activity(), PhoneHost {
         wrap.animate().alpha(1f).setDuration(250).start()
     }
 
-    /** "Sebelumnya di Langit Senja": a short reminder when coming back to a saved game. */
+    /** "Sebelumnya di mylife": a short reminder when coming back to a saved game. */
     fun showRecap() {
         val t = Themes.cur.t
         val lines = com.rudi.game.story.Recap.lines(engine)
@@ -1043,7 +1051,7 @@ class PhoneActivity : Activity(), PhoneHost {
             orientation = LinearLayout.VERTICAL
             background = roundRect(t.surface, dpf(24)); setPadding(dp(22), dp(22), dp(22), dp(18)); elevation = dpf(12)
         }
-        card.addView(ptext("SEBELUMNYA DI LANGIT SENJA", 12f, W.ink(t.accent), bold = true).apply { letterSpacing = 0.15f })
+        card.addView(ptext("SEBELUMNYA DI MYLIFE", 12f, W.ink(t.accent), bold = true).apply { letterSpacing = 0.15f })
         holdBanners = true
         fun close(after: () -> Unit = {}) { wrap.animate().alpha(0f).setDuration(200).withEndAction { root.removeView(wrap); holdBanners = false; after(); showNextBanner() }.start() }
         for ((i, l) in lines.withIndex()) {

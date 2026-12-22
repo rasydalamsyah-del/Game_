@@ -20,9 +20,9 @@ import com.rudi.game.ui.label
 object CreditsPanel {
 
     private val entries = listOf(
-        "Langit Senja" to "",
+        "mylife" to "",
         "Cerita & Ide" to "Rudi",
-        "Pemrograman" to "Tim Langit Senja",
+        "Pemrograman" to "Tim mylife",
         "Seni & Latar" to "Digambar dengan kode",
         "Musik" to "Segera hadir",
         "Penguji" to "Kamu",

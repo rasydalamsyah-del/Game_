@@ -1,4 +1,6 @@
-# Langit Senja
+# mylife
+
+Judul baru sejak 22 Desember 2026 (dulu "Langit Senja"), dipilih Rudi. Ditulis huruf kecil semua, persis seperti pilihannya.
 
 A visual novel for Android, written in Kotlin. Every push builds a debug APK with GitHub Actions.
 

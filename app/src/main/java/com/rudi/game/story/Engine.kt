@@ -84,10 +84,10 @@ class Engine(val w: World) {
 
     val canSleep: Boolean get() = w.minutes >= 20 * 60 || w.slot == Slot.MALAM
 
-    /** Go to the next morning. Missing the festival on the last night ends the story. */
+    /** Go to the next morning. Missing the festival on the last night ends Bab 1 (see Life for what comes after). */
     fun sleep() {
         if (w.ending != null) return          // the story is over; there is no next morning
-        if (w.day >= World.LAST_DAY && w.ending == null) {
+        if (w.day >= World.LAST_DAY && w.ending == null && !Life.bab1Done(w)) {
             w.ending = "terlambat"
             newCgs += Content.endings.first { it.id == "terlambat" }.cg
             return

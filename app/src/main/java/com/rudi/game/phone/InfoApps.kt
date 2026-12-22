@@ -26,14 +26,17 @@ class CalendarApp(private val h: PhoneHost) {
     fun build(): View {
         e.markSeen("calendar")
         val body = W.col(c)
-        body.addView(c.ptext("Menuju bulan purnama", 22f, t.text, bold = true))
-        body.addView(c.ptext("Sekarang: Hari ${e.w.day} dari ${World.LAST_DAY} · ${e.w.slot.label} ${e.w.clock}", 14f, t.textDim), W.lp().apply { bottomMargin = c.dp(12) })
-        // Two weeks, seven days to a row, so every day stays readable on a phone.
-        for (week in 0 until (World.LAST_DAY + 6) / 7) {
+        val life = com.rudi.game.story.Life.bab1Done(e.w)
+        body.addView(c.ptext(if (life) "Bab ${com.rudi.game.story.Life.chapter(e.w.day).number}: ${com.rudi.game.story.Life.chapter(e.w.day).title}" else "Menuju bulan purnama", 22f, t.text, bold = true))
+        body.addView(c.ptext("Sekarang: ${com.rudi.game.story.Life.dayLabel(e.w)} · ${e.w.slot.label} ${e.w.clock}", 14f, t.textDim), W.lp().apply { bottomMargin = c.dp(12) })
+        // Two weeks, seven days to a row, so every day stays readable on a phone. After Bab 1: this week and the next.
+        val first = if (life) e.w.day - (e.w.day - 1) % 7 else 1
+        val last = if (life) first + 13 else World.LAST_DAY
+        for (week in 0 until (last - first + 7) / 7) {
             val strip = W.row(c)
             for (i in 0 until 7) {
-                val d = week * 7 + i + 1
-                if (d > World.LAST_DAY) { strip.addView(View(c), LinearLayout.LayoutParams(0, 1, 1f)); continue }
+                val d = first + week * 7 + i
+                if (d > last) { strip.addView(View(c), LinearLayout.LayoutParams(0, 1, 1f)); continue }
                 val today = d == e.w.day
                 // Today's cell shows the sky now (a moon at night); other days their weather.
                 val sky = if (today) e.sky else Sky.at(d, 12 * 60)
@@ -47,7 +50,7 @@ class CalendarApp(private val h: PhoneHost) {
                 cell.addView(c.ptext("$d", 17f, fg, bold = true, gravity = Gravity.CENTER))
                 cell.addView(WeatherIcon(c, sky.kind, night = today && sky.night).apply { layoutParams = LinearLayout.LayoutParams(c.dp(20), c.dp(20)) })
                 // A dot under days that have something planned; the last day says Purnama.
-                val mark = if (d == World.LAST_DAY) "Purnama" else if (e.calendarFor(d).isNotEmpty()) "•" else " "
+                val mark = if (d == World.LAST_DAY && !life) "Purnama" else if (e.calendarFor(d).isNotEmpty()) "•" else " "
                 cell.addView(c.ptext(mark, if (d == World.LAST_DAY) 8.5f else 12f, fg, bold = d != World.LAST_DAY, gravity = Gravity.CENTER).apply { maxLines = 1; layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, c.dp(16)) })
                 // A thin band in each route's color on the days one of its open steps can be taken.
                 val bands = com.rudi.game.story.Route.openOn(e.w, d).map { routeColor(it.first) }.distinct()
@@ -66,7 +69,7 @@ class CalendarApp(private val h: PhoneHost) {
             legend.addView(c.ptext(p.name, 12f, t.text), LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = c.dp(10) })
         }
         body.addView(android.widget.HorizontalScrollView(c).apply { isHorizontalScrollBarEnabled = false; addView(legend) })
-        for (d in e.w.day..World.LAST_DAY) {
+        for (d in e.w.day..com.rudi.game.story.Life.horizon(e.w)) {
             val events = e.calendarFor(d)
             // Route steps show on the first day they can be taken from now, and on their last day.
             val all = com.rudi.game.story.Route.openOn(e.w, d).filter { (_, s) -> d == maxOf(e.w.day, s.step.dayFrom) || d == s.step.dayTo }
@@ -122,9 +125,10 @@ class CalendarApp(private val h: PhoneHost) {
         }
         W.disable(wait, e.w.minutes >= 23 * 60)
         body.addView(wait, W.lp().apply { bottomMargin = c.dp(8) })
-        val sleep = W.button(c, if (e.w.day >= World.LAST_DAY) "Tidur (malam terakhir)" else "Tidur sampai besok pagi", color = Apps.CALENDAR.color) {
-            val msg = if (e.w.day >= World.LAST_DAY && e.w.ending == null) "Ini malam bulan purnama. Kalau tidur sekarang, kamu melewatkan Festival Lentera. Tetap tidur?" else "Tidur dan lanjut ke hari ${e.w.day + 1}?"
-            if (e.w.day >= World.LAST_DAY && e.w.ending == null) h.overlay.confirm(msg, "Tidur") { h.nav.back(); e.sleep(); h.changed() }
+        val festivalNight = e.w.day >= World.LAST_DAY && !com.rudi.game.story.Life.bab1Done(e.w)
+        val sleep = W.button(c, if (festivalNight) "Tidur (malam terakhir)" else "Tidur sampai besok pagi", color = Apps.CALENDAR.color) {
+            val msg = if (festivalNight && e.w.ending == null) "Ini malam bulan purnama. Kalau tidur sekarang, kamu melewatkan Festival Lentera. Tetap tidur?" else "Tidur dan lanjut ke hari ${e.w.day + 1}?"
+            if (festivalNight && e.w.ending == null) h.overlay.confirm(msg, "Tidur") { h.nav.back(); e.sleep(); h.changed() }
             else h.unlessSkippingSleep {
                 (h as? com.rudi.game.PhoneActivity)?.showDaySummary { h.nav.back(); e.sleep(); h.changed() }
                     ?: h.overlay.confirm(msg, "Tidur") { h.nav.back(); e.sleep(); h.changed() }

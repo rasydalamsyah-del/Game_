@@ -134,7 +134,7 @@ class MainActivity : Activity() {
         block.addView(title)
         ornament = Ornament(this)
         block.addView(ornament, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(4) })
-        subtitle = label("SEBUAH VISUAL NOVEL", 13f, 0xDCFFECDC.toInt(), Fonts.medium, Gravity.CENTER).apply { letterSpacing = 0.25f }
+        subtitle = label("CERITA HIDUPMU SENDIRI", 13f, 0xDCFFECDC.toInt(), Fonts.medium, Gravity.CENTER).apply { letterSpacing = 0.25f }
         block.addView(subtitle, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(10) })
         return block
     }

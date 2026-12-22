@@ -73,7 +73,8 @@ class PacingTest {
         assertTrue(Content.groups.none { Unlocks.contactOpen(e.w, it.id) })
         AutoPlay.passTo(e, 22 * 60 + 30)
         AutoPlay.nextDay(e); AutoPlay.nextDay(e)
-        for (g in Content.groups) {
+        // The groups of the first days (the family group comes with Bab 2).
+        for (g in Content.groups.filter { it.id != "grup_keluarga" }) {
             assertTrue(g.id, Unlocks.contactOpen(e.w, g.id))
             val writers = e.messages(g.id).filter { !it.fromMe }.map { it.from }.toSet()
             assertTrue("${g.id}: several people talk ($writers)", writers.size >= 2)
