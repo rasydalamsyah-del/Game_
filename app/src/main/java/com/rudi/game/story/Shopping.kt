@@ -193,6 +193,7 @@ fun Engine.useItem(itemId: String): ShopResult {
     if (item.id == "cincin") return fail("Cincin ini untuk melamar. Pilih \"Lamar\" lewat Ajak di chat orang yang kamu pacari.")
     if (!canUse(item)) return fail("${item.name} tidak bisa dipakai sendiri. Mungkin cocok jadi hadiah.")
     if (usedToday(itemId)) return fail("${item.name} sudah dipakai hari ini. Besok lagi ya.")
+    if (Basi.stale(w, itemId)) return ShopResult(true, Basi.eatStale(this, itemId))
     apply(item.needs.map { (k, v) -> Effect.Need(k, v) })
     if (itemId in Catalog.durable) w.flags += "pakai_${itemId}@${w.day}" else apply(listOf(Effect.Item(itemId, -1)))
     advance(Catalog.useMinutes(itemId))
@@ -236,6 +237,10 @@ fun Engine.giveItem(itemId: String, contactId: String): ShopResult {
     val c = Content.contact(contactId) ?: return fail("Kontak tidak dikenal.")
     if ((w.bag[itemId] ?: 0) <= 0) return fail("${item.name} tidak ada di tas.")
     if (!item.gift) return fail("${item.name} kurang pas jadi hadiah.")
+    if (Basi.stale(w, itemId)) {
+        apply(listOf(Effect.Item(itemId, -1), Effect.Var(contactId, -1)))
+        return ShopResult(true, "${c.name} membuka ${item.name.lowercase()} darimu, lalu diam. Sudah basi. Kedekatan berkurang.")
+    }
     apply(listOf(Effect.Item(itemId, -1)))
     val thing = item.name.replaceFirstChar { it.lowercase() }
     val fits = giftFits(itemId, contactId)

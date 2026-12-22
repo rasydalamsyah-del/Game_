@@ -47,7 +47,7 @@ class Engine(val w: World) {
             is Effect.Note -> { addMemo(e.title, e.text); notify("memo", "Catatan baru", e.title, "") }
             is Effect.Unlock -> unlock(e.key)
             is Effect.Need -> Needs.add(w, e.name, e.add)
-            is Effect.Item -> { val n = (w.bag[e.id] ?: 0) + e.count; if (n > 0) w.bag[e.id] = n else w.bag.remove(e.id) }
+            is Effect.Item -> { val n = (w.bag[e.id] ?: 0) + e.count; if (n > 0) w.bag[e.id] = n else w.bag.remove(e.id); Basi.changed(this, e.id, e.count) }
         }
     }
 
@@ -101,6 +101,7 @@ class Engine(val w: World) {
         Romance.nightly(this)   // closeness fades with someone you have ignored for days
         Kos.morning(this)       // rent and Ibu's monthly transfer
         Lowongan.morning(this)  // answers to job applications
+        Basi.morning(this)      // food that went off overnight
         Kejadian.morning(this)  // after Bab 1, maybe one small event (Kejadian.kt)
         refresh()
     }
