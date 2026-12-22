@@ -181,7 +181,8 @@ icon "Kalender" 3
 adb shell input swipe 540 1900 540 500 400 </dev/null; sleep 1
 tap "Tunggu 1 jam" 3
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
-tap "ChatApp" 3 && snap 91-tap-chat-day2
+# The dock icon, not a "ChatApp · Ibu" banner that may slide away just as it is tapped.
+icon "ChatApp" 3 && snap 91-tap-chat-day2
 tap "Ibu" 3
 cont "Ibu"
 tap "Makasih banyak, Bu. Nanti aku sarapan." 3 && snap 92-tap-ibu-reply
@@ -197,8 +198,8 @@ tap "Batal|" 2
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 1
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
 tap "Kondisi tubuh" 2 && snap 95-tap-needs-open
-tap "Kondisi:" 3 && snap 95b-tap-needs
-adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
+# Back only closes the needs panel if it opened; on the home screen it would ask to leave the game.
+tap "Kondisi:" 3 && snap 95b-tap-needs && { adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2; }
 tap "Rute" 3 && snap 96-tap-route
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 2
 # At home: the Rumah app, then a bath (takes game time, shows on the clock).
@@ -222,7 +223,7 @@ tap_row "Keripik singkong" "Beri" 2 && snap 104-tap-beri-ke
 tap 'Aira|' 2 && snap 104b-tap-hadiah-konfirmasi
 tap 'Kirim|' 4 && snap 105-tap-hadiah-terkirim
 home; sleep 1
-tap "ChatApp" 3
+icon "ChatApp" 3
 tap "Aira" 3
 cont "Aira"
 snap 106-tap-hadiah-chat
