@@ -93,4 +93,37 @@ class LateLifeTest {
         repeat(12) { e.sleep() }
         assertTrue(Mimpi.dreamed(e.w).isEmpty())
     }
+
+    @Test
+    fun theFirstSemesterEndsWithAReportAndABreak() {
+        val e = afterBab1()
+        e.w.flags += "incar_beasiswa"
+        // A diligent student: every task done well, every class attended.
+        liveTo(e, 113)
+        AutoPlay.passTo(e, 12 * 60)
+        assertTrue(e.w.vars.containsKey("ips_0"))
+        assertTrue(com.rudi.game.story.Campus.onBreak(e.w.day))
+        assertNull(com.rudi.game.story.Campus.courseOn(e.w.day))
+        assertTrue(e.messages("ibu").any { it.text.contains("Pulang ke desa") })
+        liveTo(e, 141)
+        assertTrue(e.w.has("bab8_selesai"))
+        assertEquals(2, com.rudi.game.story.Campus.semester(e.w.day) + 1)
+        assertNull(e.w.ending)
+    }
+
+    @Test
+    fun aHighIpBringsTheScholarship() {
+        val e = afterBab1()
+        e.w.flags += "incar_beasiswa"
+        e.w.day = 113
+        // Every class attended and every task and quiz top marks in the first semester.
+        for (c in com.rudi.game.story.Campus.courses) for (d in com.rudi.game.story.Campus.classDays(c, 112)) e.w.flags += "hadir_${c.id}@$d"
+        for (t in com.rudi.game.story.Campus.tasks) if (t.given < 113) e.w.vars["tugas_" + t.id] = 95
+        for (q in com.rudi.game.story.Campus.quizzes) if (q.day < 113) e.w.vars["kuis_nilai_" + q.id] = 95
+        e.unlock("app:kuliah")
+        val m = e.w.money
+        com.rudi.game.story.Campus.tick(e)
+        assertTrue(e.w.has("beasiswa_prestasi_0"))
+        assertEquals(m + com.rudi.game.story.Campus.SCHOLARSHIP, e.w.money)
+    }
 }

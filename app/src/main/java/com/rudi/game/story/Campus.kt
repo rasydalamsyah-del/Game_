@@ -62,6 +62,8 @@ object Campus {
 
     /** A semester is 140 days (20 weeks): lectures until day 112 of it, then the semester break. */
     const val SEMESTER = 140
+    const val SCHOLARSHIP_IP = 3.5
+    const val SCHOLARSHIP = 1_500_000L
     const val LECTURE_END = 112
     /** 0 for the first semester, 1 for the second, and so on. */
     fun semester(day: Int): Int = (day - 1) / SEMESTER
@@ -208,7 +210,7 @@ object Campus {
 
     /** Midterms (Bab 4) and finals (Bab 7) start on these days of every semester: every course that week. */
     const val UTS_WEEK = 45
-    const val UAS_WEEK = 94
+    const val UAS_WEEK = 108
 
     val quizzes: List<Quiz> = listOf(Quiz("kuis_ing", "ing", 6), Quiz("kuis_stat", "stat", 11)) +
         weeks().mapIndexedNotNull { k, monday ->
@@ -374,6 +376,12 @@ object Campus {
             if (key !in w.announced) ip(w, s)?.let {
                 w.vars["ips_$s"] = (it * 100).toInt()
                 once(key, "Rapor semester ${s + 1}", "IP semestermu ${ipText(it)}. Libur sampai hari ke-${nextSemesterStart(w.day) - 1}.")
+                // Pak Seno's merit scholarship (Bab 4): IP 3,50 or more, for those who aimed for it.
+                if (w.has("incar_beasiswa") && it >= SCHOLARSHIP_IP && !w.has("beasiswa_prestasi_$s")) {
+                    w.flags += "beasiswa_prestasi_$s"
+                    e.pay(SCHOLARSHIP, "Beasiswa prestasi Universitas Senja")
+                    once("beasiswa:$s", "Beasiswa prestasi", "IP ${ipText(it)}: kamu mendapat beasiswa prestasi Rp 1.500.000.")
+                }
             }
         }
         for (q in quizzes) if (w.day == q.day - 1)

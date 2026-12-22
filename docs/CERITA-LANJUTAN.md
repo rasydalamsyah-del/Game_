@@ -101,45 +101,41 @@ Kalender: hari 1 Sabtu. Satu minggu kuliah = Senin sampai Jumat (aplikasi Kuliah
 6. Hari 55, Kamis. Nilai UTS keluar. Pak Seno mengabari beasiswa prestasi (syarat IP semester 3,50). Gilang diam-diam cerita nilainya jelek dan minta dirahasiakan.
 7. Hari 56, Jumat. Kelompok makan di Pasar Malam. Gilang tidak membahas nilainya.
 
-### Bab 5: Dies Natalis kampus (hari 57 sampai 70)
-1. Hari 57. Pengumuman Dies Natalis Universitas Senja hari 68: lomba antar-UKM, pentas, bazar.
-2. Hari 58. UKM-mu (dari aplikasi Kuliah) mendaftar lomba. Sanggar: lentera raksasa. Futsal: turnamen. Fotografi: pameran.
-3. Hari 59. Kamu bisa jadi peserta atau panitia (Pak Harun mencari panitia dari TU).
-4. Hari 60 sampai 67. Persiapan tiap sore. Teman yang ikut UKM yang sama jadi lebih dekat.
-5. Hari 63. Reza ditawari mengisi pentas. Ia gugup dan minta ditemani latihan.
-6. Hari 65. Salsa bertengkar dengan orang tuanya soal fotografi. Ia mengirim pesan malam-malam.
-7. Hari 68. Hari Dies Natalis. Satu adegan panjang di Kampus: pagi bazar, siang lomba, malam pentas. Ayah, Ibu dan Nadia datang menonton.
-8. Hari 69. Hasil lomba. Kenangan baru: "Dies Natalis".
-9. Hari 70. Grup kelas ramai foto-foto. Siapa yang paling dekat denganmu mengirim pesan pribadi.
+### Bab 5: Dies Natalis (hari 57 sampai 70), sudah ada di kode (story/ChatBab5.kt)
+1. Hari 57, Sabtu. Salsa mengumumkan Dies Natalis hari Rabu, hari ke-68.
+2. Hari 59, Senin. Pak Harun mencari panitia (honor Rp 150.000), atau ikut lomba bersama UKM.
+3. Hari 63 dan 64. Reza diminta mengisi pentas, gugup, dan minta ditemani latihan di Taman Kota hari Sabtu.
+4. Hari 65, Minggu malam. Salsa bertengkar dengan mamanya soal kamera.
+5. Hari 66, Senin. Ibu bertanya soal nilai UTS. Jawab jujur, atau bohong (kebohongan pertama yang bisa terbongkar).
+6. Hari 68, Rabu. Dies Natalis: keluarga datang dari desa, bazar, pameran foto Salsa, pentas Reza.
+7. Hari 69, Kamis. Hasil lomba. Kalau berbohong soal nilai, Ibu tahu dari Pak Seno: kepercayaan Ibu turun.
+8. Hari 70, Jumat. Teman yang paling dekat (Nayla atau Fikri) mengirim pesan.
 
-### Bab 6: Ujian di rumah (hari 71 sampai 91)
-1. Hari 71. Musim angin barat. Ombak tinggi, Ayah tidak bisa melaut, dan kiriman dari rumah bisa telat (kejadian "Musim angin barat").
-2. Hari 72. Malam hari kamu mendengar Ayah dan Ibu bicara soal uang. Uang kuliah semester depan belum ada.
-3. Hari 73. Pilihan: menambah sif di TU, mencari kerja lain (bengkel Damar, warung Fikri, foto produk bersama Salsa), atau pulang membantu jualan gorengan Ibu.
-4. Hari 75. Damar bercerita bengkelnya mau ditutup. Masalah yang sama, cara yang berbeda.
-5. Hari 78. Nadia butuh uang untuk lomba badminton tingkat kota. Ia malu minta ke orang tua dan minta ke kamu.
-6. Hari 80. Ayah mencoba kerja serabutan di darat. Harga dirinya terluka. Ia tidak mau dibantu.
-7. Hari 84. Pak Seno memanggil: ada beasiswa darurat untuk mahasiswa yang keluarganya kesulitan. Perlu surat dan esai.
-8. Hari 88. Ide bersama: Ayah, Damar dan kamu membuka jasa servis sepeda di bengkel Damar. Pilihan mendorong atau tidak.
-9. Hari 91. Hasil keputusan-keputusanmu (lihat Cabang F). Keluarga makan malam lagi berempat.
+### Bab 6: Musim angin barat (hari 71 sampai 91), sudah ada di kode (story/ChatBab6.kt)
+1. Hari 71, Sabtu. Angin barat: Ayah tidak melaut, kiriman bisa telat. Jawab jujur soal uang, atau bohong.
+2. Hari 73, Senin. Bengkel Damar hampir tutup. Ide cuci motor hari Minggu, hari ke-79.
+3. Hari 75, Rabu. Nadia lolos seleksi lomba badminton, butuh Rp 100.000.
+4. Hari 78, Sabtu. Ayah kerja angkut di pasar ikan dan minta dirahasiakan.
+5. Hari 80, Senin. Pak Seno menawarkan beasiswa darurat Rp 1.000.000. Hari 88 disetujui bila berkas dikirim.
+6. Hari 84 dan seterusnya. Kalau kamu bilang uangmu banyak tapi sewa kos pernah telat, Ibu tahu dari ibu kos.
+7. Hari 91, Jumat. Laut tenang, Ayah melaut lagi.
 
-### Bab 7: UAS dan akhir semester (hari 92 sampai 112)
-1. Hari 92. Jadwal UAS: hari 106 sampai 110.
-2. Hari 95. Wulan mengajak mengecek pohon mangga di SD (bila ditanam di Bab 3): sudah tumbuh setinggi lutut.
-3. Hari 98. Fikri dicalonkan jadi ketua himpunan dan memintamu jadi wakil.
-4. Hari 101. Aira mengabari akan pulang saat libur semester.
-5. Hari 104. Malam belajar terakhir. Semua ajakan terakhir sebelum UAS.
-6. Hari 106 sampai 110. UAS.
-7. Hari 112. IP semester satu keluar. Bila 3,50 ke atas: beasiswa prestasi. Pak Seno menulis catatan untukmu. Keluarga merayakan, apa pun hasilnya.
+### Bab 7: UAS dan akhir semester (hari 92 sampai 112), sudah ada di kode (story/ChatBab7.kt)
+1. Hari 92, Sabtu. Jadwal UAS: Senin sampai Jumat, hari ke-108 sampai 112.
+2. Hari 95, Selasa. Wulan: pohon mangga sudah setinggi lutut (bila ditanam di Bab 3).
+3. Hari 98, Jumat. Fikri dicalonkan jadi ketua himpunan dan memintamu jadi wakil.
+4. Hari 101, Senin. Aira pulang ke Kota Senja hari ke-115 dan mengajak ke Bukit Senja siang hari.
+5. Hari 106, Sabtu. Belajar UAS terakhir bersama kelompok.
+6. Hari 108 sampai 112. UAS.
 
-### Bab 8: Libur semester (hari 113 sampai 140)
-1. Hari 113. Tiga pilihan liburan, boleh digabung karena liburnya empat minggu:
-   pulang kampung ke rumah Nenek bersama keluarga, liburan kelompok ke Pantai Senja, atau ke Kota Pelabuhan.
-2. Hari 115. Aira pulang ke Kota Senja (bila kalian masih dekat). Bukit Senja lagi, kali ini siang hari.
-3. Hari 120. Kerja penuh waktu di TU selama libur bisa diambil.
-4. Hari 126. Ulang tahun Nadia. Ia ingin hadiah buatan tangan.
-5. Hari 133. Pendaftaran UKM dan mata kuliah semester dua.
-6. Hari 140. Malam sebelum semester dua. Ringkasan setengah tahun: kenangan, teman, nilai, keluarga.
+### Bab 8: Libur semester (hari 113 sampai 140), sudah ada di kode (story/ChatBab7.kt)
+1. Hari 113, Sabtu. Rapor semester satu. IP 3,50 ke atas setelah mengincar beasiswa: beasiswa prestasi Rp 1.500.000. Ibu mengajak pulang ke desa.
+2. Hari 114 sampai 127. Pulang ke Tanjung Lentera lewat Stasiun: melaut bersama Ayah atau membantu warung Ibu.
+3. Hari 115 sampai 118. Bukit Senja siang hari bersama Aira.
+4. Hari 121 dan 124. Kelompok 3 ke Pantai Senja.
+5. Hari 126, Jumat. Ulang tahun Nadia yang ke-15, minta hadiah buatan sendiri.
+6. Hari 133, Jumat. Rencana studi semester dua.
+7. Hari 140, Jumat. Malam sebelum semester dua, pesan dari keluarga.
 
 ### Semester dua dan seterusnya (hari 141 ke atas)
 - Setiap semester punya pola yang sama: minggu awal, kelompok baru, UTS di minggu 8, acara kampus, UAS di minggu 16, libur.
@@ -224,6 +220,8 @@ Threads of Destiny adalah game Rudi sendiri. Bagian ini mencatat apa yang diambi
 | Kejadian acak, paling banyak satu per hari, pilihan A/B | 24 kejadian setelah Bab 1: kesehatan, uang dan kota, kos, kerja serabutan, keluarga, teman, kampus | Selesai |
 | Lamaran kerja: berkas, tes, wawancara, orang dalam | Lowongan di aplikasi Kerja: warung tenda ibu Fikri, bengkel bapak Damar, kurir, barista, les privat; diuji nilai Kuliah, orang dalam menurunkan syarat 10 | Selesai |
 | Musim angin barat | Bab 6: Ayah tidak melaut, kiriman bisa ditunda | Selesai (kejadian) |
-| Makanan basi, kepercayaan dan kebohongan, mimpi paralel | Belum: direncanakan untuk tahap berikutnya | Belum |
+| Makanan basi | Makanan matang dan minuman segar tahan 1 sampai 4 hari; yang basi bikin sakit perut dan mengurangi kedekatan bila diberikan | Selesai |
+| Kepercayaan dan kebohongan | Kepercayaan mulai 50, bohong ke Ibu soal nilai dan uang bisa terbongkar, jujur menambah; tanpa kepercayaan pernyataan perasaan ditolak | Selesai |
+| Mimpi paralel | Lima mimpi jalan yang tidak dipilih (malam festival, kos, Minggu sebelum UTS, hidup sebagai nelayan, dua jalan di akhir semester) | Selesai |
 | Potret tokoh | Nayla memakai gambar Kak Wulan (24 tahun). Tokoh muda lain di sana berumur 15, jadi tidak dipakai untuk teman kuliah 18 tahun ke atas | Sebagian |
 
