@@ -465,7 +465,8 @@ fun Engine.canConfess(id: String): Boolean {
 fun Engine.confess(id: String): DateResult {
     if (!canConfess(id)) return DateResult(false, false, "Belum saatnya menyatakan perasaan.")
     val n = Romance.name(id)
-    val ok = Romance.points(w, id) >= Romance.CONFESS_OK
+    // Close is not enough: someone who doesn't trust you says no (Percaya.kt).
+    val ok = Romance.points(w, id) >= Romance.CONFESS_OK && Percaya.trust(w, id) >= Percaya.CONFESS_MIN
     Romance.touch(w, id)
     chatLine(id, "Aku mau jujur. Aku suka kamu. Mau jadi pacarku?", Romance.voiceConfess(id, ok))
     val msg = if (ok) {
@@ -475,7 +476,7 @@ fun Engine.confess(id: String): DateResult {
     } else {
         w.vars[id] = w.v(id) - 1
         w.romanceLog["tolak:$id"] = w.day
-        "$n butuh waktu. Dekati lagi, lalu coba besok"
+        if (Percaya.trust(w, id) < Percaya.CONFESS_MIN) "$n belum bisa percaya padamu. Jujurlah dulu, lalu coba lagi" else "$n butuh waktu. Dekati lagi, lalu coba besok"
     }
     refresh()
     return DateResult(true, ok, msg)

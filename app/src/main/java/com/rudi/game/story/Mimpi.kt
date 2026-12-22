@@ -1,0 +1,64 @@
+package com.rudi.game.story
+
+/**
+ * Mimpi paralel ("Living Parallel", from Rudi's own game, Threads of Destiny): now and then, on the
+ * night after a big choice has settled, you dream of yourself on the path you didn't take. The dream
+ * arrives in the morning as a note in Memo, with a notice. It hints at what the other path would have
+ * held, and never says which was right. One dream per night at most, each once.
+ */
+object Mimpi {
+    class Dream(val id: String, val day: Int, val title: String, val text: (World) -> String?)
+
+    private fun ending(w: World) = Life.bab1Ending(w)
+
+    val all = listOf(
+        // After Bab 1: the festival night the other way.
+        Dream("festival", 16, "Mimpi: malam festival yang lain") { w ->
+            when (ending(w)) {
+                "susul" -> "Dalam mimpi kamu tidak ikut pindah. Kamu berdiri di peron Stasiun Senja melambai pada kereta yang makin kecil, lalu pulang ke kamar kos yang sepi. Anehnya, kamu tidak menangis. Kamu cuma membuka buku kuliah."
+                "pisah" -> "Dalam mimpi kamu mengejar kereta Aira dan sempat naik. Kota Pelabuhan berbau garam dan cat baru. Aira menggenggam tanganmu, tapi di kejauhan kamu mendengar Ibu memanggil namamu dari desa."
+                "terlambat" -> "Dalam mimpi kamu sampai di Bukit Senja tepat waktu. Lentera-lentera naik, dan Aira menoleh sambil tersenyum. Lalu lentera itu berubah jadi lampu kamar kos, dan alarmmu berbunyi."
+                null -> null
+                else -> "Dalam mimpi kamu tidak datang ke Bukit Senja malam itu. Kamu menonton festival dari jendela kos, dan ponselmu tetap sepi. Kamu terbangun dengan dada berat, lalu lega melihat pesan Aira masih ada."
+            }
+        },
+        // The kos: the room you didn't take.
+        Dream("kos", 23, "Mimpi: kamar yang lain") { w ->
+            when (Kos.current(w)?.id) {
+                "ratmi" -> "Dalam mimpi kamu tinggal di Senja Residence. Kamarnya dingin, tidurnya nyenyak, tapi tiap akhir bulan kamu menghitung sisa uang sambil makan mi instan. Tidak ada Bu Ratmi yang mengetuk pintu membawa teh."
+                "residence" -> "Dalam mimpi kamu tinggal di kamar sempit dekat rel. Dinding bergetar tiap kereta lewat, tapi uang di dompetmu masih tebal, dan ibu kos selalu menyisakan sepiring nasi untukmu."
+                "melati" -> "Dalam mimpi kamu tinggal di gang dekat rel. Kereta malam membangunkanmu, dan dari jendela kamu melihat lampu kota yang tidak pernah kamu lihat dari Kos Melati."
+                else -> null
+            }
+        },
+        // The Sunday before the midterms.
+        Dream("uts", 45, "Mimpi: hari Minggu sebelum UTS") { w ->
+            when {
+                w.has("belajar_uts") -> "Dalam mimpi kamu ikut futsal bersama Gilang. Kamu mencetak gol penentu, dan seisi lapangan meneriakkan namamu. Lalu kamu membuka kertas ujian, dan semuanya kosong."
+                w.has("futsal_uts") -> "Dalam mimpi kamu duduk di Kafe Lentera bersama Nayla dan Fikri. Catatan Nayla rapi sekali. Kamu menjawab semua soal dengan tenang, tapi dari jendela kamu melihat Gilang bermain sendirian."
+                else -> null
+            }
+        },
+        // The big one: the life where you never left the village.
+        Dream("desa", 72, "Mimpi: kalau kamu tidak kuliah") { _ ->
+            "Dalam mimpi kamu tidak pernah naik kereta ke kota. Kamu di perahu Lentera Kecil bersama Ayah, tanganmu kasar karena tali jaring. Ombak angin barat menghantam lambung perahu, dan Ayah tertawa: \"Anak Ayah sudah jadi nelayan.\" Kamu terbangun di kamar kos, dan untuk sesaat tidak tahu harus merasa lega atau rindu."
+        },
+        // The end of the first semester: a question, not an answer.
+        Dream("semester", 114, "Mimpi: dua jalan") { _ ->
+            "Dalam mimpi ada dua jalan di depan stasiun. Yang satu ke kampus, yang satu ke laut. Di ujung keduanya ada dirimu yang lain, melambai. Kamu tidak tahu siapa yang lebih bahagia. Kamu hanya tahu, keduanya masih dirimu."
+        },
+    )
+
+    /** The morning after a night: the dream for today, if any (called from Engine.sleep). */
+    fun morning(e: Engine) {
+        val w = e.w
+        if (!Life.bab1Done(w)) return
+        val d = all.firstOrNull { it.day == w.day && !w.has("mimpi_" + it.id) } ?: return
+        val text = d.text(w) ?: return
+        w.flags += "mimpi_" + d.id
+        e.addMemo(d.title, text)
+        e.notify("memo", "Kamu bermimpi", d.title.removePrefix("Mimpi: ").replaceFirstChar { it.uppercase() }, "")
+    }
+
+    fun dreamed(w: World): List<Dream> = all.filter { w.has("mimpi_" + it.id) }
+}

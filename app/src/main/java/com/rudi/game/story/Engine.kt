@@ -102,6 +102,7 @@ class Engine(val w: World) {
         Kos.morning(this)       // rent and Ibu's monthly transfer
         Lowongan.morning(this)  // answers to job applications
         Basi.morning(this)      // food that went off overnight
+        Mimpi.morning(this)     // a dream of the path not taken, now and then
         Kejadian.morning(this)  // after Bab 1, maybe one small event (Kejadian.kt)
         refresh()
     }

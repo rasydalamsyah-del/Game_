@@ -25,7 +25,7 @@ object ChatBab4 {
             t("Selamat pagi. Jadwal UTS sudah ada di aplikasi Kuliah: Senin sampai Jumat, hari ke-45 sampai 49, satu mata kuliah tiap pagi pukul 08.00."),
             t("Pintu ditutup 30 menit setelah ujian mulai. Tidur cukup, sarapan, dan bawa kartu mahasiswa."),
         ), listOf(
-            Reply("Baik, Pak. Terima kasih infonya.", listOf(friend("seno", 1)), listOf(t("Semoga lancar."))),
+            Reply("Baik, Pak. Terima kasih infonya.", listOf(friend("seno", 1)), listOf(t("Semoga lancar."), t("Satu lagi: jangan begadang malam sebelum ujian."))),
             Reply("Pak, kalau sakit waktu UTS bagaimana?", listOf(flag("tanya_susulan")), listOf(t("Bawa surat dokter, nanti ada ujian susulan. Tapi jangan dijadikan rencana, ya."))),
         )),
 
@@ -46,7 +46,7 @@ object ChatBab4 {
             t("Kata bidan cuma kecapekan, tapi dia rewel cari kakaknya terus"),
             t("Kamu lagi ujian ya? Jangan pulang, nanti nilaimu"),
         ), listOf(
-            Reply("Aku telepon Nadia sekarang, Bu.", listOf(friend("nadia", 2), friend("ibu", 1), flag("telepon_nadia_sakit")), listOf(t("Dia langsung senyum dengar suaramu. Makasih, Nak"))),
+            Reply("Aku telepon Nadia sekarang, Bu.", listOf(friend("nadia", 2), friend("ibu", 1), flag("telepon_nadia_sakit")), listOf(t("Dia langsung senyum dengar suaramu. Makasih, Nak"), t("Nanti kalau sudah sembuh, Nadia yang kirim pesan sendiri ya"))),
             Reply("Aku kirim uang buat obatnya ya, Bu.", listOf(friend("ibu", 1), Effect.Money(-50_000, "Obat Nadia"), flag("kirim_obat_nadia")), listOf(t("Ya Allah, kamu sendiri cukup? Makasih ya"))),
             Reply("Salam buat Nadia. Aku fokus ujian dulu, Bu.", listOf(flag("fokus_uts")), listOf(t("Iya, Ibu ngerti. Belajar yang benar"))),
         )),
@@ -54,7 +54,7 @@ object ChatBab4 {
             t("Kak, aku udah bisa makan bubur"),
             t("Makasih kemarin ditelepon. Ujiannya gimana?"),
         ), listOf(
-            Reply("Lancar. Cepat sembuh, Dik.", listOf(friend("nadia", 1)), listOf(t("Siap. Nanti kalau Kakak pulang, bawa martabak ya"))),
+            Reply("Lancar. Cepat sembuh, Dik.", listOf(friend("nadia", 1)), listOf(t("Siap. Nanti kalau Kakak pulang, bawa martabak ya"), t("Ibu bilang aku harus tidur. Dah, Kak"))),
         )),
 
         // ------------------------------------------------------------ Day 47, Wednesday: Putri faints
@@ -63,7 +63,7 @@ object ChatBab4 {
             g("reza", "Katanya belajar sampai subuh, belum makan"),
             g("salsa", "Sekarang di Rumah Sakit Harapan, diinfus. Sore ini mau jenguk bareng?"),
         ), listOf(
-            Reply("Aku ikut jenguk sore ini.", listOf(friend("salsa", 1), flag("janji_jenguk_putri")), listOf(g("salsa", "Oke, jam 4 di lobi ya"))),
+            Reply("Aku ikut jenguk sore ini.", listOf(friend("salsa", 1), flag("janji_jenguk_putri")), listOf(g("salsa", "Oke, jam 4 di lobi ya"), g("reza", "Aku bawa buah. Putri pasti belum makan"))),
             Reply("Aku kirim pesan ke Putri saja dulu.", listOf(friend("putri", 1)), listOf(g("reza", "Dia pasti senang"))),
         )),
 
@@ -73,7 +73,7 @@ object ChatBab4 {
             g("fikri", "Nilainya keluar Kamis"),
             g("gilang", "Jangan bahas nilai dulu, Fik. Biarkan aku bahagia dua hari"),
         ), listOf(
-            Reply("Hahaha. Istirahat dulu, semua.", listOf(friend("gilang", 1)), listOf(g("nayla", "Aku mau tidur seharian"))),
+            Reply("Hahaha. Istirahat dulu, semua.", listOf(friend("gilang", 1)), listOf(g("nayla", "Aku mau tidur seharian"), g("fikri", "Selamat istirahat, Kelompok 3"))),
         )),
 
         // ------------------------------------------------------------ Day 55, Thursday: results, the scholarship, Gilang's secret
@@ -81,7 +81,7 @@ object ChatBab4 {
             t("Nilai UTS sudah masuk di aplikasi Kuliah."),
             t("Satu info: ada beasiswa prestasi kampus untuk semester depan. Syaratnya IP semester ini 3,50 ke atas. Pendaftaran setelah UAS."),
         ), listOf(
-            Reply("Saya mau coba, Pak.", listOf(friend("seno", 1), flag("incar_beasiswa")), listOf(t("Bagus. Jaga kehadiran dan tugas sampai akhir semester."))),
+            Reply("Saya mau coba, Pak.", listOf(friend("seno", 1), flag("incar_beasiswa")), listOf(t("Bagus. Jaga kehadiran dan tugas sampai akhir semester."), t("Nilai bisa naik kalau kamu konsisten sampai UAS."))),
             Reply("Terima kasih, Pak. Saya lihat nilai saya dulu.", emptyList(), listOf(t("Silakan. Pintu saya terbuka kalau mau konsultasi."))),
         ), effects = listOf(flag("info_beasiswa"))),
         Beat("gilang_b4a", "gilang", d(55, 20), listOf(
@@ -89,7 +89,7 @@ object ChatBab4 {
             t("UTS-ku jelek semua. Statistika 41"),
             t("Jangan bilang siapa-siapa ya. Apalagi di grup. Malu aku, katanya badut kelas"),
         ), listOf(
-            Reply("Rahasiamu aman. Mau belajar bareng tiap Selasa?", listOf(friend("gilang", 2), flag("rahasia_gilang"), flag("ajari_gilang")), listOf(t("Serius? Aku traktir es teh tiap Selasa"))),
+            Reply("Rahasiamu aman. Mau belajar bareng tiap Selasa?", listOf(friend("gilang", 2), flag("rahasia_gilang"), flag("ajari_gilang")), listOf(t("Serius? Aku traktir es teh tiap Selasa"), t("Kamu teman yang baik. Serius"))),
             Reply("Aman. Tapi coba bilang ke Pak Danu, siapa tahu ada tugas tambahan.", listOf(friend("gilang", 1), flag("rahasia_gilang")), listOf(t("Hmm. Oke, aku coba. Makasih nggak ketawa"))),
         )),
 
@@ -99,7 +99,7 @@ object ChatBab4 {
             g("nayla", "Aku ikut"),
             g("gilang", "Asal bukan aku yang bayar"),
         ), listOf(
-            Reply("Ikut! Jam 7 di Pasar Malam.", listOf(flag("pasar_kelompok")), listOf(g("fikri", "Siap"))),
+            Reply("Ikut! Jam 7 di Pasar Malam.", listOf(flag("pasar_kelompok")), listOf(g("fikri", "Siap"), g("gilang", "Aku pesan martabak manis dua, jangan protes"))),
             Reply("Aku sif kerja malam ini, maaf.", emptyList(), listOf(g("nayla", "Nggak apa-apa. Lain kali ya"))),
         )),
     )

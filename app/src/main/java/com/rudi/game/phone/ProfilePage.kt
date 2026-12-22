@@ -39,6 +39,9 @@ class ProfilePage(private val h: PhoneHost, private val ct: Contact) {
         info.addView(infoRow("Status", ct.status))
         info.addView(relationRow(), W.lp().apply { topMargin = c.dp(4) })
         com.rudi.game.story.Romance.statusLine(w, ct.id)?.let { info.addView(infoRow("Asmara", it), W.lp().apply { topMargin = c.dp(4) }) }
+        if (com.rudi.game.story.Percaya.touched(w, ct.id)) com.rudi.game.story.Percaya.trust(w, ct.id).let {
+            info.addView(infoRow("Kepercayaan", com.rudi.game.story.Percaya.label(it) + " ($it)"), W.lp().apply { topMargin = c.dp(4) })
+        }
         body.addView(info, W.lp().apply { bottomMargin = c.dp(6) })
 
         if (p != null) {
