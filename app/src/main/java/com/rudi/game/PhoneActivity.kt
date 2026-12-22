@@ -109,6 +109,8 @@ class PhoneActivity : Activity(), PhoneHost {
     private var dockRow: LinearLayout? = null
     private var chatApp: ChatApp? = null
     private val bannerQueue = ArrayDeque<Note>()
+    /** The banner on screen now, if any. */
+    private var bannerCard: View? = null
     private var bannerShowing = false
     private var bannerHide: (() -> Unit)? = null   // puts away the banner on screen
     private var bannerInChat: String? = null       // the slim in-chat banner's thread; null for a full banner
@@ -120,7 +122,11 @@ class PhoneActivity : Activity(), PhoneHost {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // A banner already up when the phone starts ringing goes away, so the caller's screen is clear.
-        CallFlow.onScreen = { bannerHide?.invoke() }
+        // It comes back once the call is over (the call's end refreshes the phone, which shows the next banner).
+        CallFlow.onScreen = {
+            if (bannerShowing && bannerInChat == null) (bannerCard?.tag as? Note)?.let { bannerQueue.addFirst(it) }
+            bannerHide?.invoke()
+        }
         Audio.init(this)
         com.rudi.game.art.Art.warm()
         if (DebugShots.allowed(this)) intent.getIntExtra("theme", -1).let { if (it >= 0) GameSettings(this).theme = it }
@@ -661,7 +667,15 @@ class PhoneActivity : Activity(), PhoneHost {
             LinearLayout.LayoutParams(dp(50), dp(46)))
         val texts = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(8), 0, 0, 0) }
         texts.addView(ptext(if (n.app == "unlock" || n.app == "summary") n.title else noteTitle(app?.name, n.title), 12.5f, t.accent, bold = true).apply { maxLines = 1 })
-        texts.addView(ptext(n.text, if (n.app == "summary") 13.5f else 14.5f, t.text).apply { maxLines = if (n.app == "summary") 4 else 2 })
+        if (n.app == "summary") {
+            // One line each, cut with … when long, so the last line ("Ketuk untuk melihat semua") always shows.
+            val lines = n.text.split("\n")
+            lines.forEachIndexed { i, line ->
+                texts.addView(ptext(line, 13.5f, if (i == lines.lastIndex) t.textDim else t.text).apply {
+                    maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
+                })
+            }
+        } else texts.addView(ptext(n.text, 14.5f, t.text).apply { maxLines = 2 })
         card.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         root.addView(card, root.indexOfChild(fade), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP).apply {
             setMargins(dp(10), dp(36), dp(10), 0)
@@ -676,12 +690,16 @@ class PhoneActivity : Activity(), PhoneHost {
      * then how many more. The banner opens the full list of notifications.
      */
     private fun summaryLines(notes: List<Note>): String {
-        val lines = notes.take(3).map { n ->
+        // People's messages first (one line per person, their newest), then everything else; newest first.
+        val chats = notes.filter { it.app == "chat" }.sortedByDescending { it.id }.distinctBy { it.title }
+        val rest = notes.filter { it.app != "chat" }.sortedByDescending { it.id }
+        val shown = (chats + rest).take(3)
+        val lines = shown.map { n ->
             val who = if (n.app == "unlock") n.title else noteTitle(noteApp(n)?.name, n.title)
             val what = n.text.let { if (it.length > 42) it.take(40).trimEnd() + "…" else it }
             "$who: $what"
         }
-        val more = notes.size - lines.size
+        val more = notes.size - shown.size
         return (lines + if (more > 0) listOf("dan $more lainnya. Ketuk untuk melihat semua.") else listOf("Ketuk untuk melihat semua.")).joinToString("\n")
     }
 
@@ -734,6 +752,7 @@ class PhoneActivity : Activity(), PhoneHost {
             root.postDelayed({ root.removeView(card); bannerShowing = false; bannerHide = null; bannerInChat = null; after(); showNextBanner() }, 230)
         }
         bannerHide = { hide() }
+        bannerCard = card
         // While the phone rings, a tap only puts the banner away: nothing opens over the call.
         card.setOnClickListener { if (!gone) { card.haptic(); if (CallFlow.showing) hide() else { (card.tag as? Note)?.seen = true; hide(onTap) } } }
         card.swipeUpToDismiss { hide() }
@@ -787,7 +806,13 @@ class PhoneActivity : Activity(), PhoneHost {
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val notes = engine.w.notes
         if (notes.isEmpty()) list.addView(W.empty(this, "Tidak ada notifikasi."))
-        for (n in notes.take(25)) {
+        // Percakapan first: each person's newest message, so a message from Aira is never under the news.
+        val talk = notes.filter { it.app == "chat" }.distinctBy { it.ref.ifEmpty { it.title } }.take(6)
+        val others = notes.filter { it !in talk }.take(25)
+        fun section(name: String) = list.addView(ptext(name.uppercase(), 12f, t.textDim, bold = true).apply { letterSpacing = 0.1f; setPadding(dp(4), dp(6), 0, dp(6)) })
+        if (talk.isNotEmpty()) section("Percakapan")
+        for (n in talk + others) {
+            if (n === others.firstOrNull() && talk.isNotEmpty()) section("Lainnya")
             val app = Apps.all.firstOrNull { it.id == n.app }
             val row = W.card(this, 16f)
             val top = W.row(this)
