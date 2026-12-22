@@ -291,6 +291,8 @@ class SceneView(
 
         typer = Typewriter(body)
         setOnClickListener { tap() }
+        // Long press: hear the line on screen again (also with "Bacakan teks cerita" off).
+        setOnLongClickListener { hearAgain(); true }
         alpha = 0f
         animate().alpha(1f).setDuration(500).withEndAction { next() }.start()
     }
@@ -325,7 +327,12 @@ class SceneView(
         if (log.isEmpty()) box.addView(context.label("Belum ada dialog.", 14f, Palette.TEXT_DIM))
         for ((who, text) in log) {
             if (who.isNotEmpty()) box.addView(context.label(who, 13f, Palette.GOLD, Fonts.medium), LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = context.dp(12) })
-            box.addView(context.label(text, 15f, Palette.TEXT, Fonts.body).apply { setLineSpacing(0f, 1.25f); if (who.isEmpty()) setPadding(0, context.dp(12), 0, 0) })
+            box.addView(context.label(text, 15f, Palette.TEXT, Fonts.body).apply {
+                setLineSpacing(0f, 1.25f); if (who.isEmpty()) setPadding(0, context.dp(12), 0, 0)
+                // Tap a line to hear it again, in its speaker's voice.
+                isClickable = true
+                setOnClickListener { haptic(); read(Line.Say(who, text), again = true) }
+            })
         }
         val wrap = FrameLayout(context).apply { setBackgroundColor(0xEE0A0618.toInt()); isClickable = true }
         val scroll = android.widget.ScrollView(context).apply { addView(box) }
@@ -373,7 +380,8 @@ class SceneView(
         val cps = if (skip) Float.POSITIVE_INFINITY else GameSettings.charsPerSecond(settings.textSpeed)
         typer.type(Persona.text(l.text), cps) { lineDone() }
         // "Bacakan teks cerita": the line read aloud, with who says it.
-        if (settings.readAloud && !skip) com.rudi.game.audio.Narrator.say(context, Persona.text(l.who), Persona.text(l.text), pitchOf(l.who))
+        current = l
+        if (settings.readAloud && !skip) read(l, again = false)
     }
 
     private fun lineDone() {
@@ -392,6 +400,46 @@ class SceneView(
     }
 
     private var autoToken = 0
+    private var current: Line.Say? = null
+
+    private fun read(l: Line.Say, again: Boolean) {
+        val n = com.rudi.game.audio.Narrator
+        if (n.hasIndonesian == false) { missingVoice(); return }
+        if (again) n.forgetSpeaker()
+        n.say(context, Persona.text(l.who), Persona.text(l.text), pitchOf(l.who))
+        // The first time the voice loads on a phone without Indonesian, say so instead of going quiet.
+        n.check(context) { ok -> if (!ok) missingVoice() }
+    }
+
+    private fun missingVoice() {
+        if (com.rudi.game.audio.Narrator.toldMissing) return
+        com.rudi.game.audio.Narrator.toldMissing = true
+        showNote("Suara bahasa Indonesia belum terpasang di HP ini, jadi teks tidak dibacakan.")
+    }
+
+    private fun hearAgain() {
+        val l = current ?: return
+        if (finished || waitingChoice) return
+        haptic()
+        if (com.rudi.game.audio.Narrator.hasIndonesian == false) {
+            com.rudi.game.audio.Narrator.toldMissing = false; missingVoice(); return
+        }
+        read(l, again = true)
+    }
+
+    /**
+     * Back from a notification or another app (the voice was stopped on pause): Auto picks up where it was,
+     * reading the line on screen again instead of standing still.
+     */
+    override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+        super.onWindowFocusChanged(hasWindowFocus)
+        if (!hasWindowFocus || !auto || finished || waitingChoice || typer.isTyping) return
+        if (com.rudi.game.audio.Narrator.speaking) return
+        val l = current ?: return
+        removeCallbacks(advance)
+        if (settings.readAloud) read(l, again = true)
+        lineDone()
+    }
 
     /** Each speaker's own voice when read aloud: women a little higher, men lower, the narrator plain. */
     private fun pitchOf(who: String): Float {

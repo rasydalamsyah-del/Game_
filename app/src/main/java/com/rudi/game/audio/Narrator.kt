@@ -41,7 +41,8 @@ object Narrator {
      * The name is read only when the speaker changes from the line before.
      */
     fun say(c: Context, who: String, text: String, pitch: Float = 1f) {
-        if (text.isBlank()) return
+        // No Indonesian voice: nothing is queued, so Auto (whenDone) never waits on a line that won't be read.
+        if (text.isBlank() || hasIndonesian == false) return
         val line = if (who.isNotEmpty() && who != lastWho) "$who. $text" else text
         lastWho = who
         if (tts == null) { pending = line to pitch; start(c) { }; return }
@@ -51,9 +52,15 @@ object Narrator {
 
     /** Runs [then] once the current line has been read out, or at once when nothing is being read. */
     fun whenDone(then: () -> Unit) {
-        if (!speaking && pending == null) { then(); return }
+        if (hasIndonesian == false || (!speaking && pending == null)) { then(); return }
         waiting = then
     }
+
+    /** Said once per run of the game in a scene, when the phone has no Indonesian voice. */
+    var toldMissing = false
+
+    /** The next line says its speaker's name again (a line heard again on a long press). */
+    fun forgetSpeaker() { lastWho = null }
 
     /** Silence now: the game went to the background, the scene ended, or the player turned it off. */
     fun stop() {
@@ -65,11 +72,15 @@ object Narrator {
     /** Frees the phone's voice engine; the next line starts it again. */
     fun shutdown() {
         stop()
-        tts?.shutdown(); tts = null; ready = false
+        tts?.shutdown(); tts = null; ready = false; onLoad.clear()
     }
 
+    /** Everyone waiting for the voice to finish loading (a check asked while it loads is answered then). */
+    private val onLoad = mutableListOf<() -> Unit>()
+
     private fun start(c: Context, loaded: () -> Unit) {
-        if (tts != null) { if (ready) loaded(); return }
+        if (tts != null) { if (hasIndonesian != null) loaded() else onLoad += loaded; return }
+        onLoad += loaded
         tts = TextToSpeech(c.applicationContext) { status ->
             main.post {
                 val t = tts ?: return@post
@@ -87,7 +98,7 @@ object Narrator {
                     pending?.let { (l, p) -> speak(l, p) }
                 } else waiting?.let { w -> waiting = null; w() }
                 pending = null
-                loaded()
+                val all = onLoad.toList(); onLoad.clear(); all.forEach { it() }
             }
         }
     }
