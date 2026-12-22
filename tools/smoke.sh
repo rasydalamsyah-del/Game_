@@ -77,7 +77,7 @@ fi
 # A photo in a chat opens large when tapped.
 shot a15-16-chat-foto phone:played:2:chat:aira --ei theme 0
 b=""
-for try in 1 2 3 4 5 6; do
+for try in 1 2 3 4 5 6 7 8 9 10; do
   xml=$(adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 </dev/null; adb exec-out cat /sdcard/ui.xml </dev/null 2>/dev/null)
   b=$(echo "$xml" | grep -o 'content-desc="[^"]*Ketuk untuk melihat"[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' | tail -1 | grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]')
   [ -n "$b" ] && break
