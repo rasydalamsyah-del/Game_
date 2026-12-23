@@ -90,7 +90,7 @@ class HomeApp(private val h: PhoneHost) {
             cur != null -> {
                 box.addView(c.ptext(cur.name, 16f, t.text, bold = true))
                 val due = Kos.dueDay(w)
-                box.addView(c.ptext("Sewa ${Kos.rp(Kos.price(w, cur))} per 30 hari · ${cur.toCampus} menit ke kampus" + (due?.let { " · berikutnya hari ke-$it" } ?: ""), 13f, t.textDim), W.lp().apply { topMargin = c.dp(2) })
+                box.addView(c.ptext("Sewa ${Kos.rp(Kos.price(w, cur))} per 30 hari · ${cur.toCampus} menit ke kampus" + (due?.let { " · berikutnya ${com.rudi.game.story.Tanggal.text(it)}" } ?: ""), 13f, t.textDim), W.lp().apply { topMargin = c.dp(2) })
                 box.addView(c.ptext(cur.nights, 12.5f, t.textDim), W.lp().apply { topMargin = c.dp(2) })
                 if (cur.id == "melati") box.addView(c.ptext("Pintu dikunci pukul 22.00. Pulang lebih malam, kamu tidur di teras.", 12.5f, t.textDim), W.lp().apply { topMargin = c.dp(2) })
                 if (Kos.owed(w) > 0) {

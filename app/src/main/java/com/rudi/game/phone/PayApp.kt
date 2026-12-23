@@ -35,9 +35,9 @@ class PayApp(private val h: PhoneHost) {
             addView(c.ptext(label, 14f, t.textDim), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             addView(c.ptext(value, 14f, color, bold = true))
         })
-        if (cur != null) kos.dueDay(w)?.let { line("Sewa ${cur.name}, hari ke-$it", "-" + kos.rp(kos.price(w, cur)), W.ink(WorkApp.CLASH)) }
+        if (cur != null) kos.dueDay(w)?.let { line("Sewa ${cur.name}, ${com.rudi.game.story.Tanggal.text(it)}", "-" + kos.rp(kos.price(w, cur)), W.ink(WorkApp.CLASH)) }
         if (kos.owed(w) > 0) line("Tunggakan sewa", "-" + kos.rp(kos.owed(w)), W.ink(WorkApp.CLASH))
-        transfer?.let { line("Kiriman Ibu, hari ke-$it", "+" + kos.rp(kos.MONTHLY), W.ink(Apps.PAY.color)) }
+        transfer?.let { line("Kiriman Ibu, ${com.rudi.game.story.Tanggal.text(it)}", "+" + kos.rp(kos.MONTHLY), W.ink(Apps.PAY.color)) }
         body.addView(box, W.lp().apply { bottomMargin = c.dp(6) })
     }
 

@@ -96,7 +96,7 @@ object Kos {
         e.pay(-moveCost(w, o, nego), "Sewa ${o.name}" + if (o.deposit > 0) " + deposit" else "")
         w.vars[DUE] = w.day + PERIOD
         w.vars[LATE] = 0
-        e.notify("rumah", "Kos baru", "${o.name}. Sewa berikutnya hari ke-${w.day + PERIOD}." + if (o.id == "melati") " Pintu dikunci pukul 22.00." else "")
+        e.notify("rumah", "Kos baru", "${o.name}. Sewa berikutnya ${Tanggal.text(w.day + PERIOD)}." + if (o.id == "melati") " Pintu dikunci pukul 22.00." else "")
         return "Kamu pindah ke ${o.name}."
     }
 
@@ -124,7 +124,7 @@ object Kos {
         if (owed(w) == 0L && w.money >= rent) {
             e.pay(-rent, "Sewa ${o.name}")
             w.vars[LATE] = 0
-            e.notify("rumah", "Sewa kos dibayar", "${o.name}: ${rp(rent)}. Berikutnya hari ke-${due + PERIOD}.")
+            e.notify("rumah", "Sewa kos dibayar", "${o.name}: ${rp(rent)}. Berikutnya ${Tanggal.text(due + PERIOD)}.")
             return
         }
         w.vars[OWED] = w.v(OWED) + (rent / 1000).toInt()
@@ -141,7 +141,7 @@ object Kos {
             e.notify("rumah", "Kamu harus keluar dari kos", "${o.owner} meminta kamarmu dikosongkan. Cari kos lain lewat aplikasi Rumah.")
             return
         }
-        e.notify("rumah", "Sewa kos belum dibayar", "${o.owner} menagih ${rp(owed(w))}. Bayar lewat aplikasi Rumah sebelum hari ke-${due + PERIOD}, atau kamu harus keluar.")
+        e.notify("rumah", "Sewa kos belum dibayar", "${o.owner} menagih ${rp(owed(w))}. Bayar lewat aplikasi Rumah sebelum ${Tanggal.text(due + PERIOD)}, atau kamu harus keluar.")
     }
 
     /** Pay what is owed now. Returns a line for the toast, or null if the money isn't enough. */
@@ -153,7 +153,7 @@ object Kos {
         e.pay(-n, "Tunggakan sewa ${o.name}")
         w.vars[OWED] = 0
         w.vars[LATE] = 0
-        e.notify("rumah", "Tunggakan lunas", "${o.owner} berterima kasih. Sewa berikutnya hari ke-${dueDay(w)}.")
+        e.notify("rumah", "Tunggakan lunas", "${o.owner} berterima kasih. Sewa berikutnya ${dueDay(w)?.let { Tanggal.text(it) } ?: "bulan depan"}.")
         return "Tunggakan sewa ${rp(n)} lunas."
     }
 

@@ -1,0 +1,140 @@
+package com.rudi.game
+
+import com.rudi.game.story.AutoPlay
+import com.rudi.game.story.Campus
+import com.rudi.game.story.Content
+import com.rudi.game.story.Engine
+import com.rudi.game.story.HomeLife
+import com.rudi.game.story.Life
+import com.rudi.game.story.Line
+import com.rudi.game.story.Mimpi
+import com.rudi.game.story.Scene
+import com.rudi.game.story.Skripsi
+import com.rudi.game.story.StoryEnd
+import com.rudi.game.story.Tanggal
+import com.rudi.game.story.World
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** Year four (ChatTahun4, Skripsi): the thesis, the defence and graduation; and the lunar calendar. */
+class YearFourTest {
+
+    private fun afterBab1(): Engine {
+        val e = Engine(World())
+        e.w.flags += Life.DONE
+        e.w.day = World.LAST_DAY + 1
+        e.w.minutes = 8 * 60
+        return e
+    }
+
+    private fun liveTo(e: Engine, day: Int) { while (e.w.day < day) { AutoPlay.passTo(e, 21 * 60); e.sleep() } }
+
+    private fun play(e: Engine, s: Scene) {
+        fun run(lines: List<Line>) {
+            for (l in lines) when (l) {
+                is Line.Choose -> { val o = l.options.first(); e.apply(o.effects); run(o.then) }
+                is Line.Do -> e.apply(l.effects)
+                is Line.Say -> Unit
+            }
+        }
+        run(s.lines)
+        e.finishScene(s)
+    }
+
+    private fun goTo(e: Engine, day: Int, minutes: Int, from: String, to: String): Scene? {
+        e.w.day = day; e.w.minutes = minutes; e.w.location = from
+        e.refresh()
+        return e.travel(to)
+    }
+
+    @Test
+    fun fourYearsOfLecturesThenNone() {
+        assertEquals(8, Campus.SEMESTERS)
+        assertNotNull("semester tujuh punya kuliah", (843..847).firstNotNullOfOrNull { Campus.courseOn(it) })
+        assertNotNull("semester delapan punya kuliah", (983..987).firstNotNullOfOrNull { Campus.courseOn(it) })
+        assertTrue(Campus.lecturesOver(1100))
+        assertNull((1121..1135).firstNotNullOfOrNull { Campus.courseOn(it) })
+        assertEquals("Bimbingan Skripsi", Campus.course("sos", 990).name)
+    }
+
+    @Test
+    fun theMoonIsFullOnTheFestivalAndThinWhenRamadanBegins() {
+        assertTrue(Life.moon(World.LAST_DAY) > 0.99f)
+        for (r in Tanggal.ramadans.take(3)) {
+            assertTrue("Ramadan mulai hari ${r.start} dengan bulan sabit tipis", Life.moon(r.start) < 0.25f)
+            assertTrue("Idul Fitri hari ${r.lebaran} dengan bulan sabit tipis", Life.moon(r.lebaran) < 0.25f)
+            assertTrue(Life.moon(r.start + 14) > 0.9f)
+            assertTrue(r.lebaran - r.start in 29..30)
+        }
+        // Each year Ramadan comes about eleven days earlier in the 280-day story year.
+        val (a, b, c) = Tanggal.ramadans
+        assertEquals(207, a.start)
+        assertTrue(b.start - a.start - World.YEAR_DAYS in 75..85)
+        assertTrue(c.start in 841..1120)
+        assertTrue(Tanggal.holidayOn(a.lebaran)?.noClass == true)
+    }
+
+    @Test
+    fun noDayNumbersAnywhereThePlayerReads() {
+        val texts = Content.calendar.map { it.title } + Content.news.flatMap { listOf(it.title, it.body) } +
+            Content.beats.flatMap { b -> b.msgs.map { it.text } } +
+            com.rudi.game.story.Profiles.all.values.flatMap { p -> listOf(p.about) + p.facts.map { it.text } }
+        val bad = texts.filter { Regex("[Hh]ari ke-\\d").containsMatchIn(it) }
+        assertTrue(bad.joinToString("\n"), bad.isEmpty())
+    }
+
+    @Test
+    fun theThesisWrittenDefendedAndCelebrated() {
+        val e = afterBab1()
+        liveTo(e, 845)
+        e.w.flags += "skripsi_pesisir"
+        // The seminar on its day.
+        val seminar = goTo(e, Skripsi.SEMINAR, 8 * 60 + 30, "rumah", "kantor")
+        assertNotNull(seminar); play(e, seminar!!)
+        assertTrue(e.w.has("proposal_diterima"))
+        // Fieldwork in the break, a week in the village.
+        val field = goTo(e, 956, 6 * 60, "rumah", "stasiun")
+        assertEquals("penelitian_pesisir", field?.id); play(e, field!!)
+        assertTrue(e.w.has("penelitian_lapangan"))
+        // Eight afternoons of writing.
+        val write = HomeLife.all.first { it.id == "skripsi" }
+        var day = 984
+        while (e.w.v(Skripsi.SESI) < Skripsi.DRAFT && day < 1080) {
+            e.w.day = day++; e.w.minutes = 14 * 60; e.w.location = "kantor"
+            com.rudi.game.story.Needs.ALL.forEach { com.rudi.game.story.Needs.set(e.w, it, 80) }
+            if (HomeLife.offered(e.w, write)) HomeLife.blocked(e, write)?.let { println("blocked $day: $it") } ?: HomeLife.doIt(e, write)
+        }
+        assertTrue(day < 1040)
+        e.w.day = 1040; e.w.minutes = 16 * 60; e.refresh()
+        assertTrue(e.w.has("jadwal_sidang_1"))
+        val sidang = goTo(e, Skripsi.SIDANG_1, 8 * 60 + 30, "rumah", "kantor")
+        assertNotNull(sidang); play(e, sidang!!)
+        e.refresh()
+        assertTrue(e.w.has("lulus"))
+        assertTrue(e.w.has("lulus_pujian") || e.w.has("lulus_sidang") || e.w.has("lulus_revisi"))
+        val wisuda = goTo(e, Skripsi.WISUDA, 6 * 60 + 30, "rumah", "kantor")
+        assertEquals("wisuda", wisuda?.id); play(e, wisuda!!)
+        assertTrue(e.w.has("wisuda_selesai"))
+        liveTo(e, 1121)
+        assertTrue(e.w.has(Life.WRITTEN_END_FLAG))
+        assertTrue(StoryEnd.due(e.w))
+        assertTrue(StoryEnd.text(e.w).contains("sarjana"))
+        assertTrue(Mimpi.dreamed(e.w).any { it.id == "wisuda" })
+        assertTrue(Life.chapter(1121).title.startsWith("Bersambung"))
+    }
+
+    @Test
+    fun noDefenceMeansGraduationWaits() {
+        val e = afterBab1()
+        liveTo(e, 1121)
+        assertTrue(e.w.has("proposal_terlambat"))
+        assertTrue(e.w.has("wisuda_tertunda"))
+        assertFalse(e.w.has("lulus"))
+        assertTrue(e.w.has(Life.WRITTEN_END_FLAG))
+        assertTrue(StoryEnd.text(e.w).contains("semester depan"))
+    }
+}

@@ -50,14 +50,18 @@ class StatusBar(context: Context, private val info: () -> Triple<String, Int, In
         // A visible crescent on day 1, growing evenly to full on the festival, then waning and waxing (Life.moon).
         val frac = com.rudi.game.story.Life.moon(day)
         r.set(mx - mr, cy - mr, mx + mr, cy + mr)
-        if (frac >= 1f) canvas.drawCircle(mx, cy, mr, p)
+        if (frac >= 0.99f) canvas.drawCircle(mx, cy, mr, p)
         else {
+            // A waning moon is the waxing shape seen in a mirror.
+            canvas.save()
+            if (com.rudi.game.story.Life.moonWaning(day)) canvas.scale(-1f, 1f, mx, cy)
             val half = android.graphics.Path().apply { addArc(r, -90f, 180f); close() }
             val k = 1f - 2f * frac                                   // >0: shadow eats into the right half, <0: light grows past it
             val ew = mr * kotlin.math.abs(k)
             val oval = android.graphics.Path().apply { addOval(RectF(mx - ew, cy - mr, mx + ew, cy + mr), android.graphics.Path.Direction.CW) }
             half.op(oval, if (k > 0) android.graphics.Path.Op.DIFFERENCE else android.graphics.Path.Op.UNION)
             canvas.drawPath(half, p)
+            canvas.restore()
         }
         lx = mx + mr + context.dpf(10)
         if (notes > 0) {

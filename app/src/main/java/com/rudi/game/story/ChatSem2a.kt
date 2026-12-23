@@ -131,7 +131,7 @@ object ChatSem2a {
         Beat("wulan_s2a", "wulan", d(178, 16), listOf(
             t("Aku jadi relawan di perpustakaan SD Tunas Senja tiap Sabtu pagi"),
             t("Anak-anak kelas 3 minta dibacakan cerita. Kayak kita dulu"),
-            t("Sabtu ini ikut? Hari ke-183"),
+            t("Sabtu ini ikut? {tgl:183}"),
         ), listOf(
             Reply("Ikut! Aku bacakan cerita nelayan.", listOf(friend("wulan", 2), flag("relawan_sd")), listOf(t("Wah, pasti mereka suka"), t("Jam 8 ya. Kita lihat pohon mangga sekalian"))),
             Reply("Sabtu itu aku belajar UTS, Lan.", listOf(friend("wulan", 1)), listOf(t("Oh iya, minggu depan UTS ya"), t("Semangat! Lain kali"))),

@@ -50,6 +50,10 @@ object HomeLife {
         Activity("naskah", "Menulis naskah lomba di perpustakaan", "Akademik +1, Energi -10 · bersama Putri dan Nayla · 13.00 sampai 20.00, sekali sehari", 120,
             listOf(Effect.Var(Campus.AKADEMIK, 1), n(Needs.ENERGI, -10)), place = "kantor", from = 13 * 60, until = 20 * 60, perDay = true,
             cond = Cond(dayFrom = 437, dayTo = 448, all = setOf("lomba_karya_tulis"), none = setOf(Lomba.SENT)), counts = Lomba.NASKAH),
+        // Year four (Skripsi.kt): afternoons of thesis writing; eight make a whole draft.
+        Activity("skripsi", "Menulis skripsi di perpustakaan", "Akademik +1, Energi -10, Waras -2 · satu bagian naskah · 13.00 sampai 20.00, sekali sehari", 150,
+            listOf(Effect.Var(Campus.AKADEMIK, 1), n(Needs.ENERGI, -10), n(Needs.WARAS, -2)), place = "kantor", from = 13 * 60, until = 20 * 60, perDay = true,
+            cond = Cond(dayFrom = 983, dayTo = 1080, all = setOf("proposal_diterima"), none = setOf("sidang_selesai")), counts = Skripsi.SESI),
         Activity("igd", "Periksa di IGD", "Sehat +30, Waras +2 · Rp 75.000 · sekali sehari", 60,
             listOf(Effect.Money(-75_000, "Periksa di IGD"), n(Needs.SEHAT, 30), n(Needs.WARAS, 2)), place = "rumah_sakit", price = 75_000, perDay = true),
     )
@@ -99,6 +103,7 @@ object HomeLife {
             "latihan" -> "Badan pegal, tapi pikiran segar."
             "kampanye" -> "Kalian menempel poster dan menyapa kelas-kelas. Fikri mencatat siapa yang tertarik."
             "naskah" -> "Dua jam di perpustakaan. Naskahnya bertambah beberapa halaman."
+            "skripsi" -> "Satu bagian skripsimu selesai. Naskahnya makin tebal, dan kopimu makin dingin."
             "igd" -> "Dokter jaga memeriksamu dan memberi vitamin. Kata dokter, kamu cuma perlu makan dan tidur yang cukup."
             "tv" -> "Acara TV-nya lumayan menghibur."
             "konsol" -> "Satu jam main game. Pikiranmu lebih ringan."

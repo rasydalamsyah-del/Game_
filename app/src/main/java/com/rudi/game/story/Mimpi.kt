@@ -59,6 +59,13 @@ object Mimpi {
         Dream("tigatahun", 841, "Mimpi: toga") { _ ->
             "Dalam mimpi kamu berdiri di Bukit Senja memakai toga yang kebesaran. Semua orang yang kamu kenal ada di bawah, melambai dari kota. Kamu ingin turun, tapi kakimu tidak bergerak. Lalu kamu sadar: kamu belum perlu turun. Masih ada satu tahun."
         },
+        Dream("wisuda", 1106, "Mimpi: kereta pertama") { w ->
+            if (!w.has("wisuda_selesai")) null
+            else "Dalam mimpi kamu naik kereta pertama ke Kota Senja lagi, ransel di pangkuan, empat tahun lalu. Di kursi seberang duduk dirimu yang memakai toga. Kalian saling mengangguk seperti dua orang asing yang sopan. Lalu dirimu yang bertoga berbisik: nanti kamu tidak sendirian. Kamu terbangun tersenyum."
+        },
+        Dream("empattahun", 1121, "Mimpi: dermaga") { _ ->
+            "Dalam mimpi kamu berdiri di dermaga Tanjung Lentera saat purnama. Perahu Ayah, Lentera Kecil, menunggu dengan lampu menyala. Kamu tidak tahu ke mana perahu itu pergi, dan untuk pertama kalinya itu tidak menakutkan. Kamu naik."
+        },
         Dream("duatahun", 561, "Mimpi: jembatan") { _ ->
             "Dalam mimpi ada jembatan dari Bukit Senja ke dermaga Tanjung Lentera. Kamu berjalan di tengahnya, dan dari kedua ujung orang-orang melambai: teman-temanmu di kota, keluargamu di desa. Kamu tidak perlu memilih ujung. Jembatan itu memang jalanmu."
         },

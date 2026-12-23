@@ -70,9 +70,9 @@ internal object ShopUi {
         }
     }
 
-    /** "hari ini 19.10", "besok 10.00" or "hari ke-4 10.00". */
+    /** "hari ini 19.10", "besok 10.00" or "{tgl:4} 10.00". */
     fun arrival(day: Int, minutes: Int, today: Int): String =
-        (when (day) { today -> "hari ini"; today + 1 -> "besok"; else -> "hari ke-$day" }) + " " + World.clockText(minutes)
+        (when (day) { today -> "hari ini"; today + 1 -> "besok"; else -> "${com.rudi.game.story.Tanggal.text(day)}" }) + " " + World.clockText(minutes)
 
     fun delivery(s: Shop): String = if (s.delivery >= 24 * 60) "Tiba besok ${World.clockText(Catalog.NEXT_DAY_AT)}" else "Antar ${s.delivery} menit"
 

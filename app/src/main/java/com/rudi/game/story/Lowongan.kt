@@ -78,7 +78,7 @@ object Lowongan {
             hired(w, o.job) -> "Kamu sudah bekerja di sini."
             openings.count { hired(w, it.job) } >= MAX_JOBS -> "Kamu sudah punya $MAX_JOBS pekerjaan di kota. Kuliahmu juga butuh waktu."
             waiting(w, o.job) -> "Lamaranmu sedang dibaca. Jawabannya besok pagi."
-            last != null && w.day < last + RETRY -> "Kamu bisa melamar lagi hari ke-${last + RETRY}."
+            last != null && w.day < last + RETRY -> "Kamu bisa melamar lagi ${Tanggal.text(last + RETRY)}."
             !passes(w, o) -> "Belum memenuhi syarat: ${Campus.statName(o.stat)} ${Campus.stat(w, o.stat)} dari ${asked(w, o)}. ${Campus.statHint(o.stat)}"
             w.money < FEE -> "Butuh Rp 5.000 untuk fotokopi berkas."
             w.minutes + MINUTES > 21 * 60 -> "Sudah terlalu malam untuk melamar."

@@ -58,7 +58,7 @@ object AiraJauh {
         )),
         Beat("aira_s3c", "aira", d(365, 20), listOf(
             t("Libur semester nanti aku pulang ke Kota Senja!"),
-            t("Hari ke-396 sampai 399. Siangnya aku kosong"),
+            t("{tg:396} sampai {tg:399}. Siangnya aku kosong"),
             t("Bukit Senja? Aku bawa roti dari Pelabuhan lagi"),
         ), listOf(
             Reply("Iya! Aku tunggu di Bukit Senja.", listOf(love(2), flag("aira_kunjung_s3")), listOf(t("Yay"), t("Kali ini jangan sampai batal ya, hehe"))),
@@ -168,7 +168,7 @@ object AiraJauh {
     )
 
     val calendar = listOf(
-        CalEvent(396, "12.00", "Bertemu {lead} di Bukit Senja (sampai hari ke-399)", Cond(all = LIFE + setOf("aira_kunjung_s3")), open = "map:bukit"),
+        CalEvent(396, "12.00", "Bertemu {lead} di Bukit Senja (sampai {tgl:399})", Cond(all = LIFE + setOf("aira_kunjung_s3")), open = "map:bukit"),
     )
 
     /**

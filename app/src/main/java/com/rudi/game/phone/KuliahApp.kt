@@ -77,13 +77,14 @@ class KuliahApp(private val h: PhoneHost) {
     // ------------------------------------------------------------ today's lecture
 
     private fun today() {
-        body.addView(W.header(c, "Hari ini · ${Campus.dayName(w.day)}, hari ke-${w.day}"))
+        body.addView(W.header(c, "Hari ini · ${com.rudi.game.story.Tanggal.full(w.day)}"))
         val course = Campus.courseOn(w.day)
         val box = W.card(c)
         if (course == null) {
             box.addView(c.ptext(when {
-                w.day < Campus.FIRST_DAY -> "Kuliah mulai hari Senin, hari ke-${Campus.FIRST_DAY}."
-                Campus.onBreak(w.day) -> "Libur semester. Kuliah semester ${Campus.semester(w.day) + 2} mulai Senin, hari ke-${Campus.nextSemesterStart(w.day)}."
+                w.day < Campus.FIRST_DAY -> "Kuliah mulai ${com.rudi.game.story.Tanggal.full(Campus.FIRST_DAY)}."
+                Campus.lecturesOver(w.day) -> "Kuliahmu sudah selesai. Semua mata kuliah delapan semester sudah lewat."
+                Campus.onBreak(w.day) -> "Libur semester. Kuliah semester ${Campus.semester(w.day) + 2} mulai ${com.rudi.game.story.Tanggal.full(Campus.nextSemesterStart(w.day))}."
                 else -> "Hari ini libur kuliah. Waktu yang pas untuk mengerjakan tugas atau bertemu teman."
             }, 14f, t.text))
             gap(box, 12); return
@@ -145,7 +146,7 @@ class KuliahApp(private val h: PhoneHost) {
                 w.day > task.due -> box.addView(W.pill(c, "Tidak dikumpulkan", WorkApp.CLASH), ShopUi.wrap().apply { topMargin = c.dp(6) })
                 else -> {
                     val left = task.due - w.day
-                    val due = "Batas ${Campus.dayName(task.due)}, hari ke-${task.due}" + when (left) { 0 -> " · hari ini"; 1 -> " · besok"; else -> " · $left hari lagi" }
+                    val due = "Batas ${com.rudi.game.story.Tanggal.full(task.due)}" + when (left) { 0 -> " · hari ini"; 1 -> " · besok"; else -> " · $left hari lagi" }
                     box.addView(W.pill(c, due + " · " + Reminders.duration(task.minutes), if (left <= 1) WorkApp.CLASH else accent), ShopUi.wrap().apply { topMargin = c.dp(6) })
                     val why = Campus.taskBlocked(e, task)
                     if (why == null) box.addView(W.button(c, "Kerjakan sekarang", color = accent) {
@@ -172,7 +173,7 @@ class KuliahApp(private val h: PhoneHost) {
         body.addView(W.header(c, "Belajar dan kampus"))
         Campus.nextQuiz(w)?.let { q ->
             val ready = Campus.prepared(w, q)
-            val when_ = if (q.day == w.day) "hari ini" else if (q.day == w.day + 1) "besok" else "hari ke-${q.day}"
+            val when_ = if (q.day == w.day) "hari ini" else if (q.day == w.day + 1) "besok" else "${com.rudi.game.story.Tanggal.text(q.day)}"
             gap(c.ptext("${q.title} ${Campus.course(q.course, q.day).name} $when_. " + if (ready) "Kamu sudah belajar untuk ${q.title} ini." else "Belajar dulu supaya nilainya lebih baik.", 13f, t.textDim))
         }
         for (a in Campus.study) {
@@ -227,7 +228,7 @@ class KuliahApp(private val h: PhoneHost) {
         box.addView(c.ptext(mine.name, 15f, t.text, bold = true))
         box.addView(c.ptext(mine.desc, 12.5f, t.textDim), W.lp().apply { topMargin = c.dp(2) })
         val next = Campus.nextMeeting(w, mine)
-        val whenText = if (next == w.day) "hari ini" else "${Campus.dayName(next)}, hari ke-$next"
+        val whenText = if (next == w.day) "hari ini" else "${com.rudi.game.story.Tanggal.full(next)}"
         box.addView(W.pill(c, "Berikutnya $whenText pukul ${World.clockText(mine.start)} · ${Content.place(mine.place).name}", accent), ShopUi.wrap().apply { topMargin = c.dp(6) })
         val why = Campus.meetBlocked(e, mine)
         if (why == null) box.addView(W.button(c, "Ikut kegiatan", color = accent) {

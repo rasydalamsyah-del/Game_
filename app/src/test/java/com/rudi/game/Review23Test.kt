@@ -134,7 +134,7 @@ class Review23Test {
             ?: return   // sources not next to the tests (nothing to scan)
         val all = dir.walkTopDown().filter { it.extension == "kt" }.joinToString("\n") { it.readText() }
         val set = Regex("flag\\(\"([a-z0-9_]+)\"\\)").findAll(all).map { it.groupValues[1] }.groupingBy { it }.eachCount()
-        val markers = setOf("bab2_selesai", "bab4_selesai", "bab6_selesai", "bab8_selesai", "tahun1_selesai", "sem3_selesai", "tahun2_selesai", "tahun3_selesai",
+        val markers = setOf("bab2_selesai", "bab4_selesai", "bab6_selesai", "bab8_selesai", "tahun1_selesai", "sem3_selesai", "tahun2_selesai", "tahun3_selesai", "tahun4_selesai",
             "orientasi_selesai", "kelompok_mulai", "pulang_libur2", "latihan_4", "siap_uts1_bind",
             "kenal_jendela", "kenal_gym", "kenal_sekolah", "kenal_mall", "kenal_pantai")
         val orphans = set.filter { (f, n) -> f !in markers && Regex("\"" + Regex.escape(f) + "\"").findAll(all).count() <= n }.keys
@@ -175,7 +175,7 @@ class Review23Test {
     fun yearThreeRunsToTheEndAndSaysSo() {
         assertEquals("KKN", Life.chapter(680).title)
         assertEquals(33, Life.chapter(840).number)
-        assertTrue(Life.chapter(841).title.startsWith("Bersambung"))
+        assertEquals("Semester tujuh", Life.chapter(841).title)
         val e = afterBab1()
         liveTo(e, 457)
         // The contests of semester four were decided, one way or the other.
@@ -190,9 +190,8 @@ class Review23Test {
         assertTrue(e.w.has("kkn_selesai"))
         assertNull(e.w.ending)
         liveTo(e, 841)
-        assertTrue(e.w.has(Life.WRITTEN_END_FLAG))
-        assertTrue(com.rudi.game.story.StoryEnd.due(e.w))
-        assertTrue(com.rudi.game.story.StoryEnd.text(e.w).contains("belum ditulis"))
+        assertTrue(e.w.has("tahun3_selesai"))
+        assertFalse(com.rudi.game.story.StoryEnd.due(e.w))
         assertTrue(com.rudi.game.story.Mimpi.dreamed(e.w).any { it.id == "tigatahun" })
     }
 

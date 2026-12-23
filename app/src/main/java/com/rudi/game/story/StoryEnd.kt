@@ -2,7 +2,7 @@ package com.rudi.game.story
 
 /**
  * The card on the evening the written story ends (Life.WRITTEN_DAYS, flag Life.WRITTEN_END_FLAG):
- * a short look back, and the honest word that the next year is not written yet. Life in Kota
+ * a short look back over four years, and the honest word that life after graduation is not written yet. Life in Kota
  * Senja goes on after it (lectures, jobs, rent and daily events), under "Bersambung".
  */
 object StoryEnd {
@@ -14,17 +14,25 @@ object StoryEnd {
     fun text(w: World): String {
         val close = Content.contacts.filter { !it.isGroup && it.id != "aira" && w.v(it.id) > 0 }.sortedByDescending { w.v(it.id) }.take(3).map { it.name }
         val lines = ArrayList<String>()
-        lines += "Tahun ketiga selesai."
+        lines += if (w.has("lulus")) "Empat tahun selesai. Kamu sarjana." else "Empat tahun selesai, tapi sidangmu belum terlaksana. Wisudamu menunggu semester depan."
+        when {
+            w.has("lulus_pujian") -> lines += "Lulus dengan pujian."
+            w.has("lulus_revisi") -> lines += "Lulus dengan revisi besar, dan Pak Seno membantumu menyelesaikannya."
+        }
         if (close.isNotEmpty()) lines += "Paling dekat denganmu: " + close.joinToString(", ") + "."
         when {
-            w.has("ketua_himpunan") -> lines += "Kamu ketua himpunan."
-            w.has("sekretaris_himpunan") -> lines += "Kamu sekretaris himpunan."
+            w.has("ikut_ke_pelabuhan") -> lines += "Langkah berikutnya: Kota Pelabuhan, dekat laut, dekat {lead}."
+            w.has("pulang_ke_desa") -> lines += "Langkah berikutnya: pulang ke Tanjung Lentera, dua jam kereta dari {lead}."
+            w.has("tetap_di_kota") -> lines += "Langkah berikutnya: tetap di Kota Senja."
         }
-        if (w.has("kkn_selesai")) lines += "KKN di " + (if (w.has("kkn_desa")) "Tanjung Lentera" else "Desa Kaki Gunung") + " selesai."
-        if (w.has("nadia_ke_kota")) lines += "Nadia sekolah di kota, tiga gang dari kosmu."
+        when {
+            w.has("terima_kerja_tu") -> lines += "Pak Harun menunggumu di kantor TU sebagai staf."
+            w.has("tolak_kerja_tu") -> lines += "Kamu menolak kerja di TU untuk mencoba di luar dulu."
+        }
+        if (w.has("cita_nadia_pelatih")) lines += "Nadia ingin jadi pelatih badminton. Giliranmu jadi penonton."
         lines += ""
-        lines += "Cerita tahun keempat belum ditulis. Kamu tetap bisa hidup di Kota Senja: kuliah, kerja, kos dan kejadian harian berjalan terus, tanpa bab baru."
-        return lines.joinToString("\n")
+        lines += "Cerita setelah wisuda belum ditulis. Kamu tetap bisa hidup di Kota Senja: kerja, kos dan kejadian harian berjalan terus, tanpa bab baru."
+        return Persona.text(lines.joinToString("\n"))
     }
 
     fun shown(w: World) { w.flags += SHOWN }

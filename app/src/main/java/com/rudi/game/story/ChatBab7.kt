@@ -219,9 +219,9 @@ object ChatBab7 {
         CalEvent(110, "08.00", "UAS Sejarah Kota Pesisir", Cond(all = LIFE), open = "map:kantor"),
         CalEvent(111, "08.00", "UAS Bahasa Inggris", Cond(all = LIFE), open = "map:kantor"),
         CalEvent(112, "08.00", "UAS Pengantar Ilmu Sosial", Cond(all = LIFE), open = "map:kantor"),
-        CalEvent(115, "12.00", "Bertemu Aira di Bukit Senja (sampai hari ke-118)", Cond(all = LIFE + setOf("aira_bukit_siang")), open = "map:bukit"),
-        CalEvent(114, "06.00", "Kereta pagi ke Tanjung Lentera (sampai hari ke-127)", Cond(all = LIFE + setOf("pulang_libur"), none = setOf("kerja_libur", "libur_di_desa")), open = "map:stasiun"),
-        CalEvent(120, "06.00", "Kereta pagi ke Tanjung Lentera (sampai hari ke-133)", Cond(all = LIFE + setOf("pulang_libur", "kerja_libur"), none = setOf("libur_di_desa")), open = "map:stasiun"),
+        CalEvent(115, "12.00", "Bertemu Aira di Bukit Senja (sampai {tgl:118})", Cond(all = LIFE + setOf("aira_bukit_siang")), open = "map:bukit"),
+        CalEvent(114, "06.00", "Kereta pagi ke Tanjung Lentera (sampai {tgl:127})", Cond(all = LIFE + setOf("pulang_libur"), none = setOf("kerja_libur", "libur_di_desa")), open = "map:stasiun"),
+        CalEvent(120, "06.00", "Kereta pagi ke Tanjung Lentera (sampai {tgl:133})", Cond(all = LIFE + setOf("pulang_libur", "kerja_libur"), none = setOf("libur_di_desa")), open = "map:stasiun"),
         CalEvent(124, "10.00", "Ke Pantai Senja bersama Kelompok 3", Cond(all = LIFE + setOf("pantai_kelompok")), open = "map:pantai"),
         CalEvent(126, "08.00", "Ulang tahun Nadia", Cond(all = LIFE)),
     )

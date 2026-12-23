@@ -141,7 +141,7 @@ class Engine(val w: World) {
         syncWeatherFlags()
         checkDeliveries()   // online orders whose time has come (Shopping.kt)
         Unlocks.auto(this)
-        Lomba.tick(this)   // the election and the essay contest of semester four
+        Lomba.tick(this); Skripsi.tick(this)   // the election and the essay contest of semester four
         // A beat can open a contact whose own beats come earlier in the list, so look again.
         var opened = -1
         while (opened != w.unlocked.size) { opened = w.unlocked.size; deliverBeats() }
@@ -153,7 +153,7 @@ class Engine(val w: World) {
         for (e in Content.calendar) announce("cal:" + e.day + e.title, e.day == w.day && e.cond.ok(w)) {
             notify("calendar", "Hari ini " + e.time, e.title, e.day.toString())
         }
-        announce("weather:" + w.day, Unlocks.appOpen(w, "weather")) { notify("weather", "Cuaca hari ke-" + w.day, weather.text + ", " + weather.temp + "°C") }
+        announce("weather:" + w.day, Unlocks.appOpen(w, "weather")) { notify("weather", "Cuaca " + Tanggal.full(w.day), weather.text + ", " + weather.temp + "°C") }
         Profiles.checkNew(this)   // "Profil X: hal baru" when something about someone opens
         Reminders.tick(this)      // "Pengingat" about an hour before today's appointments
         Social.tick(this)         // Jendela: posts whose time has come, answers and reactions

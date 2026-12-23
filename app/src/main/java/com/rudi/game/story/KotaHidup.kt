@@ -11,6 +11,8 @@ import com.rudi.game.story.Line.Say
  */
 object KotaHidup {
     private val LIFE = setOf(Life.DONE)
+    private val R1 get() = Tanggal.ramadans[0]
+    private val R2 get() = Tanggal.ramadans[1]
 
     private fun d(day: Int, h: Int, m: Int = 0, all: Set<String> = emptySet(), none: Set<String> = emptySet()) =
         Cond(dayFrom = day, dayTo = day, from = h * 60 + m, all = LIFE + all, none = none)
@@ -67,8 +69,8 @@ object KotaHidup {
     // ------------------------------------------------------------- holidays
 
     private val holidayBeats = listOf(
-        // Ramadan begins (day 196, Friday).
-        Beat("ramadan_1", "grup_keluarga", d(195, 19), listOf(
+        // Ramadan begins (Tanggal.ramadans: day 207 in year one).
+        Beat("ramadan_1", "grup_keluarga", d(R1.start - 1, 19), listOf(
             g("ibu", "Besok mulai puasa, Nak. Sahur jangan sampai kelewat"),
             g("ayah", "Ayah melaut setelah tarawih. Doakan ombaknya tenang."),
             g("nadia", "Aku mau puasa penuh tahun ini. Kakak juga ya"),
@@ -76,22 +78,22 @@ object KotaHidup {
             Reply("Iya, Bu. Mohon maaf lahir batin sebelum puasa.", listOf(friend("ibu", 1), friend("ayah", 1), friend("nadia", 1)), listOf(g("ibu", "Sama-sama, Nak"), g("nadia", "Kalau buka puasa sendirian, video call ya"))),
         )),
         // Lebaran: Ibu asks you home.
-        Beat("lebaran_ajak", "grup_keluarga", d(216, 19), listOf(
-            g("ibu", "Nak, kampusmu libur Lebaran {tg:224} sampai {tg:230} kan?"),
+        Beat("lebaran_ajak", "grup_keluarga", d(R1.lebaran - 10, 19), listOf(
+            g("ibu", "Nak, kampusmu libur Lebaran {tg:${R1.holiday.first}} sampai {tg:${R1.holiday.last}} kan?"),
             g("ibu", "Pulang ya. Ibu masak opor dan ketupat"),
             g("nadia", "Takbiran di dermaga, Kak! Ada lomba bedug"),
         ), listOf(
-            Reply("Pulang, Bu. Aku naik kereta pagi {tgl:225}.", listOf(friend("ibu", 2), flag("mudik_lebaran")), listOf(g("ibu", "Alhamdulillah"), g("ayah", "Ayah jemput di stasiun."))),
+            Reply("Pulang, Bu. Aku naik kereta pagi {tgl:${R1.lebaran - 1}}.", listOf(friend("ibu", 2), flag("mudik_lebaran")), listOf(g("ibu", "Alhamdulillah"), g("ayah", "Ayah jemput di stasiun."))),
             Reply("Maaf, Bu. Tiketnya habis dan aku ada sif kerja. Aku telepon pagi Lebaran ya.", listOf(friend("ibu", 1), flag("lebaran_kota")), listOf(g("ibu", "Ya sudah, Nak. Yang penting sehat"), g("nadia", "Nanti aku kirim foto opornya biar Kakak iri"))),
         )),
-        Beat("lebaran_jauh", "grup_keluarga", d(226, 8, none = setOf("mudik_lebaran_pulang")), listOf(
+        Beat("lebaran_jauh", "grup_keluarga", d(R1.lebaran, 8, none = setOf("mudik_lebaran_pulang")), listOf(
             g("nadia", "Selamat Idul Fitri, Kak! Ini opornya. Iri kan"),
             g("ibu", "Mohon maaf lahir dan batin, Nak. Ibu sisihkan ketupat buat kamu"),
             g("ayah", "Selamat Lebaran. Ayah bangga kamu kuat di sana."),
         ), listOf(
             Reply("Mohon maaf lahir batin, Bu, Yah, Dik. Aku kangen.", listOf(friend("ibu", 2), friend("ayah", 1), friend("nadia", 1)), listOf(g("ibu", "Kami juga kangen"), g("nadia", "Libur semester nanti pulang ya!"))),
         )),
-        Beat("ramadan_2", "grup_keluarga", d(549, 19), listOf(
+        Beat("ramadan_2", "grup_keluarga", d(R2.start - 1, 19), listOf(
             g("ibu", "Besok puasa lagi, Nak. Dua tahun kamu sahur sendiri di kos"),
             g("nadia", "Tahun ini aku yang bangunin Kakak lewat telepon"),
         ), listOf(
@@ -125,7 +127,7 @@ object KotaHidup {
     )
 
     private val holidayScenes = listOf(
-        Scene("mudik_lebaran", "Lebaran di Tanjung Lentera", Cond(dayFrom = 225, dayTo = 225, from = 6 * 60, until = 11 * 60, at = "stasiun", all = LIFE + setOf("mudik_lebaran")), listOf(
+        Scene("mudik_lebaran", "Lebaran di Tanjung Lentera", Cond(dayFrom = R1.lebaran - 1, dayTo = R1.lebaran - 1, from = 6 * 60, until = 11 * 60, at = "stasiun", all = LIFE + setOf("mudik_lebaran")), listOf(
             Say("", "Kereta pagi penuh pemudik. Orang membawa kardus berisi kue kering, dan seorang anak tertidur di pangkuan neneknya."),
             Say("", "Ayah menunggu di stasiun kecil Tanjung Lentera dengan motor tuanya. Nadia membonceng di belakang, melambai dengan dua tangan."),
             Say("", "Malamnya takbir terdengar dari masjid desa. Nadia ikut memukul bedug di dermaga, dan Ibu menyiapkan ketupat sampai larut."),
@@ -162,7 +164,7 @@ object KotaHidup {
     )
 
     private val holidayCalendar = listOf(
-        CalEvent(225, "06.00", "Mudik Lebaran: kereta pagi ke Tanjung Lentera", Cond(all = LIFE + setOf("mudik_lebaran")), open = "map:stasiun"),
+        CalEvent(R1.lebaran - 1, "06.00", "Mudik Lebaran: kereta pagi ke Tanjung Lentera", Cond(all = LIFE + setOf("mudik_lebaran")), open = "map:stasiun"),
         CalEvent(360, "08.00", "Lomba tujuh belasan di Lapangan Kota", Cond(all = LIFE + setOf("ikut_17an")), open = "map:lapangan"),
         CalEvent(496, "23.00", "Malam tahun baru di Bukit Senja", Cond(all = LIFE + setOf("tahun_baru_bukit")), open = "map:bukit"),
     ) + Tanggal.holidays.filter { it.id != "ramadan" && it.days.first in (World.LAST_DAY + 1)..Life.WRITTEN_DAYS }
@@ -192,9 +194,9 @@ object KotaHidup {
         n("n8_tahunbaru", "Kota", "Kembang api tahun baru dari Pelabuhan Senja", "Pesta kembang api digelar tepat tengah malam. Bukit Senja jadi tempat menonton paling ramai.", 131, "bukit", Slot.MALAM, days = 4),
         n("n9_semester", "Kampus", "Semester genap dimulai, mahasiswa baru jalur kedua tiba", "Fakultas membuka layanan konsultasi kos untuk mahasiswa yang baru datang.", 141, "kantor"),
         n("n10_makrab", "Kampus", "Musim malam keakraban, villa di lereng bukit penuh", "Pengelola villa meminta rombongan mahasiswa memesan lebih awal.", 155, "bukit", Slot.SORE),
-        n("n11_ramadan", "Kota", "Pasar takjil buka di dekat Masjid Al-Hikmah", "Selama Ramadan, puluhan lapak kolak, gorengan dan es buah buka mulai pukul 15.30.", 196, "masjid", Slot.SORE, days = 28),
+        n("n11_ramadan", "Kota", "Pasar takjil buka di dekat Masjid Al-Hikmah", "Selama Ramadan, puluhan lapak kolak, gorengan dan es buah buka mulai pukul 15.30.", R1.start, "masjid", Slot.SORE, days = 28),
         n("n12_perahu", "Ekonomi", "Bengkel kecil kota ramai pesanan mesin perahu", "Nelayan dari desa-desa pesisir memperbaiki mesin sebelum musim tangkap.", 204, "lapangan"),
-        n("n12_lebaran", "Kota", "Arus mudik Lebaran: kereta tambahan ke desa pesisir", "Stasiun Senja menambah jadwal kereta pagi dan sore selama libur Idul Fitri.", 220, "stasiun", Slot.PAGI, days = 10),
+        n("n12_lebaran", "Kota", "Arus mudik Lebaran: kereta tambahan ke desa pesisir", "Stasiun Senja menambah jadwal kereta pagi dan sore selama libur Idul Fitri.", R1.lebaran - 6, "stasiun", Slot.PAGI, days = 10),
         n("n13_uas", "Kampus", "UAS semester genap, kampus terapkan jam tenang", "Pengeras suara di halaman fakultas dimatikan selama pekan ujian.", 246, "kantor"),
         n("n14_kemarau", "Cuaca", "Kemarau tiba, Pantai Senja kembali ramai", "Langit cerah diperkirakan bertahan beberapa minggu. Penjual layang-layang bermunculan.", 253, "pantai", Slot.SORE, days = 20),
         n("n15_maba", "Kampus", "Mahasiswa baru angkatan ketiga tiba", "Lebih dari seribu mahasiswa baru mengikuti orientasi. Banyak yang datang dari desa pesisir.", 281, "kantor", Slot.PAGI),
@@ -202,12 +204,12 @@ object KotaHidup {
         n("n18_penelitian", "Kampus", "Dosen Universitas Senja teliti kehidupan nelayan Tanjung Lentera", "Penelitian tentang musim angin barat melibatkan mahasiswa dan warga desa.", 346, "stasiun", all = setOf("ke_desa_penelitian")),
         n("n19_angin", "Cuaca", "Angin barat kembali, nelayan Tanjung Lentera libur melaut", "Pemerintah desa membagikan beras bagi keluarga nelayan selama gelombang tinggi.", 344, "pantai", rainy = true, days = 20),
         n("n20_mangga", "Kota", "Musim mangga, pedagang buah memenuhi pasar", "Mangga dari desa-desa sekitar masuk kota. Harganya turun setengah dari bulan lalu.", 400, "pasar", Slot.MALAM),
-        n("n21_himpunan", "Kampus", "Himpunan mahasiswa memilih ketua baru", "Pemungutan suara digelar di aula kampus hari Jumat, hari ke-434, pukul 13.00.", 428, "kantor", days = 7),
+        n("n21_himpunan", "Kampus", "Himpunan mahasiswa memilih ketua baru", "Pemungutan suara digelar di aula kampus {tgl:434}, pukul 13.00.", 428, "kantor", days = 7),
         n("n22_lomba", "Kampus", "Tim Universitas Senja masuk daftar juara lomba karya tulis provinsi", "Karya tentang nelayan pesisir dan musim angin barat mendapat perhatian juri.", 457, "kantor", all = setOf("juara_karya_tulis")),
         n("n24_sma", "Kota", "SMA Negeri 2 Kota Senja sambut siswa pindahan dari desa", "Sekolah membuka asrama kecil bagi siswa dari desa pesisir mulai semester genap.", 490, "sekolah", Slot.PAGI),
         n("n24_natal", "Kota", "Natal kedua di Gereja Kasih: paduan suara anak", "Anak-anak dari tiga kampung bernyanyi bersama di malam Natal.", 489, "gereja", Slot.MALAM, days = 4),
         n("n25_uas", "Kampus", "Pekan UAS: kantin kampus buka sampai malam", "Kantin melayani mahasiswa yang belajar di perpustakaan sampai pukul 20.00.", 526, "kantor"),
-        n("n26_ramadan", "Kota", "Pasar takjil kembali buka di dekat Masjid Al-Hikmah", "Lapak-lapak Ramadan buka sejak sore. Es buah dan kolak jadi buruan.", 550, "masjid", Slot.SORE, days = 20),
+        n("n26_ramadan", "Kota", "Pasar takjil kembali buka di dekat Masjid Al-Hikmah", "Lapak-lapak Ramadan buka sejak sore. Es buah dan kolak jadi buruan.", R2.start, "masjid", Slot.SORE, days = 20),
     )
 
     // ----------------------------------------------------------------- forum
@@ -221,8 +223,8 @@ object KotaHidup {
         ForumPost(125, "Bu Ratna (RT 03)", "Selamat Natal untuk tetangga yang merayakan. Jalan depan Gereja Kasih ditutup sore ini.", emptyList()),
         ForumPost(132, "Kiki Sinema", "Selamat tahun baru, warga Senja! Bioskop Lentera putar film keluarga gratis siang ini.", listOf("Nining" to "Wah, anak-anak pasti senang.")),
         ForumPost(150, "Mbak Lilis", "Kos-kosan dekat kampus banyak yang penuh. Yang punya kamar kosong, kabari di sini.", emptyList()),
-        ForumPost(196, "Bu Ratna (RT 03)", "Selamat menunaikan ibadah puasa. Pasar takjil depan masjid buka mulai jam setengah empat.", listOf("Pak Darto" to "Kolak Bu Sri jangan lupa.")),
-        ForumPost(226, "Pak Darto", "Mohon maaf lahir dan batin, warga Senja. Kota sepi, separuh kampung mudik.", listOf("Nining" to "Sama-sama, Pak. Jalan jadi lengang.")),
+        ForumPost(R1.start, "Bu Ratna (RT 03)", "Selamat menunaikan ibadah puasa. Pasar takjil depan masjid buka mulai jam setengah empat.", listOf("Pak Darto" to "Kolak Bu Sri jangan lupa.")),
+        ForumPost(R1.lebaran, "Pak Darto", "Mohon maaf lahir dan batin, warga Senja. Kota sepi, separuh kampung mudik.", listOf("Nining" to "Sama-sama, Pak. Jalan jadi lengang.")),
         ForumPost(256, "Yoga Futsal", "Lapangan Kota kering, enak buat main. Kemarau datang.", emptyList()),
         ForumPost(284, "Nining", "Banyak mahasiswa baru bingung cari kos. Kalau lihat yang bawa koper di gang, bantu tunjukkan ya.", listOf("Bu Ratna (RT 03)" to "Kos Bu Hartini masih ada satu kamar.")),
         ForumPost(358, "Bu Ratna (RT 03)", "Lusa tujuh belasan! Lomba anak jam 8, panjat pinang jam 10. Sumbangan hadiah dikumpulkan di balai RT.", listOf("Pak Darto" to "Saya sumbang ember dan sabun.")),
@@ -232,7 +234,7 @@ object KotaHidup {
         ForumPost(490, "Bu Ratna (RT 03)", "Selamat Natal untuk yang merayakan. Paduan suara anak di Gereja Kasih nanti malam.", emptyList()),
         ForumPost(497, "Kiki Sinema", "Selamat tahun baru! Semalam kembang api pelabuhan paling ramai sejak lima tahun terakhir.", listOf("Nining" to "Dari Bukit Senja kelihatan jelas.")),
         ForumPost(520, "Nining", "Ada siswi SMA baru dari desa di kos Bu Hartini. Anaknya ramah, suka badminton.", listOf("Bu Ratna (RT 03)" to "Ajak ke lapangan RT, ada net baru.")),
-        ForumPost(551, "Bu Ratna (RT 03)", "Selamat berpuasa lagi, warga Senja. Pasar takjil buka seperti tahun lalu.", emptyList()),
+        ForumPost(R2.start + 1, "Bu Ratna (RT 03)", "Selamat berpuasa lagi, warga Senja. Pasar takjil buka seperti tahun lalu.", emptyList()),
     )
 
     // ------------------------------------------------------------ Jendela posts
@@ -264,9 +266,9 @@ object KotaHidup {
             o("Malam terbaik semester ini", "Setuju!"), o("Liriknya Gilang paling salah", "Hahaha betul")),
         p("putri_d190", "putri", 190, "22.30", "kafe", "UTS kedua. Tidur empat jam itu cukup kan?", 14,
             o("Nggak cukup, Put. Tidur", "Oke, oke. Kamu menang"), o("Semangat, sainganku", "Kamu juga, sainganku")),
-        p("ibu_d227", "ibu", 227, "10.00", "rumah", "Ketupat dan opor. Lebaran tahun ini lengkap", 23,
+        p("ibu_d227", "ibu", R1.lebaran + 1, "10.00", "rumah", "Ketupat dan opor. Lebaran tahun ini lengkap", 23,
             o("Mohon maaf lahir batin, Bu", "Sama-sama, Nak"), o("Opornya juara", "Resep Nenek"), all = setOf("lebaran_di_desa")),
-        p("nadia_d227", "nadia", 227, "11.00", "rumah", "Lebaran tanpa Kakak. Ketupatnya aku sisakan satu", 20,
+        p("nadia_d227", "nadia", R1.lebaran + 1, "11.00", "rumah", "Lebaran tanpa Kakak. Ketupatnya aku sisakan satu", 20,
             o("Kangen, Dik", "Aku juga!"), o("Simpan buat libur nanti", "Nanti basi, Kak"), all = setOf("lebaran_kota")),
         p("damar_d205", "damar", 205, "19.00", "lapangan", "Mesin perahu Lentera Kecil hidup lagi. Bapakku bangga, aku juga", 21,
             o("Kamu montir terbaik", "Kamu asisten terbaik"), o("Ayahku titip terima kasih", "Sama-sama"), all = setOf("mesin_diperbaiki")),

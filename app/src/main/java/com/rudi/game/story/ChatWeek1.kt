@@ -230,7 +230,7 @@ object ChatWeek1 {
                 t("Terima kasih. Bila ada yang kurang jelas, tanyakan pada Dita."))),
             Reply("Siap, Pak. Saya baca formatnya dulu.", emptyList(), listOf(
                 t("Silakan. Bila ada yang kurang jelas, tanyakan pada Dita."))),
-        ), effects = listOf(Effect.Note("Deadline: laporan mingguan", "Dari Pak Harun: laporan mingguan paling lambat hari ke-5 pukul 23.59.\nDikerjakan lewat aplikasi Kerja (tugas Laporan mingguan, pagi atau siang, hari 3 sampai 5)."))),
+        ), effects = listOf(Effect.Note("Deadline: laporan mingguan", "Dari Pak Harun: laporan mingguan paling lambat {tgl:5} pukul 23.59.\nDikerjakan lewat aplikasi Kerja (tugas Laporan mingguan, pagi atau siang, hari 3 sampai 5)."))),
 
         Beat("aira_d3a", "aira", d(3, 12, 30), listOf(
             t("Aku lagi di kantor kelurahan, ngurus surat pindah"),
@@ -387,7 +387,7 @@ object ChatWeek1 {
                 t("Terima kasih."))),
             Reply("Siap, Pak.", emptyList(), listOf(
                 t("Baik."))),
-        ), effects = listOf(Effect.Note("Deadline HARI INI: laporan mingguan", "Pak Harun menunggu laporan sebelum malam ini (hari ke-5).\nKerja > Laporan mingguan, bisa pagi atau siang."))),
+        ), effects = listOf(Effect.Note("Deadline HARI INI: laporan mingguan", "Pak Harun menunggu laporan sebelum malam ini ({tgl:5}).\nKerja > Laporan mingguan, bisa pagi atau siang."))),
         // 10.30 Pak Harun in the office group (other part).
         Beat("dita_d5a", "dita", Cond(dayFrom = 5, dayTo = 6, from = 11 * 60, all = setOf("presentasi")), listOf(
             t("{nama}! Kamu lihat muka Pak Harun tadi di rapat?"),

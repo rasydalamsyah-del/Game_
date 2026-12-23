@@ -99,3 +99,7 @@
 125-scene-pemilihan phone:scene:pemilihan_ketua --ei theme 0
 126-scene-17an      phone:scene:tujuh_belasan --ei theme 0
 127-scene-mangga-p  phone:scene:petik_mangga --ei theme 0 --es player P
+128-scene-seminar phone:scene:seminar_proposal --ei theme 0
+129-scene-sidang  phone:scene:sidang_1 --ei theme 0
+130-scene-wisuda  phone:scene:wisuda --ei theme 0
+131-scene-wisuda-p phone:scene:wisuda_aira_hadir --ei theme 0 --es player P

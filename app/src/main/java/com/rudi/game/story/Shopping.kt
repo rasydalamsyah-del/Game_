@@ -128,7 +128,7 @@ fun Engine.orderOnline(shopId: String, itemId: String, usePoints: Boolean = fals
     if (q.total > 0) pay(-q.total, "Belanja online: $label · ${s.name}")
     w.points += q.pointsEarned - q.pointsUsed
     w.orders += Order(w.nextId++, item.id, s.id, q.arriveDay, q.arriveMinutes, paid = q.total, pointsUsed = q.pointsUsed, pointsEarned = q.pointsEarned, qty = q.qty)
-    val whenText = (if (q.arriveDay == w.day) "hari ini" else "hari ke-${q.arriveDay}") + " pukul " + World.clockText(q.arriveMinutes)
+    val whenText = (if (q.arriveDay == w.day) "hari ini" else "${Tanggal.text(q.arriveDay)}") + " pukul " + World.clockText(q.arriveMinutes)
     return ShopResult(true, "Pesanan dibuat. Tiba $whenText.")
 }
 

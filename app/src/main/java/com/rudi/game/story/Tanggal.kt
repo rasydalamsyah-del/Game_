@@ -57,11 +57,31 @@ object Tanggal {
         for (d in on(17, 8)) list += Holiday("merdeka", "Hari Kemerdekaan", d..d, true, "Upacara pagi dan lomba tujuh belasan di Lapangan Kota.")
         for (d in on(25, 12)) list += Holiday("natal", "Hari Natal", d..d, true, "Lonceng Gereja Kasih berbunyi sejak pagi.")
         for (d in on(1, 1)) list += Holiday("tahun_baru", "Tahun Baru", d..d, true, "Kembang api di atas Pelabuhan Senja tengah malam tadi.")
-        list += Holiday("ramadan", "Bulan Ramadan", 196..225, false, "Sahur sebelum subuh, buka puasa saat azan magrib.")
-        list += Holiday("lebaran", "Libur Idul Fitri", 224..230, true, "Idul Fitri jatuh di hari ke-226. Kampus libur seminggu.")
-        list += Holiday("ramadan", "Bulan Ramadan", 550..579, false, "Sahur sebelum subuh, buka puasa saat azan magrib.")
-        list += Holiday("lebaran", "Libur Idul Fitri", 578..584, true, "Idul Fitri jatuh di hari ke-580. Kampus libur seminggu.")
+        // Ramadan begins the evening after a new moon (Life.newMoon) and lasts to the next; Idul Fitri follows.
+        for (y in ramadans) {
+            list += Holiday("ramadan", "Bulan Ramadan", y.start until y.lebaran, false, "Sahur sebelum subuh, buka puasa saat azan magrib.")
+            list += Holiday("lebaran", "Libur Idul Fitri", y.holiday, true, "Idul Fitri jatuh pada ${full(y.lebaran)}. Kampus libur.")
+        }
         list.sortedBy { it.days.first }
+    }
+
+    /** One Ramadan: its first day, Idul Fitri, and the days lectures stop. */
+    class Ramadan(val start: Int, val lebaran: Int, val holiday: IntRange)
+
+    /**
+     * Ramadan of each year, twelve lunar months apart (about eleven days earlier each year).
+     * The holiday is a week around Idul Fitri, shorter where the finals would start.
+     */
+    val ramadans: List<Ramadan> by lazy {
+        (0 until 5).map { n ->
+            val k = 7 + 12 * n
+            val start = kotlin.math.ceil(Life.newMoon(k)).toInt() + 1
+            val lebaran = kotlin.math.ceil(Life.newMoon(k + 1)).toInt() + 1
+            var holiday = (lebaran - 2)..(lebaran + 4)
+            val finals = (0 until 12).map { it * Campus.SEMESTER + Campus.UAS_WEEK }.firstOrNull { it in holiday }
+            if (finals != null) holiday = (lebaran - 1) until finals
+            Ramadan(start, lebaran, holiday)
+        }
     }
 
     fun holidayOn(day: Int): Holiday? = holidays.firstOrNull { day in it.days && it.id != "ramadan" } ?: holidays.firstOrNull { day in it.days }

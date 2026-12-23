@@ -328,10 +328,10 @@ object ChatSem4 {
     )
 
     val calendar = listOf(
-        CalEvent(424, "13.00", "Kampanye himpunan di Kampus, tiap sore sampai hari ke-433", Cond(all = LIFE + setOf("calon_ketua")), open = "map:kantor"),
+        CalEvent(424, "13.00", "Kampanye himpunan di Kampus, tiap sore sampai {tgl:433}", Cond(all = LIFE + setOf("calon_ketua")), open = "map:kantor"),
         CalEvent(434, "13.00", "Pemilihan ketua himpunan di aula kampus", Cond(all = LIFE + setOf("calon_ketua")), open = "map:kantor"),
         CalEvent(434, "13.00", "Pemilihan ketua himpunan: Putri maju", Cond(all = LIFE + setOf("dukung_putri_ketua")), open = "map:kantor"),
-        CalEvent(437, "13.00", "Menulis naskah lomba di perpustakaan kampus, sore hari sampai hari ke-448", Cond(all = LIFE + setOf("lomba_karya_tulis")), open = "map:kantor"),
+        CalEvent(437, "13.00", "Menulis naskah lomba di perpustakaan kampus, sore hari sampai {tgl:448}", Cond(all = LIFE + setOf("lomba_karya_tulis")), open = "map:kantor"),
         CalEvent(448, "13.00", "Batas kirim lomba karya tulis: kirim dari perpustakaan kampus", Cond(all = LIFE + setOf("lomba_karya_tulis"), none = setOf(Lomba.SENT)), open = "map:kantor"),
         CalEvent(457, "19.00", "Merayakan hasil lomba di Kafe Lentera", Cond(all = LIFE + setOf("harapan_karya_tulis")), open = "map:kafe"),
         CalEvent(457, "19.00", "Merayakan hasil lomba di Kafe Lentera", Cond(all = LIFE + setOf("juara_karya_tulis")), open = "map:kafe"),

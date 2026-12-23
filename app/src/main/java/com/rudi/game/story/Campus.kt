@@ -77,10 +77,17 @@ object Campus {
             Course("ing", "Membaca Jurnal Internasional", "Mr. Hadi", 3),
             Course("sos", "Seminar Proposal", "Pak Seno", 4),
         ),
+        listOf(
+            Course("bind", "Penyuntingan Naskah Skripsi", "Bu Laras", 0),
+            Course("stat", "Statistik Lanjut untuk Skripsi", "Pak Danu", 1),
+            Course("sej", "Sosiologi Pembangunan Pesisir", "Bu Wening", 2),
+            Course("ing", "Presentasi Ilmiah", "Mr. Hadi", 3),
+            Course("sos", "Bimbingan Skripsi", "Pak Seno", 4),
+        ),
     )
 
-    /** 0 in year one, 1 in year two, 2 from year three on. */
-    fun stage(day: Int): Int = (semester(day) / 2).coerceIn(0, 2)
+    /** 0 in year one, 1 in year two, 2 in year three, 3 in year four. */
+    fun stage(day: Int): Int = (semester(day) / 2).coerceIn(0, 3)
     fun coursesOn(day: Int): List<Course> = if (stage(day) == 0) courses else laterCourses[stage(day) - 1]
     fun course(id: String, day: Int = 1): Course = coursesOn(day).first { it.id == id }
     // ------------------------------------------------------------ semesters
@@ -93,10 +100,12 @@ object Campus {
     /** 0 for the first semester, 1 for the second, and so on. */
     fun semester(day: Int): Int = (day - 1) / SEMESTER
     fun dayInSemester(day: Int): Int = (day - 1) % SEMESTER + 1
-    fun inLectures(day: Int): Boolean = dayInSemester(day) in FIRST_DAY..LECTURE_END
+    fun inLectures(day: Int): Boolean = dayInSemester(day) in FIRST_DAY..LECTURE_END && semester(day) < SEMESTERS
     fun onBreak(day: Int): Boolean = dayInSemester(day) > LECTURE_END
     /** The first day of lectures in the next semester (a Monday). */
     fun nextSemesterStart(day: Int): Int = (semester(day) + 1) * SEMESTER + FIRST_DAY
+    /** Lectures are over for good: the break after the eighth semester, and every day after it. */
+    fun lecturesOver(day: Int): Boolean = semester(day) >= SEMESTERS || (semester(day) == SEMESTERS - 1 && onBreak(day))
 
     fun courseOn(day: Int): Course? = if (!inLectures(day) || Tanggal.noClass(day)) null else coursesOn(day).firstOrNull { it.weekday == weekday(day) }
     /** The class days of [c] up to and including [upTo]. */
@@ -117,7 +126,7 @@ object Campus {
         val c = courseOn(w.day)
         return when {
             w.ending != null -> "Cerita sudah selesai."
-            c == null -> if (w.day < FIRST_DAY) "Kuliah mulai hari Senin, hari ke-$FIRST_DAY." else Tanggal.holidayOn(w.day)?.takeIf { it.noClass }?.let { "Hari ini libur kuliah: ${it.name}." } ?: "Hari ini libur kuliah."
+            c == null -> if (w.day < FIRST_DAY) "Kuliah mulai ${Tanggal.full(FIRST_DAY)}." else if (lecturesOver(w.day)) "Kuliahmu sudah selesai. Tidak ada kelas lagi." else Tanggal.holidayOn(w.day)?.takeIf { it.noClass }?.let { "Hari ini libur kuliah: ${it.name}." } ?: "Hari ini libur kuliah."
             attended(w, c, w.day) -> "Kamu sudah ikut kuliah hari ini."
             w.minutes > c.start + LATE -> "Kelas sudah mulai lebih dari $LATE menit. Dosen tidak mengizinkan masuk."
             w.location != PLACE -> "Kuliah di Kampus. Berangkat lewat Peta."
@@ -187,7 +196,8 @@ object Campus {
     }
 
     /** How many semesters are written out ahead (a long game simply repeats the pattern this far). */
-    const val SEMESTERS = 6
+    /** Four years of lectures; after the eighth semester (day 1120) you have graduated. */
+    const val SEMESTERS = 8
 
     /** Every Monday after Bab 1 that starts a whole week of lectures: from day 17 in the first semester, from the first Monday in the others. */
     fun weeks(): List<Int> = (0 until SEMESTERS).flatMap { s ->
@@ -205,7 +215,7 @@ object Campus {
         val w = e.w
         return when {
             w.ending != null -> "Cerita sudah selesai."
-            w.day < t.given -> "Tugas ini baru diberikan hari ke-${t.given}."
+            w.day < t.given -> "Tugas ini baru diberikan ${Tanggal.text(t.given)}."
             taskDone(w, t) -> "Sudah dikumpulkan."
             t.id == ESSAY && listOf("esai_ayah", "esai_aira", "esai_nadia").none { w.has(it) } -> "Balas dulu surel Bu Laras untuk memilih orangnya."
             w.day > t.due -> "Batas waktunya sudah lewat."
@@ -406,14 +416,14 @@ object Campus {
             e.notify(APP, title, text)
         }
         for (t in tasks) if (t.given <= w.day && w.day <= t.due && !taskDone(w, t))
-            once("tugas:" + t.id, "Tugas baru · " + course(t.course, t.due).name, t.title + " · batas " + dayName(t.due) + ", hari ke-" + t.due)
+            once("tugas:" + t.id, "Tugas baru · " + course(t.course, t.due).name, t.title + " · batas " + Tanggal.full(t.due))
         // The report at the start of each semester break: the semester's IP (IPS), kept for the Nilai page.
         if (onBreak(w.day)) {
             val s = semester(w.day)
             val key = "rapor:$s"
             if (key !in w.announced) ip(w, s)?.let {
                 w.vars["ips_$s"] = (it * 100).toInt()
-                once(key, "Rapor semester ${s + 1}", "IP semestermu ${ipText(it)}. Libur sampai hari ke-${nextSemesterStart(w.day) - 1}.")
+                once(key, "Rapor semester ${s + 1}", "IP semestermu ${ipText(it)}." + if (lecturesOver(w.day)) " Itu semester terakhirmu." else " Libur sampai ${Tanggal.text(nextSemesterStart(w.day) - 1)}.")
                 // Pak Seno's merit scholarship (Bab 4): IP 3,50 or more, for those who aimed for it.
                 if (w.has("incar_beasiswa") && it >= SCHOLARSHIP_IP && !w.has("beasiswa_prestasi_$s")) {
                     w.flags += "beasiswa_prestasi_$s"

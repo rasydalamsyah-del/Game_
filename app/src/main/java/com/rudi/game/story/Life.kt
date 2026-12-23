@@ -63,19 +63,25 @@ object Life {
         Chapter(31, "Semester enam", 701),
         Chapter(32, "Pameran", 745),
         Chapter(33, "Tiga tahun", 791),
+        Chapter(34, "Semester tujuh", 841),
+        Chapter(35, "Proposal", 869),
+        Chapter(36, "Ramadan ketiga", 916),
+        Chapter(37, "Penelitian", 953),
+        Chapter(38, "Semester delapan", 981),
+        Chapter(39, "Sidang", 1036),
+        Chapter(40, "Wisuda", 1091),
     )
-    /** The chapters written out: the first three years (six semesters and their breaks). */
-    const val WRITTEN_DAYS = 840
+    /** The chapters written out: four years of university, from the first train to graduation. */
+    const val WRITTEN_DAYS = 1120
     /** Set on the evening of the last written day; the "story so far" card follows (StoryEnd). */
-    const val WRITTEN_END_FLAG = "tahun3_selesai"
+    const val WRITTEN_END_FLAG = "tahun4_selesai"
     /** One semester and its holiday: from here on the pattern repeats, semester after semester. */
     const val SEMESTER_DAYS = 140
 
     fun chapter(day: Int): Chapter {
         if (day > WRITTEN_DAYS) {
             // Past the written story: honest about it, not a chapter that never comes.
-            val sem = (day - 1) / SEMESTER_DAYS + 1
-            return Chapter(chapters.last().number + 1, "Bersambung · Semester $sem", WRITTEN_DAYS + 1)
+            return Chapter(chapters.last().number + 1, "Bersambung · Setelah wisuda", WRITTEN_DAYS + 1)
         }
         return chapters.last { day >= it.from }
     }
@@ -86,10 +92,18 @@ object Life {
     /** How far ahead the calendar and plans look: the festival in Bab 1, two weeks after it. */
     fun horizon(w: World): Int = if (!bab1Done(w)) World.LAST_DAY else w.day + 13
 
-    /** The moon's lit part, 0.18 (a thin crescent) to 1 (full): growing to the festival, then waning and growing again. */
+    /** Days from one new moon to the next. */
+    const val LUNATION = 29.53
+    /** Where the moon is in its cycle on [day]: 0 new, 0.5 full (the festival, day 14), back to 1. */
+    fun moonPhase(day: Int): Double = ((day - World.LAST_DAY) / LUNATION + 0.5).mod(1.0)
+    /** The day (fraction) of the [k]th new moon counted from the story's start. */
+    fun newMoon(k: Int): Double = World.LAST_DAY - LUNATION / 2 + LUNATION * k
+
+    /** The moon's lit part, 0.12 (a thin crescent) to 1 (full), on a true lunar month: full on the festival night. */
     fun moon(day: Int): Float {
-        val pos = (day - 1).mod(26)
-        val f = if (pos <= 13) pos / 13f else (26 - pos) / 13f
-        return 0.18f + 0.82f * f
+        val lit = (1 - kotlin.math.cos(2 * Math.PI * moonPhase(day))) / 2
+        return (0.12 + 0.88 * lit).toFloat().coerceIn(0.12f, 1f)
     }
+    /** After full moon the light shrinks from the other side. */
+    fun moonWaning(day: Int): Boolean = moonPhase(day) > 0.5
 }

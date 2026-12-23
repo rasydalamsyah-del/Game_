@@ -76,7 +76,7 @@ class BagPage(private val h: PhoneHost) {
         top.addView(W.pill(c, "×$count", accent), ShopUi.wrap())
         card.addView(top)
         if (com.rudi.game.story.Basi.stale(e.w, i.id)) card.addView(W.pill(c, "Basi: jangan dimakan atau diberikan", WorkApp.CLASH), ShopUi.wrap().apply { topMargin = c.dp(4) })
-        else com.rudi.game.story.Basi.goodUntil(e.w, i.id)?.let { card.addView(c.ptext("Tahan sampai hari ke-$it", 12.5f, t.textDim), W.lp().apply { topMargin = c.dp(2) }) }
+        else com.rudi.game.story.Basi.goodUntil(e.w, i.id)?.let { card.addView(c.ptext("Tahan sampai ${com.rudi.game.story.Tanggal.text(it)}", 12.5f, t.textDim), W.lp().apply { topMargin = c.dp(2) }) }
         card.addView(c.ptext(i.desc, 13f, t.textDim), W.lp().apply { topMargin = c.dp(2) })
         card.addView(ShopUi.effectsView(c, i, accent), W.lp().apply { topMargin = c.dp(4) })
         if (i.gift) fans(i).takeIf { it.isNotEmpty() }?.let {
