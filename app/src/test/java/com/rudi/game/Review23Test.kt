@@ -112,7 +112,7 @@ class Review23Test {
     fun theWeatherFollowsTheSeasons() {
         fun rainy(days: IntRange) = days.count { Content.weatherOn(it).kind == "hujan" }
         // The west wind (Bab 6) is wetter than the dry season.
-        assertTrue(rainy(62..104) > rainy(160..202) + 8)
+        assertTrue(rainy(71..113) > rainy(253..280) + 6)
         // No 12-day loop: rain does not fall on the same days of each fortnight.
         val pattern = (15..200).map { Content.weatherOn(it).kind }
         assertFalse((0 until pattern.size - 12).all { pattern[it] == pattern[it + 12] })
@@ -219,8 +219,8 @@ class Review23Test {
     /** People say dates, not day numbers: chats use {tgl:N}, shown as "Rabu, 24 Maret". */
     @Test
     fun peopleSayDates() {
-        assertEquals("Rabu, 24 Maret", com.rudi.game.story.Persona.text("{tgl:579}"))
-        assertEquals("Ibu libur 22 Maret sampai 28 Maret", com.rudi.game.story.Persona.text("Ibu libur {tg:577} sampai {tg:583}"))
+        assertEquals("Rabu, 10 September", com.rudi.game.story.Persona.text("{tgl:579}"))
+        assertEquals("Ibu libur 8 September sampai 14 September", com.rudi.game.story.Persona.text("Ibu libur {tg:577} sampai {tg:583}"))
         val said = Content.beats.flatMap { b -> b.msgs.map { it.text } + b.replies.flatMap { r -> listOf(r.text) + r.answer.map { it.text } } }
         val numbered = said.filter { it.contains("hari ke-") }
         assertTrue(numbered.joinToString("\n"), numbered.isEmpty())

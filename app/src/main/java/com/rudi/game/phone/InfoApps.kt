@@ -47,7 +47,7 @@ class CalendarApp(private val h: PhoneHost) {
                     if (d < e.w.day) alpha = 0.55f
                 }
                 val fg = if (today) 0xFFFFFFFF.toInt() else t.text
-                cell.addView(c.ptext("$d", 17f, fg, bold = true, gravity = Gravity.CENTER))
+                cell.addView(c.ptext("${com.rudi.game.story.Tanggal.of(d).first}", 17f, fg, bold = true, gravity = Gravity.CENTER))
                 cell.addView(WeatherIcon(c, sky.kind, night = today && sky.night).apply { layoutParams = LinearLayout.LayoutParams(c.dp(20), c.dp(20)) })
                 // A dot under days that have something planned; the last day says Purnama.
                 val mark = if (d == World.LAST_DAY && !life) "Purnama" else if (e.calendarFor(d).isNotEmpty()) "•" else " "
@@ -55,7 +55,7 @@ class CalendarApp(private val h: PhoneHost) {
                 // A thin band in each route's color on the days one of its open steps can be taken.
                 val bands = com.rudi.game.story.Route.openOn(e.w, d).map { routeColor(it.first) }.distinct()
                 cell.addView(RouteBands(c, bands), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, c.dp(4)).apply { setMargins(c.dp(5), c.dp(2), c.dp(5), 0) })
-                if (bands.isNotEmpty()) cell.contentDescription = "Hari $d, langkah rute " +
+                if (bands.isNotEmpty()) cell.contentDescription = com.rudi.game.story.Tanggal.text(d) + ", langkah rute " +
                     com.rudi.game.story.Route.openOn(e.w, d).map { it.first.name }.distinct().joinToString(", ") + " bisa dijalani"
                 strip.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(c.dp(2), 0, c.dp(2), 0) })
             }
@@ -78,7 +78,7 @@ class CalendarApp(private val h: PhoneHost) {
             val steps = all.filter { st -> events.none { stepOf(it) == st } }
             // Later days with nothing planned are left out, so the list stays short.
             if (events.isEmpty() && steps.isEmpty() && d != e.w.day) continue
-            body.addView(W.header(c, (if (d == e.w.day) "Hari ini · " else "") + com.rudi.game.story.Tanggal.full(d) + " · hari $d" +
+            body.addView(W.header(c, (if (d == e.w.day) "Hari ini · " else "") + com.rudi.game.story.Tanggal.full(d) +
                 (com.rudi.game.story.Tanggal.holidayOn(d)?.let { " · " + it.name } ?: "")))
             if (events.isEmpty() && steps.isEmpty()) body.addView(c.ptext("Tidak ada acara.", 14f, t.textDim).apply { setPadding(c.dp(4), 0, 0, c.dp(4)) })
             // Steps and appointments in one list by time: a step without an hour goes first, one with a part of

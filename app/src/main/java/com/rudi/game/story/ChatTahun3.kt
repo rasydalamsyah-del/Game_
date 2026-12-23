@@ -20,6 +20,8 @@ object ChatTahun3 {
     private val LIFE = setOf(Life.DONE)
     private val NOT_LATE = setOf("bab1_akhir_terlambat")
     private val R2 get() = Tanggal.ramadans[1]
+    /** 17 August at the end of the second year (Tanggal), in the long break. */
+    private val MERDEKA_2 get() = Tanggal.dayOf(17, 8, 1)
 
     private fun d(day: Int, h: Int, m: Int = 0, all: Set<String> = emptySet(), none: Set<String> = emptySet()) =
         Cond(dayFrom = day, dayTo = day, from = h * 60 + m, all = LIFE + all, none = none)
@@ -175,7 +177,7 @@ object ChatTahun3 {
             Reply("Saya berminat, Pak. Terima kasih masih ingat.", listOf(friend("harun", 2), flag("magang_tu")), listOf(t("Mulai Selasa depan."), t("Jangan terlambat. Itu juga masih saya ingat."))),
             Reply("Terima kasih, Pak. Semester ini saya fokus ke skripsi.", listOf(friend("harun", 1)), listOf(t("Keputusan yang masuk akal."), t("Semoga lancar."))),
         )),
-        Beat("gkelas_t3b", "grup_kelas", d(724, 18), listOf(
+        Beat("gkelas_t3b", "grup_kelas", d(MERDEKA_2 - 1, 18), listOf(
             g("gilang", "Besok tujuh belasan lagi! Panjat pinang tahun ini hadiahnya kipas angin"),
             g("salsa", "Aku jadi fotografer resmi panitia RT"),
             g("fikri", "Kampus libur. Ayo"),
@@ -305,7 +307,7 @@ object ChatTahun3 {
             effects = kknEnd() + flag("kkn_menyusul")),
         Scene("kkn_gunung_susul", "Menyusul KKN di Desa Kaki Gunung", Cond(dayFrom = 681, dayTo = 682, from = 5 * 60 + 30, until = 10 * 60, at = "stasiun", all = LIFE, none = setOf("kkn_desa", "kkn_selesai")), kknLines(false, late = true),
             effects = kknEnd() + flag("kkn_menyusul")),
-        Scene("tujuh_belasan2", "Tujuh belasan, tahun ketiga", Cond(dayFrom = 725, dayTo = 725, from = 7 * 60 + 30, until = 12 * 60, at = "lapangan", all = LIFE + setOf("ikut_17an_2")), listOf(
+        Scene("tujuh_belasan2", "Tujuh belasan kedua", Cond(dayFrom = MERDEKA_2, dayTo = MERDEKA_2, from = 7 * 60 + 30, until = 12 * 60, at = "lapangan", all = LIFE + setOf("ikut_17an_2")), listOf(
             Say("", "Lapangan Kota lagi. Batang pinang yang sama, oli yang sama, dan Gilang yang sama bersemangatnya."),
             Say("Gilang", "Strategi tahun ini: Fikri di bawah, aku di tengah, kamu di puncak. Seperti tahun lalu, tapi lebih yakin.", Mood.SENYUM),
             Say("", "Kalian jatuh dua kali. Di percobaan ketiga, tanganmu menyentuh kotak hadiah. Isinya kipas angin kecil dan dua bungkus kopi."),
@@ -391,7 +393,7 @@ object ChatTahun3 {
         CalEvent(646, "07.00", "Festival musik Kota Pelabuhan: kereta pagi dari Stasiun Senja", Cond(all = LIFE + setOf("nonton_reza_pelabuhan")), open = "map:stasiun"),
         CalEvent(668, "08.00", "UAS semester lima mulai", Cond(all = LIFE), open = "map:kantor"),
         CalEvent(680, "06.00", "Berangkat KKN dari Stasiun Senja (sampai {tgl:693})", Cond(all = LIFE), open = "map:stasiun"),
-        CalEvent(725, "08.00", "Lomba tujuh belasan di Lapangan Kota", Cond(all = LIFE + setOf("ikut_17an_2")), open = "map:lapangan"),
+        CalEvent(MERDEKA_2, "08.00", "Lomba tujuh belasan di Lapangan Kota", Cond(all = LIFE + setOf("ikut_17an_2")), open = "map:lapangan"),
         CalEvent(745, "08.00", "UTS semester enam mulai", Cond(all = LIFE), open = "map:kantor"),
         CalEvent(763, "19.00", "Pameran foto Salsa di Kafe Lentera", Cond(all = LIFE + setOf("datang_pameran")), open = "map:kafe"),
         CalEvent(792, "08.00", "Turnamen badminton Nadia", Cond(all = LIFE + setOf("nonton_nadia_sma")), open = "map:lapangan"),

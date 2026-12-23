@@ -528,13 +528,11 @@ object Content {
     }
 
     /** The west-wind season covers Bab 6 (days 71 to 91) and the same weeks each year after. */
-    fun seasonOn(day: Int): Season {
-        val d = (day - 1).mod(World.YEAR_DAYS) + 1
-        return when (d) {
-            in 62..104 -> Season.ANGIN_BARAT
-            in 160..250 -> Season.KEMARAU
-            else -> Season.PERALIHAN
-        }
+    /** The season follows the calendar month (Tanggal): the west wind from November to March, the dry season June to September. */
+    fun seasonOn(day: Int): Season = when (Tanggal.of(day).second) {
+        11, 12, 1, 2, 3 -> Season.ANGIN_BARAT
+        6, 7, 8, 9 -> Season.KEMARAU
+        else -> Season.PERALIHAN
     }
 
     /** Days a story scene waits at Bukit Senja (closed in the rain): those stay dry. */

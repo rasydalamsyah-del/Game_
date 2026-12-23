@@ -11,6 +11,8 @@ import com.rudi.game.story.Line.Say
  * Kota Senja, a day at the beach with the group, Nadia's birthday, and the night before semester two.
  */
 object ChatBab7 {
+    /** Nadia's birthday in the first year, 26 December, in the December break. */
+    val NADIA_BDAY: Int by lazy { Tanggal.dayOf(26, 12, 0) }
     private val LIFE = setOf(Life.DONE)
 
     private fun d(day: Int, h: Int, m: Int = 0, all: Set<String> = emptySet(), none: Set<String> = emptySet()) =
@@ -115,8 +117,8 @@ object ChatBab7 {
             Reply("Aku masih di desa, kalian duluan.", emptyList(), listOf(g("fikri", "Oke. Kami kirim foto"), g("gilang", "Pasir buat oleh-oleh"))),
         ), effects = listOf(unlock("place:pantai"))),
 
-        // ------------------------------------------------------------ Day 126, Friday: Nadia's birthday
-        Beat("nadia_b8a", "nadia", d(126, 8), listOf(
+        // ------------------------------------------------------------ 26 December (Tanggal): Nadia's birthday
+        Beat("nadia_b8a", "nadia", d(NADIA_BDAY, 8), listOf(
             t("Kak! Hari ini aku 15 tahun"),
             t("Aku nggak mau hadiah beli. Maunya buatan Kakak sendiri"),
             t("Apa saja. Asal bikin sendiri"),
@@ -124,14 +126,14 @@ object ChatBab7 {
             Reply("Kakak tulis surat panjang buat kamu.", listOf(friend("nadia", 3), flag("surat_nadia")), listOf(t("Surat? Aku simpan selamanya"), t("Jangan yang lebay ya, Kak"))),
             Reply("Kakak gambar kamu lagi main badminton.", listOf(friend("nadia", 2), flag("gambar_nadia")), listOf(t("Gambar Kakak jelek, tapi aku mau"), t("Hahaha bercanda. Aku tunggu"))),
         )),
-        Beat("nadia_b8b", "nadia", d(126, 20, all = setOf("surat_nadia")), listOf(
+        Beat("nadia_b8b", "nadia", d(NADIA_BDAY, 20, all = setOf("surat_nadia")), listOf(
             t("Kak, suratnya sudah aku baca"),
             t("Tiga kali. Yang bagian waktu aku kecil takut ombak, aku nangis"),
             t("Aku simpan di kotak sepatu bareng gambar-gambarku. Jangan bilang Ibu aku nangis"),
         ), listOf(
             Reply("Rahasia aman. Selamat ulang tahun, Dik.", listOf(friend("nadia", 1)), listOf(t("Makasih, Kak"), t("Nanti kalau aku ke kota, suratnya aku bawa"))),
         )),
-        Beat("nadia_b8c", "nadia", d(126, 20, all = setOf("gambar_nadia")), listOf(
+        Beat("nadia_b8c", "nadia", d(NADIA_BDAY, 20, all = setOf("gambar_nadia")), listOf(
             t("Kak! Gambarnya sudah sampai"),
             t("Raketnya kebesaran, kakiku kayak lidi. Tapi aku suka banget"),
             t("Sudah aku tempel di dinding kamar. Di sebelah gambarku sendiri"),
@@ -223,6 +225,6 @@ object ChatBab7 {
         CalEvent(114, "06.00", "Kereta pagi ke Tanjung Lentera (sampai {tgl:127})", Cond(all = LIFE + setOf("pulang_libur"), none = setOf("kerja_libur", "libur_di_desa")), open = "map:stasiun"),
         CalEvent(120, "06.00", "Kereta pagi ke Tanjung Lentera (sampai {tgl:133})", Cond(all = LIFE + setOf("pulang_libur", "kerja_libur"), none = setOf("libur_di_desa")), open = "map:stasiun"),
         CalEvent(124, "10.00", "Ke Pantai Senja bersama Kelompok 3", Cond(all = LIFE + setOf("pantai_kelompok")), open = "map:pantai"),
-        CalEvent(126, "08.00", "Ulang tahun Nadia", Cond(all = LIFE)),
+        CalEvent(NADIA_BDAY, "08.00", "Ulang tahun Nadia", Cond(all = LIFE)),
     )
 }

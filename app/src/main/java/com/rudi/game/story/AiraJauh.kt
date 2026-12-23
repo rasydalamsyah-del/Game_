@@ -50,7 +50,7 @@ object AiraJauh {
         ), listOf(
             Reply("Kamu pasti asisten yang sabar.", listOf(love(1)), listOf(t("Sabar di luar, panik di dalam"), t("Kamu juga jadi kakak tingkat kan?"), t("Kita sama-sama tua sekarang"))),
         )),
-        Beat("aira_s3b", "aira", d(330, 20), listOf(
+        Beat("aira_s3b", "aira", d(352, 20), listOf(
             t("Angin barat sampai juga di Kota Pelabuhan. Kapal-kapal tidak berangkat"),
             t("Aku kepikiran ayahmu. Beliau sehat?"),
         ), listOf(

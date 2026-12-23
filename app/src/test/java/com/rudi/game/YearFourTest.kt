@@ -252,4 +252,25 @@ class YearFourTest {
         com.rudi.game.story.Kos.morning(e)
         assertNull(com.rudi.game.story.Kos.nextTransfer(e.w))
     }
+
+    @Test
+    fun fourStoryYearsAreFourCalendarYears() {
+        // Day 1 is 23 August; day 281, a story year on, is 23 August again, and so is day 1121.
+        for (d in listOf(1, 281, 561, 841, 1121)) assertEquals("23 Agustus", Tanggal.text(d))
+        // Term days run date by date; a break day covers more than one date.
+        assertEquals(1, Tanggal.datesOf(50).size)
+        assertTrue(Tanggal.datesOf(120).size >= 2)
+        assertTrue(Tanggal.datesOf(260).size >= 3)
+        // Holidays fall where the calendar has them: Christmas and 17 August in the breaks.
+        assertTrue(Campus.onBreak(Tanggal.dayOf(25, 12, 0)))
+        assertTrue(Campus.onBreak(Tanggal.dayOf(17, 8, 3)))
+        // No final exam on a holiday, in any of the eight semesters.
+        val exams = (0 until Campus.SEMESTERS).flatMap { s -> (Campus.UAS_WEEK..Campus.UAS_WEEK + 4).map { s * Campus.SEMESTER + it } }
+        assertTrue(exams.none { Tanggal.holidayOn(it)?.noClass == true && Tanggal.holidayOn(it)?.id != "lebaran" })
+        // The seasons follow the months: the west wind in January, the dry season in July.
+        assertEquals(com.rudi.game.story.Content.Season.ANGIN_BARAT, Content.seasonOn(Tanggal.dayOf(10, 1, 1)))
+        assertEquals(com.rudi.game.story.Content.Season.KEMARAU, Content.seasonOn(Tanggal.dayOf(10, 7, 1)))
+        // Graduation is in July of the fourth year.
+        assertEquals(7, Tanggal.of(Skripsi.WISUDA).second)
+    }
 }

@@ -2,8 +2,12 @@ package com.rudi.game.story
 
 /**
  * The calendar date of each game day. Day 1 is Saturday 23 August, the evening the
- * story starts, and the dates run on from there (a leap day every fourth February,
- * the first one in the fourth year). The year itself is never named.
+ * story starts. A story year (World.YEAR_DAYS, 280 days) is a whole calendar year, from
+ * one 23 August to the next: the days of lectures run date by date, and the two breaks
+ * are quicker, so each break day covers two days (the December break, 13 December to
+ * early February) or about three (the long break, June to August). Graduation, four
+ * story years on, is four calendar years on too. A leap day every fourth February,
+ * the first one in the fourth year. The year itself is never named.
  *
  * Holidays and birthdays hang on these dates: Hari Kemerdekaan, Natal, Tahun Baru,
  * Ramadan and Idul Fitri, and everyone's birthday from their profile.
@@ -20,10 +24,30 @@ object Tanggal {
         else -> 31
     }
 
-    /** Date of [day]: (date, month 1..12, year counted from the start). */
-    fun of(day: Int): Triple<Int, Int, Int> {
+    /** Days in story year [y] (23 August to 22 August): 366 when its February has a leap day. */
+    private fun yearLength(y: Int) = if (leap(y + 1)) 366 else 365
+    private const val TERM = 112          // days of lectures and exams in a semester (Campus.LECTURE_END)
+    private const val SHORT_BREAK = 56    // calendar days of the December break
+
+    /** Calendar days from day 1 to the first date of [day]. */
+    fun calendarIndex(day: Int): Int {
+        val y = (day - 1) / World.YEAR_DAYS
+        val t = (day - 1) % World.YEAR_DAYS
+        val start = (0 until y).sumOf { yearLength(it) }
+        val longBreak = yearLength(y) - 2 * TERM - SHORT_BREAK
+        val inYear = when {
+            t < TERM -> t
+            t < Campus.SEMESTER -> TERM + (t - TERM) * SHORT_BREAK / (Campus.SEMESTER - TERM)
+            t < Campus.SEMESTER + TERM -> TERM + SHORT_BREAK + (t - Campus.SEMESTER)
+            else -> 2 * TERM + SHORT_BREAK + (t - Campus.SEMESTER - TERM) * longBreak / (World.YEAR_DAYS - Campus.SEMESTER - TERM)
+        }
+        return start + inYear
+    }
+
+    /** The date [index] calendar days after 23 August of the first year: (date, month 1..12, year). */
+    private fun dateAt(index: Int): Triple<Int, Int, Int> {
         var d = START_DATE; var m = START_MONTH; var y = 0
-        var left = day - 1
+        var left = index
         while (left > 0) {
             val room = length(m, y) - d
             if (left <= room) { d += left; left = 0 } else {
@@ -34,6 +58,16 @@ object Tanggal {
         return Triple(d, m, y)
     }
 
+    /** Date of [day]: (date, month 1..12, year counted from the start). On a break day, its first date. */
+    fun of(day: Int): Triple<Int, Int, Int> = dateAt(calendarIndex(day))
+
+    /** The game day of story year [year] (0 for the first) that covers [date] [month]. */
+    fun dayOf(date: Int, month: Int, year: Int): Int =
+        (year * World.YEAR_DAYS + 1..(year + 1) * World.YEAR_DAYS).first { day -> datesOf(day).any { it.first == date && it.second == month } }
+
+    /** Every date [day] covers: one in term, two or three on a break day. */
+    fun datesOf(day: Int): List<Triple<Int, Int, Int>> = (calendarIndex(day) until calendarIndex(day + 1)).map { dateAt(it) }
+
     /** "23 Agustus". */
     fun text(day: Int): String = of(day).let { "${it.first} ${MONTHS[it.second - 1]}" }
     /** "Sabtu, 23 Agustus". */
@@ -43,7 +77,7 @@ object Tanggal {
 
     /** Every game day from [from] to [to] that falls on [date] [month]. */
     fun daysOn(date: Int, month: Int, from: Int = 1, to: Int = Life.LIVED_DAYS): List<Int> =
-        (from..to).filter { of(it).let { d -> d.first == date && d.second == month } }
+        (from..to).filter { day -> datesOf(day).any { it.first == date && it.second == month } }
 
     class Holiday(val id: String, val name: String, val days: IntRange, val noClass: Boolean, val note: String)
 
@@ -98,5 +132,5 @@ object Tanggal {
     )
 
     /** Birthdays falling on [day]: contact ids. */
-    fun birthdaysOn(day: Int): List<String> = of(day).let { d -> birthdays.filter { it.second == d.first && it.third == d.second }.map { it.first } }
+    fun birthdaysOn(day: Int): List<String> = datesOf(day).let { ds -> birthdays.filter { b -> ds.any { b.second == it.first && b.third == it.second } }.map { it.first } }
 }
