@@ -52,6 +52,13 @@ object Mimpi {
             if (!w.has("ke_desa_penelitian")) "Dalam mimpi kamu duduk di dua meja sekaligus. Di satu meja tumpukan tugas kuliahmu, di meja lain jaring Ayah yang sobek. Kamu menjahit sambil membaca, tanganmu tidak pernah cukup dua. Ayah menepuk bahumu: satu-satu saja, Nak. Kamu terbangun dan merasa lebih ringan."
             else "Dalam mimpi kamu duduk di dua meja sekaligus. Di satu meja kamu menulis laporan penelitian, di meja lain kamu menjahit jaring bersama Ayah. Pak Seno dan Ayah sama-sama bertanya hal yang sama: sudah selesai? Kamu menjawab: belum, dan itu tidak apa-apa."
         },
+        Dream("kkn", 695, "Mimpi: balai desa") { w ->
+            if (!w.has("kkn_selesai")) null
+            else "Dalam mimpi balai desa itu masih penuh anak-anak. Mereka membaca keras-keras, tapi suaranya suara teman-temanmu: Gilang, Nayla, Putri, Fikri. Kamu terbangun di kamar kos yang terlalu sunyi, dan rindu pada keramaian yang baru kemarin kamu tinggalkan."
+        },
+        Dream("tigatahun", 841, "Mimpi: toga") { _ ->
+            "Dalam mimpi kamu berdiri di Bukit Senja memakai toga yang kebesaran. Semua orang yang kamu kenal ada di bawah, melambai dari kota. Kamu ingin turun, tapi kakimu tidak bergerak. Lalu kamu sadar: kamu belum perlu turun. Masih ada satu tahun."
+        },
         Dream("duatahun", 561, "Mimpi: jembatan") { _ ->
             "Dalam mimpi ada jembatan dari Bukit Senja ke dermaga Tanjung Lentera. Kamu berjalan di tengahnya, dan dari kedua ujung orang-orang melambai: teman-temanmu di kota, keluargamu di desa. Kamu tidak perlu memilih ujung. Jembatan itu memang jalanmu."
         },

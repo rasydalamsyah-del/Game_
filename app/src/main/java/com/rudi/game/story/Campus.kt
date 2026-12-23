@@ -162,7 +162,7 @@ object Campus {
     }
 
     /** How many semesters are written out ahead (a long game simply repeats the pattern this far). */
-    const val SEMESTERS = 4
+    const val SEMESTERS = 6
 
     /** Every Monday after Bab 1 that starts a whole week of lectures: from day 17 in the first semester, from the first Monday in the others. */
     fun weeks(): List<Int> = (0 until SEMESTERS).flatMap { s ->

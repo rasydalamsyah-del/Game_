@@ -239,3 +239,21 @@ Threads of Destiny adalah game Rudi sendiri. Bagian ini mencatat apa yang diambi
 | Mimpi paralel | Lima mimpi jalan yang tidak dipilih (malam festival, kos, Minggu sebelum UTS, hidup sebagai nelayan, dua jalan di akhir semester) | Selesai |
 | Potret tokoh | Nayla memakai gambar Kak Wulan (24 tahun). Tokoh muda lain di sana berumur 15, jadi tidak dipakai untuk teman kuliah 18 tahun ke atas | Sebagian |
 
+
+## Tahun ketiga (hari 561 sampai 840)
+
+Semester lima: kuliah mulai Senin, hari ke-563; UTS hari ke-605 sampai 609; UAS hari ke-668 sampai 672; libur mulai hari ke-673. Semester enam: kuliah mulai Senin, hari ke-703; UTS hari ke-745 sampai 749; UAS hari ke-808 sampai 812; libur mulai hari ke-813. Kode: `ChatTahun3.kt`.
+
+- **Bab 27 Semester lima (561 sampai 588):** tahun ketiga dimulai, Lebaran kedua (Idul Fitri hari ke-580) dengan mudik pilihan.
+- **Bab 28 Rencana KKN (589 sampai 616):** Pak Seno membagi kelompok KKN. Ke Tanjung Lentera bila kamu memintanya di Bab 23 (`kkn_desa`), selain itu ke Desa Kaki Gunung dekat kampung Nayla. Program: pembukuan warga atau perpustakaan anak.
+- **Bab 29 Sebelum berangkat (617 sampai 672):** rapat kelompok, bengkel Damar menambah montir, Senja Akustik tampil di festival Kota Pelabuhan.
+- **Bab 30 KKN (673 sampai 700):** dua minggu di desa (hari ke-680 sampai 693) dalam satu adegan malam demi malam (`Effect.Overnight`). Terlambat: menyusul kereta Senin, atau Pak Seno menulis bila tidak berangkat sama sekali.
+- **Bab 31 Semester enam (701 sampai 744):** topik skripsi, magang di ruang TU, tujuh belasan kedua.
+- **Bab 32 Pameran (745 sampai 790):** pameran foto tunggal Salsa, ayah Putri datang ke kampus, Nadia di tim badminton.
+- **Bab 33 Tiga tahun (791 sampai 840):** foto keempat di Bukit Senja, kabar keluarga di hari ke-840 (`tahun3_selesai`), lalu kartu "Tahun ketiga selesai" yang menyebut jujur bahwa tahun keempat belum ditulis (`StoryEnd.kt`).
+
+Aira (bukan setelah akhir Terlambat): pesan di tiap bab, kunjungan libur hari ke-816 sampai 819, dan pertanyaan soal rencana setelah lulus.
+
+## Tanggal, hari besar dan kota yang hidup
+
+Hari 1 adalah Sabtu 23 Agustus (`Tanggal.kt`). Ulang tahun dari profil, Natal, Tahun Baru, Hari Kemerdekaan, Ramadan (hari ke-196 sampai 225 dan 550 sampai 579) dan Idul Fitri (hari ke-226 dan 580) ada di Kalender; kampus libur di hari besar. Berita, Forum Warga dan Jendela berlanjut sampai tahun ketiga (`KotaHidup.kt`), dan Aira menulis duluan bila dua minggu tidak disapa (`AiraJauh.kt`).

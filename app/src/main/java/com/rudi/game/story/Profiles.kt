@@ -19,7 +19,7 @@ object Profiles {
     }
 
     /** When a fact opens, and the hint shown while it is still locked. [ok] gets the world and the contact id. */
-    class Gate(val hint: String, val start: Boolean = false, val ok: (World, String) -> Boolean)
+    class Gate(val hint: String, val start: Boolean = false, val hidden: Boolean = false, val ok: (World, String) -> Boolean)
 
     /**
      * One thing you can know about someone. [item] / [place] mark a liked item or
@@ -44,6 +44,8 @@ object Profiles {
     private fun told(beat: String) = Gate("Dia akan cerita sendiri di chat") { w, _ -> beat in w.delivered }
     /** Something the story reveals (a flag). */
     private fun story(flag: String) = Gate("Terungkap seiring cerita") { w, _ -> w.has(flag) }
+    /** A memory of a choice you made: not shown at all (and not counted) until you made it. */
+    private fun memory(flag: String) = Gate("Kenangan dari pilihanmu", hidden = true) { w, _ -> w.has(flag) }
     /** You picked at least [n] chat replies they liked. */
     private fun pleased(n: Int) = Gate("Pilih balasan yang dia suka") { w, id -> liked(w, id) >= n }
     /** You picked at least [n] chat replies they didn't like. */
@@ -99,9 +101,11 @@ object Profiles {
             f(C, "Alamat baru: Jl. Dermaga Lama 12, Kota Pelabuhan.", story("alamat_aira")),
             f(C, "Keretanya berangkat jam 7 pagi, sehari setelah festival.", story("tiket_peron")),
             f(C, "Gantungan kunci bulan darimu dipasang di tasnya.", story("gantungan_bulan")),
-            f(C, "Kamu bilang Kota Pelabuhan tidak jauh. Dua jam naik kereta.", story("bilang_dekat")),
-            f(C, "Kamu pernah bilang mungkin akan menyusul.", story("bilang_susul")),
-            f(C, "Kamu berjanji menyusul ke Kota Pelabuhan.", story("tawar_susul")),
+            f(C, "Kamu bilang Kota Pelabuhan tidak jauh. Dua jam naik kereta.", memory("bilang_dekat")),
+            f(C, "Kamu pernah bilang mungkin akan menyusul.", memory("bilang_susul")),
+            f(C, "Kamu berjanji menyusul ke Kota Pelabuhan.", memory("tawar_susul")),
+            f(C, "Kamu bilang ingin tinggal dekat laut setelah lulus.", memory("rencana_laut")),
+            f(C, "Kalian bertemu lagi di Bukit Senja di libur semester enam.", memory("aira_kunjung_t3_selesai")),
         )),
         "bima" to Profile("Sahabat", "Sahabatmu sejak SD di Kota Senja. Dulu menangis paling keras waktu kamu pindah ke desa. Kapten tim futsal kampung, berisik dan setia kawan.", listOf(
             f(T, "Selalu ada bola di bagasi motornya, buat jaga-jaga.", talk(1)),
@@ -181,7 +185,8 @@ object Profiles {
             f(C, "Puas dengan laporan mingguanmu.", story("laporan")),
             f(C, "Memuji presentasimu bersama Dita.", story("presentasi")),
             f(C, "Merekomendasikanmu untuk pertukaran ke Universitas Pelabuhan.", story("rekomendasi")),
-            f(C, "Memberimu jam tambahan di ruang TU.", story("tu_tambah")),
+            f(C, "Memberimu jam tambahan di ruang TU.", memory("tu_tambah")),
+            f(C, "Menerimamu magang administrasi di ruang TU di semester enam.", memory("magang_tu")),
         )),
         "ayah" to Profile("Ayah", "Nelayan di Desa Tanjung Lentera, perahunya bernama Lentera Kecil. Menjengukmu di kota di hari ke-15. Pendiam, sayangnya lewat perbuatan.", listOf(
             f(T, "Membalas apa pun di grup dengan satu jempol.", ALWAYS),
@@ -194,15 +199,15 @@ object Profiles {
             f(L, "Melaut sejak umur 15. Fotomu waktu kecil disimpan di dompet, terbungkus plastik biar tidak basah.", near(2)),
             f(U, "3 Agustus. Lebih suka makan bersama daripada kado.", near(2)),
             f(C, "Datang menjengukmu ke Kota Senja di hari ke-15.", story("ayah_pulang")),
-            f(C, "Kamu yang menjemputnya di stasiun saat ia datang ke kota.", story("jemput_ayah")),
-            f(C, "Pernah menunggumu di stasiun yang tak kunjung datang. Ia tidak pernah mengungkitnya.", story("lupa_jemput")),
-            f(C, "Kamu menyarankannya bicara langsung pada Nadia. Ia mencobanya keesokan pagi.", story("ayah_bicara")),
-            f(C, "Kamu berjanji menelepon tiap minggu. Ia menunggu telepon itu.", story("ayah_dekat")),
-            f(C, "Lega saat kamu bilang bisa kerja paruh waktu.", story("ayah_tenang")),
-            f(C, "Kamu pernah bertanya kenapa ia tidak kerja di darat. Jawabannya: laut itu rumah.", story("ayah_tanya")),
-            f(C, "Kamu menyimpan keluhannya dari Ibu.", story("rahasia_ayah")),
-            f(C, "Kalian melaut subuh berdua saat libur semester satu.", story("melaut_ayah")),
-            f(C, "Onderdil mesin Lentera Kecil dibayar dari tabunganmu.", story("bayar_onderdil")),
+            f(C, "Kamu yang menjemputnya di stasiun saat ia datang ke kota.", memory("jemput_ayah")),
+            f(C, "Pernah menunggumu di stasiun yang tak kunjung datang. Ia tidak pernah mengungkitnya.", memory("lupa_jemput")),
+            f(C, "Kamu menyarankannya bicara langsung pada Nadia. Ia mencobanya keesokan pagi.", memory("ayah_bicara")),
+            f(C, "Kamu berjanji menelepon tiap minggu. Ia menunggu telepon itu.", memory("ayah_dekat")),
+            f(C, "Lega saat kamu bilang bisa kerja paruh waktu.", memory("ayah_tenang")),
+            f(C, "Kamu pernah bertanya kenapa ia tidak kerja di darat. Jawabannya: laut itu rumah.", memory("ayah_tanya")),
+            f(C, "Kamu menyimpan keluhannya dari Ibu.", memory("rahasia_ayah")),
+            f(C, "Kalian melaut subuh berdua saat libur semester satu.", memory("melaut_ayah")),
+            f(C, "Onderdil mesin Lentera Kecil dibayar dari tabunganmu.", memory("bayar_onderdil")),
         )),
         "nadia" to Profile("Adikmu", "Kelas 2 SMP di Desa Tanjung Lentera. Suka menggambar dan badminton. Ribut di grup keluarga, tapi paling peka kalau ada yang sedih. Sejak kamu kuliah, kamarmu dipakainya untuk menggambar.", listOf(
             f(T, "Menggambar di pinggir buku tulis, sama seperti kamu dulu.", ALWAYS),
@@ -215,10 +220,11 @@ object Profiles {
             f(L, "Dulu menangis tiap kamu berangkat sekolah karena ingin ikut.", near(3)),
             f(U, "26 Desember, di libur semester. Ingin hadiah buatan tangan.", near(2)),
             f(C, "Membuat grup Keluarga Kita di hari ke-15.", ALWAYS),
-            f(C, "Kamu mengajarinya PR pecahan lewat chat.", story("bantu_nadia_pr")),
-            f(C, "Kamu membayar pendaftaran lomba badmintonnya.", story("bayar_lomba_nadia")),
-            f(C, "Kamu menyarankannya meminta keringanan pada pelatih. Ia berani bertanya.", story("nadia_minta_pelatih")),
-            f(C, "Juara 2 badminton tingkat provinsi.", story("nadia_juara_provinsi")),
+            f(C, "Kamu mengajarinya PR pecahan lewat chat.", memory("bantu_nadia_pr")),
+            f(C, "Kamu membayar pendaftaran lomba badmintonnya.", memory("bayar_lomba_nadia")),
+            f(C, "Kamu menyarankannya meminta keringanan pada pelatih. Ia berani bertanya.", memory("nadia_minta_pelatih")),
+            f(C, "Juara 2 badminton tingkat provinsi.", memory("nadia_juara_provinsi")),
+            f(C, "Kamu menonton turnamen badmintonnya di kota, dengan spanduk kecil yang terbalik.", memory("turnamen_nadia_ditonton")),
         )),
         "damar" to Profile("Teman masa kecil", "Teman sebangku di kelas 3 SD, sebelum kamu pindah ke desa. Kuliah Teknik Mesin di Universitas Senja sambil membantu bengkel bapaknya di dekat Lapangan Kota.", listOf(
             f(T, "Paling jago bikin layangan waktu SD.", ALWAYS),
@@ -231,10 +237,10 @@ object Profiles {
             f(L, "Bengkel itu dibangun kakeknya. Damar generasi ketiga.", near(3)),
             f(U, "12 Februari. Biasanya lupa sendiri.", near(2)),
             f(C, "Bertemu lagi denganmu di bengkel, hari ke-16.", story("kenal_damar")),
-            f(C, "Kamu menyemangatinya membuka bengkel lagi.", story("bengkel_bertahan")),
-            f(C, "Kamu menyarankannya bertanya pada bapaknya soal kuliah.", story("damar_tanya_bapak")),
-            f(C, "Kamu menyarankannya meneruskan bengkel bapaknya.", story("damar_tetap")),
-            f(C, "Bengkelnya kini juga memperbaiki mesin perahu nelayan.", story("bengkel_perahu")),
+            f(C, "Kamu menyemangatinya membuka bengkel lagi.", memory("bengkel_bertahan")),
+            f(C, "Kamu menyarankannya bertanya pada bapaknya soal kuliah.", memory("damar_tanya_bapak")),
+            f(C, "Kamu menyarankannya meneruskan bengkel bapaknya.", memory("damar_tetap")),
+            f(C, "Bengkelnya kini juga memperbaiki mesin perahu nelayan.", memory("bengkel_perahu")),
         )),
         "wulan" to Profile("Teman masa kecil", "Duduk di depanmu di kelas 3 SD. Ia yang mengantarmu sampai gerbang sekolah waktu kamu pindah ke desa. Sekarang mahasiswi Pendidikan Biologi.", listOf(
             f(T, "Ingat hal-hal kecil dari masa SD yang kamu sendiri sudah lupa.", ALWAYS),
@@ -247,8 +253,8 @@ object Profiles {
             f(L, "Pindah kota karena ayahnya dipindah tugas. Ia menangis di hari terakhir kelas 3.", near(3)),
             f(C, "Menanam pohon mangga bersamamu di SD.", story("mangga_ditanam")),
             f(U, "5 Mei. Ingin dirayakan dengan menanam sesuatu.", near(2)),
-            f(C, "Pernah mengajakmu menanam mangga di hari Minggu, dan kamu tidak bisa.", story("tolak_mangga")),
-            f(C, "Kalian membacakan cerita untuk anak-anak SD bersama.", story("baca_sd")),
+            f(C, "Pernah mengajakmu menanam mangga di hari Minggu, dan kamu tidak bisa.", memory("tolak_mangga")),
+            f(C, "Kalian membacakan cerita untuk anak-anak SD bersama.", memory("baca_sd")),
         )),
         "nayla" to Profile("Teman sekelompok", "Perantau dari desa di lereng gunung. Pendiam, catatannya paling lengkap di kelas.", listOf(
             f(T, "Menggambar di pinggir setiap halaman catatan.", ALWAYS),
@@ -261,9 +267,11 @@ object Profiles {
             f(L, "Anak pertama di keluarganya yang kuliah.", near(3)),
             f(C, "Bicara di presentasi kelompok.", story("presentasi_kelompok")),
             f(U, "21 Januari. Malu kalau dirayakan ramai-ramai.", near(2)),
-            f(C, "Kamu mendengarkannya berlatih presentasi sampai ia tidak gemetar.", story("latih_nayla")),
-            f(C, "Kamu pernah memintanya ikut bicara di kelompok.", story("nayla_ditegur")),
-            f(C, "Di malam keakraban, kamu jujur padanya soal takut mengecewakan keluarga.", story("jujur_makrab")),
+            f(C, "Kamu mendengarkannya berlatih presentasi sampai ia tidak gemetar.", memory("latih_nayla")),
+            f(C, "Kamu pernah memintanya ikut bicara di kelompok.", memory("nayla_ditegur")),
+            f(C, "Di malam keakraban, kamu jujur padanya soal takut mengecewakan keluarga.", memory("jujur_makrab")),
+            f(C, "Kamu mengumpulkan buku sumbangan untuk KKN.", memory("kkn_kumpul_buku")),
+            f(C, "Di KKN kalian mengajar anak-anak membaca di balai desa.", memory("kkn_ajar_anak")),
         )),
         "fikri" to Profile("Ketua kelas", "Rajin, selalu membawa termos teh. Malam hari membantu warung tenda ibunya.", listOf(
             f(T, "Membuat grup Kelompok 3 di hari pertama.", ALWAYS),
@@ -276,10 +284,12 @@ object Profiles {
             f(L, "Ayahnya meninggal waktu ia SMA. Warung itu dibangun ibunya sendirian.", near(4)),
             f(C, "Tertidur di kelas setelah jaga warung sampai larut.", story("bantu_fikri") or near(3)),
             f(U, "9 September. Biasanya ia sedang jaga warung.", near(2)),
-            f(C, "Kamu menyarankannya bicara pada Pak Seno soal kesulitannya.", story("lapor_fikri")),
-            f(C, "Kamu menjadi panitia malam keakraban bersamanya.", story("panitia_makrab")),
-            f(C, "Kamu menjadi sekretaris himpunan setelah pemilihan.", story("sekretaris_himpunan")),
-            f(C, "Kamu berbagi cerita mencari kos dengan mahasiswa baru yang ia titipkan padamu.", story("cerita_kos_maba")),
+            f(C, "Kamu menyarankannya bicara pada Pak Seno soal kesulitannya.", memory("lapor_fikri")),
+            f(C, "Kamu menjadi panitia malam keakraban bersamanya.", memory("panitia_makrab")),
+            f(C, "Kamu menjadi sekretaris himpunan setelah pemilihan.", memory("sekretaris_himpunan")),
+            f(C, "Kamu berbagi cerita mencari kos dengan mahasiswa baru yang ia titipkan padamu.", memory("cerita_kos_maba")),
+            f(C, "Kamu mengurus surat izin KKN ke desa.", memory("kkn_urus_surat")),
+            f(C, "Kalian berangkat KKN bersama dari Stasiun Senja.", memory("kkn_siap")),
         )),
         "gilang" to Profile("Teman sekelompok", "Pelawak kelas dan anggota UKM Futsal. Nilainya pas-pasan, semangatnya penuh.", listOf(
             f(T, "Selalu telat sepuluh menit, katanya tradisi.", ALWAYS),
@@ -292,8 +302,9 @@ object Profiles {
             f(L, "Anak bungsu dari empat bersaudara.", near(3)),
             f(C, "Membuka presentasi kelompok dengan lelucon.", story("presentasi_kelompok")),
             f(U, "1 April. Katanya bukan lelucon.", near(2)),
-            f(C, "Kamu menyimpan rahasianya, dan tidak menertawakannya.", story("rahasia_gilang")),
-            f(C, "Nilainya bangkit lagi. Katanya ia berutang es teh seumur hidup padamu.", story("gilang_bangkit")),
+            f(C, "Kamu menyimpan rahasianya, dan tidak menertawakannya.", memory("rahasia_gilang")),
+            f(C, "Nilainya bangkit lagi. Katanya ia berutang es teh seumur hidup padamu.", memory("gilang_bangkit")),
+            f(C, "Kalian memenangkan panjat pinang tujuh belasan, kipas angin kecil.", memory("lomba_17an_2")),
         )),
         "salsa" to Profile("Teman sekelas", "Anggota UKM Fotografi, ceria, pengikutnya banyak di Jendela. Ingin jadi fotografer.", listOf(
             f(T, "Kameranya selalu menggantung di leher.", ALWAYS),
@@ -306,11 +317,13 @@ object Profiles {
             f(L, "Kamera pertamanya hadiah dari kakek.", near(3)),
             f(C, "Mengumpulkan foto untuk portofolio.", talk(2)),
             f(U, "14 Oktober. Ingin difoto, sekali saja, bukan memotret.", near(2)),
-            f(C, "Mamanya akhirnya setuju ia jadi fotografer.", story("mama_salsa_setuju")),
-            f(C, "Menang di pengumuman lomba, dan mamanya datang memeluknya.", story("salsa_juara")),
-            f(C, "Kalian berfoto setahun di Bukit Senja.", story("foto_setahun")),
-            f(C, "Kalian berfoto dua tahun di Bukit Senja, foto ketiga.", story("foto_dua_tahun")),
-            f(C, "Kalian melihat kembang api tahun baru dari Bukit Senja.", story("tahun_baru_bersama")),
+            f(C, "Mamanya akhirnya setuju ia jadi fotografer.", memory("mama_salsa_setuju")),
+            f(C, "Menang di pengumuman lomba, dan mamanya datang memeluknya.", memory("salsa_juara")),
+            f(C, "Kalian berfoto setahun di Bukit Senja.", memory("foto_setahun")),
+            f(C, "Kalian berfoto dua tahun di Bukit Senja, foto ketiga.", memory("foto_dua_tahun")),
+            f(C, "Kalian melihat kembang api tahun baru dari Bukit Senja.", memory("tahun_baru_bersama")),
+            f(C, "Kamu datang ke pameran foto tunggal pertamanya.", memory("pameran_salsa_datang")),
+            f(C, "Kalian berfoto tiga tahun di Bukit Senja, foto keempat.", memory("foto_tiga_tahun")),
         )),
         "reza" to Profile("Teman sekelas", "Perantau dari Kota Pelabuhan, pendiam, pemain gitar. Sepupu teman kos Aira.", listOf(
             f(T, "Main gitar di taman kampus tiap sore.", ALWAYS),
@@ -323,10 +336,11 @@ object Profiles {
             f(L, "Ayahnya nelayan di Kota Pelabuhan.", near(3)),
             f(C, "Ternyata kenal Aira lewat sepupunya.", story("bab3_selesai") or talk(2)),
             f(U, "30 Juni. Pulang ke Pelabuhan kalau bisa.", near(2)),
-            f(C, "Berlatih di dekat lapangan futsal sampai lagunya utuh.", story("reza_siap")),
-            f(C, "Kamu menjadi manajer band Senja Akustik.", story("gabung_band")),
-            f(C, "Kamu menonton pentas pertama Senja Akustik.", story("band_main")),
-            f(C, "Menulis lagu Peron Sore. Katanya bukan tentang kamu.", story("lagu_peron_sore")),
+            f(C, "Berlatih di dekat lapangan futsal sampai lagunya utuh.", memory("reza_siap")),
+            f(C, "Kamu menjadi manajer band Senja Akustik.", memory("gabung_band")),
+            f(C, "Kamu menonton pentas pertama Senja Akustik.", memory("band_main")),
+            f(C, "Menulis lagu Peron Sore. Katanya bukan tentang kamu.", memory("lagu_peron_sore")),
+            f(C, "Kamu berjanji menonton Senja Akustik di festival Kota Pelabuhan.", memory("nonton_reza_pelabuhan")),
         )),
         "putri" to Profile("Teman sekelas", "Ambisius, saingan nilai di kelas. Belajar paling keras, tidur paling sedikit.", listOf(
             f(T, "Selalu duduk di barisan paling depan.", ALWAYS),
@@ -339,10 +353,10 @@ object Profiles {
             f(L, "Kakaknya lulus terbaik di angkatannya. Putri merasa harus menyamai.", near(4)),
             f(C, "Senang ada yang bilang ia sudah cukup.", story("hibur_putri")),
             f(U, "2 Maret. Lebih senang dapat buku daripada pesta.", near(2)),
-            f(C, "Kamu pernah bilang satu nilai tidak sebanding dengan kesehatannya.", story("putri_istirahat")),
-            f(C, "Kamu memberinya rangkuman catatan Bahasa Inggris.", story("bantu_putri")),
-            f(C, "Kalian belajar bersama tiap Rabu.", story("belajar_putri")),
-            f(C, "Pertama kali berani bicara jujur pada ayahnya.", story("putri_bebas")),
+            f(C, "Kamu pernah bilang satu nilai tidak sebanding dengan kesehatannya.", memory("putri_istirahat")),
+            f(C, "Kamu memberinya rangkuman catatan Bahasa Inggris.", memory("bantu_putri")),
+            f(C, "Kalian belajar bersama tiap Rabu.", memory("belajar_putri")),
+            f(C, "Pertama kali berani bicara jujur pada ayahnya.", memory("putri_bebas")),
         )),
         "seno" to Profile("Dosen wali", "Dosen Pengantar Ilmu Sosial sekaligus dosen wali kelasmu. Sabar, selalu membaca berkas mahasiswanya.", listOf(
             f(T, "Memanggil setiap mahasiswa sekali per semester untuk bimbingan.", ALWAYS),
@@ -354,12 +368,18 @@ object Profiles {
             f(L, "Dulu kuliah sambil bekerja di percetakan.", near(3)),
             f(C, "Bimbingan pertama di hari ke-29.", story("bimbingan_1")),
             f(U, "17 November. Mahasiswa kelasnya biasa membawakan kue.", near(2)),
-            f(C, "Kamu datang ke bimbingan pertama dengannya.", story("janji_bimbingan")),
-            f(C, "Tahu kamu kuliah sambil bekerja, dan mengingatkan kuliah tetap utama.", story("seno_tahu_kerja")),
-            f(C, "Kamu pernah bertanya soal ujian susulan kalau sakit.", story("tanya_susulan")),
-            f(C, "Ia yang memberitahumu soal beasiswa prestasi.", story("info_beasiswa")),
-            f(C, "Ia yang mengusulkan beasiswa darurat untukmu saat uang menipis.", story("beasiswa_darurat")),
-            f(C, "Memintamu menemani Putri saat ia sedang berat.", story("temani_putri")),
+            f(C, "Kamu datang ke bimbingan pertama dengannya.", memory("janji_bimbingan")),
+            f(C, "Tahu kamu kuliah sambil bekerja, dan mengingatkan kuliah tetap utama.", memory("seno_tahu_kerja")),
+            f(C, "Kamu pernah bertanya soal ujian susulan kalau sakit.", memory("tanya_susulan")),
+            f(C, "Ia yang memberitahumu soal beasiswa prestasi.", memory("info_beasiswa")),
+            f(C, "Ia yang mengusulkan beasiswa darurat untukmu saat uang menipis.", memory("beasiswa_darurat")),
+            f(C, "Memintamu menemani Putri saat ia sedang berat.", memory("temani_putri")),
+            f(C, "Kamu mengusulkan pembukuan sederhana untuk warga desa di KKN.", memory("kkn_program_buku")),
+            f(C, "Kamu mengusulkan perpustakaan kecil untuk anak-anak desa di KKN.", memory("kkn_program_pustaka")),
+            f(C, "Kamu ingin meneliti nelayan dan musim angin barat untuk skripsi.", memory("skripsi_nelayan")),
+            f(C, "Kamu ingin meneliti anak rantau di kota kecil untuk skripsi.", memory("skripsi_rantau")),
+            f(C, "Kamu menyusul KKN dengan kereta hari Senin.", memory("kkn_menyusul")),
+            f(C, "Di KKN kalian membantu warga mencatat hasil dan utang mereka.", memory("kkn_buku_warga")),
         )),
         "ibu" to Profile("Ibu", "Tinggal di Desa Tanjung Lentera, berjualan gorengan di depan rumah. Selalu menanyakan apakah kamu sudah makan.", listOf(
             f(T, "Masih menyimpan rapor SD-mu di lemari.", near(2)),
@@ -381,11 +401,12 @@ object Profiles {
             f(L, "Dulu bercita-cita jadi guru.", near(3)),
             f(U, "27 April. Hadiah favoritnya: kamu pulang.", near(2) or talk(2)),
             f(C, "Masakan andalannya: opor ayam.", ALWAYS),
-            f(C, "Kamu mengirim uang untuk obat Nadia waktu UTS pertama.", story("kirim_obat_nadia")),
-            f(C, "Kamu memintanya maklum karena sedang fokus UTS. Ia mengerti.", story("fokus_uts")),
-            f(C, "Kamu jujur padanya soal nilai yang turun.", story("jujur_nilai")),
-            f(C, "Kamu membantunya menggoreng bakwan di warung saat libur. Laku semua.", story("bantu_warung_ibu")),
-            f(C, "Kamu berjanji membantu mencari tahu soal SMA untuk Nadia.", story("cari_sma_nadia")),
+            f(C, "Kamu mengirim uang untuk obat Nadia waktu UTS pertama.", memory("kirim_obat_nadia")),
+            f(C, "Kamu memintanya maklum karena sedang fokus UTS. Ia mengerti.", memory("fokus_uts")),
+            f(C, "Kamu jujur padanya soal nilai yang turun.", memory("jujur_nilai")),
+            f(C, "Kamu membantunya menggoreng bakwan di warung saat libur. Laku semua.", memory("bantu_warung_ibu")),
+            f(C, "Kamu berjanji membantu mencari tahu soal SMA untuk Nadia.", memory("cari_sma_nadia")),
+            f(C, "Kamu pulang untuk Lebaran kedua.", memory("lebaran2_di_desa")),
         )),
     )
 
@@ -430,7 +451,8 @@ object Profiles {
     fun facts(w: World, id: String): List<String> = all[id]?.facts.orEmpty().filter { isOpen(w, id, it) }.map { label(it) }
 
     /** How many facts about [id] are open, and how many there are. */
-    fun known(w: World, id: String): Pair<Int, Int> = all[id]?.facts.orEmpty().let { fs -> fs.count { isOpen(w, id, it) } to fs.size }
+    fun known(w: World, id: String): Pair<Int, Int> = all[id]?.facts.orEmpty().filter { !it.gate.hidden || isOpen(w, id, it) }
+        .let { fs -> fs.count { isOpen(w, id, it) } to fs.size }
 
     /** The name of a fact's item or place, or null. */
     fun thingName(f: Fact): String? = when {

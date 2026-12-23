@@ -582,6 +582,12 @@ class PhoneActivity : Activity(), PhoneHost {
     private fun checkEvents() {
         val e = engine
         if (e.w.ending != null && !endingShown) { showEnding(); return }
+        // The written story ends: a look back, and the honest word that the next year isn't written yet.
+        if (com.rudi.game.story.StoryEnd.due(e.w)) {
+            com.rudi.game.story.StoryEnd.shown(e.w)
+            overlay.confirm(com.rudi.game.story.StoryEnd.text(e.w), "Simpan dan ke menu", "Lanjutkan hidup", safeNo = true) { leave() }
+            return
+        }
         // Health at 0: you faint and wake at the hospital the next morning (Pingsan.kt).
         com.rudi.game.story.Pingsan.happen(e)?.let { s -> playScene(s.title, com.rudi.game.story.Pingsan.PLACE, s.lines, onDone = {}); return }
         val call = e.incomingCall()

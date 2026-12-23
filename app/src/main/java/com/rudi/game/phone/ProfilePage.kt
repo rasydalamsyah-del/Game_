@@ -46,7 +46,8 @@ class ProfilePage(private val h: PhoneHost, private val ct: Contact) {
 
         if (p != null) {
             for (s in Profiles.Section.values()) {
-                val facts = p.facts.filter { it.section == s }
+                // A memory of a choice shows only once you made it (Profiles.memory), never as "???".
+                val facts = p.facts.filter { it.section == s && (!it.gate.hidden || Profiles.isOpen(w, ct.id, it)) }
                 if (facts.isEmpty() && s != Profiles.Section.TENTANG) continue
                 body.addView(W.header(c, s.title))
                 val card = W.card(c)

@@ -134,7 +134,7 @@ class Review23Test {
             ?: return   // sources not next to the tests (nothing to scan)
         val all = dir.walkTopDown().filter { it.extension == "kt" }.joinToString("\n") { it.readText() }
         val set = Regex("flag\\(\"([a-z0-9_]+)\"\\)").findAll(all).map { it.groupValues[1] }.groupingBy { it }.eachCount()
-        val markers = setOf("bab2_selesai", "bab4_selesai", "bab6_selesai", "bab8_selesai", "tahun1_selesai", "sem3_selesai", "tahun2_selesai",
+        val markers = setOf("bab2_selesai", "bab4_selesai", "bab6_selesai", "bab8_selesai", "tahun1_selesai", "sem3_selesai", "tahun2_selesai", "tahun3_selesai",
             "orientasi_selesai", "kelompok_mulai", "pulang_libur2", "latihan_4", "siap_uts1_bind",
             "kenal_jendela", "kenal_gym", "kenal_sekolah", "kenal_mall", "kenal_pantai")
         val orphans = set.filter { (f, n) -> f !in markers && Regex("\"" + Regex.escape(f) + "\"").findAll(all).count() <= n }.keys
@@ -155,5 +155,65 @@ class Review23Test {
         com.rudi.game.story.Persona.reset()
         assertEquals("Cabai lagi mahal, Mas.", com.rudi.game.story.Persona.text("Cabai lagi mahal, {mas}."))
         assertEquals("aira", com.rudi.game.story.Persona.artId("aira"))
+    }
+
+    private fun liveTo(e: Engine, day: Int) { while (e.w.day < day) { AutoPlay.passTo(e, 21 * 60); e.sleep() } }
+
+    private fun play(e: Engine, s: com.rudi.game.story.Scene) {
+        fun run(lines: List<com.rudi.game.story.Line>) {
+            for (l in lines) when (l) {
+                is com.rudi.game.story.Line.Choose -> { val o = l.options.first(); e.apply(o.effects); run(o.then) }
+                is com.rudi.game.story.Line.Do -> e.apply(l.effects)
+                is com.rudi.game.story.Line.Say -> Unit
+            }
+        }
+        run(s.lines)
+        e.finishScene(s)
+    }
+
+    @Test
+    fun yearThreeRunsToTheEndAndSaysSo() {
+        assertEquals("KKN", Life.chapter(680).title)
+        assertEquals(33, Life.chapter(840).number)
+        assertTrue(Life.chapter(841).title.startsWith("Bersambung"))
+        val e = afterBab1()
+        liveTo(e, 457)
+        // The contests of semester four were decided, one way or the other.
+        assertTrue(e.w.has("ketua_himpunan") || e.w.has("kalah_pemilihan") || e.w.has("dukung_putri_ketua"))
+        liveTo(e, 680)
+        e.w.minutes = 5 * 60 + 40; e.w.location = "rumah"
+        val kkn = e.travel("stasiun")
+        assertNotNull(kkn)
+        play(e, kkn!!)
+        // Two weeks in the village, back on the afternoon train.
+        assertEquals(693, e.w.day)
+        assertTrue(e.w.has("kkn_selesai"))
+        assertNull(e.w.ending)
+        liveTo(e, 841)
+        assertTrue(e.w.has(Life.WRITTEN_END_FLAG))
+        assertTrue(com.rudi.game.story.StoryEnd.due(e.w))
+        assertTrue(com.rudi.game.story.StoryEnd.text(e.w).contains("belum ditulis"))
+        assertTrue(com.rudi.game.story.Mimpi.dreamed(e.w).any { it.id == "tigatahun" })
+    }
+
+    @Test
+    fun theElectionCanBeLost() {
+        val e = afterBab1()
+        e.w.day = 431; e.w.minutes = 10 * 60
+        e.w.flags += "calon_ketua"
+        e.refresh()
+        assertTrue(e.w.has("peluang_ketua_tipis") || e.w.has("peluang_ketua_imbang") || e.w.has("peluang_ketua_kuat"))
+        e.w.vars[com.rudi.game.story.Campus.SOSIAL] = -9   // a shy player who never campaigned
+        e.w.day = 434; e.w.minutes = 16 * 60
+        e.refresh()
+        assertTrue(e.w.has("kalah_pemilihan"))
+        // Campaign afternoons count.
+        val f = afterBab1()
+        f.w.flags += "calon_ketua"
+        f.w.vars[com.rudi.game.story.Campus.SOSIAL] = 40
+        f.w.vars[com.rudi.game.story.Lomba.KAMPANYE] = 3
+        f.w.day = 434; f.w.minutes = 16 * 60
+        f.refresh()
+        assertTrue(f.w.has("ketua_himpunan"))
     }
 }

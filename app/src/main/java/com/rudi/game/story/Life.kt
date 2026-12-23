@@ -56,22 +56,32 @@ object Life {
         Chapter(24, "Nadia ke kota", 477),
         Chapter(25, "UAS keempat", 512),
         Chapter(26, "Dua tahun", 533),
+        Chapter(27, "Semester lima", 561),
+        Chapter(28, "Rencana KKN", 589),
+        Chapter(29, "Sebelum berangkat", 617),
+        Chapter(30, "KKN", 673),
+        Chapter(31, "Semester enam", 701),
+        Chapter(32, "Pameran", 745),
+        Chapter(33, "Tiga tahun", 791),
     )
-    /** The chapters written out: the first two years (four semesters and their breaks). */
-    const val WRITTEN_DAYS = 560
+    /** The chapters written out: the first three years (six semesters and their breaks). */
+    const val WRITTEN_DAYS = 840
+    /** Set on the evening of the last written day; the "story so far" card follows (StoryEnd). */
+    const val WRITTEN_END_FLAG = "tahun3_selesai"
     /** One semester and its holiday: from here on the pattern repeats, semester after semester. */
     const val SEMESTER_DAYS = 140
 
     fun chapter(day: Int): Chapter {
         if (day > WRITTEN_DAYS) {
+            // Past the written story: honest about it, not a chapter that never comes.
             val sem = (day - 1) / SEMESTER_DAYS + 1
-            return Chapter(26 + sem - 4, "Semester $sem", day)
+            return Chapter(chapters.last().number + 1, "Bersambung · Semester $sem", WRITTEN_DAYS + 1)
         }
         return chapters.last { day >= it.from }
     }
 
     /** "Hari 5 dari 14" during Bab 1, "Hari 23 · Bab 3" after it. */
-    fun dayLabel(w: World): String = if (!bab1Done(w)) "Hari ${w.day} dari ${World.LAST_DAY}" else "Hari ${w.day} · Bab ${chapter(w.day).number}"
+    fun dayLabel(w: World): String = if (!bab1Done(w)) "Hari ${w.day} dari ${World.LAST_DAY}" else if (w.day > WRITTEN_DAYS) "Hari ${w.day} · Bersambung" else "Hari ${w.day} · Bab ${chapter(w.day).number}"
 
     /** How far ahead the calendar and plans look: the festival in Bab 1, two weeks after it. */
     fun horizon(w: World): Int = if (!bab1Done(w)) World.LAST_DAY else w.day + 13
