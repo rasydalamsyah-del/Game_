@@ -1,75 +1,75 @@
 ketuk "Mulai Baru" di 540 1521
 foto 79-tap-create
 ketuk "Mulai|" di 539 1769
-ketuk "Lewati" di 322 1514
+ketuk "Lewati" di 322 1451
 foto 80-tap-home
-ketuk "ChatApp" di 254 2247
+ketuk "ChatApp" di 254 2121
 foto 81-tap-chat
 ketuk "Aira" di 529 461
 lanjut obrolan Aira
 foto 82-tap-aira
-ketuk "Pasti datang, tunggu aku ya." di 540 2008
+ketuk "Pasti datang, tunggu aku ya." di 540 1882
 foto 83-tap-reply
 ketuk ikon "Kalender" di 665 611
 foto 84-tap-calendar
 ketuk "19.00 Ketemu Aira" di 540 1109
 foto 85-tap-map
-ketuk "Pergi ke sini" di 540 2223
+ketuk "Pergi ke sini" di 540 2097
 foto 86-tap-scene
 foto 87-tap-choice
-ketuk "Diam dan menggenggam tangannya" di 540 2225
-ketuk ""Ayo kita nikmati" di 540 2225
+ketuk "Diam dan menggenggam tangannya" di 540 2099
+ketuk ""Ayo kita nikmati" di 540 2099
 foto 88-tap-second-choice
 ketuk "Kamera" di 413 1111
-ketuk "Ambil foto" di 540 2163
+ketuk "Ambil foto" di 540 2037
 ketuk ikon "Kalender" di 665 611
-ketuk "Tunggu 1 jam" di 540 1933
-ketuk "Tunggu 1 jam" di 540 1992
-ketuk "ChatApp" di 254 2247
+ketuk "Tunggu 1 jam" di 540 1807
+ketuk "Tunggu 1 jam" di 540 1866
+ketuk "ChatApp" di 254 2121
 ketuk "Aira" di 529 461
 lanjut obrolan Aira
-ketuk "Aku senang kamu cerita." di 540 2008
-ketuk "Kirim foto dari Galeri" di 283 2260
+ketuk "Aku senang kamu cerita." di 540 1882
+ketuk "Kirim foto dari Galeri" di 283 2134
 foto 88b-tap-photo-picker
-ketuk "Foto Bukit Senja" di 244 1281
+ketuk "Foto Bukit Senja" di 244 1218
 foto 88c-tap-photo-sent
 tombol Foto hilang setelah terkirim
 ketuk "Info kontak Aira" di 540 118
 foto 88d-tap-profile
-ketuk "Telepon|" di 826 2247
+ketuk "Telepon|" di 826 2121
 ketuk Panggil di baris "Aira" di 932 451
 foto 88e-tap-tidak-diangkat
 foto 88g-tap-home-malam
 ketuk ikon "Kalender" di 665 611
 foto 88h-tap-kalender-malam
-ketuk "Tunggu 1 jam" di 540 1992
+ketuk "Tunggu 1 jam" di 540 1866
 foto 88f-tap-ibu-menelepon
-ketuk "Angkat" di 809 2140
-ketuk ""Sudah, Bu. Tadi kami ketemu di bukit." di 540 2087
+ketuk "Angkat" di 809 2014
+ketuk ""Sudah, Bu. Tadi kami ketemu di bukit." di 540 1961
 foto 88i-tap-ibu-selesai
 telepon Ibu diangkat
 ketuk ikon "Kalender" di 665 611
-ketuk "Tidur sampai besok pagi" di 540 2134
+ketuk "Tidur sampai besok pagi" di 540 2008
 foto 89-tap-day-summary
-ketuk "Tidur|" di 757 1627
+ketuk "Tidur|" di 757 1564
 foto 90-tap-day2
 ketuk ikon "Kalender" di 665 611
-ketuk "Tunggu 1 jam" di 540 1933
-ketuk "ChatApp, " di 254 2247
+ketuk "Tunggu 1 jam" di 540 1807
+ketuk "ChatApp, " di 254 2121
 foto 91-tap-chat-day2
 ketuk "Ibu" di 529 461
 lanjut obrolan Ibu
-ketuk "Makasih banyak, Bu. Nanti aku sarapan." di 540 2008
+ketuk "Makasih banyak, Bu. Nanti aku sarapan." di 540 1882
 foto 92-tap-ibu-reply
 ketuk "Belanja" di 665 1359
 foto 93-tap-belanja
 ketuk "SenjaMart" di 479 990
 foto 94-tap-senjamart
 ketuk Pesan di baris "Mi instan" di 899 1020
-ketuk "Tambah jumlah" di 922 997
-ketuk "Tambah jumlah" di 922 997
+ketuk "Tambah jumlah" di 922 934
+ketuk "Tambah jumlah" di 922 934
 foto 94b-tap-pesan-jumlah
-ketuk "Batal|" di 312 1632
+ketuk "Batal|" di 312 1569
 ketuk "Kondisi tubuh" di 118 170
 foto 95-tap-needs-open
 ketuk "Kondisi:" di 540 313
@@ -84,24 +84,24 @@ ketuk "Peta|" di 917 745
 ketuk "Keterangan peta" di 990 574
 foto 99a-tap-peta-keterangan
 ketuk "Keterangan peta" di 717 669
-ketuk "Pin Warung Bu Sri" di 464 858
+ketuk "Pin Warung Bu Sri" di 464 795
 foto 99-tap-peta-warung
-ketuk "Pergi ke sini" di 301 2223
+ketuk "Pergi ke sini" di 301 2097
 foto 100-tap-tiba-warung
-ketuk "Lihat toko" di 778 2223
+ketuk "Lihat toko" di 778 2097
 foto 101-tap-warung-toko
 ketuk Beli di baris "Keripik singkong" di 921 1676
-ketuk "Beli|" di 768 1374
+ketuk "Beli|" di 768 1311
 foto 102-tap-beli-keripik
 ketuk "Tas|" di 162 1741
 foto 103-tap-tas
 ketuk Beri di baris "Keripik singkong" di 776 752
 foto 104-tap-beri-ke
-ketuk "Aira|" di 497 968
+ketuk "Aira|" di 497 905
 foto 104b-tap-hadiah-konfirmasi
-ketuk "Kirim|" di 768 1332
+ketuk "Kirim|" di 768 1269
 foto 105-tap-hadiah-terkirim
-ketuk "ChatApp, " di 254 2247
+ketuk "ChatApp, " di 254 2157
 ketuk "Aira" di 529 461
 lanjut obrolan Aira
 foto 106-tap-hadiah-chat
