@@ -112,11 +112,11 @@ object Needs {
 
     // ---------------------------------------------------------------- travel
 
-    /** Energy a trip to [p] costs: about one point per 8 minutes on the road, at least 2. */
-    fun travelEnergy(p: Place): Int = maxOf(2, p.travel / 8)
+    /** Energy a trip of [minutes] on the road costs: about one point per 8 minutes, at least 2. */
+    fun travelEnergy(minutes: Int): Int = maxOf(2, minutes / 8)
 
-    /** Sanity a long trip to [p] costs: one point per 25 minutes on the road, only for trips of 30 minutes or more. */
-    fun tripStress(p: Place): Int = if (p.travel >= 30) p.travel / 25 else 0
+    /** Sanity a long trip costs: one point per 25 minutes on the road, only for trips of 30 minutes or more. */
+    fun tripStress(minutes: Int): Int = if (minutes >= 30) minutes / 25 else 0
 
     /** A quarrel or broken promise with a contact ([add] < 0 closeness) weighs on your mind. */
     fun upset(w: World, contact: String, add: Int) {
@@ -124,8 +124,8 @@ object Needs {
     }
 
     /** Why the trip to [p] can't be made now, or null. Home and nearby places are always in reach. */
-    fun travelReason(w: World, p: Place): String? {
-        if (p.id == w.location || p.travel <= NEAR) return null
+    fun travelReason(w: World, p: Place, minutes: Int = p.travel): String? {
+        if (p.id == w.location || minutes <= NEAR) return null
         // The last night's festival is never taken away by tiredness.
         if (w.day >= World.LAST_DAY && p.id == "bukit") return null
         if (get(w, ENERGI) < TIRED) return "Kamu terlalu lelah untuk pergi sejauh ini. Pulang dan istirahat, atau tidur dulu."
@@ -175,8 +175,8 @@ object Needs {
 
     val HOME_ACTIONS = listOf(
         HomeAction("Minum air putih", "+20 minum · 5 menit", 0, listOf(Effect.Need(MINUM, 20), Effect.Time(5))),
-        HomeAction("Masak mi instan", "+25 makan · 20 menit · Rp 5.000", 5_000,
-            listOf(Effect.Money(-5_000, "Mi instan"), Effect.Need(MAKAN, 25), Effect.Time(20))),
+        HomeAction("Masak mi instan", "+20 makan, -1 sehat · 20 menit · Rp 4.000", 4_000,
+            listOf(Effect.Money(-4_000, "Mi instan"), Effect.Need(MAKAN, 20), Effect.Need(SEHAT, -1), Effect.Time(20))),
     )
 
     /** Whether [a] can be done now: at home, with enough money, before the story ends. */

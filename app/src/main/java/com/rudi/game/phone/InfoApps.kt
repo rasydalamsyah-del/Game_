@@ -78,7 +78,8 @@ class CalendarApp(private val h: PhoneHost) {
             val steps = all.filter { st -> events.none { stepOf(it) == st } }
             // Later days with nothing planned are left out, so the list stays short.
             if (events.isEmpty() && steps.isEmpty() && d != e.w.day) continue
-            body.addView(W.header(c, if (d == e.w.day) "Hari ini (hari $d)" else "Hari $d"))
+            body.addView(W.header(c, (if (d == e.w.day) "Hari ini · " else "") + com.rudi.game.story.Tanggal.full(d) + " · hari $d" +
+                (com.rudi.game.story.Tanggal.holidayOn(d)?.let { " · " + it.name } ?: "")))
             if (events.isEmpty() && steps.isEmpty()) body.addView(c.ptext("Tidak ada acara.", 14f, t.textDim).apply { setPadding(c.dp(4), 0, 0, c.dp(4)) })
             // Steps and appointments in one list by time: a step without an hour goes first, one with a part of
             // the day sits where that part begins.

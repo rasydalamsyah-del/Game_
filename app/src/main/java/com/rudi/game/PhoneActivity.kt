@@ -144,7 +144,7 @@ class PhoneActivity : Activity(), PhoneHost {
         appLayer = FrameLayout(this)
         root.addView(appLayer, full())
         nav = PhoneNav(appLayer) { refreshHome(); status.onLight = !t.dark }
-        status = StatusBar(this) { Triple("${engine.w.clock}  ·  Hari ${engine.w.day}", engine.w.notes.count { !it.seen }, engine.w.day) }
+        status = StatusBar(this) { Triple("${engine.w.clock}  ·  ${com.rudi.game.story.Tanggal.short(engine.w.day)}  ·  Hari ${engine.w.day}", engine.w.notes.count { !it.seen }, engine.w.day) }
         status.onLight = !t.dark
         status.setOnClickListener { openShade() }
         root.addView(status, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP))
@@ -216,7 +216,7 @@ class PhoneActivity : Activity(), PhoneHost {
         glance = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(10), 0, dp(10), 0) }
         col.addView(glance, W.lp().apply { topMargin = dp(12) })
 
-        clock = ClockWidget(this) { engine.w.minutes to "Hari ${engine.w.day}" }
+        clock = ClockWidget(this) { engine.w.minutes to "${com.rudi.game.story.Tanggal.full(engine.w.day)} · Hari ${engine.w.day}" }
         W.tappable(clock) { openApp("calendar") }
         clock.background = null
         appBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -582,6 +582,8 @@ class PhoneActivity : Activity(), PhoneHost {
     private fun checkEvents() {
         val e = engine
         if (e.w.ending != null && !endingShown) { showEnding(); return }
+        // Health at 0: you faint and wake at the hospital the next morning (Pingsan.kt).
+        com.rudi.game.story.Pingsan.happen(e)?.let { s -> playScene(s.title, com.rudi.game.story.Pingsan.PLACE, s.lines, onDone = {}); return }
         val call = e.incomingCall()
         if (call != null) {
             busy = true

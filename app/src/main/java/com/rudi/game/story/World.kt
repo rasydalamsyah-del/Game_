@@ -136,6 +136,8 @@ class World {
         const val START_MINUTES = 18 * 60 + 10
         const val START_MONEY = 150_000L
         const val LAST_DAY = 14
+        /** One study year: two semesters of 140 days. */
+        const val YEAR_DAYS = 280
         /** Marks a photo deleted from the Gallery that stays in the chat or post it was sent to ([doneEvents]). */
         const val HIDDEN_PHOTO = "hidden_photo:"
 

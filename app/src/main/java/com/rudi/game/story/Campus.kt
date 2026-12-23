@@ -73,9 +73,9 @@ object Campus {
     /** The first day of lectures in the next semester (a Monday). */
     fun nextSemesterStart(day: Int): Int = (semester(day) + 1) * SEMESTER + FIRST_DAY
 
-    fun courseOn(day: Int): Course? = if (!inLectures(day)) null else courses.firstOrNull { it.weekday == weekday(day) }
+    fun courseOn(day: Int): Course? = if (!inLectures(day) || Tanggal.noClass(day)) null else courses.firstOrNull { it.weekday == weekday(day) }
     /** The class days of [c] up to and including [upTo]. */
-    fun classDays(c: Course, upTo: Int): List<Int> = (FIRST_DAY..upTo).filter { inLectures(it) && weekday(it) == c.weekday }
+    fun classDays(c: Course, upTo: Int): List<Int> = (FIRST_DAY..upTo).filter { inLectures(it) && !Tanggal.noClass(it) && weekday(it) == c.weekday }
 
     private fun attendKey(c: Course, day: Int) = "hadir_${c.id}@$day"
     fun attended(w: World, c: Course, day: Int): Boolean = w.has(attendKey(c, day))
@@ -92,7 +92,7 @@ object Campus {
         val c = courseOn(w.day)
         return when {
             w.ending != null -> "Cerita sudah selesai."
-            c == null -> if (w.day < FIRST_DAY) "Kuliah mulai hari Senin, hari ke-$FIRST_DAY." else "Hari ini libur kuliah."
+            c == null -> if (w.day < FIRST_DAY) "Kuliah mulai hari Senin, hari ke-$FIRST_DAY." else Tanggal.holidayOn(w.day)?.takeIf { it.noClass }?.let { "Hari ini libur kuliah: ${it.name}." } ?: "Hari ini libur kuliah."
             attended(w, c, w.day) -> "Kamu sudah ikut kuliah hari ini."
             w.minutes > c.start + LATE -> "Kelas sudah mulai lebih dari $LATE menit. Dosen tidak mengizinkan masuk."
             w.location != PLACE -> "Kuliah di Kampus. Berangkat lewat Peta."
@@ -216,7 +216,7 @@ object Campus {
         weeks().mapIndexedNotNull { k, monday ->
             if (dayInSemester(monday) == UTS_WEEK || dayInSemester(monday) == UAS_WEEK) return@mapIndexedNotNull null
             val c = courses[(k + 3) % courses.size]
-            Quiz("kuis_${c.id}_$k", c.id, monday + c.weekday)
+            Quiz("kuis_${c.id}_$k", c.id, monday + c.weekday).takeIf { !Tanggal.noClass(it.day) }
         } +
         (0 until SEMESTERS).flatMap { s ->
             val base = s * SEMESTER

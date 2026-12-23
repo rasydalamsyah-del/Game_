@@ -9,7 +9,7 @@ object Catalog {
         Item("nasi_goreng", "Nasi goreng", 18_000, "makanan", "Nasi goreng telur, pedasnya pas.", n(Needs.MAKAN to 35)),
         Item("roti", "Roti tawar", 8_000, "makanan", "Roti lembut untuk sarapan.", n(Needs.MAKAN to 15)),
         Item("pizza", "Pizza keju", 65_000, "makanan", "Satu loyang hangat, kejunya meleleh.", n(Needs.MAKAN to 45, Needs.WARAS to 5), gift = true),
-        Item("mi_instan", "Mi instan", 4_000, "makanan", "Cepat dan murah. Jangan tiap hari.", n(Needs.MAKAN to 15, Needs.SEHAT to -2)),
+        Item("mi_instan", "Mi instan", 4_000, "makanan", "Cepat dan murah. Jangan tiap hari.", n(Needs.MAKAN to 20, Needs.SEHAT to -1)),
         Item("sate", "Sate ayam", 25_000, "makanan", "Sepuluh tusuk dengan bumbu kacang.", n(Needs.MAKAN to 30)),
         Item("kue", "Kue cokelat", 22_000, "makanan", "Sepotong kue lembap dari etalase.", n(Needs.MAKAN to 10, Needs.WARAS to 5), gift = true),
         Item("keripik", "Keripik singkong", 6_000, "makanan", "Camilan renyah, gurih pedas.", n(Needs.MAKAN to 8, Needs.WARAS to 2), gift = true),

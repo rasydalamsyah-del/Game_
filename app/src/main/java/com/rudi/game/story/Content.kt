@@ -509,9 +509,57 @@ object Content {
         Weather(World.LAST_DAY, "cerah", 25, "Cerah, bulan purnama"),
     )
 
-    /** After Bab 1 the days borrow the first two weeks' weather in turn (never the festival's full moon). */
-    fun weatherOn(day: Int): Weather = weather.firstOrNull { it.day == day }
-        ?: weather[(day - 1).mod(weather.size - 2)].let { it.copy(day = day, text = it.text.replace(", bulan hampir bulat", "")) }
+    /** Seasons after Bab 1, by day of the 280-day study year. */
+    enum class Season(val label: String, val rain: Int, val cloud: Int) {
+        // Chance in 100 of rain, and of clouds (the rest is clear).
+        ANGIN_BARAT("Musim angin barat", 45, 35),
+        PERALIHAN("Musim pancaroba", 18, 37),
+        KEMARAU("Musim kemarau", 6, 26),
+    }
+
+    /** The west-wind season covers Bab 6 (days 71 to 91) and the same weeks each year after. */
+    fun seasonOn(day: Int): Season {
+        val d = (day - 1).mod(World.YEAR_DAYS) + 1
+        return when (d) {
+            in 62..104 -> Season.ANGIN_BARAT
+            in 160..250 -> Season.KEMARAU
+            else -> Season.PERALIHAN
+        }
+    }
+
+    /** Days a story scene waits at Bukit Senja (closed in the rain): those stay dry. */
+    private val dryDays: Set<Int> by lazy {
+        (scenes + moreScenes).filter { it.cond.at == "bukit" }
+            .flatMap { s -> maxOf(World.LAST_DAY + 1, s.cond.dayFrom)..minOf(s.cond.dayTo, s.cond.dayFrom + 6) }.toSet()
+    }
+
+    private val texts = mapOf(
+        "hujan" to listOf("Hujan seharian", "Hujan deras sore hari", "Gerimis sejak pagi", "Hujan disertai angin", "Hujan ringan, jalanan basah"),
+        "berawan" to listOf("Berawan", "Cerah berawan", "Mendung tipis", "Berawan, angin sejuk", "Langit kelabu, belum hujan"),
+        "cerah" to listOf("Cerah", "Cerah dan hangat", "Cerah, senja jingga", "Cerah, malam berbintang", "Cerah berangin", "Cerah, cocok ke pantai"),
+    )
+
+    /**
+     * Bab 1 has its own fourteen days. After that each day draws its weather from the
+     * season (see [seasonOn]) by a fixed roll per day, so a save always sees the same sky.
+     */
+    fun weatherOn(day: Int): Weather {
+        weather.firstOrNull { it.day == day }?.let { return it }
+        val season = seasonOn(day)
+        val roll = ((day.toLong() * 2654435761L + 97L) ushr 7).mod(100L).toInt()
+        var kind = when {
+            roll < season.rain -> "hujan"
+            roll < season.rain + season.cloud -> "berawan"
+            else -> "cerah"
+        }
+        if (kind == "hujan" && day in dryDays) kind = "berawan"
+        val pool = texts.getValue(kind)
+        val text = pool[((day.toLong() * 40503L) ushr 3).mod(pool.size.toLong()).toInt()]
+        val temp = when (kind) { "hujan" -> 22 + day % 3; "berawan" -> 25 + day % 3; else -> 27 + day % 4 } -
+            (if (season == Season.ANGIN_BARAT) 1 else 0)
+        val label = if (season == Season.PERALIHAN) text else "$text · ${season.label}"
+        return Weather(day, kind, temp, label)
+    }
 
     // ------------------------------------------------------------------- music
 

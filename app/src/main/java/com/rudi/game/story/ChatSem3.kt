@@ -103,10 +103,18 @@ object ChatSem3 {
         ), listOf(
             Reply("Iya, Bu. Masak seperti biasa saja, Pak Seno orangnya sederhana.", listOf(friend("ibu", 1)), listOf(t("Opor dan ikan bakar, sederhana kan?"), t("Hehe"))),
         )),
-        Beat("nadia_s3a", "nadia", d(352, 20), listOf(
+        Beat("nadia_s3a", "nadia", d(352, 20, all = setOf("ke_desa_penelitian")), listOf(
             t("Kak, waktu Pak Seno ke rumah, aku diam-diam dengar ngobrolnya"),
             t("Katanya anak desa juga bisa jadi peneliti"),
             t("Aku jadi mau kuliah juga. Tapi SMA dulu. Di kota"),
+        ), listOf(
+            Reply("Kita yakinkan Ibu bareng-bareng, Dik.", listOf(friend("nadia", 2), flag("dukung_nadia_kota")), listOf(t("YES. Kakak sekutuku"), t("Ayah sudah setuju sebenarnya. Tinggal Ibu"))),
+            Reply("SMA di desa juga bisa membawamu ke kampus, Dik.", listOf(friend("nadia", 1), flag("nadia_sma_desa")), listOf(t("Hmm. Iya juga sih"), t("Aku pikir-pikir dulu"))),
+        )),
+        Beat("nadia_s3b", "nadia", d(352, 20, none = setOf("ke_desa_penelitian")), listOf(
+            t("Kak, tadi guru BK-ku bilang anak desa juga bisa kuliah, bahkan jadi peneliti"),
+            t("Kayak Kakak. Aku jadi mau kuliah juga"),
+            t("Tapi SMA dulu. Di kota"),
         ), listOf(
             Reply("Kita yakinkan Ibu bareng-bareng, Dik.", listOf(friend("nadia", 2), flag("dukung_nadia_kota")), listOf(t("YES. Kakak sekutuku"), t("Ayah sudah setuju sebenarnya. Tinggal Ibu"))),
             Reply("SMA di desa juga bisa membawamu ke kampus, Dik.", listOf(friend("nadia", 1), flag("nadia_sma_desa")), listOf(t("Hmm. Iya juga sih"), t("Aku pikir-pikir dulu"))),
@@ -117,6 +125,13 @@ object ChatSem3 {
             t("Ayahmu orang yang bijak. Sampaikan salam saya."),
         ), listOf(
             Reply("Terima kasih sudah mengajak saya, Pak.", listOf(friend("seno", 2), Effect.Var(Campus.AKADEMIK, 4)), listOf(t("Itu kerja tim."), t("Semester depan ada lomba karya tulis. Pikirkan."))),
+        ), effects = listOf(flag("jurnal_kampus"))),
+        Beat("seno_s3f", "seno", d(365, 10, all = setOf("bantu_laporan_seno"), none = setOf("ke_desa_penelitian")), listOf(
+            t("Laporan penelitian Tanjung Lentera diterima jurnal kampus."),
+            t("Komentarmu pada catatan wawancara membuat bagian tentang musim angin barat jauh lebih tajam."),
+            t("Namamu tercantum sebagai pembantu peneliti. Terima kasih."),
+        ), listOf(
+            Reply("Terima kasih masih melibatkan saya, Pak.", listOf(friend("seno", 2), Effect.Var(Campus.AKADEMIK, 2)), listOf(t("Kamu yang paling paham konteksnya."), t("Semester depan ada lomba karya tulis. Pikirkan."))),
         ), effects = listOf(flag("jurnal_kampus"))),
 
         // ------------------------------------------------------------ Bab 19. Day 372, Saturday: the third finals
@@ -143,9 +158,9 @@ object ChatSem3 {
             t("Janji kita dulu: buah pertama buat kita berdua. Sabtu ini, hari ke-407?"),
         ), listOf(
             Reply("Sabtu ini. Aku bawa pisau, kamu bawa garam.", listOf(friend("wulan", 2), flag("petik_mangga")), listOf(t("Garam dan cabai"), t("Jam 9 di SD ya"))),
-            Reply("Aku masih di desa, Lan. Petik saja duluan, sisakan satu.", listOf(friend("wulan", 1)), listOf(t("Nggak mau. Aku tunggu kamu pulang"), t("Buah pertama harus berdua"))),
+            Reply("Aku masih di desa, Lan. Petik saja duluan, sisakan satu.", listOf(friend("wulan", 1), flag("mangga_tunggu")), listOf(t("Nggak mau. Aku tunggu kamu pulang"), t("Buah pertama harus berdua"))),
         )),
-        Beat("gkel_s3a", "grup_keluarga", d(420, 19), listOf(
+        Beat("gkel_s3a", "grup_keluarga", d(420, 19, all = setOf("jurnal_kampus")), listOf(
             g("ibu", "Besok semester empat ya, Nak"),
             g("nadia", "Dan aku sudah daftar SMA. Rahasia dulu di mana"),
             g("ayah", "Pak Seno kirim jurnal kalian. Ayah simpan di lemari"),
@@ -153,6 +168,39 @@ object ChatSem3 {
         ), listOf(
             Reply("Makasih sudah percaya sama aku, Yah, Bu.", listOf(friend("ibu", 1), friend("ayah", 1), friend("nadia", 1)), listOf(g("ayah", "Kamu yang membuat Ayah percaya."), g("nadia", "Aku nangis baca ini. Jangan bilang siapa-siapa"))),
         ), effects = listOf(flag("sem3_selesai"))),
+        Beat("gkel_s3b", "grup_keluarga", d(420, 19, none = setOf("jurnal_kampus")), listOf(
+            g("ibu", "Besok semester empat ya, Nak"),
+            g("nadia", "Dan aku sudah daftar SMA. Rahasia dulu di mana"),
+            g("ayah", "Nilai semester tigamu sudah Ibu tempel di dinding dapur"),
+            g("ibu", "Ayahmu lihat tiap pagi sebelum melaut"),
+        ), listOf(
+            Reply("Makasih sudah percaya sama aku, Yah, Bu.", listOf(friend("ibu", 1), friend("ayah", 1), friend("nadia", 1)), listOf(g("ayah", "Kamu yang membuat Ayah percaya."), g("nadia", "Aku nangis baca ini. Jangan bilang siapa-siapa"))),
+        ), effects = listOf(flag("sem3_selesai"))),
+        // Day 344 went by without you: Pak Seno and Ibu, who had cooked for the guests.
+        Beat("seno_s3e", "seno", d(345, 9, all = setOf("asisten_seno"), none = setOf("ke_desa_penelitian")), listOf(
+            t("Kemarin kami berangkat tanpa kamu. Putri dan saya tetap mewawancarai para nelayan."),
+            t("Ayahmu yang mengantar kami ke dermaga. Beliau bilang kamu pasti sedang sibuk."),
+            t("Tidak apa-apa. Laporannya masih butuh bantuanmu membaca catatan wawancara."),
+        ), listOf(
+            Reply("Maaf, Pak. Saya akan bantu menyusun laporannya.", listOf(friend("seno", 1), flag("bantu_laporan_seno")), listOf(t("Baik. Kirim komentarmu minggu ini."), t("Namamu tetap saya tulis sebagai pembantu peneliti."))),
+            Reply("Maaf, Pak. Saya tidak bisa melanjutkan.", listOf(friend("seno", -1)), listOf(t("Saya mengerti."), t("Semoga lain kali waktunya lebih longgar."))),
+        )),
+        Beat("ibu_s3c", "ibu", d(344, 20, all = setOf("asisten_seno"), none = setOf("ke_desa_penelitian")), listOf(
+            t("Nak, tadi Pak Seno dan temanmu Putri sampai di desa"),
+            t("Ibu sudah masak ikan bakar banyak, kirain kamu ikut"),
+            t("Nggak apa-apa. Ibu bungkuskan buat Pak Seno. Kamu sehat kan?"),
+        ), listOf(
+            Reply("Maaf, Bu. Aku ketiduran dan ketinggalan kereta.", listOf(friend("ibu", 1), Percaya.honest("ibu")), listOf(t("Ya Allah. Pasang alarm dua kali, Nak"), t("Pak Seno baik sekali. Ayahmu senang ngobrol sama beliau"))),
+            Reply("Ada urusan kampus mendadak, Bu.", Percaya.lie("ibu", "penelitian"), listOf(t("Oh, ya sudah"), t("Pak Seno baik sekali. Ayahmu senang ngobrol sama beliau"))),
+        )),
+        Beat("wulan_s3b", "wulan", d(413, 19, all = setOf("mangga_tunggu"), none = setOf("mangga_berbuah")), listOf(
+            t("Mangganya masih aku jaga dari anak-anak SD, hahaha"),
+            t("Besok Sabtu, hari ke-414. Kamu sudah balik ke kota?"),
+            t("Jam 9 di SD. Aku bawa garam dan cabai"),
+        ), listOf(
+            Reply("Sudah. Jam 9, aku datang.", listOf(friend("wulan", 2), flag("petik_mangga_b")), listOf(t("Akhirnya!"), t("Buah pertama tetap buah pertama"))),
+            Reply("Maaf, Lan. Petik saja, aku nggak bisa.", listOf(friend("wulan", -1)), listOf(t("Yah. Ya sudah"), t("Aku sisakan satu di kulkas kos"))),
+        )),
     )
 
     val scenes = listOf(
@@ -180,19 +228,26 @@ object ChatSem3 {
             )),
             Say("", "Sorenya Ayah mengajak Pak Seno melaut sebentar. Dari dermaga, kamu melihat dua lelaki itu tertawa di atas Lentera Kecil."),
             Say("", "Kereta malam membawa kalian kembali ke Stasiun Senja. Putri tertidur memeluk buku catatannya."),
-        ), effects = listOf(flag("ke_desa_penelitian"), Effect.Money(-40_000, "Tiket kereta ke Tanjung Lentera"), Effect.Time(10 * 60))),
+        ), effects = listOf(flag("ke_desa_penelitian"), Effect.Money(-40_000, "Tiket kereta ke Tanjung Lentera"), Effect.Time(14 * 60))),
         Scene("petik_mangga", "Buah pertama", Cond(dayFrom = 407, dayTo = 407, from = 8 * 60 + 30, until = 12 * 60, at = "sekolah", all = LIFE + setOf("petik_mangga")), listOf(
             Say("", "Pohon mangga itu sekarang lebih tinggi dari kalian berdua. Tiga buah hijau kekuningan menggantung di dahan terendah."),
             Say("Wulan", "Kamu yang petik. Dulu kamu yang gali lubangnya.", Mood.SENYUM),
             Say("", "Mangganya masih agak asam. Kalian memakannya dengan garam dan cabai, duduk di ayunan tua, tertawa seperti anak kelas 3."),
             Say("Wulan", "Tiga tahun lagi buahnya pasti banyak. Kita bagi ke anak-anak SD.", Mood.SENYUM),
         ), effects = listOf(friend("wulan", 3), flag("mangga_berbuah"), Effect.Need(Needs.WARAS, 15))),
+        Scene("petik_mangga_b", "Buah pertama", Cond(dayFrom = 414, dayTo = 414, from = 8 * 60 + 30, until = 12 * 60, at = "sekolah", all = LIFE + setOf("petik_mangga_b")), listOf(
+            Say("", "Wulan sudah duduk di ayunan tua, kakinya menggantung, satu tangan memegang kantong garam."),
+            Say("Wulan", "Akhirnya. Aku sampai mengusir tiga anak kelas 5 yang mau memanjat.", Mood.SENYUM),
+            Say("", "Kamu memetik mangga dari dahan terendah. Masih agak asam, tapi kalian memakannya dengan garam dan cabai sambil tertawa."),
+            Say("Wulan", "Buah pertama harus berdua. Aku nggak menyesal menunggu.", Mood.SENYUM),
+        ), effects = listOf(friend("wulan", 3), flag("mangga_berbuah"), Effect.Need(Needs.WARAS, 15))),
     )
 
     val calendar = listOf(
         CalEvent(284, "14.00", "Mendampingi mahasiswa baru (tiga sore)", Cond(all = LIFE + setOf("dampingi_maba")), open = "map:kantor"),
         CalEvent(325, "08.00", "UTS semester tiga mulai", Cond(all = LIFE), open = "map:kantor"),
-        CalEvent(344, "06.00", "Penelitian di Tanjung Lentera bersama Pak Seno", Cond(all = LIFE + setOf("asisten_seno")), open = "map:stasiun"),
+        CalEvent(344, "06.00", "Penelitian di Tanjung Lentera bersama Pak Seno (kereta 05.30 sampai 09.00)", Cond(all = LIFE + setOf("asisten_seno")), open = "map:stasiun"),
+        CalEvent(414, "09.00", "Memetik mangga bersama Wulan di SD Tunas Senja", Cond(all = LIFE + setOf("petik_mangga_b")), open = "map:sekolah"),
         CalEvent(388, "08.00", "UAS semester tiga mulai", Cond(all = LIFE), open = "map:kantor"),
         CalEvent(407, "09.00", "Memetik mangga pertama bersama Wulan", Cond(all = LIFE + setOf("petik_mangga")), open = "map:sekolah"),
     )

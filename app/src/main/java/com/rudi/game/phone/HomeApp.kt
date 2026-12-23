@@ -54,7 +54,7 @@ class HomeApp(private val h: PhoneHost) {
                 W.lp().apply { bottomMargin = c.dp(10) })
         }
         section("Di rumah", HomeLife.at("rumah"), showAway = false)
-        section("Di luar", HomeLife.all.filter { it.place != "rumah" }, showAway = true)
+        section("Di luar", HomeLife.all.filter { it.place != "rumah" && HomeLife.offered(e.w, it) }, showAway = true)
     }
 
     /** Something that happened today: what it did, and two choices when it waits for you. */

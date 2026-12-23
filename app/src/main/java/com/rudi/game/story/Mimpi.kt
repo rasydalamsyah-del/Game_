@@ -48,8 +48,9 @@ object Mimpi {
             "Dalam mimpi kamu berdiri di peron Tanjung Lentera, setahun lalu, dengan tas yang terlalu berat. Dirimu yang sekarang duduk di bangku seberang, ingin bilang sesuatu. Kereta datang sebelum kamu sempat bicara. Kamu terbangun dan tahu apa yang ingin kamu katakan: kamu akan baik-baik saja."
         },
         // Year two: the village study, from the other side.
-        Dream("peneliti", 345, "Mimpi: dua meja") { _ ->
-            "Dalam mimpi kamu duduk di dua meja sekaligus. Di satu meja kamu menulis laporan penelitian, di meja lain kamu menjahit jaring bersama Ayah. Pak Seno dan Ayah sama-sama bertanya hal yang sama: sudah selesai? Kamu menjawab: belum, dan itu tidak apa-apa."
+        Dream("peneliti", 345, "Mimpi: dua meja") { w ->
+            if (!w.has("ke_desa_penelitian")) "Dalam mimpi kamu duduk di dua meja sekaligus. Di satu meja tumpukan tugas kuliahmu, di meja lain jaring Ayah yang sobek. Kamu menjahit sambil membaca, tanganmu tidak pernah cukup dua. Ayah menepuk bahumu: satu-satu saja, Nak. Kamu terbangun dan merasa lebih ringan."
+            else "Dalam mimpi kamu duduk di dua meja sekaligus. Di satu meja kamu menulis laporan penelitian, di meja lain kamu menjahit jaring bersama Ayah. Pak Seno dan Ayah sama-sama bertanya hal yang sama: sudah selesai? Kamu menjawab: belum, dan itu tidak apa-apa."
         },
         Dream("duatahun", 561, "Mimpi: jembatan") { _ ->
             "Dalam mimpi ada jembatan dari Bukit Senja ke dermaga Tanjung Lentera. Kamu berjalan di tengahnya, dan dari kedua ujung orang-orang melambai: teman-temanmu di kota, keluargamu di desa. Kamu tidak perlu memilih ujung. Jembatan itu memang jalanmu."

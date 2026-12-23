@@ -356,7 +356,7 @@ class MapApp(private val h: PhoneHost, private val focus: String = "") {
             out += W.button(c, "Kegiatan di rumah", filled = false, color = Apps.HOME.color) { h.openApp(Apps.HOME.id) }
             return out
         }
-        if (p.id == e.w.location) for (a in com.rudi.game.story.HomeLife.at(p.id)) {
+        if (p.id == e.w.location) for (a in com.rudi.game.story.HomeLife.at(p.id).filter { com.rudi.game.story.HomeLife.offered(e.w, it) }) {
             val b = W.button(c, a.label.removeSuffix(" di gym"), filled = false, color = Apps.HOME.color) {
                 h.unlessSkipping(a.minutes, a.label.replaceFirstChar { it.lowercase() } + " (" + com.rudi.game.story.Reminders.duration(a.minutes) + ")", dest = a.place) {
                     val r = com.rudi.game.story.HomeLife.doIt(e, a)

@@ -53,11 +53,27 @@ object ChatBab7 {
         // ------------------------------------------------------------ Day 101, Monday: Aira is coming home for the break
         Beat("aira_b7a", "aira", Cond(dayFrom = 101, dayTo = 101, from = 20 * 60, all = LIFE, none = setOf("bab1_akhir_terlambat")), listOf(
             t("{nama}! Aku pulang ke Kota Senja waktu libur semester"),
-            t("Sampai hari Senin, hari ke-115. Siangnya kosong"),
+            t("Aku di kota hari ke-115 sampai Kamis, hari ke-118. Siangnya kosong"),
             t("Bukit Senja lagi? Kali ini siang hari, biar kita lihat kotanya"),
         ), listOf(
             Reply("Iya! Aku tunggu di Bukit Senja.", listOf(love(2), flag("aira_bukit_siang")), listOf(t("Aku bawa roti dari Kota Pelabuhan"), t("Jangan telat ya. Kali ini serius, hehe"))),
-            Reply("Aku lihat dulu jadwalku ya, Ra.", listOf(love(1)), listOf(t("Oke. Kabari aku"), t("Semangat UAS-nya"))),
+            Reply("Aku lihat dulu jadwalku ya, Ra.", listOf(love(1), flag("aira_lihat_jadwal")), listOf(t("Oke. Kabari aku"), t("Semangat UAS-nya"))),
+        )),
+        Beat("aira_b7b", "aira", Cond(dayFrom = 110, dayTo = 110, from = 19 * 60, all = LIFE + setOf("aira_lihat_jadwal"), none = setOf("bab1_akhir_terlambat")), listOf(
+            t("UAS-mu tinggal tiga hari ya"),
+            t("Jadi gimana, bisa ke Bukit Senja siang? Aku di kota hari ke-115 sampai 118"),
+            t("Kalau nggak bisa juga nggak apa-apa. Aku cuma mau tahu"),
+        ), listOf(
+            Reply("Bisa! Siang, di bukit. Aku bawa minum.", listOf(love(2), flag("aira_bukit_siang")), listOf(t("Yay. Aku bawa roti dari Kota Pelabuhan"), t("Sampai ketemu, {nama}"))),
+            Reply("Maaf, Ra. Libur ini aku nggak bisa.", listOf(love(-1)), listOf(t("Oke. Sayang sekali"), t("Lain kali ya. Jaga dirimu"))),
+        )),
+        Beat("aira_b8x", "aira", Cond(dayFrom = 119, dayTo = 119, from = 9 * 60, all = LIFE + setOf("aira_bukit_siang"), none = setOf("bukit_siang", "bab1_akhir_terlambat")), listOf(
+            t("Aku sudah di kereta balik ke Kota Pelabuhan"),
+            t("Kemarin aku sempat duduk di bangku bukit sendirian. Ternyata enak juga, hehe"),
+            t("Nggak apa-apa kok kita nggak jadi ketemu. Libur depan ya?"),
+        ), listOf(
+            Reply("Maaf, Ra. Libur depan aku pasti datang.", listOf(love(1)), listOf(t("Aku catat janjinya"), t("Semangat semester dua!"))),
+            Reply("Iya, libur depan.", emptyList(), listOf(t("Oke"), t("Jaga diri ya"))),
         )),
 
         // ------------------------------------------------------------ Day 106, Saturday: the last study night
@@ -78,7 +94,7 @@ object ChatBab7 {
             t("Nadia sudah beresin kamarmu"),
         ), listOf(
             Reply("Iya, Bu. Aku pulang minggu ini.", listOf(friend("ibu", 2), flag("pulang_libur")), listOf(t("Alhamdulillah. Ibu masak opor"), t("Kabari jam keretanya ya"))),
-            Reply("Aku kerja dulu di kota, Bu. Pulangnya minggu depan.", listOf(friend("ibu", 1), flag("pulang_libur"), flag("kerja_libur")), listOf(t("Iya, nggak apa-apa. Jaga badan"), t("Ibu tunggu"))),
+            Reply("Aku kerja dulu di kota, Bu. Pulangnya minggu depan.", listOf(friend("ibu", 1), flag("pulang_libur"), flag("kerja_libur"), Effect.Var(Campus.SOSIAL, 1)), listOf(t("Iya, nggak apa-apa. Jaga badan"), t("Ibu tunggu. Pulangnya mulai hari Sabtu, hari ke-120 ya"))),
         )),
         Beat("seno_b8a", "seno", d(113, 9), listOf(
             t("Rapor semester satu sudah ada di aplikasi Kuliah."),
@@ -108,6 +124,20 @@ object ChatBab7 {
             Reply("Kakak tulis surat panjang buat kamu.", listOf(friend("nadia", 3), flag("surat_nadia")), listOf(t("Surat? Aku simpan selamanya"), t("Jangan yang lebay ya, Kak"))),
             Reply("Kakak gambar kamu lagi main badminton.", listOf(friend("nadia", 2), flag("gambar_nadia")), listOf(t("Gambar Kakak jelek, tapi aku mau"), t("Hahaha bercanda. Aku tunggu"))),
         )),
+        Beat("nadia_b8b", "nadia", d(126, 20, all = setOf("surat_nadia")), listOf(
+            t("Kak, suratnya sudah aku baca"),
+            t("Tiga kali. Yang bagian waktu aku kecil takut ombak, aku nangis"),
+            t("Aku simpan di kotak sepatu bareng gambar-gambarku. Jangan bilang Ibu aku nangis"),
+        ), listOf(
+            Reply("Rahasia aman. Selamat ulang tahun, Dik.", listOf(friend("nadia", 1)), listOf(t("Makasih, Kak"), t("Nanti kalau aku ke kota, suratnya aku bawa"))),
+        )),
+        Beat("nadia_b8c", "nadia", d(126, 20, all = setOf("gambar_nadia")), listOf(
+            t("Kak! Gambarnya sudah sampai"),
+            t("Raketnya kebesaran, kakiku kayak lidi. Tapi aku suka banget"),
+            t("Sudah aku tempel di dinding kamar. Di sebelah gambarku sendiri"),
+        ), listOf(
+            Reply("Nanti Kakak gambar lagi yang lebih bagus.", listOf(friend("nadia", 1)), listOf(t("Nggak usah. Yang ini sudah paling bagus"), t("Selamat malam, Kak"))),
+        )),
 
         // ------------------------------------------------------------ Day 133, Friday: semester two registration
         Beat("seno_b8b", "seno", d(133, 10), listOf(
@@ -129,21 +159,47 @@ object ChatBab7 {
     )
 
     val scenes = listOf(
-        Scene("pulang_desa", "Pulang ke Tanjung Lentera", Cond(dayFrom = 114, dayTo = 127, from = 6 * 60, until = 10 * 60, at = "stasiun", all = LIFE + setOf("pulang_libur")), listOf(
+        Scene("pulang_desa", "Pulang ke Tanjung Lentera", Cond(dayFrom = 114, dayTo = 127, from = 6 * 60, until = 10 * 60, at = "stasiun", all = LIFE + setOf("pulang_libur"), none = setOf("kerja_libur")), listOf(
             Say("", "Kereta pagi membawamu keluar kota. Sawah, lalu tambak, lalu bau garam yang kamu kenal sejak kecil."),
             Say("", "Di stasiun kecil Tanjung Lentera, Nadia berlari lebih dulu. Ayah berdiri di belakang, tangannya di saku, tersenyum."),
+            Say("", "Ibu memasak opor. Malamnya kalian makan di tikar depan televisi, dan Nadia memamerkan semua gambarnya satu per satu."),
             Say("Ayah", "Besok subuh, ikut ke laut?", Mood.SENYUM),
             Choose(listOf(
                 Option("Ikut melaut bersama Ayah", listOf(friend("ayah", 3), flag("melaut_ayah")), listOf(
+                    Line.Do(listOf(Effect.Overnight(4 * 60 + 30))),
                     Say("", "Subuh itu laut tenang. Lentera Kecil bergoyang pelan. Ayah mengajarimu lagi menebar jaring, seperti waktu kamu kecil."),
                     Say("Ayah", "Kamu masih ingat. Tanganmu saja yang jadi halus.", Mood.SENYUM),
-                    Say("", "Kamu teringat mimpimu tentang hidup sebagai nelayan. Ternyata dua jalan itu tidak harus saling meniadakan."))),
+                    Say("", "Kamu teringat mimpimu tentang hidup sebagai nelayan. Ternyata dua jalan itu tidak harus saling meniadakan."),
+                    Line.Do(listOf(Effect.Time(12 * 60))))),
                 Option("Membantu Ibu di warung gorengan", listOf(friend("ibu", 3), flag("bantu_warung_ibu")), listOf(
-                    Say("", "Kamu menggoreng bakwan sampai tanganmu bau minyak. Tetangga-tetangga mampir hanya untuk bertanya soal kota."),
-                    Say("Ibu", "Laku semua. Kamu pembawa rezeki.", Mood.SENYUM))),
+                    Line.Do(listOf(Effect.Overnight(6 * 60 + 30))),
+                    Say("", "Paginya kamu menggoreng bakwan sampai tanganmu bau minyak. Tetangga-tetangga mampir hanya untuk bertanya soal kota."),
+                    Say("Ibu", "Laku semua. Kamu pembawa rezeki.", Mood.SENYUM),
+                    Line.Do(listOf(Effect.Time(10 * 60))))),
             )),
-            Say("", "Sehari penuh di desa terasa sebentar. Saat kereta sore membawamu kembali ke kota, Nadia melambai sampai kereta menikung."),
-        ), effects = listOf(Effect.Money(-60_000, "Tiket kereta pulang pergi"), Effect.Need(Needs.WARAS, 25), Effect.Time(9 * 60), flag("libur_di_desa"))),
+            Say("", "Semalam di desa terasa sebentar. Saat kereta sore membawamu kembali ke kota, Nadia melambai sampai kereta menikung."),
+        ), effects = listOf(Effect.Money(-60_000, "Tiket kereta pulang pergi"), Effect.Need(Needs.WARAS, 25), flag("libur_di_desa"))),
+        // Working the first week in the city: the train home waits until day 120.
+        Scene("pulang_desa_b", "Pulang ke Tanjung Lentera", Cond(dayFrom = 120, dayTo = 133, from = 6 * 60, until = 10 * 60, at = "stasiun", all = LIFE + setOf("pulang_libur", "kerja_libur"), none = setOf("libur_di_desa")), listOf(
+            Say("", "Kereta pagi membawamu keluar kota. Sawah, lalu tambak, lalu bau garam yang kamu kenal sejak kecil."),
+            Say("", "Di stasiun kecil Tanjung Lentera, Nadia berlari lebih dulu. Ayah berdiri di belakang, tangannya di saku, tersenyum."),
+            Say("", "Ibu memasak opor. Malamnya kalian makan di tikar depan televisi, dan Nadia memamerkan semua gambarnya satu per satu."),
+            Say("Ayah", "Besok subuh, ikut ke laut?", Mood.SENYUM),
+            Choose(listOf(
+                Option("Ikut melaut bersama Ayah", listOf(friend("ayah", 3), flag("melaut_ayah")), listOf(
+                    Line.Do(listOf(Effect.Overnight(4 * 60 + 30))),
+                    Say("", "Subuh itu laut tenang. Lentera Kecil bergoyang pelan. Ayah mengajarimu lagi menebar jaring, seperti waktu kamu kecil."),
+                    Say("Ayah", "Kamu masih ingat. Tanganmu saja yang jadi halus.", Mood.SENYUM),
+                    Say("", "Kamu teringat mimpimu tentang hidup sebagai nelayan. Ternyata dua jalan itu tidak harus saling meniadakan."),
+                    Line.Do(listOf(Effect.Time(12 * 60))))),
+                Option("Membantu Ibu di warung gorengan", listOf(friend("ibu", 3), flag("bantu_warung_ibu")), listOf(
+                    Line.Do(listOf(Effect.Overnight(6 * 60 + 30))),
+                    Say("", "Paginya kamu menggoreng bakwan sampai tanganmu bau minyak. Tetangga-tetangga mampir hanya untuk bertanya soal kota."),
+                    Say("Ibu", "Laku semua. Kamu pembawa rezeki.", Mood.SENYUM),
+                    Line.Do(listOf(Effect.Time(10 * 60))))),
+            )),
+            Say("", "Semalam di desa terasa sebentar. Saat kereta sore membawamu kembali ke kota, Nadia melambai sampai kereta menikung."),
+        ), effects = listOf(Effect.Money(-60_000, "Tiket kereta pulang pergi"), Effect.Need(Needs.WARAS, 25), flag("libur_di_desa"))),
         Scene("bukit_siang", "Bukit Senja, siang hari", Cond(dayFrom = 115, dayTo = 118, from = 11 * 60, until = 17 * 60, at = "bukit", all = LIFE + setOf("aira_bukit_siang")), listOf(
             Say("", "Siang hari, Bukit Senja terasa lain. Kota terlihat jelas sampai ke pelabuhan, atap-atapnya berkilau."),
             Say("Aira", "Ternyata kotanya kecil ya, kalau dilihat dari sini.", Mood.SENYUM),
@@ -163,7 +219,9 @@ object ChatBab7 {
         CalEvent(110, "08.00", "UAS Sejarah Kota Pesisir", Cond(all = LIFE), open = "map:kantor"),
         CalEvent(111, "08.00", "UAS Bahasa Inggris", Cond(all = LIFE), open = "map:kantor"),
         CalEvent(112, "08.00", "UAS Pengantar Ilmu Sosial", Cond(all = LIFE), open = "map:kantor"),
-        CalEvent(115, "12.00", "Bertemu Aira di Bukit Senja", Cond(all = LIFE + setOf("aira_bukit_siang")), open = "map:bukit"),
+        CalEvent(115, "12.00", "Bertemu Aira di Bukit Senja (sampai hari ke-118)", Cond(all = LIFE + setOf("aira_bukit_siang")), open = "map:bukit"),
+        CalEvent(114, "06.00", "Kereta pagi ke Tanjung Lentera (sampai hari ke-127)", Cond(all = LIFE + setOf("pulang_libur"), none = setOf("kerja_libur", "libur_di_desa")), open = "map:stasiun"),
+        CalEvent(120, "06.00", "Kereta pagi ke Tanjung Lentera (sampai hari ke-133)", Cond(all = LIFE + setOf("pulang_libur", "kerja_libur"), none = setOf("libur_di_desa")), open = "map:stasiun"),
         CalEvent(124, "10.00", "Ke Pantai Senja bersama Kelompok 3", Cond(all = LIFE + setOf("pantai_kelompok")), open = "map:pantai"),
         CalEvent(126, "08.00", "Ulang tahun Nadia", Cond(all = LIFE)),
     )

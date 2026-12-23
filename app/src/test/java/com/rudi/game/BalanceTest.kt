@@ -68,10 +68,10 @@ class BalanceTest {
         assertEquals(60, n(dry, Needs.WARAS))
         assertTrue(n(wet, Needs.WARAS) <= 58)
         // A long trip costs a little; a short one doesn't.
-        val far = dayOf(2); Needs.set(far.w, Needs.WARAS, 60); far.travel("kantor")
+        val far = dayOf(2); Needs.set(far.w, Needs.WARAS, 60); val stress = Needs.tripStress(far.travelCost(Content.place("kantor"))); far.travel("kantor")
         val near = dayOf(2); Needs.set(near.w, Needs.WARAS, 60); near.travel("taman")
-        assertEquals(60 - Needs.tripStress(Content.place("kantor")), n(far, Needs.WARAS))
-        assertTrue(Needs.tripStress(Content.place("kantor")) >= 1)
+        assertEquals(60 - stress, n(far, Needs.WARAS))
+        assertTrue(stress >= 1)
         assertEquals(60, n(near, Needs.WARAS))
         // A quarrel or broken promise (closeness lost) weighs on the mind; other numbers don't.
         val q = dayOf(2); Needs.set(q.w, Needs.WARAS, 60)

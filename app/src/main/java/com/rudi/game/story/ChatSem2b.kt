@@ -158,7 +158,7 @@ object ChatSem2b {
             )),
             Say("", "Sore itu Ibu menyuguhkan ikan bakar. Damar makan tiga piring dan tidak berhenti memuji sambalnya."),
             Say("", "Kereta malam membawa kalian kembali ke Stasiun Senja. Damar tertidur lagi, kali ini sambil tersenyum."),
-        ), effects = listOf(friend("damar", 2), Effect.Money(-80_000, "Tiket kereta dua orang"), Effect.Time(10 * 60), flag("mesin_diperbaiki"))),
+        ), effects = listOf(friend("damar", 2), Effect.Money(-80_000, "Tiket kereta dua orang"), Effect.Time(14 * 60), flag("mesin_diperbaiki"))),
         Scene("final_nadia", "Final lomba Nadia", Cond(dayFrom = 211, dayTo = 211, from = 8 * 60, until = 14 * 60, at = "lapangan", all = LIFE + setOf("nonton_nadia")), listOf(
             Say("", "Lapangan Kota dipasangi tenda dan jaring badminton. Nadia memakai kaus biru dengan nomor punggung yang kebesaran."),
             Say("", "Set pertama kalah. Set kedua menang tipis. Di set ketiga, kamu berteriak sampai suaramu habis, dan Ayah ikut berdiri."),

@@ -29,6 +29,24 @@ object StoryCalls {
             Say("", "Telepon ditutup. Suara Ibu masih terasa hangat di telinga."),
         )),
 
+        // Any day: the hospital called Ibu after you fainted (Pingsan.kt). Only the first time.
+        Call("ibu_call_pingsan", "ibu", true, Cond(all = setOf(Pingsan.EVER), from = 8 * 60 + 20), listOf(
+            Say("Ibu", "Nak? Ini Ibu. Tadi pagi rumah sakit telepon ke nomor Ibu, katanya kamu dibawa ke IGD."),
+            Say("Ibu", "Ibu sampai gemetar. Sekarang gimana? Masih pusing?"),
+            Choose(listOf(
+                Option("\"Aku kecapekan, Bu, terus lupa makan. Maaf bikin Ibu khawatir.\"", listOf(friend("ibu", 1), Percaya.honest("ibu")), listOf(
+                    Say("Ibu", "Ya Allah, Nak. Terima kasih sudah jujur sama Ibu."),
+                    Say("Ibu", "Uang buat makan jangan dihemat-hemat. Kalau kurang, bilang Ibu."),
+                )),
+                Option("\"Nggak apa-apa kok, Bu. Cuma pusing sedikit.\"", Percaya.lie("ibu", "pingsan"), listOf(
+                    Say("Ibu", "Pusing sedikit kok sampai masuk IGD..."),
+                    Say("Ibu", "Ya sudah. Tapi janji, kalau ada apa-apa kamu cerita ke Ibu."),
+                )),
+            )),
+            Say("Ibu", "Hari ini istirahat saja. Makan nasi, jangan mi instan. Minum air putih yang banyak."),
+            Say("", "Telepon ditutup. Kamu memandangi gelang infus di pergelangan tanganmu sebentar, lalu pelan-pelan berdiri."),
+        )),
+
         // Day 4, Tuesday: Ibu met Aira's mother at the market
         Call("ibu_call_4", "ibu", true, Cond(dayFrom = 4, dayTo = 4, from = 19 * 60 + 30), listOf(
             Say("Ibu", "Nak, tadi pagi Ibu ke pasar, ketemu ibunya Aira."),
@@ -187,6 +205,7 @@ object StoryCalls {
      * their own voice, and it never gives away the choice the call would have offered.
      */
     val voicemail: Map<String, String> = mapOf(
+        "ibu_call_pingsan" to "Nak, ini Ibu. Rumah sakit telepon, katanya kamu masuk IGD. Ibu khawatir sekali. Telepon Ibu begitu bisa ya.",
         "ibu_call_1" to "Nak, ini Ibu. Sudah sampai di kota? Jangan lupa cari kos yang bersih. Telepon Ibu ya kalau sempat. Jangan lupa makan.",
         "ibu_call_4" to "Nak, Ibu tadi ketemu ibunya Aira di pasar. Ada yang mau Ibu ceritakan. Telepon Ibu ya.",
         "ibu_call_3" to "Halo, Nak? Di sini hujan dari subuh. Ibu cuma mau dengar suaramu. Telepon balik ya.",

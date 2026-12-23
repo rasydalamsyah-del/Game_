@@ -91,12 +91,13 @@ class NeedsTest {
     @Test
     fun farPlacesCostMoreEnergy() {
         val near = Content.place("taman"); val far = Content.place("bukit")
-        assertTrue(Needs.travelEnergy(far) > Needs.travelEnergy(near))
-        assertTrue(Needs.travelEnergy(Content.place("rumah")) >= 2)
+        assertTrue(Needs.travelEnergy(far.travel) > Needs.travelEnergy(near.travel))
+        assertTrue(Needs.travelEnergy(0) >= 2)
         val e = morning()
         val before = n(e, Needs.ENERGI)
+        val cost = e.travelEnergy(Content.place("kantor"))
         e.travel("kantor")
-        assertTrue(n(e, Needs.ENERGI) <= before - Needs.travelEnergy(Content.place("kantor")))
+        assertTrue(n(e, Needs.ENERGI) <= before - cost)
         assertEquals(0, e.travelEnergy(Content.place("kantor")))   // already there
     }
 

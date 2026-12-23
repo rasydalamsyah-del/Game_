@@ -47,6 +47,7 @@ class Engine(val w: World) {
             is Effect.Note -> { addMemo(e.title, e.text); notify("memo", "Catatan baru", e.title, "") }
             is Effect.Unlock -> unlock(e.key)
             is Effect.Need -> Needs.add(w, e.name, e.add)
+            is Effect.Overnight -> { val here = w.location; sleep(); w.minutes = e.wakeAt; w.location = here }
             is Effect.Item -> { val n = (w.bag[e.id] ?: 0) + e.count; if (n > 0) w.bag[e.id] = n else w.bag.remove(e.id); Basi.changed(this, e.id, e.count) }
         }
     }
@@ -114,6 +115,7 @@ class Engine(val w: World) {
         syncWeatherFlags()
         checkDeliveries()   // online orders whose time has come (Shopping.kt)
         Unlocks.auto(this)
+        Lomba.tick(this)   // the election and the essay contest of semester four
         // A beat can open a contact whose own beats come earlier in the list, so look again.
         var opened = -1
         while (opened != w.unlocked.size) { opened = w.unlocked.size; deliverBeats() }
@@ -338,25 +340,39 @@ class Engine(val w: World) {
         notify("unlock", "Terbuka", Unlocks.label(key), key)
     }
 
-    fun travelCost(p: Place): Int = when {
-        p.id == w.location -> 0
-        // Between your kos and the campus: as far as the kos you chose (see Kos.toCampus).
-        p.id == Campus.PLACE || (p.id == "rumah" && w.location == Campus.PLACE) -> Kos.toCampus(w) ?: p.travel
-        else -> p.travel
+    /** Minutes from your kos to [p]: the place's own number, or for the campus, as far as the kos you chose (see Kos.toCampus). */
+    fun fromKos(p: Place): Int = if (p.id == Campus.PLACE) Kos.toCampus(w) ?: p.travel else p.travel
+
+    /**
+     * Minutes on the road from [a] to [b]. To or from your kos it is the place's own
+     * number; between two other places it follows the distance on the Map (about 70
+     * minutes per map unit, at least 5), never longer than going home and out again.
+     */
+    fun minutesBetween(a: Place, b: Place): Int = when {
+        a.id == b.id -> 0
+        a.id == "rumah" -> fromKos(b)
+        b.id == "rumah" -> fromKos(a)
+        else -> {
+            val d = kotlin.math.hypot((a.x - b.x).toDouble(), (a.y - b.y).toDouble())
+            minOf(maxOf(5, Math.round(70 * d).toInt()), fromKos(a) + fromKos(b))
+        }
     }
 
+    /** Minutes from where you are now to [p]. */
+    fun travelCost(p: Place): Int = minutesBetween(Content.place(w.location), p)
+
     /** Energy the trip to [p] costs (0 when already there). */
-    fun travelEnergy(p: Place): Int = if (p.id == w.location) 0 else Needs.travelEnergy(p)
+    fun travelEnergy(p: Place): Int = if (p.id == w.location) 0 else Needs.travelEnergy(travelCost(p))
 
     /** Why the trip to [placeId] can't be made right now (too tired for a far place), or null. */
-    fun travelBlocked(placeId: String): String? = Needs.travelReason(w, Content.place(placeId))
+    fun travelBlocked(placeId: String): String? = Content.place(placeId).let { Needs.travelReason(w, it, travelCost(it)) }
 
     /** Travel somewhere. Returns the scene that plays there, if any. */
     fun travel(placeId: String): Scene? {
         val p = Content.place(placeId)
         if (!placeOpen(p) || travelBlocked(placeId) != null) return null
         Needs.add(w, Needs.ENERGI, -travelEnergy(p))
-        if (p.id != w.location) Needs.add(w, Needs.WARAS, -Needs.tripStress(p))
+        if (p.id != w.location) Needs.add(w, Needs.WARAS, -Needs.tripStress(travelCost(p)))
         doing = 2
         try { advance(travelCost(p)) } finally { doing = 0 }
         w.location = placeId

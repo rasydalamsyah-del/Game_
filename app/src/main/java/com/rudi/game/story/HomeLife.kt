@@ -18,6 +18,10 @@ object HomeLife {
         val effects: List<Effect>, val place: String = "rumah", val price: Long = 0,
         val from: Int = 0, val until: Int = 24 * 60, val perDay: Boolean = false, val perSlot: Boolean = false,
         val needs: String? = null, val keeps: Boolean = false,
+        /** Offered only while this holds (days and flags; the clock is [from]..[until]). */
+        val cond: Cond? = null,
+        /** Extra effects that count toward something (see Lomba). */
+        val counts: String? = null,
     )
 
     private fun n(name: String, add: Int) = Effect.Need(name, add)
@@ -26,7 +30,8 @@ object HomeLife {
         Activity("minum", "Minum air putih", "Minum +20", 5, listOf(n(Needs.MINUM, 20))),
         Activity("masak", "Masak di rumah", "Makan +45, Waras +3, Energi -4. Pakai 1 bahan masakan", 45,
             listOf(n(Needs.MAKAN, 45), n(Needs.WARAS, 3), n(Needs.ENERGI, -4)), needs = "bahan_masak"),
-        Activity("mi", "Masak mi instan", "Makan +25 · Rp 5.000", 20, listOf(Effect.Money(-5_000, "Mi instan"), n(Needs.MAKAN, 25)), price = 5_000),
+        // The same packet as in the shops: same price, same food, same small cost to health.
+        Activity("mi", "Masak mi instan", "Makan +20, Sehat -1 · Rp 4.000", 20, listOf(Effect.Money(-4_000, "Mi instan"), n(Needs.MAKAN, 20), n(Needs.SEHAT, -1)), price = 4_000),
         Activity("tidur_siang", "Tidur siang", "Energi +25, Waras +3 · antara 11.00 dan 16.00, sekali sehari", 90,
             listOf(n(Needs.ENERGI, 25), n(Needs.WARAS, 3)), from = 11 * 60, until = 16 * 60, perDay = true),
         Activity("mandi", "Mandi", "Sehat +4, Waras +4, Energi +3 · sekali tiap bagian hari", 15,
@@ -38,9 +43,21 @@ object HomeLife {
             listOf(n(Needs.ENERGI, -10), n(Needs.WARAS, 10)), perDay = true),
         Activity("latihan", "Latihan di gym", "Fisik +3, Energi -12, Sehat +6, Waras +6 · sekali sehari", 60,
             listOf(n(Needs.ENERGI, -12), n(Needs.SEHAT, 6), n(Needs.WARAS, 6)), place = "gym", perDay = true),
+        // Semester four (Lomba.kt): afternoons that count toward the election and the essay.
+        Activity("kampanye", "Kampanye himpunan", "Sosial +2, Energi -8 · menyapa mahasiswa bersama Fikri · 13.00 sampai 18.00, sekali sehari", 90,
+            listOf(Effect.Var(Campus.SOSIAL, 2), n(Needs.ENERGI, -8)), place = "kantor", from = 13 * 60, until = 18 * 60, perDay = true,
+            cond = Cond(dayFrom = 424, dayTo = 433, all = setOf("calon_ketua")), counts = Lomba.KAMPANYE),
+        Activity("naskah", "Menulis naskah lomba di perpustakaan", "Akademik +1, Energi -10 · bersama Putri dan Nayla · 13.00 sampai 20.00, sekali sehari", 120,
+            listOf(Effect.Var(Campus.AKADEMIK, 1), n(Needs.ENERGI, -10)), place = "kantor", from = 13 * 60, until = 20 * 60, perDay = true,
+            cond = Cond(dayFrom = 437, dayTo = 448, all = setOf("lomba_karya_tulis"), none = setOf(Lomba.SENT)), counts = Lomba.NASKAH),
+        Activity("igd", "Periksa di IGD", "Sehat +30, Waras +2 · Rp 75.000 · sekali sehari", 60,
+            listOf(Effect.Money(-75_000, "Periksa di IGD"), n(Needs.SEHAT, 30), n(Needs.WARAS, 2)), place = "rumah_sakit", price = 75_000, perDay = true),
     )
 
     fun at(place: String) = all.filter { it.place == place }
+
+    /** Whether [a] is on offer at all today (a campaign afternoon only during the campaign). */
+    fun offered(w: World, a: Activity): Boolean = a.cond?.copy(from = 0, until = 24 * 60, slots = emptySet())?.ok(w) ?: true
 
     private fun key(w: World, a: Activity) = "aksi_${a.id}@${w.day}" + if (a.perSlot) "_" + w.slot.name else ""
 
@@ -50,6 +67,7 @@ object HomeLife {
         val placeName = Content.places.firstOrNull { it.id == a.place }?.name ?: a.place
         return when {
             w.ending != null -> "Cerita sudah selesai."
+            !offered(w, a) -> "Tidak ada hari ini."
             w.location != a.place -> "Hanya bisa di $placeName."
             a.place != "rumah" && !e.placeOpen(Content.place(a.place)) -> "$placeName sedang tutup."
             w.minutes < a.from -> "Bisa mulai pukul ${World.clockText(a.from)}."
@@ -71,6 +89,7 @@ object HomeLife {
         if (a.needs != null && !a.keeps) e.apply(listOf(Effect.Item(a.needs, -1)))
         e.apply(a.effects)
         if (a.id == "latihan") Campus.raise(w, Campus.FISIK, 3)
+        a.counts?.let { w.vars[it] = w.v(it) + 1 }
         e.advance(a.minutes)
         e.refresh()
         return when (a.id) {
@@ -78,6 +97,9 @@ object HomeLife {
             "masak" -> "Masakanmu sederhana tapi enak, dan lebih hemat."
             "bersih" -> "Kamarmu rapi lagi. Rasanya lega."
             "latihan" -> "Badan pegal, tapi pikiran segar."
+            "kampanye" -> "Kalian menempel poster dan menyapa kelas-kelas. Fikri mencatat siapa yang tertarik."
+            "naskah" -> "Dua jam di perpustakaan. Naskahnya bertambah beberapa halaman."
+            "igd" -> "Dokter jaga memeriksamu dan memberi vitamin. Kata dokter, kamu cuma perlu makan dan tidur yang cukup."
             "tv" -> "Acara TV-nya lumayan menghibur."
             "konsol" -> "Satu jam main game. Pikiranmu lebih ringan."
             "mandi" -> "Segar setelah mandi."

@@ -116,12 +116,9 @@ object Kos {
         }
         val o = current(w) ?: return
         val due = w.vars[DUE] ?: return
+        // Rent still owed from before: paid by itself as soon as the money is there.
+        if (owed(w) > 0 && w.money >= owed(w)) payOwed(e)
         if (w.day < due) return
-        if (w.day < due) {
-            // Rent still owed from before: paid by itself as soon as the money is there.
-            if (owed(w) > 0 && w.money >= owed(w)) payOwed(e)
-            return
-        }
         val rent = price(w, o)
         w.vars[DUE] = due + PERIOD
         if (owed(w) == 0L && w.money >= rent) {

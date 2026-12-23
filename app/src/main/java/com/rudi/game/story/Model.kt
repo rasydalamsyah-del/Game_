@@ -49,6 +49,8 @@ sealed class Effect {
     data class Need(val name: String, val add: Int) : Effect()
     /** Gives (or takes, if negative) [count] of an item into the bag. */
     data class Item(val id: String, val count: Int = 1) : Effect()
+    /** The night passes where you are (a stay in the village, a night away): you wake there next day at [wakeAt] minutes. */
+    data class Overnight(val wakeAt: Int) : Effect()
 }
 
 fun unlock(key: String) = Effect.Unlock(key)
