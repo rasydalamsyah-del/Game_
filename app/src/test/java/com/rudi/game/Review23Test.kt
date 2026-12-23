@@ -122,4 +122,22 @@ class Review23Test {
         for (s in Content.scenes.filter { it.cond.at == "bukit" && it.cond.dayFrom > World.LAST_DAY })
             assertTrue(s.id, Content.weatherOn(s.cond.dayFrom).kind != "hujan")
     }
+
+    /**
+     * Every choice flag the story sets is read again somewhere: a chat or scene condition, a
+     * profile memory ("Yang kamu tahu"), or code. The exceptions are markers that only close a
+     * chapter or open year three, and keys built in code (like "siap_" + an exam).
+     */
+    @Test
+    fun everyChoiceIsAnsweredLater() {
+        val dir = listOf("src/main/java/com/rudi/game", "app/src/main/java/com/rudi/game").map { java.io.File(it) }.firstOrNull { it.isDirectory }
+            ?: return   // sources not next to the tests (nothing to scan)
+        val all = dir.walkTopDown().filter { it.extension == "kt" }.joinToString("\n") { it.readText() }
+        val set = Regex("flag\\(\"([a-z0-9_]+)\"\\)").findAll(all).map { it.groupValues[1] }.groupingBy { it }.eachCount()
+        val markers = setOf("bab2_selesai", "bab4_selesai", "bab6_selesai", "bab8_selesai", "tahun1_selesai", "sem3_selesai", "tahun2_selesai",
+            "orientasi_selesai", "kelompok_mulai", "pulang_libur2", "latihan_4", "siap_uts1_bind",
+            "kenal_jendela", "kenal_gym", "kenal_sekolah", "kenal_mall", "kenal_pantai")
+        val orphans = set.filter { (f, n) -> f !in markers && Regex("\"" + Regex.escape(f) + "\"").findAll(all).count() <= n }.keys
+        assertTrue("Pilihan yang tidak pernah dibalas: $orphans", orphans.isEmpty())
+    }
 }

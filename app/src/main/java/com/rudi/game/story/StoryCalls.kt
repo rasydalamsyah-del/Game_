@@ -204,7 +204,7 @@ object StoryCalls {
      * What a caller says on the voice message when an incoming call goes unanswered. Short, in
      * their own voice, and it never gives away the choice the call would have offered.
      */
-    val voicemail: Map<String, String> = mapOf(
+    val voicemail: Map<String, String> = AiraJauh.voicemail + mapOf(
         "ibu_call_pingsan" to "Nak, ini Ibu. Rumah sakit telepon, katanya kamu masuk IGD. Ibu khawatir sekali. Telepon Ibu begitu bisa ya.",
         "ibu_call_1" to "Nak, ini Ibu. Sudah sampai di kota? Jangan lupa cari kos yang bersih. Telepon Ibu ya kalau sempat. Jangan lupa makan.",
         "ibu_call_4" to "Nak, Ibu tadi ketemu ibunya Aira di pasar. Ada yang mau Ibu ceritakan. Telepon Ibu ya.",

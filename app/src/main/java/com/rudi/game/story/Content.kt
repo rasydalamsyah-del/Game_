@@ -83,7 +83,7 @@ object Content {
      * Every chat, in story order (docs/CERITA.md): the one-to-one chats of each week and the two
      * group chats. The engine delivers them one conversation at a time (see Engine.deliverBeats).
      */
-    val beats: List<Beat> = ChatWeek1.beats + ChatWeek2.beats + GroupChats.beats + ChatBab2.beats + ChatBab3.beats + ChatBab4.beats + ChatBab5.beats + ChatBab6.beats + ChatBab7.beats + ChatSem2a.beats + ChatSem2b.beats + ChatSem3.beats + ChatSem4.beats
+    val beats: List<Beat> = ChatWeek1.beats + ChatWeek2.beats + GroupChats.beats + ChatBab2.beats + ChatBab3.beats + ChatBab4.beats + ChatBab5.beats + ChatBab6.beats + ChatBab7.beats + ChatSem2a.beats + ChatSem2b.beats + ChatSem3.beats + ChatSem4.beats + KotaHidup.beats + AiraJauh.beats
 
     // ------------------------------------------------------------------ places
 
@@ -217,7 +217,7 @@ object Content {
     )
 
     // Added after the main list so ids stay stable.
-    val moreScenes = ChatBab2.scenes + ChatBab3.scenes + ChatBab4.scenes + ChatBab5.scenes + ChatBab6.scenes + ChatBab7.scenes + ChatSem2a.scenes + ChatSem2b.scenes + ChatSem3.scenes + ChatSem4.scenes + listOf(
+    val moreScenes = ChatBab2.scenes + ChatBab3.scenes + ChatBab4.scenes + ChatBab5.scenes + ChatBab6.scenes + ChatBab7.scenes + ChatSem2a.scenes + ChatSem2b.scenes + ChatSem3.scenes + ChatSem4.scenes + KotaHidup.scenes + AiraJauh.scenes + listOf(
         Scene("bima_4", "Taman Kota", Cond(dayFrom = Days.TICKET, dayTo = Days.TICKET, slots = setOf(Slot.SORE, Slot.MALAM), none = setOf("stasiun_4"), at = "taman", minVar = "bima" to 2), listOf(
             Say("", "Lampu taman baru menyala. Bima menendang bola ke dinding, sendirian."),
             Say("Bima", "Eh, datang juga. Aku kepikiran omonganmu soal Aira."),
@@ -365,7 +365,7 @@ object Content {
     // ------------------------------------------------------------------- calls
 
     /** Every phone call of the story (StoryCalls); outside these nobody picks up (see busyReason). */
-    val calls: List<Call> get() = StoryCalls.calls
+    val calls: List<Call> get() = StoryCalls.calls + AiraJauh.calls
 
     /**
      * Why [contact] does not pick up a call the story has not asked for. It fits the person and the
@@ -449,19 +449,19 @@ object Content {
         News("n_warung", "Kota", "Warung Bu Sri kini buka sejak pukul enam", "Pelanggan pagi tidak perlu menunggu lagi. Nasi uduk dan teh manis sudah siap sebelum orang berangkat kerja dan kuliah.", Cond(dayTo = 3), 20),
         News("n_kereta", "Kota", "Kereta sore ke Kota Pelabuhan ditambah", "Mulai minggu depan ada keberangkatan tambahan setiap sore dari Stasiun Senja. Tiket bisa dibeli di loket atau lewat Jelajah.", Cond(dayTo = 4), 21),
         News("n_cerah", "Cuaca", "Senja paling cerah bulan ini", "Warga memadati Bukit Senja untuk menikmati matahari terbenam yang jingga keunguan.", Cond(dayTo = 2), 0),   // the hill at dusk, nobody in it
-        News("n_festival", "Kota", "Festival Lentera digelar malam bulan purnama", "Panitia memastikan Festival Lentera tahun ini digelar di Bukit Senja pada malam bulan purnama, hari ke-14, mulai pukul 19.00.", Cond(dayFrom = 2), 6, place = "bukit", at = Slot.MALAM, festival = true),
+        News("n_festival", "Kota", "Festival Lentera digelar malam bulan purnama", "Panitia memastikan Festival Lentera tahun ini digelar di Bukit Senja pada malam bulan purnama, hari ke-14, mulai pukul 19.00.", Cond(dayFrom = 2, dayTo = World.LAST_DAY), 6, place = "bukit", at = Slot.MALAM, festival = true),
         News("n_bioskop", "Hiburan", "Bioskop Lentera putar film kota pelabuhan", "Film tentang penjaga mercusuar di kota pelabuhan diputar setiap malam pukul 19.00 sepanjang minggu ini.", Cond(dayFrom = Days.SCHOOL, dayTo = Days.BEACH), 4, place = "bioskop", at = Slot.MALAM),
         News("n_pantai", "Cuaca", "Dua hari cerah, Pantai Senja ramai sore hari", "Ombak tenang dan langit cerah diperkirakan sampai Kamis. Pedagang jagung bakar kembali buka.", Cond(dayFrom = Days.CINEMA, dayTo = Days.BEACH), 5, place = "pantai", at = Slot.SIANG),
         News("n_seleksi", "Olahraga", "Seleksi ulang tim futsal kota digelar hari ke-10", "Panitia membuka seleksi ulang di Lapangan Kota untuk pemain yang belum lolos tahap pertama.", Cond(dayFrom = Days.AFTER_RAIN, dayTo = Days.TRIAL), 7, place = "lapangan", at = Slot.SORE),
-        News("n_lentera", "Kota", "Warga mulai membuat lentera kertas", "Sanggar di taman kota membagikan rangka bambu gratis bagi warga yang ingin membuat lentera sendiri untuk festival.", Cond(dayFrom = Days.FAREWELL), 8, place = "taman", at = Slot.SORE),
+        News("n_lentera", "Kota", "Warga mulai membuat lentera kertas", "Sanggar di taman kota membagikan rangka bambu gratis bagi warga yang ingin membuat lentera sendiri untuk festival.", Cond(dayFrom = Days.FAREWELL, dayTo = World.LAST_DAY), 8, place = "taman", at = Slot.SORE),
         News("n_hujan", "Cuaca", "Hujan seharian, jalan ke bukit ditutup", "Jalur menuju Bukit Senja ditutup sementara karena licin. Diperkirakan dibuka kembali besok.", Cond(dayFrom = Days.RAIN, dayTo = Days.RAIN), 3, place = "bukit", at = Slot.SIANG, rainy = true),
-        News("n_pelabuhan", "Ekonomi", "Universitas Pelabuhan perluas program pertukaran", "Kampus di kota sebelah membuka kuota baru untuk mahasiswa dari kota-kota kecil, lengkap dengan kerja paruh waktu di kampus.", Cond(dayFrom = Days.RAIN), 8, place = "stasiun", at = Slot.SIANG),
+        News("n_pelabuhan", "Ekonomi", "Universitas Pelabuhan perluas program pertukaran", "Kampus di kota sebelah membuka kuota baru untuk mahasiswa dari kota-kota kecil, lengkap dengan kerja paruh waktu di kampus.", Cond(dayFrom = Days.RAIN, dayTo = 25), 8, place = "stasiun", at = Slot.SIANG),
         // Small items that follow what the player did: the town notices.
         News("n_alumni", "Kota", "Alumni mampir sebelum SD Tunas Senja dicat ulang", "Beberapa alumni datang melihat kelas lama mereka. Coretan di meja kelas 6B ternyata masih ada.", Cond(dayFrom = Days.SCHOOL + 1, dayTo = Days.SCHOOL + 3, all = setOf("sekolah_4")), 0, place = "sekolah", at = Slot.SIANG),
-        News("n_kiper", "Olahraga", "Seleksi ulang futsal: satu nama baru masuk tim kota", "Seorang pemain yang sempat gagal di seleksi pertama akhirnya lolos seleksi ulang. Katanya ia berlatih tiap sore bersama seorang teman yang jadi kipernya.", Cond(dayFrom = Days.TRIAL + 1, all = setOf("bima_lolos")), 7, place = "lapangan", at = Slot.SORE),
-        News("n_cabang", "Ekonomi", "Universitas Pelabuhan menyambut mahasiswa pertukaran dari Kota Senja", "Rekomendasi dari Universitas Senja membuka jalan bagi beberapa mahasiswa baru untuk kuliah satu semester di sana.", Cond(dayFrom = Days.TRIAL, all = setOf("rekomendasi")), 8, place = "stasiun", at = Slot.PAGI),
-        News("n_purnama", "Kota", "Malam ini bulan purnama", "Langit diperkirakan cerah. Festival Lentera siap menerbangkan ratusan lentera kertas.", Cond(dayFrom = World.LAST_DAY), 9, place = "bukit", at = Slot.MALAM, festival = true),
-    )
+        News("n_kiper", "Olahraga", "Seleksi ulang futsal: satu nama baru masuk tim kota", "Seorang pemain yang sempat gagal di seleksi pertama akhirnya lolos seleksi ulang. Katanya ia berlatih tiap sore bersama seorang teman yang jadi kipernya.", Cond(dayFrom = Days.TRIAL + 1, all = setOf("bima_lolos"), dayTo = 30), 7, place = "lapangan", at = Slot.SORE),
+        News("n_cabang", "Ekonomi", "Universitas Pelabuhan menyambut mahasiswa pertukaran dari Kota Senja", "Rekomendasi dari Universitas Senja membuka jalan bagi beberapa mahasiswa baru untuk kuliah satu semester di sana.", Cond(dayFrom = Days.TRIAL, all = setOf("rekomendasi"), dayTo = 30), 8, place = "stasiun", at = Slot.PAGI),
+        News("n_purnama", "Kota", "Malam ini bulan purnama", "Langit diperkirakan cerah. Festival Lentera siap menerbangkan ratusan lentera kertas.", Cond(dayFrom = World.LAST_DAY, dayTo = World.LAST_DAY + 1), 9, place = "bukit", at = Slot.MALAM, festival = true),
+    ) + KotaHidup.news.sortedBy { it.day }
 
     // -------------------------------------------------------------------- jobs
 
@@ -600,7 +600,7 @@ object Content {
             listOf("Bu Ratna (RT 03)" to "Bikin sendiri juga bisa, kertasnya ada di minimarket.")),
         ForumPost(World.LAST_DAY, "Bu Ratna (RT 03)", "Malam ini purnama! Festival Lentera mulai jam 7 di Bukit Senja. Sampai jumpa di sana.",
             listOf("Pak Darto" to "Jangan lupa bawa jaket, angin bukit dingin.")),
-    )
+    ) + KotaHidup.forum.sortedBy { it.day }
 
     val pages = listOf(
         WebPage("beranda.sj", "Beranda", "Selamat datang di Jelajah.\n\n[Berita Kota](berita.sj)\n[Toko Buku Kenanga](kenanga.sj)\n[Info Pertukaran Mahasiswa](lowongan.sj)\n[Forum Warga](forum.sj)"),
@@ -612,7 +612,7 @@ object Content {
 
     // ---------------------------------------------------------------- calendar
 
-    val calendar = ChatBab2.calendar + ChatBab3.calendar + ChatBab4.calendar + ChatBab5.calendar + ChatBab6.calendar + ChatBab7.calendar + ChatSem2a.calendar + ChatSem2b.calendar + ChatSem3.calendar + ChatSem4.calendar + listOf(
+    val calendar = ChatBab2.calendar + ChatBab3.calendar + ChatBab4.calendar + ChatBab5.calendar + ChatBab6.calendar + ChatBab7.calendar + ChatSem2a.calendar + ChatSem2b.calendar + ChatSem3.calendar + ChatSem4.calendar + KotaHidup.calendar + AiraJauh.calendar + listOf(
         CalEvent(1, "19.00", "Ketemu Aira di Bukit Senja", open = "map:bukit"),
         CalEvent(2, "16.00", "Futsal di Taman Kota", Cond(all = setOf("futsal_ya")), open = "map:taman"),
         CalEvent(Days.TICKET, "16.00", "Temani Aira beli tiket di Stasiun", Cond(all = setOf("temani")), open = "map:stasiun"),

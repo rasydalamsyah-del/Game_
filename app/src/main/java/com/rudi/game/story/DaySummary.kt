@@ -88,6 +88,9 @@ object DaySummary {
             if (days > Romance.IGNORE_DAYS && w.romanceLog["pudar:" + c.id] != w.day + 1)
                 out += Warning("${c.name} belum kamu sapa ${days - 1} hari. Malam ini kedekatan bisa turun.", "Sapa", "chat:" + c.id)
         }
+        // Aira far away: no closeness lost, but a gentle note after almost two weeks.
+        if (w.has(Life.DONE) && !w.has("bab1_akhir_terlambat") && w.day <= Life.WRITTEN_DAYS && AiraJauh.quietDays(w) >= AiraJauh.QUIET_DAYS - 2)
+            out += Warning("${Romance.name("aira")} belum kamu sapa ${AiraJauh.quietDays(w)} hari. Satu pesan sudah cukup.", "Sapa", "chat:aira")
         return out
     }
 

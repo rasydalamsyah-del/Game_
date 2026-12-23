@@ -222,7 +222,7 @@ class SocialTest {
         val places = Content.places.map { it.id }.toSet()
         val people = Content.contacts.map { it.id }.toSet()
         for (p in Social.posts) {
-            assertTrue(p.id, p.author in people && p.place in places && p.day in 1..World.LAST_DAY)
+            assertTrue(p.id, p.author in people && p.place in places && p.day in 1..com.rudi.game.story.Life.WRITTEN_DAYS)
             assertTrue(p.id, p.options.size in 2..3 && p.options.any { it.fits })
             assertTrue(p.id, p.chatter.all { it.first in people && it.first != p.author })
             assertTrue(p.id, p.cg < 14)

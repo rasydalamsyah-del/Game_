@@ -100,6 +100,7 @@ class Engine(val w: World) {
         w.location = "rumah"
         w.markDayStart()
         Romance.nightly(this)   // closeness fades with someone you have ignored for days
+        AiraJauh.nightly(this)  // Aira, far away, writes first after two quiet weeks
         Kos.morning(this)       // rent and Ibu's monthly transfer
         Lowongan.morning(this)  // answers to job applications
         Basi.morning(this)      // food that went off overnight
