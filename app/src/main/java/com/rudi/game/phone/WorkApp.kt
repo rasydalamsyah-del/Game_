@@ -35,7 +35,7 @@ class WorkApp(private val h: PhoneHost) {
     fun build(): View {
         e.markSeen("work")
         val body = W.col(c)
-        body.addView(c.ptext("Hari ${e.w.day} · ${e.w.slot.label} ${e.w.clock}", 14f, t.textDim))
+        body.addView(c.ptext("${com.rudi.game.story.Tanggal.now(e.w)} · ${e.w.slot.label} ${e.w.clock}", 14f, t.textDim))
         body.addView(c.ptext("Kerja paruh waktu di sela kuliah: di ruang TU fakultas, dan setelah Bab 1 juga di kota lewat Lowongan. Pekerjaan memakan waktu. Gaji masuk ke Pay sesuai nilai kerjamu: 55% di nilai terendah, penuh di nilai 100.", 13f, t.textDim).apply { setPadding(0, c.dp(4), 0, c.dp(6)) })
         val jobs = e.jobsToday()
         if (jobs.isEmpty()) body.addView(W.empty(c, "Belum ada pekerjaan hari ini."))

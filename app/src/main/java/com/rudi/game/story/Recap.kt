@@ -8,7 +8,7 @@ object Recap {
     fun lines(e: Engine): List<String> {
         val w = e.w
         val out = ArrayList<String>()
-        out += "Hari ${w.day}, ${w.slot.label.lowercase()} pukul ${w.clock}. Kamu di ${Content.place(w.location).name}."
+        out += "${Tanggal.now(w)}, ${w.slot.label.lowercase()} pukul ${w.clock}. Kamu di ${Content.place(w.location).name}."
         // The newest decision that counted, in the order it was made (not the day it could first appear).
         val byKey = ChoiceMap.forks.filter { it.branches.size > 1 }.flatMap { f -> f.branches.map { it.key to (f to it) } }.toMap()
         val last = w.picks.toList().asReversed().firstNotNullOfOrNull { byKey[it] }

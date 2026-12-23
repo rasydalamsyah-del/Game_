@@ -32,7 +32,7 @@ class LifeTest {
         assertTrue(Life.bab1Done(e.w))
         assertEquals("janji", Life.bab1Ending(e.w))
         assertEquals(2, Life.chapter(e.w.day).number)
-        assertEquals("Hari 15 · Bab 2", Life.dayLabel(e.w))
+        assertEquals("Bab 2 · Semester 1", Life.dayLabel(e.w))
         // Days keep coming: no ending on the nights after the festival.
         repeat(10) { e.sleep() }
         assertNull(e.w.ending)

@@ -88,6 +88,6 @@ class SaveStore(context: Context) {
 
         fun describe(w: World): String =
             (if (w.playerName.isNotBlank()) w.playerName + " · " else "") +
-                if (w.ending != null) "Tamat" else "Hari ${w.day} · ${w.slot.label} ${w.clock} · ${money(w.money)}"
+                if (w.ending != null) "Tamat" else "${com.rudi.game.story.Tanggal.now(w)} · ${w.slot.label} ${w.clock} · ${money(w.money)}"
     }
 }

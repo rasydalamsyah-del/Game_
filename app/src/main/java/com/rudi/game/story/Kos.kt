@@ -3,8 +3,8 @@ package com.rudi.game.story
 /**
  * Where you live in Kota Senja (taken from Rudi's own game, Threads of Destiny, and fitted to mylife).
  * You came from Desa Tanjung Lentera to study, so the first thing to settle is a boarding room (kos).
- * Three to choose from, each with its own price and nights: rent is taken every 30 days from your
- * money, Ibu's monthly transfer arrives every 30 days, and two missed payments mean you are asked to
+ * Three to choose from, each with its own price and nights: rent is taken every 30 dates (a month
+ * by the calendar, so fewer game days in a break) from your money, Ibu's monthly transfer arrives as often, and two missed payments mean you are asked to
  * leave until you find another room. The place id stays "rumah", so the map and saves keep working.
  */
 object Kos {
@@ -102,7 +102,7 @@ object Kos {
         if (!w.has("kos_pernah")) {
             e.pay(FIRST_HELP, "Kiriman Ibu untuk kos")
             w.flags += "kos_pernah"
-            if (NEXT_TRANSFER !in w.vars) w.vars[NEXT_TRANSFER] = w.day + PERIOD
+            if (NEXT_TRANSFER !in w.vars) w.vars[NEXT_TRANSFER] = Tanggal.plusDates(w.day, PERIOD)
         }
         if (nego && o.id == "ratmi") w.flags += NEGO
         current(w)?.let { old -> if (old.deposit > 0) e.pay(old.deposit, "Deposit ${old.name} kembali") }
@@ -110,9 +110,9 @@ object Kos {
         w.flags -= EVICTED
         w.flags += "kos_" + o.id
         e.pay(-moveCost(w, o, nego), "Sewa ${o.name}" + if (o.deposit > 0) " + deposit" else "")
-        w.vars[DUE] = w.day + PERIOD
+        w.vars[DUE] = Tanggal.plusDates(w.day, PERIOD)
         w.vars[LATE] = 0
-        e.notify("rumah", "Kos baru", "${o.name}. Sewa berikutnya ${Tanggal.text(w.day + PERIOD)}." + if (o.id == "melati") " Pintu dikunci pukul 22.00." else "")
+        e.notify("rumah", "Kos baru", "${o.name}. Sewa berikutnya ${Tanggal.text(Tanggal.plusDates(w.day, PERIOD))}." + if (o.id == "melati") " Pintu dikunci pukul 22.00." else "")
         return "Kamu pindah ke ${o.name}."
     }
 
@@ -135,13 +135,13 @@ object Kos {
         }
         w.vars[NEXT_TRANSFER]?.let { if (w.day >= it) {
             e.pay(MONTHLY, "Kiriman bulanan dari Ibu")
-            w.vars[NEXT_TRANSFER] = it + PERIOD
+            w.vars[NEXT_TRANSFER] = Tanggal.plusDates(it, PERIOD)
         } }
         // Still no room by Monday: Ibu books Kos Melati and pays the first month herself.
         if (current(w) == null && !w.has("kos_pernah") && !w.has(EVICTED) && w.day >= FALLBACK_DAY) {
             w.flags += "kos_pernah"; w.flags += "kos_melati"
-            w.vars[DUE] = w.day + PERIOD
-            if (NEXT_TRANSFER !in w.vars) w.vars[NEXT_TRANSFER] = w.day + PERIOD
+            w.vars[DUE] = Tanggal.plusDates(w.day, PERIOD)
+            if (NEXT_TRANSFER !in w.vars) w.vars[NEXT_TRANSFER] = Tanggal.plusDates(w.day, PERIOD)
             e.notify("rumah", "Ibu memesankan kos", "Kos Melati dekat kampus, bulan pertama sudah Ibu bayar. Bisa pindah kapan saja.")
         }
         val o = current(w) ?: return
@@ -150,12 +150,12 @@ object Kos {
         if (owed(w) > 0 && w.money >= owed(w)) payOwed(e)
         if (w.day < due) return
         val rent = price(w, o)
-        w.vars[DUE] = due + PERIOD
+        w.vars[DUE] = Tanggal.plusDates(due, PERIOD)
         if (rent == 0L) return
         if (owed(w) == 0L && w.money >= rent) {
             e.pay(-rent, "Sewa ${o.name}")
             w.vars[LATE] = 0
-            e.notify("rumah", "Sewa kos dibayar", "${o.name}: ${rp(rent)}. Berikutnya ${Tanggal.text(due + PERIOD)}.")
+            e.notify("rumah", "Sewa kos dibayar", "${o.name}: ${rp(rent)}. Berikutnya ${Tanggal.text(Tanggal.plusDates(due, PERIOD))}.")
             return
         }
         w.vars[OWED] = w.v(OWED) + (rent / 1000).toInt()
@@ -172,7 +172,7 @@ object Kos {
             e.notify("rumah", "Kamu harus keluar dari kos", "${o.owner} meminta kamarmu dikosongkan. Cari kos lain lewat aplikasi Rumah.")
             return
         }
-        e.notify("rumah", "Sewa kos belum dibayar", "${o.owner} menagih ${rp(owed(w))}. Bayar lewat aplikasi Rumah sebelum ${Tanggal.text(due + PERIOD)}, atau kamu harus keluar.")
+        e.notify("rumah", "Sewa kos belum dibayar", "${o.owner} menagih ${rp(owed(w))}. Bayar lewat aplikasi Rumah sebelum ${Tanggal.text(Tanggal.plusDates(due, PERIOD))}, atau kamu harus keluar.")
     }
 
     /** Pay what is owed now. Returns a line for the toast, or null if the money isn't enough. */

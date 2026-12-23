@@ -138,7 +138,7 @@ object Kejadian {
             cond = { knows(it, "ayah") && it.w.day >= 71 }, once = true,
             picks = listOf(
                 Pick("Bilang tidak usah kirim bulan ini", "Ibu diam lama di telepon. \"Anak Ibu sudah besar.\" Kiriman bulan ini tidak datang.") {
-                    it.w.vars["kiriman_berikut"]?.let { d -> it.w.vars["kiriman_berikut"] = d + Kos.PERIOD }
+                    it.w.vars["kiriman_berikut"]?.let { d -> it.w.vars["kiriman_berikut"] = Tanggal.plusDates(d, Kos.PERIOD) }
                     it.w.vars["ibu"] = it.w.v("ibu") + 3; it.w.vars["ayah"] = it.w.v("ayah") + 3; it.w.flags += "tolak_kiriman" },
                 Pick("Bilang kamu masih butuh", "\"Iya, Ibu usahakan. Jangan khawatir.\"") { Needs.add(it.w, Needs.WARAS, -4) }),
             memo = "Musim angin barat. Ayah tidak melaut; kiriman dari rumah bisa telat."),

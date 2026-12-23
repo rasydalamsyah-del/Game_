@@ -28,6 +28,8 @@ object Tanggal {
     private fun yearLength(y: Int) = if (leap(y + 1)) 366 else 365
     private const val TERM = 112          // days of lectures and exams in a semester (Campus.LECTURE_END)
     private const val SHORT_BREAK = 56    // calendar days of the December break
+    /** The break day (counted from 0) that is 31 December alone: 13 December + 18 dates. */
+    private const val EVE_DAY = 9
 
     /** Calendar days from day 1 to the first date of [day]. */
     fun calendarIndex(day: Int): Int {
@@ -37,7 +39,9 @@ object Tanggal {
         val longBreak = yearLength(y) - 2 * TERM - SHORT_BREAK
         val inYear = when {
             t < TERM -> t
-            t < Campus.SEMESTER -> TERM + (t - TERM) * SHORT_BREAK / (Campus.SEMESTER - TERM)
+            // The December break, two dates a day; New Year's Eve has a day to itself, so the eve
+            // and 1 January never share one, and the last break day takes three.
+            t < Campus.SEMESTER -> (t - TERM).let { k -> TERM + 2 * k - (if (k > EVE_DAY) 1 else 0) }
             t < Campus.SEMESTER + TERM -> TERM + SHORT_BREAK + (t - Campus.SEMESTER)
             else -> 2 * TERM + SHORT_BREAK + (t - Campus.SEMESTER - TERM) * longBreak / (World.YEAR_DAYS - Campus.SEMESTER - TERM)
         }
@@ -58,8 +62,58 @@ object Tanggal {
         return Triple(d, m, y)
     }
 
-    /** Date of [day]: (date, month 1..12, year counted from the start). On a break day, its first date. */
-    fun of(day: Int): Triple<Int, Int, Int> = dateAt(calendarIndex(day))
+    /** The first date of [day]. */
+    fun firstOf(day: Int): Triple<Int, Int, Int> = dateAt(calendarIndex(day))
+
+    /**
+     * Date of [day]: (date, month 1..12, year counted from the start). On a break day that covers
+     * a holiday or a birthday, that date (17 August is 17 August); otherwise its first date.
+     */
+    fun of(day: Int): Triple<Int, Int, Int> {
+        val all = datesOf(day)
+        if (all.size == 1) return all[0]
+        return all.firstOrNull { d -> FIXED.any { it.first == d.first && it.second == d.second } || birthdays.any { it.second == d.first && it.third == d.second } } ?: all[0]
+    }
+    /** Holidays on a fixed date: 17 August, Christmas, New Year's Eve and New Year. */
+    private val FIXED = listOf(17 to 8, 25 to 12, 31 to 12, 1 to 1)
+
+    /** "13–14 Desember" on a break day, "13 Desember" on a term day (for the Calendar). */
+    fun span(day: Int): String {
+        val all = datesOf(day)
+        val a = all.first(); val b = all.last()
+        return when {
+            all.size == 1 -> "${a.first} ${MONTHS[a.second - 1]}"
+            a.second == b.second -> "${a.first}–${b.first} ${MONTHS[a.second - 1]}"
+            else -> "${a.first} ${MONTHS[a.second - 1]} – ${b.first} ${MONTHS[b.second - 1]}"
+        }
+    }
+
+    /** The first game day at least [n] dates after [day]: monthly bills and transfers go by dates, not game days. */
+    fun plusDates(day: Int, n: Int): Int {
+        val target = calendarIndex(day) + n
+        var d = day + 1
+        while (calendarIndex(d + 1) <= target) d++
+        return d
+    }
+
+    /** "Semester 4", "Libur semester 4", or "Setelah wisuda": where in the four years [day] is. */
+    fun stage(day: Int): String {
+        val s = Campus.semester(day)
+        return when {
+            s >= Campus.SEMESTERS -> "Setelah kuliah"
+            Campus.onBreak(day) -> "Libur semester ${s + 1}"
+            else -> "Semester ${s + 1}"
+        }
+    }
+    /** "Smt 4", "Libur", "Lulus": the stage in a few letters, for the status bar. */
+    fun stageShort(day: Int): String {
+        val s = Campus.semester(day)
+        return when { s >= Campus.SEMESTERS -> "Setelah kuliah"; Campus.onBreak(day) -> "Libur smt ${s + 1}"; else -> "Smt ${s + 1}" }
+    }
+    /** What a save slot or a card says about when you are: the festival countdown in Bab 1, then the stage and date. */
+    fun now(w: World): String = if (!Life.bab1Done(w)) "Hari ${w.day} dari ${World.LAST_DAY}" else label(w.day)
+    /** "Semester 4 · Selasa, 3 Februari". */
+    fun label(day: Int): String = stage(day) + " · " + full(day)
 
     /** The game day of story year [year] (0 for the first) that covers [date] [month]. */
     fun dayOf(date: Int, month: Int, year: Int): Int =
@@ -108,9 +162,9 @@ object Tanggal {
      */
     val ramadans: List<Ramadan> by lazy {
         (0 until 8).map { n ->
-            val k = 7 + 12 * n
-            val start = kotlin.math.ceil(Life.newMoon(k)).toInt() + 1
-            val lebaran = kotlin.math.ceil(Life.newMoon(k + 1)).toInt() + 1
+            val k = Life.FIRST_RAMADAN_MOON + 12 * n
+            val start = Life.dayAfterDate(Life.newMoon(k))
+            val lebaran = Life.dayAfterDate(Life.newMoon(k + 1))
             var holiday = (lebaran - 2)..(lebaran + 4)
             val finals = (0 until Campus.SEMESTERS).map { it * Campus.SEMESTER + Campus.UAS_WEEK }.firstOrNull { it in holiday }
             if (finals != null) holiday = (lebaran - 1) until finals

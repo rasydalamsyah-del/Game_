@@ -52,7 +52,7 @@ class PayApp(private val h: PhoneHost) {
         }
         card.addView(c.ptext("Saldo Pay", 14f, 0xCCFFFFFF.toInt()))
         card.addView(c.ptext(SaveStore.money(e.w.money), 32f, 0xFFFFFFFF.toInt(), bold = true))
-        card.addView(c.ptext("Hari ${e.w.day} · ${e.w.clock}", 12f, 0x99FFFFFF.toInt()), W.lp().apply { topMargin = c.dp(6) })
+        card.addView(c.ptext("${com.rudi.game.story.Tanggal.full(e.w.day)} · ${e.w.clock}", 12f, 0x99FFFFFF.toInt()), W.lp().apply { topMargin = c.dp(6) })
         body.addView(card)
 
         val actions = W.row(c).apply { setPadding(0, c.dp(14), 0, c.dp(4)) }

@@ -54,6 +54,16 @@ object HomeLife {
         Activity("skripsi", "Menulis skripsi di perpustakaan", "Akademik +1, Energi -10, Waras -2 · satu bagian naskah · 13.00 sampai 20.00, sekali sehari", 150,
             listOf(Effect.Var(Campus.AKADEMIK, 1), n(Needs.ENERGI, -10), n(Needs.WARAS, -2)), place = "kantor", from = 13 * 60, until = 20 * 60, perDay = true,
             cond = Cond(dayFrom = 983, all = setOf("proposal_diterima"), none = setOf("sidang_selesai")), counts = Skripsi.SESI),
+        // Ramadan (Engine.RAMADAN): sahur before dawn, takjil at the mosque's market, breaking the fast together.
+        Activity("sahur", "Sahur", "Makan +30, Minum +20 · sebelum subuh, 03.00 sampai 04.45", 30,
+            listOf(n(Needs.MAKAN, 30), n(Needs.MINUM, 20)), from = 3 * 60, until = 4 * 60 + 45, perDay = true,
+            cond = Cond(all = setOf(Engine.RAMADAN))),
+        Activity("takjil", "Beli takjil di pasar takjil", "Makan +15, Minum +20, Waras +3 · kolak, gorengan, es buah · Rp 15.000 · 15.30 sampai 18.30", 30,
+            listOf(Effect.Money(-15_000, "Takjil di pasar takjil"), n(Needs.MAKAN, 15), n(Needs.MINUM, 20), n(Needs.WARAS, 3)), place = "masjid", price = 15_000,
+            from = 15 * 60 + 30, until = 18 * 60 + 30, perDay = true, cond = Cond(all = setOf(Engine.RAMADAN))),
+        Activity("buka_puasa", "Buka puasa bersama di masjid", "Makan +25, Minum +30, Waras +5 · gratis · saat azan magrib, 17.45 sampai 19.30", 45,
+            listOf(n(Needs.MAKAN, 25), n(Needs.MINUM, 30), n(Needs.WARAS, 5)), place = "masjid",
+            from = 17 * 60 + 45, until = 19 * 60 + 30, perDay = true, cond = Cond(all = setOf(Engine.RAMADAN))),
         Activity("igd", "Periksa di IGD", "Sehat +30, Waras +2 · Rp 75.000 · sekali sehari", 60,
             listOf(Effect.Money(-75_000, "Periksa di IGD"), n(Needs.SEHAT, 30), n(Needs.WARAS, 2)), place = "rumah_sakit", price = 75_000, perDay = true),
     )
@@ -103,6 +113,9 @@ object HomeLife {
             "latihan" -> "Badan pegal, tapi pikiran segar."
             "kampanye" -> "Kalian menempel poster dan menyapa kelas-kelas. Fikri mencatat siapa yang tertarik."
             "naskah" -> "Dua jam di perpustakaan. Naskahnya bertambah beberapa halaman."
+            "sahur" -> "Nasi, telur dan teh hangat sebelum imsak. Kos masih gelap, tapi dari jauh terdengar orang membangunkan sahur."
+            "takjil" -> "Kolak pisang, dua gorengan dan es buah. Lapak-lapak penuh orang yang menunggu azan."
+            "buka_puasa" -> "Azan magrib. Kurma, teh manis dan nasi kotak dibagikan di serambi masjid, dan kamu duduk di antara tetangga yang belum kamu kenal namanya."
             "skripsi" -> "Satu bagian skripsimu selesai. Naskahnya makin tebal, dan kopimu makin dingin."
             "igd" -> "Dokter jaga memeriksamu dan memberi vitamin. Kata dokter, kamu cuma perlu makan dan tidur yang cukup."
             "tv" -> "Acara TV-nya lumayan menghibur."

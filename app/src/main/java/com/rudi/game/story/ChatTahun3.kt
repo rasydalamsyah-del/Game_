@@ -19,7 +19,8 @@ import com.rudi.game.story.Line.Say
 object ChatTahun3 {
     private val LIFE = setOf(Life.DONE)
     private val NOT_LATE = setOf("bab1_akhir_terlambat")
-    private val R2 get() = Tanggal.ramadans[1]
+    /** Ramadan of the third year (Tanggal.ramadans), the third Lebaran of the story. */
+    private val R2 get() = Tanggal.ramadans[2]
     /** 17 August at the end of the second year (Tanggal), in the long break. */
     private val MERDEKA_2 get() = Tanggal.dayOf(17, 8, 1)
 
@@ -39,7 +40,7 @@ object ChatTahun3 {
         ), listOf(
             Reply("Semangat tahun ketiga, semuanya.", listOf(friend("salsa", 1), friend("fikri", 1)), listOf(g("nayla", "Semoga kita satu kelompok KKN"), g("reza", "Aku bawa gitar ke mana pun kita dikirim"))),
         )),
-        // Lebaran of year two (Idul Fitri on day 591, Tanggal.ramadans).
+        // Lebaran of year three (Tanggal.ramadans).
         Beat("lebaran2_ajak", "grup_keluarga", d(R2.lebaran - 6, 19), listOf(
             g("ibu", "Nak, Lebaran tinggal seminggu. Kampusmu libur {tg:${R2.holiday.first}} sampai {tg:${R2.holiday.last}}"),
             g("nadia", "Pulang bareng aku ya, Kak! Kalau aku di kota, kita naik kereta yang sama"),
@@ -284,7 +285,7 @@ object ChatTahun3 {
             Say("Reza", "Lagu ini untuk teman yang datang jauh-jauh dari Kota Senja hari ini.", Mood.SENYUM),
             Say("", "Kereta malam membawamu pulang. Di grup, Salsa mengirim foto kalian bertiga dengan lampu panggung di belakang."),
         ), effects = listOf(friend("reza", 3), friend("gilang", 1), Effect.Money(-90_000, "Tiket kereta dan festival"), Effect.Need(Needs.WARAS, 15), Effect.Time(14 * 60), flag("festival_reza_datang"))),
-        Scene("mudik_lebaran2", "Lebaran kedua di Tanjung Lentera", Cond(dayFrom = R2.lebaran - 1, dayTo = R2.lebaran - 1, from = 6 * 60, until = 11 * 60, at = "stasiun", all = LIFE + setOf("mudik_lebaran2")), listOf(
+        Scene("mudik_lebaran2", "Lebaran ketiga di Tanjung Lentera", Cond(dayFrom = R2.lebaran - 1, dayTo = R2.lebaran - 1, from = 6 * 60, until = 11 * 60, at = "stasiun", all = LIFE + setOf("mudik_lebaran2")), listOf(
             Say("", "Kereta mudik penuh seperti tahun lalu. Kali ini kamu tahu harus duduk di gerbong paling belakang, dekat jendela yang bisa dibuka."),
             Say("", "Malam takbiran, Nadia sudah terlalu besar untuk memukul bedug sendiri. Ia menarikmu ikut."),
             Line.Do(listOf(Effect.Overnight(6 * 60))),

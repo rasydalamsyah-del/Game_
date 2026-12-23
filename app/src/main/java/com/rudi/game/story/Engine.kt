@@ -103,6 +103,11 @@ class Engine(val w: World) {
         Romance.nightly(this)   // closeness fades with someone you have ignored for days
         AiraJauh.nightly(this)  // Aira, far away, writes first after two quiet weeks
         Kos.morning(this)       // rent and Ibu's monthly transfer
+        // The first morning of a break: a word that the days now run faster than the dates.
+        if (Life.bab1Done(w) && Campus.onBreak(w.day) && !Campus.lecturesOver(w.day) && Tanggal.datesOf(w.day).size > 1)
+            announce("libur_cepat:" + Campus.semester(w.day), true) {
+                notify("calendar", "Libur berjalan cepat", "Selama libur, satu hari di HP mencakup dua atau tiga tanggal: hari ini ${Tanggal.span(w.day)}. Kuliah mulai lagi ${Tanggal.full(Campus.nextSemesterStart(w.day))}.")
+            }
         Lowongan.morning(this)  // answers to job applications
         Basi.morning(this)      // food that went off overnight
         Mimpi.morning(this)     // a dream of the path not taken, now and then
@@ -141,6 +146,8 @@ class Engine(val w: World) {
         syncWeatherFlags()
         checkDeliveries()   // online orders whose time has come (Shopping.kt)
         Unlocks.auto(this)
+        // Ramadan days open sahur, takjil and breaking the fast (HomeLife).
+        if (Tanggal.ramadan(w.day)) w.flags += RAMADAN else w.flags -= RAMADAN
         Lomba.tick(this); Skripsi.tick(this)   // the election and the essay contest of semester four
         // A beat can open a contact whose own beats come earlier in the list, so look again.
         var opened = -1
@@ -647,6 +654,8 @@ class Engine(val w: World) {
     }
 
     companion object {
+        /** Set on every day of Ramadan (Tanggal.ramadan). */
+        const val RAMADAN = "bulan_ramadan"
         /** Minutes a phone call takes: one the story has waiting, and a short chat. */
         const val STORY_CALL = 10
         /** Keys for a story call that rang out ([vars]: the day) and for one returned ([doneEvents]). */

@@ -7,19 +7,20 @@ import com.rudi.game.story.Line.Say
  * Year four (days 841 to 1120, docs/CERITA-LANJUTAN.md): the thesis and graduation.
  *
  * Semester seven: lectures from Monday, day 843; the thesis topic in the first week; the proposal
- * seminar on Tuesday, day 900; midterms days 885 to 889; Ramadan from day 916 and Idul Fitri on
- * day 946 (Tanggal.ramadans); finals days 948 to 952. The break (953 to 980) is for fieldwork.
+ * seminar on Tuesday, day 900; midterms days 885 to 889; finals days 948 to 952. The break
+ * (953 to 980) is for fieldwork. Ramadan comes in semester eight (Tanggal.ramadans, the fourth).
  * Semester eight: lectures from day 983 and afternoons of writing (Skripsi.kt); the defence on
  * day 1062 or 1083; graduation (wisuda) on Thursday, day 1105.
  *
- * Bab 34 "Semester tujuh" (841 to 868), Bab 35 "Proposal" (869 to 915), Bab 36 "Ramadan ketiga"
+ * Bab 34 "Semester tujuh" (841 to 868), Bab 35 "Proposal" (869 to 915), Bab 36 "Akhir semester tujuh"
  * (916 to 952), Bab 37 "Penelitian" (953 to 980), Bab 38 "Semester delapan" (981 to 1035),
  * Bab 39 "Sidang" (1036 to 1090) and Bab 40 "Wisuda" (1091 to 1120).
  */
 object ChatTahun4 {
     private val LIFE = setOf(Life.DONE)
     private val NOT_LATE = setOf("bab1_akhir_terlambat")
-    private val R3 get() = Tanggal.ramadans[2]
+    /** Ramadan of the fourth year (Tanggal.ramadans), the fourth of the story. */
+    private val R3 get() = Tanggal.ramadans[3]
 
     private fun d(day: Int, h: Int, m: Int = 0, all: Set<String> = emptySet(), none: Set<String> = emptySet()) =
         Cond(dayFrom = day, dayTo = day, from = h * 60 + m, all = LIFE + all, none = none)
@@ -133,20 +134,20 @@ object ChatTahun4 {
             Reply("Terima kasih, Pak. Saya kejar.", listOf(friend("seno", 1)), listOf(t("Saya pegang kata-katamu."))),
         )),
 
-        // ------------------------------------------------------------ Bab 36. The third Ramadan
+        // ------------------------------------------------------------ The fourth Ramadan (semester eight)
         Beat("ramadan_3", "grup_keluarga", d(R3.start - 1, 19), listOf(
-            g("ibu", "Besok puasa pertama. Ramadan ketiga kamu jauh dari rumah, Nak"),
+            g("ibu", "Besok puasa pertama. Ramadan keempat kamu jauh dari rumah, Nak"),
             g("ayah", "Sahur jangan cuma air putih."),
             g("nadia", "Aku bangunin Kakak lewat telepon jam 3. Siap-siap"),
         ), listOf(
             Reply("Selamat berpuasa semua. Nadia, jangan telepon jam 3.", listOf(friend("ibu", 1), friend("nadia", 1)), listOf(g("nadia", "Jam 3 lewat lima, oke"), g("ibu", "Selamat berpuasa, Nak"))),
         )),
         Beat("lebaran3_ajak", "grup_keluarga", d(R3.lebaran - 6, 19), listOf(
-            g("ibu", "Lebaran tahun ini dekat sekali dengan UAS-mu ya, Nak"),
+            g("ibu", "Lebaran tahun ini jatuh di tengah semester skripsimu ya, Nak"),
             g("ibu", "Kampus libur {tg:${R3.holiday.first}} sampai {tg:${R3.holiday.last}}. Pulang sebentar bisa?"),
             g("ayah", "Kalau mau belajar, kamar Ayah siapkan. Rumah sepi kalau malam."),
         ), listOf(
-            Reply("Pulang, Bu. Kereta pagi {tgl:${R3.lebaran - 1}}, balik sebelum UAS.", listOf(friend("ibu", 2), flag("mudik_lebaran3")), listOf(g("ibu", "Alhamdulillah"), g("nadia", "Lebaran terakhir Kakak sebagai mahasiswa!"))),
+            Reply("Pulang, Bu. Kereta pagi {tgl:${R3.lebaran - 1}}, balik sebelum kuliah mulai lagi.", listOf(friend("ibu", 2), flag("mudik_lebaran3")), listOf(g("ibu", "Alhamdulillah"), g("nadia", "Lebaran terakhir Kakak sebagai mahasiswa!"))),
             Reply("Maaf, Bu. Aku belajar di kota. Aku telepon pagi Lebaran.", listOf(friend("ibu", 1)), listOf(g("ibu", "Ya sudah. Belajar yang tenang, Nak"), g("ayah", "Ayah kirim rendang lewat kereta."))),
         )),
         Beat("lebaran3_jauh", "grup_keluarga", d(R3.lebaran, 8, none = setOf("mudik_lebaran3_pulang")), listOf(
@@ -396,15 +397,15 @@ object ChatTahun4 {
             Say("Reza", "Ini untuk teman-teman yang selalu datang, bahkan waktu penontonnya cuma tiga orang.", Mood.SENYUM),
             Say("", "Gilang menjual dua puluh keping CD dari kardus mi instan. Kamu membeli dua."),
         ), effects = listOf(friend("reza", 3), friend("gilang", 1), Effect.Money(-50_000, "Dua keping CD Senja Akustik"), Effect.Need(Needs.WARAS, 15), flag("rilis_reza_datang"))),
-        Scene("mudik_lebaran3", "Lebaran ketiga di Tanjung Lentera", Cond(dayFrom = R3.lebaran - 1, dayTo = R3.lebaran - 1, from = 6 * 60, until = 11 * 60, at = "stasiun", all = LIFE + setOf("mudik_lebaran3")), listOf(
-            Say("", "Kereta mudik penuh, dan ranselmu berat oleh catatan kuliah. Kamu membaca ringkasan di jalan, lalu tertidur di halaman yang sama."),
+        Scene("mudik_lebaran3", "Lebaran keempat di Tanjung Lentera", Cond(dayFrom = R3.lebaran - 1, dayTo = R3.lebaran - 1, from = 6 * 60, until = 11 * 60, at = "stasiun", all = LIFE + setOf("mudik_lebaran3")), listOf(
+            Say("", "Kereta mudik penuh, dan ranselmu berat oleh naskah skripsi. Kamu membaca satu bab di jalan, lalu tertidur di halaman yang sama."),
             Say("", "Malam takbiran, Nadia menarikmu ke masjid. Bedugnya dipukul anak-anak yang dulu kamu ajari membaca waktu KKN."),
             Line.Do(listOf(Effect.Overnight(6 * 60), flag("mudik_lebaran3_pulang"))),
             Say("", "Pagi Lebaran. Salat Id di lapangan dekat pantai. Tetangga tidak lagi bertanya kapan wisuda, tapi kerja di mana nanti."),
             Say("Ibu", "Mohon maaf lahir dan batin, Nak. Tahun depan kamu sudah bukan mahasiswa. Ibu belum siap.", Mood.SEDIH),
             Say("Ayah", "Ibumu siap. Ibumu cuma suka khawatir.", Mood.SENYUM),
             Line.Do(listOf(Effect.Overnight(14 * 60))),
-            Say("", "Kereta sore membawamu kembali ke kota. UAS mulai besok, dan tasmu berbau rendang."),
+            Say("", "Kereta sore membawamu kembali ke kota. Naskah skripsimu menunggu, dan tasmu berbau rendang."),
             Line.Do(listOf(Effect.Time(4 * 60))),
         ), effects = listOf(friend("ibu", 2), friend("ayah", 1), friend("nadia", 1), Effect.Money(-70_000, "Tiket kereta mudik"), Effect.Item("bahan_masak", 2), Effect.Need(Needs.WARAS, 20), flag("lebaran3_di_desa"))),
         // Fieldwork in the break: a week in the village, or evenings at the night market.
@@ -534,7 +535,7 @@ object ChatTahun4 {
     val news = listOf(
         n("n29_skripsi", "Kampus", "Perpustakaan kampus buka lebih lama untuk mahasiswa tingkat akhir", "Mulai semester ini, ruang baca lantai dua buka sampai pukul 20.00 setiap hari kerja.", 983, "kantor"),
         n("n29_album", "Hiburan", "Band kampus Senja Akustik luncurkan album pertama", "Lima lagu tentang kota dan teman-teman, direkam di kamar kos. Peluncuran di Kafe Lentera.", 905, "kafe", Slot.MALAM, days = 7),
-        n("n30_ramadan", "Kota", "Pasar takjil ketiga: lapak bertambah sampai ujung gang", "Pedagang baru dari desa sekitar ikut berjualan selama Ramadan.", 916, "masjid", Slot.SORE, days = 20),
+        n("n30_ramadan", "Kota", "Pasar takjil keempat: lapak bertambah sampai ujung gang", "Pedagang baru dari desa sekitar ikut berjualan selama Ramadan.", R3.start, "masjid", Slot.SORE, days = 20),
         n("n31_angin", "Cuaca", "Musim angin barat tahun ini lebih panjang", "Nelayan pesisir melaporkan gelombang tinggi sampai dua minggu lebih lama dari biasanya.", 1020, "pantai"),
         n("n32_wisuda", "Kampus", "Universitas Senja gelar wisuda di aula utama", "Wisuda digelar {tgl:1105}. Keluarga wisudawan diminta datang sebelum pukul 07.30.", 1095, "kantor", days = 10),
     )

@@ -90,7 +90,7 @@ class HomeApp(private val h: PhoneHost) {
             cur != null -> {
                 box.addView(c.ptext(cur.name, 16f, t.text, bold = true))
                 val due = Kos.dueDay(w)
-                box.addView(c.ptext("Sewa ${Kos.rp(Kos.price(w, cur))} per 30 hari · ${cur.toCampus} menit ke kampus" + (due?.let { " · berikutnya ${com.rudi.game.story.Tanggal.text(it)}" } ?: ""), 13f, t.textDim), W.lp().apply { topMargin = c.dp(2) })
+                box.addView(c.ptext("Sewa ${Kos.rp(Kos.price(w, cur))} per bulan · ${cur.toCampus} menit ke kampus" + (due?.let { " · berikutnya ${com.rudi.game.story.Tanggal.text(it)}" } ?: ""), 13f, t.textDim), W.lp().apply { topMargin = c.dp(2) })
                 box.addView(c.ptext(cur.nights, 12.5f, t.textDim), W.lp().apply { topMargin = c.dp(2) })
                 if (cur.id == "melati") box.addView(c.ptext("Pintu dikunci pukul 22.00. Pulang lebih malam, kamu tidur di teras.", 12.5f, t.textDim), W.lp().apply { topMargin = c.dp(2) })
                 if (Kos.owed(w) > 0) {
@@ -115,7 +115,7 @@ class HomeApp(private val h: PhoneHost) {
         for (o in Kos.forRent) {
             val box = W.card(c)
             box.addView(c.ptext(o.name, 16f, t.text, bold = true))
-            box.addView(c.ptext("${Kos.rp(o.price)} per 30 hari" + (if (o.deposit > 0) " + deposit ${Kos.rp(o.deposit)}, kembali saat pindah" else "") + " · ${o.toCampus} menit ke kampus", 13f, t.text), W.lp().apply { topMargin = c.dp(2) })
+            box.addView(c.ptext("${Kos.rp(o.price)} per bulan" + (if (o.deposit > 0) " + deposit ${Kos.rp(o.deposit)}, kembali saat pindah" else "") + " · ${o.toCampus} menit ke kampus", 13f, t.text), W.lp().apply { topMargin = c.dp(2) })
             box.addView(c.ptext(o.desc, 12.5f, t.textDim), W.lp().apply { topMargin = c.dp(2) })
             box.addView(c.ptext(o.nights, 12.5f, t.textDim), W.lp().apply { topMargin = c.dp(2) })
             val why = Kos.whyNot(e, o)

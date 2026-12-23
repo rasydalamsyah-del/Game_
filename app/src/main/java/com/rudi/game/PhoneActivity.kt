@@ -144,7 +144,7 @@ class PhoneActivity : Activity(), PhoneHost {
         appLayer = FrameLayout(this)
         root.addView(appLayer, full())
         nav = PhoneNav(appLayer) { refreshHome(); status.onLight = !t.dark }
-        status = StatusBar(this) { Triple("${engine.w.clock}  ·  ${com.rudi.game.story.Tanggal.short(engine.w.day)}  ·  Hari ${engine.w.day}", engine.w.notes.count { !it.seen }, engine.w.day) }
+        status = StatusBar(this) { Triple("${engine.w.clock}  ·  ${com.rudi.game.story.Tanggal.short(engine.w.day)}  ·  ${if (com.rudi.game.story.Life.bab1Done(engine.w)) com.rudi.game.story.Tanggal.stageShort(engine.w.day) else "Hari " + engine.w.day}", engine.w.notes.count { !it.seen }, engine.w.day) }
         status.onLight = !t.dark
         status.setOnClickListener { openShade() }
         root.addView(status, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP))
@@ -216,7 +216,7 @@ class PhoneActivity : Activity(), PhoneHost {
         glance = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(10), 0, dp(10), 0) }
         col.addView(glance, W.lp().apply { topMargin = dp(12) })
 
-        clock = ClockWidget(this) { engine.w.minutes to "${com.rudi.game.story.Tanggal.full(engine.w.day)} · Hari ${engine.w.day}" }
+        clock = ClockWidget(this) { engine.w.minutes to "${com.rudi.game.story.Tanggal.full(engine.w.day)} · ${if (com.rudi.game.story.Life.bab1Done(engine.w)) com.rudi.game.story.Tanggal.stage(engine.w.day) else "Hari " + engine.w.day}" }
         W.tappable(clock) { openApp("calendar") }
         clock.background = null
         appBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -816,7 +816,7 @@ class PhoneActivity : Activity(), PhoneHost {
         W.tappable(clear) { engine.w.notes.clear(); changed(); closeShade() }
         head.addView(clear)
         panel.addView(head)
-        panel.addView(ptext("Hari ${engine.w.day} · ${engine.w.slot.label} ${engine.w.clock} · ${SaveStore.money(engine.w.money)}", 13f, t.textDim), W.lp().apply { bottomMargin = dp(10) })
+        panel.addView(ptext("${com.rudi.game.story.Tanggal.now(engine.w)} · ${engine.w.slot.label} ${engine.w.clock} · ${SaveStore.money(engine.w.money)}", 13f, t.textDim), W.lp().apply { bottomMargin = dp(10) })
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val notes = engine.w.notes
         if (notes.isEmpty()) list.addView(W.empty(this, "Tidak ada notifikasi."))

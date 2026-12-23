@@ -32,6 +32,12 @@ class CalendarApp(private val h: PhoneHost) {
         // Two weeks, seven days to a row, so every day stays readable on a phone. After Bab 1: this week and the next.
         val first = if (life) e.w.day - (e.w.day - 1) % 7 else 1
         val last = if (life) first + 13 else World.LAST_DAY
+        // The months the grid covers, and a row of day names over the columns.
+        val months = (first..last).flatMap { com.rudi.game.story.Tanggal.datesOf(it) }.map { com.rudi.game.story.Tanggal.MONTHS[it.second - 1] }.distinct()
+        body.addView(c.ptext(months.joinToString(" – "), 15f, t.text, bold = true), W.lp().apply { bottomMargin = c.dp(4) })
+        val names = W.row(c)
+        for (i in 0 until 7) names.addView(c.ptext(com.rudi.game.story.Campus.dayName(first + i).take(3), 12f, t.textDim, gravity = Gravity.CENTER), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(c.dp(2), 0, c.dp(2), c.dp(2)) })
+        body.addView(names)
         for (week in 0 until (last - first + 7) / 7) {
             val strip = W.row(c)
             for (i in 0 until 7) {
@@ -47,7 +53,15 @@ class CalendarApp(private val h: PhoneHost) {
                     if (d < e.w.day) alpha = 0.55f
                 }
                 val fg = if (today) 0xFFFFFFFF.toInt() else t.text
-                cell.addView(c.ptext("${com.rudi.game.story.Tanggal.of(d).first}", 17f, fg, bold = true, gravity = Gravity.CENTER))
+                // A break day covers two or three dates ("13–14"); the first of a month carries its name ("1 Sep").
+                val dates = com.rudi.game.story.Tanggal.datesOf(d)
+                val one = dates.firstOrNull { it.first == 1 }
+                val label = when {
+                    one != null -> "1 " + com.rudi.game.story.Tanggal.MONTHS[one.second - 1].take(3)
+                    dates.size > 1 -> "${dates.first().first}–${dates.last().first}"
+                    else -> "${dates.first().first}"
+                }
+                cell.addView(c.ptext(label, if (label.length > 3) 12.5f else 17f, fg, bold = true, gravity = Gravity.CENTER).apply { maxLines = 1 })
                 cell.addView(WeatherIcon(c, sky.kind, night = today && sky.night).apply { layoutParams = LinearLayout.LayoutParams(c.dp(20), c.dp(20)) })
                 // A dot under days that have something planned; the last day says Purnama.
                 val mark = if (d == World.LAST_DAY && !life) "Purnama" else if (e.calendarFor(d).isNotEmpty()) "•" else " "
@@ -78,7 +92,7 @@ class CalendarApp(private val h: PhoneHost) {
             val steps = all.filter { st -> events.none { stepOf(it) == st } }
             // Later days with nothing planned are left out, so the list stays short.
             if (events.isEmpty() && steps.isEmpty() && d != e.w.day) continue
-            body.addView(W.header(c, (if (d == e.w.day) "Hari ini · " else "") + com.rudi.game.story.Tanggal.full(d) +
+            body.addView(W.header(c, (if (d == e.w.day) "Hari ini · " else "") + com.rudi.game.story.Campus.dayName(d) + ", " + com.rudi.game.story.Tanggal.span(d) +
                 (com.rudi.game.story.Tanggal.holidayOn(d)?.let { " · " + it.name } ?: "")))
             if (events.isEmpty() && steps.isEmpty()) body.addView(c.ptext("Tidak ada acara.", 14f, t.textDim).apply { setPadding(c.dp(4), 0, 0, c.dp(4)) })
             // Steps and appointments in one list by time: a step without an hour goes first, one with a part of
@@ -315,7 +329,7 @@ class WeatherApp(private val h: PhoneHost) {
         hero.addView(WeatherIcon(c, sky.kind, animated = true, night = night), LinearLayout.LayoutParams(c.dp(120), c.dp(120)))
         hero.addView(c.ptext("${sky.temp}°", 54f, t.text, bold = true, gravity = Gravity.CENTER))
         hero.addView(c.ptext(if (night && sky.kind == "cerah") "Cerah, langit berbintang" else now.text, 17f, t.text, gravity = Gravity.CENTER))
-        hero.addView(c.ptext("Kota Senja · Hari ${e.w.day} · ${e.w.slot.label}", 13f, t.textDim, gravity = Gravity.CENTER), W.lp().apply { topMargin = c.dp(6) })
+        hero.addView(c.ptext("Kota Senja · ${com.rudi.game.story.Tanggal.full(e.w.day)} · ${e.w.slot.label}", 13f, t.textDim, gravity = Gravity.CENTER), W.lp().apply { topMargin = c.dp(6) })
         body.addView(hero)
         if (sky.rain) body.addView(c.ptext("Jalan ke Bukit Senja ditutup karena licin.", 14f, W.ink(0xFFE5484D.toInt(), t.bg), gravity = Gravity.CENTER), W.lp().apply { topMargin = c.dp(10) })
         // Today by part of the day, like a phone's hourly strip.

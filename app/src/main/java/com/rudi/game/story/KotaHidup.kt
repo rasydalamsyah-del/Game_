@@ -111,6 +111,14 @@ object KotaHidup {
         ), listOf(
             Reply("Siap. Jam 3 pagi, jangan telat, Dik.", listOf(friend("ibu", 1), friend("nadia", 1)), listOf(g("nadia", "Aku pasang tiga alarm"), g("ibu", "Mohon maaf lahir batin ya, Nak"), g("ayah", "Selamat berpuasa."))),
         )),
+        // Idul Fitri of the second year, from home.
+        Beat("lebaran_2", "grup_keluarga", d(R2.lebaran, 8), listOf(
+            g("ibu", "Selamat Idul Fitri, Nak. Mohon maaf lahir dan batin"),
+            g("nadia", "Ketupat tahun ini aku yang anyam. Bentuknya agak aneh, tapi enak"),
+            g("ayah", "Lebaran depan, pulang ya."),
+        ), listOf(
+            Reply("Mohon maaf lahir dan batin. Aku telepon habis salat Id.", listOf(friend("ibu", 1), friend("nadia", 1)), listOf(g("ibu", "Ibu tunggu, Nak"), g("nadia", "Aku kirim foto ketupat anehnya"))),
+        )),
         // Hari Kemerdekaan, 17 August of the first year (Tanggal): the neighbourhood games.
         Beat("tujuh_belas_ajak", "grup_kelas", d(MERDEKA_1 - 1, 18), listOf(
             g("gilang", "Besok lomba tujuh belasan di Lapangan Kota! Panjat pinang hadiahnya sepeda"),
@@ -348,7 +356,47 @@ object KotaHidup {
         out
     }
 
-    val beats: List<Beat> = birthdayBeats + holidayBeats + laterHolidayBeats
-    val scenes: List<Scene> = holidayScenes
+    // ------------------------------------------------------------- Ramadan with friends
+
+    /** The Ramadans of the four years: a fast-breaking with the class, and an evening message from {lead}. */
+    private val writtenRamadans get() = Tanggal.ramadans.filter { it.start <= Life.WRITTEN_DAYS }
+
+    private val ramadanBeats: List<Beat> by lazy {
+        writtenRamadans.flatMap { r ->
+            val bukber = r.start + 10
+            listOf(
+                Beat("bukber_ajak_${r.start}", "grup_kelas", d(bukber - 1, 16), listOf(
+                    g("salsa", "Bukber besok di Kafe Lentera? Mbak Lilis bikin kolak spesial"),
+                    g("gilang", "Aku datang dari jam 5. Biar dapat kursi dekat kipas"),
+                    g("putri", "Yang tidak puasa juga datang ya. Bukber itu soal kumpulnya"),
+                ), listOf(
+                    Reply("Aku datang. Jam setengah enam di kafe.", listOf(friend("salsa", 1), friend("gilang", 1), flag("ikut_bukber_" + r.start)), listOf(g("fikri", "Aku bawa kurma dari ibuku"), g("nayla", "Aku pesan tempat untuk tujuh orang"))),
+                    Reply("Aku buka di masjid saja kali ini.", emptyList(), listOf(g("salsa", "Oke, nanti aku kirim fotonya"), g("reza", "Sisakan satu doa buat kami"))),
+                )),
+                Beat("ngabuburit_${r.start}", "aira", Cond(dayFrom = r.start + 5, dayTo = r.start + 5, from = 16 * 60 + 30, until = 18 * 60, all = LIFE, none = setOf("bab1_akhir_terlambat")), listOf(
+                    t("Lagi ngabuburit di dermaga. Langitnya oranye sekali"),
+                    t("Di sini ada yang jual es kelapa muda, antreannya sampai ujung"),
+                    t("Di Kota Senja kamu ngabuburit di mana?"),
+                ), listOf(
+                    Reply("Di Bukit Senja. Langitnya sama oranyenya.", listOf(love(1)), listOf(t("Berarti kita lihat langit yang sama"), t("Selamat berbuka nanti, {nama}"))),
+                    Reply("Di kos, menunggu azan sambil baca.", listOf(love(1)), listOf(t("Rajin"), t("Jangan lupa minum yang banyak waktu berbuka"))),
+                )),
+            )
+        }
+    }
+    private val ramadanScenes: List<Scene> by lazy {
+        writtenRamadans.map { r ->
+            val bukber = r.start + 10
+            Scene("bukber_${r.start}", "Buka bersama", Cond(dayFrom = bukber, dayTo = bukber, from = 17 * 60, until = 20 * 60, at = "kafe", all = LIFE + setOf("ikut_bukber_" + r.start)), listOf(
+                Say("", "Kafe Lentera penuh meja panjang. Gelas-gelas es teh berembun menunggu azan, dan tidak ada yang berani menyentuhnya."),
+                Say("", "Azan magrib terdengar dari Masjid Al-Hikmah. Fikri membagikan kurma dari ibunya, satu untuk tiap orang, dua untuk Gilang."),
+                Say("Salsa", "Foto dulu sebelum kolaknya habis. Satu, dua...", Mood.SENYUM),
+                Say("", "Kalian makan, tertawa, lalu tinggal sampai lampu kafe dimatikan setengah."),
+            ), effects = listOf(friend("salsa", 1), friend("fikri", 1), friend("gilang", 1), Effect.Money(-35_000, "Bukber di Kafe Lentera"), Effect.Need(Needs.MAKAN, 35), Effect.Need(Needs.MINUM, 35), Effect.Need(Needs.WARAS, 10), Effect.Time(90)))
+        }
+    }
+
+    val beats: List<Beat> = birthdayBeats + holidayBeats + laterHolidayBeats + ramadanBeats
+    val scenes: List<Scene> = holidayScenes + ramadanScenes
     val calendar: List<CalEvent> = holidayCalendar
 }

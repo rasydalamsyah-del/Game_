@@ -65,7 +65,7 @@ object Life {
         Chapter(33, "Tiga tahun", 791),
         Chapter(34, "Semester tujuh", 841),
         Chapter(35, "Proposal", 869),
-        Chapter(36, "Ramadan ketiga", 916),
+        Chapter(36, "Akhir semester tujuh", 916),
         Chapter(37, "Penelitian", 953),
         Chapter(38, "Semester delapan", 981),
         Chapter(39, "Sidang", 1036),
@@ -89,17 +89,27 @@ object Life {
     }
 
     /** "Hari 5 dari 14" during Bab 1, "Hari 23 · Bab 3" after it. */
-    fun dayLabel(w: World): String = if (!bab1Done(w)) "Hari ${w.day} dari ${World.LAST_DAY}" else if (w.day > WRITTEN_DAYS) "Hari ${w.day} · Bersambung" else "Hari ${w.day} · Bab ${chapter(w.day).number}"
+    fun dayLabel(w: World): String = if (!bab1Done(w)) "Hari ${w.day} dari ${World.LAST_DAY}" else if (w.day > WRITTEN_DAYS) "Bersambung · ${Tanggal.stage(w.day)}" else "Bab ${chapter(w.day).number} · ${Tanggal.stage(w.day)}"
 
     /** How far ahead the calendar and plans look: the festival in Bab 1, two weeks after it. */
     fun horizon(w: World): Int = if (!bab1Done(w)) World.LAST_DAY else w.day + 13
 
-    /** Days from one new moon to the next. */
+    /** Dates from one new moon to the next. The moon goes by the calendar (Tanggal), not by game days. */
     const val LUNATION = 29.53
+    /** Calendar index (Tanggal.calendarIndex) of the festival's full moon, day 14. */
+    private val FULL_AT get() = Tanggal.calendarIndex(World.LAST_DAY)
     /** Where the moon is in its cycle on [day]: 0 new, 0.5 full (the festival, day 14), back to 1. */
-    fun moonPhase(day: Int): Double = ((day - World.LAST_DAY) / LUNATION + 0.5).mod(1.0)
-    /** The day (fraction) of the [k]th new moon counted from the story's start. */
-    fun newMoon(k: Int): Double = World.LAST_DAY - LUNATION / 2 + LUNATION * k
+    fun moonPhase(day: Int): Double = ((Tanggal.calendarIndex(day) - FULL_AT) / LUNATION + 0.5).mod(1.0)
+    /** The calendar index (fraction) of the [k]th new moon after the story's start. */
+    fun newMoon(k: Int): Double = FULL_AT - LUNATION / 2 + LUNATION * k
+    /** The new moon that begins the first Ramadan: April of the first year (then about eleven dates earlier each year). */
+    const val FIRST_RAMADAN_MOON = 8
+    /** The first game day whose dates begin after calendar index [index]: the day after a new moon. */
+    fun dayAfterDate(index: Double): Int {
+        var d = 1
+        while (Tanggal.calendarIndex(d) <= index) d++
+        return d
+    }
 
     /** The moon's lit part, 0.12 (a thin crescent) to 1 (full), on a true lunar month: full on the festival night. */
     fun moon(day: Int): Float {

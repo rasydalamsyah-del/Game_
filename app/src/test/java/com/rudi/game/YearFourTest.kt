@@ -71,13 +71,16 @@ class YearFourTest {
             assertTrue("Ramadan mulai hari ${r.start} dengan bulan sabit tipis", Life.moon(r.start) < 0.25f)
             assertTrue("Idul Fitri hari ${r.lebaran} dengan bulan sabit tipis", Life.moon(r.lebaran) < 0.25f)
             assertTrue(Life.moon(r.start + 14) > 0.9f)
-            assertTrue(r.lebaran - r.start in 29..30)
+            assertTrue(Tanggal.calendarIndex(r.lebaran) - Tanggal.calendarIndex(r.start) in 29..30)
         }
-        // Each year Ramadan comes about eleven days earlier in the 280-day story year.
+        // Each year Ramadan comes about eleven dates earlier in the calendar.
         val (a, b, c) = Tanggal.ramadans
-        assertEquals(207, a.start)
-        assertTrue(b.start - a.start - World.YEAR_DAYS in 75..85)
-        assertTrue(c.start in 841..1120)
+        assertEquals(4, Tanggal.of(a.start).second)
+        for ((x, y) in Tanggal.ramadans.zipWithNext().take(5)) {
+            val gap = Tanggal.calendarIndex(y.start) - Tanggal.calendarIndex(x.start)
+            assertTrue("Ramadan maju $gap tanggal", gap in 352..356)
+        }
+        assertTrue(c.start in 561..840)
         assertTrue(Tanggal.holidayOn(a.lebaran)?.noClass == true)
     }
 
@@ -272,5 +275,49 @@ class YearFourTest {
         assertEquals(com.rudi.game.story.Content.Season.KEMARAU, Content.seasonOn(Tanggal.dayOf(10, 7, 1)))
         // Graduation is in July of the fourth year.
         assertEquals(7, Tanggal.of(Skripsi.WISUDA).second)
+    }
+
+    @Test
+    fun breakDaysShowTheirHolidayAndKeepTheEveApart() {
+        for (y in 0..3) {
+            // 17 August and the birthdays are written on the day that covers them.
+            val merdeka = Tanggal.dayOf(17, 8, y)
+            assertEquals("17 Agustus", Tanggal.text(merdeka))
+            // New Year's Eve and New Year are two days.
+            assertTrue(Tanggal.dayOf(31, 12, y) != Tanggal.dayOf(1, 1, y))
+        }
+        assertEquals("14 Agustus", Tanggal.text(Tanggal.dayOf(14, 8, 0)))   // Aira's birthday
+        assertTrue(Tanggal.span(260).contains("–"))
+    }
+
+    @Test
+    fun rentComesMonthlyByTheCalendar() {
+        for (start in listOf(50, 120, 255, 600)) {
+            val next = Tanggal.plusDates(start, 30)
+            val gap = Tanggal.calendarIndex(next) - Tanggal.calendarIndex(start)
+            assertTrue("sewa dari hari $start: $gap tanggal", gap in 28..33)
+        }
+    }
+
+    @Test
+    fun theStageIsNamedWhereTheDayIs() {
+        assertEquals("Semester 4", Tanggal.stage(450))
+        assertTrue(Tanggal.label(450).startsWith("Semester 4 · "))
+        assertEquals("Libur semester 1", Tanggal.stage(120))
+        assertEquals("Setelah kuliah", Tanggal.stage(1125))
+    }
+
+    @Test
+    fun ramadanHasItsOwnEvenings() {
+        val e = afterBab1()
+        val r = Tanggal.ramadans[0]
+        e.w.day = r.start + 2; e.w.minutes = 16 * 60; e.refresh()
+        assertTrue(e.w.has(com.rudi.game.story.Engine.RAMADAN))
+        val takjil = HomeLife.all.first { it.id == "takjil" }
+        assertTrue(HomeLife.offered(e.w, takjil))
+        assertTrue(Content.beats.any { it.id == "bukber_ajak_${r.start}" })
+        e.w.day = r.lebaran + 10; e.refresh()
+        assertFalse(e.w.has(com.rudi.game.story.Engine.RAMADAN))
+        assertFalse(HomeLife.offered(e.w, takjil))
     }
 }
