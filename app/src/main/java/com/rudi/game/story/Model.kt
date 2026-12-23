@@ -121,7 +121,13 @@ data class Job(
     val effects: List<Effect> = emptyList(),
     /** The place on the map where the work is done. */
     val at: String = "kantor",
-)
+    /** Shift days, as Campus.dayName indexes (0 Sabtu .. 6 Jumat); empty: any day. */
+    val shifts: Set<Int> = emptySet(),
+) {
+    fun onShift(day: Int): Boolean = shifts.isEmpty() || (day - 1).mod(7) in shifts
+    /** "Senin, Rabu, Jumat". */
+    val shiftText: String get() = listOf(2, 3, 4, 5, 6, 0, 1).filter { it in shifts }.joinToString(", ") { Campus.DAY_NAMES[it] }
+}
 
 /**
  * A place on the town map. [travel] is minutes from home. [hours], when set, are

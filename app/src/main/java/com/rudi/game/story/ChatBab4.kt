@@ -117,10 +117,24 @@ object ChatBab4 {
                     Say("Putri", "Rangkumanmu rapi juga. Aku baca sebentar saja, janji.", Mood.SENYUM))),
             )),
         ), effects = listOf(flag("jenguk_putri"))),
-        Scene("pasar_kelompok", "Pasar Malam", Cond(dayFrom = 56, dayTo = 56, from = 18 * 60 + 30, until = 22 * 60, at = "pasar", all = LIFE + setOf("pasar_kelompok")), listOf(
+        Scene("pasar_kelompok", "Pasar Malam", Cond(dayFrom = 56, dayTo = 56, from = 18 * 60 + 30, until = 22 * 60, at = "pasar", all = LIFE + setOf("pasar_kelompok", "uts_bagus")), listOf(
             Say("", "Lampu-lampu pasar menyala lagi. Bau jagung bakar dan martabak memenuhi udara."),
             Say("Fikri", "Aku dapat B+ di Statistika. Ibu langsung masak opor.", Mood.SENYUM),
             Say("Nayla", "Bahasa Indonesia-ku A. Aku sampai baca tiga kali.", Mood.SENYUM),
+            Say("Nayla", "Kamu juga bagus semua kan? Aku lihat namamu di atas tujuh puluh semua.", Mood.SENYUM),
+            Say("", "Gilang tertawa paling keras malam itu, dan tidak sekali pun membahas nilainya. Ia melirikmu sebentar."),
+            Choose(listOf(
+                Option("Mengalihkan obrolan ke turnamen futsal", listOf(friend("gilang", 1)), listOf(
+                    Say("Gilang", "Nah! Itu baru topik penting.", Mood.SENYUM))),
+                Option("Mentraktir semua jagung bakar", listOf(Effect.Money(-40_000, "Jagung bakar untuk kelompok"), friend("nayla", 1), friend("fikri", 1), friend("gilang", 1)), listOf(
+                    Say("Fikri", "Wah, sultan. Terima kasih!", Mood.SENYUM))),
+            )),
+        ), effects = listOf(flag("bab4_selesai"))),
+        Scene("pasar_kelompok_b", "Pasar Malam", Cond(dayFrom = 56, dayTo = 56, from = 18 * 60 + 30, until = 22 * 60, at = "pasar", all = LIFE + setOf("pasar_kelompok"), none = setOf("uts_bagus")), listOf(
+            Say("", "Lampu-lampu pasar menyala lagi. Bau jagung bakar dan martabak memenuhi udara."),
+            Say("Fikri", "Aku dapat B+ di Statistika. Ibu langsung masak opor.", Mood.SENYUM),
+            Say("Nayla", "Bahasa Indonesia-ku A. Aku sampai baca tiga kali.", Mood.SENYUM),
+            Say("", "Fikri bertanya nilaimu. Kamu bilang ada yang di bawah tujuh puluh. Ia menepuk bahumu: masih ada UAS, dan kalian belajar bareng."),
             Say("", "Gilang tertawa paling keras malam itu, dan tidak sekali pun membahas nilainya. Ia melirikmu sebentar."),
             Choose(listOf(
                 Option("Mengalihkan obrolan ke turnamen futsal", listOf(friend("gilang", 1)), listOf(

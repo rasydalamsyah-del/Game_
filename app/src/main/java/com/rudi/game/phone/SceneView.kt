@@ -239,7 +239,7 @@ class SceneView(
         portraitHolder = FrameLayout(context)
         // Drawn busts are raised so the face sits clear of the text box; painted artwork
         // goes down behind the box, where its faded waist disappears.
-        val hasArt = lines.any { it is Line.Say && it.who.isNotEmpty() && Content.contacts.firstOrNull { c -> c.name == it.who }?.let { c -> Persona.ownArt(c.id) && (com.rudi.game.art.Art.has(context, "portrait_${c.id}.webp") || com.rudi.game.art.Art.has(context, "portrait_${c.id}.png")) } == true }
+        val hasArt = lines.any { it is Line.Say && it.who.isNotEmpty() && Content.contacts.firstOrNull { c -> c.name == it.who }?.let { c -> Persona.artId(c.id).let { a -> com.rudi.game.art.Art.has(context, "portrait_$a.webp") || com.rudi.game.art.Art.has(context, "portrait_$a.png") } } == true }
         val lift = if (hasArt) -context.dp(40) else (resources.displayMetrics.heightPixels * 0.11f).toInt()
         addView(portraitHolder, LayoutParams(context.dp(320), context.dp(420), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = context.dp(150) + lift })
 
@@ -484,11 +484,11 @@ class SceneView(
         old?.animate()?.alpha(0f)?.setDuration(200)?.withEndAction { portraitHolder.removeView(old) }?.start()
         val contact = Content.contacts.firstOrNull { it.name == who } ?: return
         // Who matches the raw Content name (Say.who "Aira"); for a perempuan player the lead is Arya, drawn, never Aira's art.
-        val art = if (Persona.ownArt(contact.id)) com.rudi.game.art.Art.bitmap(context, "portrait_${contact.id}.png") else null
+        val art = com.rudi.game.art.Art.bitmap(context, "portrait_${Persona.artId(contact.id)}.png")
         // The same painting with another face (senyum, sedih, kaget), where one was made.
         val faces = if (art == null) emptyMap() else listOf(Mood.SENYUM, Mood.SEDIH, Mood.KAGET)
-            .mapNotNull { m -> com.rudi.game.art.Art.bitmap(context, "portrait_${contact.id}_${m.name.lowercase()}.png")?.let { m to it } }.toMap()
-        val pv = Portrait(context, contact.color, art, short = Persona.genderOf(contact.id) == Persona.MALE, moodArt = faces).apply {
+            .mapNotNull { m -> com.rudi.game.art.Art.bitmap(context, "portrait_${Persona.artId(contact.id)}_${m.name.lowercase()}.png")?.let { m to it } }.toMap()
+        val pv = Portrait(context, Persona.colorOf(contact.id, contact.color), art, short = Persona.genderOf(contact.id) == Persona.MALE, moodArt = faces).apply {
             alpha = 0f; translationY = context.dpf(20)
             // On a rainy day the figure is cooler and greyer, in the same light as the grey background.
             tint = if (sceneRain) 0x4A2C3446 else when (sceneSlot) { Slot.MALAM -> 0x40141E58; Slot.SORE -> 0x1AFF7A3A; else -> 0 }

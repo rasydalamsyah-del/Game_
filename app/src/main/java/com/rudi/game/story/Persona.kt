@@ -13,7 +13,7 @@ package com.rudi.game.story
  *   away is Arya, a man. The whole word "Aira" (also with an Indonesian suffix
  *   such as "Airanya") becomes "Arya", and Bima's "bro" becomes her name.
  * - A few tokens let writers use words that depend on the player's gender:
- *   `{lead}` the lead's name, `{ganteng}` ganteng / cantik, `{cowok}` cowok / cewek.
+ *   `{lead}` the lead's name, `{ganteng}` ganteng / cantik, `{cowok}` cowok / cewek, `{mas}` Mas / Mbak.
  */
 object Persona {
     const val MALE = "L"
@@ -60,6 +60,13 @@ object Persona {
     /** True when the contact's own artwork fits: Aira's pictures are not shown for Arya. */
     fun ownArt(id: String): Boolean = !(id == "aira" && female)
 
+    /** Which artwork to show for [id]: Arya has his own portrait ("arya"), everyone else theirs. */
+    fun artId(id: String): String = if (id == "aira" && female) "arya" else id
+
+    /** The colour a contact has for this player: Arya is dusk blue, not Aira's pink. */
+    fun colorOf(id: String, color: Int): Int = if ((id == "aira" || id == "grup_sd") && female) ARYA_COLOR else color
+    const val ARYA_COLOR = 0xFF5A82C8.toInt()
+
     private val airaWord = Regex("\\b(Aira|AIRA|aira)(?=(nya|lah|kah|pun|ku|mu)?\\b)")
     private val broWord = Regex("\\b[Bb][Rr][Oo]\\b")
 
@@ -78,6 +85,7 @@ object Persona {
             out = out.replace("{lead}", leadName())
                 .replace("{ganteng}", if (female) "cantik" else "ganteng")
                 .replace("{cowok}", if (female) "cewek" else "cowok")
+                .replace("{mas}", if (female) "Mbak" else "Mas")
                 .replace("{nama}", name)
         }
         return out

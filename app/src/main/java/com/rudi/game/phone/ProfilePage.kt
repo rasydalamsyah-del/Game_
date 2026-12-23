@@ -23,14 +23,14 @@ class ProfilePage(private val h: PhoneHost, private val ct: Contact) {
         val p = Profiles.all[ct.id]
         val body = W.col(c)
         val top = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
-        top.addView(Avatar(c, ct.name, ct.color), LinearLayout.LayoutParams(c.dp(132), c.dp(132)))
+        top.addView(Avatar(c, ct.name, com.rudi.game.story.Persona.colorOf(ct.id, ct.color)), LinearLayout.LayoutParams(c.dp(132), c.dp(132)))
         top.addView(c.ptext(ct.name, 24f, t.text, bold = true, gravity = Gravity.CENTER), W.lp().apply { topMargin = c.dp(12) })
         if (p != null) top.addView(c.ptext(p.role, 14f, t.textDim, gravity = Gravity.CENTER))
         top.addView(c.ptext(ct.phone, 14f, t.textDim, gravity = Gravity.CENTER), W.lp().apply { topMargin = c.dp(2) })
         if (p != null) {
             // Who someone is opens up as you get to know them.
             val (known, total) = Profiles.known(w, ct.id)
-            top.addView(W.pill(c, "Kamu tahu $known dari $total hal tentang ${ct.name}", W.ink(ct.color, t.bg)), LinearLayout.LayoutParams(
+            top.addView(W.pill(c, "Kamu tahu $known dari $total hal tentang ${ct.name}", W.ink(com.rudi.game.story.Persona.colorOf(ct.id, ct.color), t.bg)), LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = c.dp(8) })
         }
         body.addView(top, W.lp().apply { bottomMargin = c.dp(14) })
@@ -81,9 +81,9 @@ class ProfilePage(private val h: PhoneHost, private val ct: Contact) {
         row.addView(W.button(c, "Telepon", filled = false, color = Apps.PHONE.color) { CallFlow(h).outgoing(ct.id) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = c.dp(6) })
         row.addView(W.button(c, "Kirim uang", filled = false, color = Apps.PAY.color) { h.nav.home(); h.openApp("pay", ct.id) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = c.dp(6) })
         body.addView(row)
-        if (com.rudi.game.story.Romance.available(w, ct.id)) body.addView(W.button(c, "Ajak jalan", filled = false, color = ct.color) { DateSheet.open(h, ct) },
+        if (com.rudi.game.story.Romance.available(w, ct.id)) body.addView(W.button(c, "Ajak jalan", filled = false, color = com.rudi.game.story.Persona.colorOf(ct.id, ct.color)) { DateSheet.open(h, ct) },
             W.lp().apply { topMargin = c.dp(8) })
-        return h.nav.page("Info kontak", ct.color, W.scroll(c, body))
+        return h.nav.page("Info kontak", com.rudi.game.story.Persona.colorOf(ct.id, ct.color), W.scroll(c, body))
     }
 
     private fun infoRow(label: String, value: String): View {
@@ -111,7 +111,7 @@ class ProfilePage(private val h: PhoneHost, private val ct: Contact) {
         val thing = Profiles.thingName(f)
         if (thing != null) {
             val head = W.row(c)
-            head.addView(c.ptext(thing, 13f, W.ink(ct.color), bold = true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            head.addView(c.ptext(thing, 13f, W.ink(com.rudi.game.story.Persona.colorOf(ct.id, ct.color)), bold = true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             head.addView(c.ptext(if (f.item != null) "Barang" else "Tempat", 11.5f, t.textDim))
             box.addView(head)
         }

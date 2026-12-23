@@ -11,11 +11,11 @@ import com.rudi.game.ui.Fonts
  * A contact's round picture: their artwork if there is one, else a coloured circle with the initial.
  * [name] is the contact's name as Content has it ("Aira"); it is shown fitted to the player.
  */
-class Avatar(context: Context, private val name: String, private val color: Int) : View(context) {
+class Avatar(context: Context, private val name: String, givenColor: Int) : View(context) {
     private val contact = com.rudi.game.story.Content.contacts.firstOrNull { it.name == name }
+    private val color: Int = contact?.let { Persona.colorOf(it.id, givenColor) } ?: givenColor
     // For a perempuan player the lead is Arya: Aira's artwork is not used, the drawn bust is.
-    private val art: android.graphics.Bitmap? = contact?.takeIf { Persona.ownArt(it.id) }
-        ?.let { com.rudi.game.art.Art.bitmap(context, "avatar_${it.id}.png") }
+    private val art: android.graphics.Bitmap? = contact?.let { com.rudi.game.art.Art.bitmap(context, "avatar_${Persona.artId(it.id)}.png") }
     /** The face to show where artwork was made for it (senyum, sedih, kaget); BIASA is the usual picture. */
     var mood: com.rudi.game.story.Mood = com.rudi.game.story.Mood.BIASA
         set(v) { if (field != v) { field = v; invalidate() } }
@@ -29,7 +29,7 @@ class Avatar(context: Context, private val name: String, private val color: Int)
 
     private fun moodArt(): android.graphics.Bitmap? {
         if (art == null || contact == null || mood == com.rudi.game.story.Mood.BIASA || mood == com.rudi.game.story.Mood.AUTO) return null
-        return com.rudi.game.art.Art.bitmap(context, "avatar_${contact.id}_${mood.name.lowercase()}.png")
+        return com.rudi.game.art.Art.bitmap(context, "avatar_${Persona.artId(contact.id)}_${mood.name.lowercase()}.png")
     }
 
     override fun onDraw(canvas: Canvas) {

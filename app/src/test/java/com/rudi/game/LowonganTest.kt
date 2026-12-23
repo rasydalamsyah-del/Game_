@@ -49,7 +49,29 @@ class LowonganTest {
         assertNotNull(Lowongan.whyNot(e, o))
         e.sleep()
         assertTrue(Lowongan.hired(e.w, "kurir"))
-        assertNotNull(e.jobsOn(e.w.day).firstOrNull { it.id == "kurir" })
+        // The courier works on its own shift days (Selasa, Kamis, Sabtu), shown in the Calendar.
+        val shift = (e.w.day until e.w.day + 7).first { d -> Content.jobs.first { it.id == "kurir" }.onShift(d) }
+        assertNotNull(e.jobsOn(shift).firstOrNull { it.id == "kurir" })
+        assertTrue(e.calendarFor(shift).any { it.title.contains("Antar paket") })
+        val off = (e.w.day until e.w.day + 7).first { d -> !Content.jobs.first { it.id == "kurir" }.onShift(d) }
+        assertNull(e.jobsOn(off).firstOrNull { it.id == "kurir" })
+    }
+
+    @Test
+    fun missedShiftsCostTheJob() {
+        val e = afterBab1()
+        val o = Lowongan.opening("kurir")
+        e.w.vars[o.stat] = 40
+        Lowongan.apply(e, o); e.sleep()
+        assertTrue(Lowongan.hired(e.w, "kurir"))
+        // Three shifts slept through: a warning after two, then someone else gets the job.
+        repeat(10) { e.sleep() }
+        assertFalse(Lowongan.hired(e.w, "kurir"))
+        // At most two city jobs at once.
+        val f = afterBab1()
+        for (id in listOf("kurir", "barista")) { f.w.unlocked += "job:$id" }
+        f.w.vars[Lowongan.opening("bengkel").stat] = 90
+        assertTrue(Lowongan.whyNot(f, Lowongan.opening("bengkel"))!!.contains("2 pekerjaan"))
     }
 
     @Test

@@ -77,7 +77,7 @@ class CallFlow(private val h: PhoneHost) {
     /** The phone rings with a story call. */
     fun incoming(call: Call, container: FrameLayout) {
         val ct = Content.contact(call.contact) ?: return
-        val (root, _) = screen(ct.name, ct.color, "Panggilan masuk · ChatApp")
+        val (root, _) = screen(ct.name, com.rudi.game.story.Persona.colorOf(ct.id, ct.color), "Panggilan masuk · ChatApp")
         val row = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
         var ringing = true
         showing = true
@@ -124,7 +124,7 @@ class CallFlow(private val h: PhoneHost) {
     fun outgoing(contact: String) {
         val ct = Content.contact(contact) ?: return
         val container = (h.nav.layerView)
-        val (root, col) = screen(ct.name, ct.color, "Memanggil...")
+        val (root, col) = screen(ct.name, com.rudi.game.story.Persona.colorOf(ct.id, ct.color), "Memanggil...")
         fun close(): Boolean {
             if (root.parent == null) return false
             container.removeView(root); hangUp = null; showing = false; h.changed(); return true
@@ -167,7 +167,7 @@ class PhoneApp(private val h: PhoneHost) {
             val row = W.row(c).apply { setPadding(c.dp(4), c.dp(10), c.dp(4), c.dp(10)) }
             val waiting = h.engine.callWaiting(ct.id) != null
             val face = FrameLayout(c)
-            face.addView(Avatar(c, ct.name, ct.color), FrameLayout.LayoutParams(c.dp(44), c.dp(44), Gravity.TOP or Gravity.START))
+            face.addView(Avatar(c, ct.name, com.rudi.game.story.Persona.colorOf(ct.id, ct.color)), FrameLayout.LayoutParams(c.dp(44), c.dp(44), Gravity.TOP or Gravity.START))
             if (waiting) face.addView(LitPhone(c), FrameLayout.LayoutParams(c.dp(22), c.dp(22), Gravity.BOTTOM or Gravity.END))
             row.addView(face, LinearLayout.LayoutParams(c.dp(52), c.dp(50)))
             val mid = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; setPadding(c.dp(14), 0, 0, 0) }

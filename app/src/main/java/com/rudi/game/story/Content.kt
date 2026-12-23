@@ -479,15 +479,15 @@ object Content {
             Cond(dayFrom = 3, slots = setOf(Slot.SORE))),
         // Around the city after Bab 1, once you are hired through Lowongan (see Lowongan.kt).
         Job("warung_tenda", "Jaga warung tenda", "Pasar Malam", "Catat dan cocokkan pesanan pembeli di warung tenda ibu Fikri.", 60_000, 150, JobGame.MATCH, 1,
-            Cond(slots = setOf(Slot.MALAM), all = setOf(Life.DONE)), at = "pasar"),
+            Cond(slots = setOf(Slot.MALAM), all = setOf(Life.DONE)), at = "pasar", shifts = setOf(6, 0, 1)),
         Job("bengkel", "Bantu di bengkel", "Bengkel dekat Lapangan Kota", "Urutkan baut dan onderdil dari yang terkecil.", 65_000, 150, JobGame.SORT, 1,
-            Cond(slots = setOf(Slot.SORE), all = setOf(Life.DONE)), listOf(friend("damar", 1)), at = "lapangan"),
+            Cond(slots = setOf(Slot.SORE), all = setOf(Life.DONE)), listOf(friend("damar", 1)), at = "lapangan", shifts = setOf(2, 4, 6)),
         Job("kurir", "Antar paket", "Kilat Senja, dekat Stasiun", "Susun urutan antar paket dari yang terdekat.", 55_000, 150, JobGame.SORT, 1,
-            Cond(slots = setOf(Slot.SIANG), all = setOf(Life.DONE)), listOf(Effect.Need(Needs.ENERGI, -5)), at = "stasiun"),
+            Cond(slots = setOf(Slot.SIANG), all = setOf(Life.DONE)), listOf(Effect.Need(Needs.ENERGI, -5)), at = "stasiun", shifts = setOf(3, 5, 0)),
         Job("barista", "Shift barista", "Kafe Lentera", "Cocokkan pesanan dengan cangkir yang benar.", 75_000, 180, JobGame.MATCH, 2,
-            Cond(slots = setOf(Slot.SORE), all = setOf(Life.DONE)), at = "kafe"),
+            Cond(slots = setOf(Slot.SORE), all = setOf(Life.DONE)), at = "kafe", shifts = setOf(0, 1, 4)),
         Job("les_privat", "Les privat anak SD", "Dekat SD Tunas Senja", "Urutkan soal latihan dari yang termudah.", 80_000, 120, JobGame.SORT, 2,
-            Cond(slots = setOf(Slot.SORE), all = setOf(Life.DONE)), at = "sekolah"),
+            Cond(slots = setOf(Slot.SORE), all = setOf(Life.DONE)), at = "sekolah", shifts = setOf(2, 5)),
     )
 
     // ----------------------------------------------------------------- weather

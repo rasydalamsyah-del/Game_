@@ -140,4 +140,20 @@ class Review23Test {
         val orphans = set.filter { (f, n) -> f !in markers && Regex("\"" + Regex.escape(f) + "\"").findAll(all).count() <= n }.keys
         assertTrue("Pilihan yang tidak pernah dibalas: $orphans", orphans.isEmpty())
     }
+
+    /** The story never calls the player "Mas" or "Mbak" outright: {mas} fits both (Persona). */
+    @Test
+    fun formsOfAddressFitBothPlayers() {
+        val dir = listOf("src/main/java/com/rudi/game/story", "app/src/main/java/com/rudi/game/story").map { java.io.File(it) }.firstOrNull { it.isDirectory } ?: return
+        val bad = dir.walkTopDown().filter { it.extension == "kt" }.flatMap { f ->
+            Regex("\"[^\"\\n]*\\b(Mas|Mbak)[,.!?][^\"\\n]*\"").findAll(f.readText()).map { f.name + ": " + it.value }.toList()
+        }.toList()
+        assertTrue(bad.joinToString("\n"), bad.isEmpty())
+        com.rudi.game.story.Persona.set("Rani", com.rudi.game.story.Persona.FEMALE)
+        assertEquals("Cabai lagi mahal, Mbak.", com.rudi.game.story.Persona.text("Cabai lagi mahal, {mas}."))
+        assertEquals("arya", com.rudi.game.story.Persona.artId("aira"))
+        com.rudi.game.story.Persona.reset()
+        assertEquals("Cabai lagi mahal, Mas.", com.rudi.game.story.Persona.text("Cabai lagi mahal, {mas}."))
+        assertEquals("aira", com.rudi.game.story.Persona.artId("aira"))
+    }
 }

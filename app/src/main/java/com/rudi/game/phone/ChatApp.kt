@@ -586,7 +586,7 @@ private class GiftBox(context: android.content.Context) : View(context) {
 
 /** A chat's picture: the person's own, or for a group two of its members, overlapping. */
 fun android.content.Context.chatAvatarOf(ct: Contact, last: Msg? = null): View =
-    if (!ct.isGroup) Avatar(this, ct.name, ct.color).apply {
+    if (!ct.isGroup) Avatar(this, ct.name, com.rudi.game.story.Persona.colorOf(ct.id, ct.color)).apply {
         // The face follows their latest message to you: glad, sad or surprised.
         if (last != null && !last.fromMe && last.text.isNotBlank()) mood = com.rudi.game.story.Mood.read(last.text)
     } else GroupAvatar(this, ct)
@@ -595,8 +595,8 @@ fun android.content.Context.chatAvatarOf(ct: Contact, last: Msg? = null): View =
 class GroupAvatar(ctx: android.content.Context, ct: Contact) : FrameLayout(ctx) {
     init {
         val a = Content.contact(ct.members[0]); val b = Content.contact(ct.members.getOrElse(1) { ct.members[0] })
-        addView(Avatar(ctx, b?.name ?: ct.name, b?.color ?: ct.color), LayoutParams(0, 0, Gravity.BOTTOM or Gravity.END))
-        addView(Avatar(ctx, a?.name ?: ct.name, a?.color ?: ct.color), LayoutParams(0, 0, Gravity.TOP or Gravity.START))
+        addView(Avatar(ctx, b?.name ?: ct.name, b?.color ?: com.rudi.game.story.Persona.colorOf(ct.id, ct.color)), LayoutParams(0, 0, Gravity.BOTTOM or Gravity.END))
+        addView(Avatar(ctx, a?.name ?: ct.name, a?.color ?: com.rudi.game.story.Persona.colorOf(ct.id, ct.color)), LayoutParams(0, 0, Gravity.TOP or Gravity.START))
         contentDescription = "Grup " + ct.name
     }
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {

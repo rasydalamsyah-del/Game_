@@ -93,3 +93,9 @@
 119-grup-kantor phone:played:3:chat:grup_kantor --ei theme 0
 120-telepon-menunggu phone:played:8@20:phone --ei theme 0
 121-saran-telepon phone:played:8@20     --ei theme 0
+122-scene-stasiun-p phone:scene:stasiun_4 --ei theme 0 --es player P
+123-scene-kunjung-p phone:scene:aira_kunjung --ei theme 0 --es player P
+124-scene-lebaran   phone:scene:mudik_lebaran --ei theme 0
+125-scene-pemilihan phone:scene:pemilihan_ketua --ei theme 0
+126-scene-17an      phone:scene:tujuh_belasan --ei theme 0
+127-scene-mangga-p  phone:scene:petik_mangga --ei theme 0 --es player P

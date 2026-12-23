@@ -91,7 +91,7 @@ object Kejadian {
                     Needs.add(it.w, Needs.WARAS, 4); it.w.flags += "jujur_uang" },
                 Pick("Masukkan saku", "Uangnya kamu simpan. Rasanya tidak seenak yang kamu kira.") {
                     it.pay(50_000, "Uang di jalan"); Needs.add(it.w, Needs.WARAS, -3) })),
-        Event("harga_naik", "Harga naik", "Warung langgananmu menaikkan harga nasi bungkus. \"Cabai lagi mahal, Mas.\"", 2, once = true,
+        Event("harga_naik", "Harga naik", "Warung langgananmu menaikkan harga nasi bungkus. \"Cabai lagi mahal, {mas}.\"", 2, once = true,
             now = need(Needs.WARAS, -2), memo = "Warung langganan menaikkan harga nasi bungkus. Masak sendiri di kos lebih hemat."),
 
         // --- kos

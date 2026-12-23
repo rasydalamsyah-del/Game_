@@ -93,6 +93,7 @@ class Engine(val w: World) {
             newCgs += Content.endings.first { it.id == "terlambat" }.cg
             return
         }
+        missedShifts()
         w.day += 1
         Needs.sleep(w)
         Kos.night(w)
@@ -109,6 +110,30 @@ class Engine(val w: World) {
         refresh()
     }
 
+    /**
+     * A city job's shift that passed without you: after two in a row the employer writes, after
+     * three they find someone else (you can apply again later through Lowongan).
+     */
+    private fun missedShifts() {
+        for (j in Content.jobs) {
+            if (j.shifts.isEmpty() || !Lowongan.hired(w, j.id) || !j.onShift(w.day) || jobKey(j) in w.jobsDone) continue
+            val since = w.vars["kerja_mulai_" + j.id] ?: 0
+            if (w.day <= since) continue
+            val n = w.v("shift_lewat_" + j.id) + 1
+            w.vars["shift_lewat_" + j.id] = n
+            val boss = Lowongan.openings.firstOrNull { it.job == j.id }?.employer ?: j.place
+            when (n) {
+                2 -> notify("work", boss, "Dua shift ${j.title.lowercase()} kamu terlewat. Kalau sekali lagi, kami terpaksa cari pengganti.")
+                3 -> {
+                    w.unlocked -= "job:" + j.id
+                    w.vars.remove("shift_lewat_" + j.id)
+                    w.vars["lamar_" + j.id] = w.day
+                    notify("work", boss, "Maaf, kami sudah mencari pengganti untuk ${j.title.lowercase()}. Terima kasih atas bantuanmu selama ini.")
+                }
+            }
+        }
+    }
+
     /** Deliver new chat beats and record notices. Call after anything changes. */
     fun refresh() {
         // Note any choice made since the last look, in order: the recap names the newest one.
@@ -122,7 +147,7 @@ class Engine(val w: World) {
         while (opened != w.unlocked.size) { opened = w.unlocked.size; deliverBeats() }
         for (m in Content.mails) announce("mail:" + m.id, m.cond.ok(w) && Unlocks.appOpen(w, "mail")) { notify("mail", m.from, m.subject, m.id) }
         for (n in Content.news) announce("news:" + n.id, n.cond.ok(w) && Unlocks.appOpen(w, "news")) { notify("news", "Berita · " + n.category, n.title, n.id) }
-        for (j in Content.jobs) announce("job:" + j.id + "@" + w.day, j.cond.copy(slots = emptySet()).ok(w) && Unlocks.jobOpen(w, j.id)) {
+        for (j in Content.jobs) announce("job:" + j.id + "@" + w.day, j.cond.copy(slots = emptySet()).ok(w) && j.onShift(w.day) && Unlocks.jobOpen(w, j.id)) {
             notify("work", "Pekerjaan hari ini", j.title + " · " + j.place, j.id)
         }
         for (e in Content.calendar) announce("cal:" + e.day + e.title, e.day == w.day && e.cond.ok(w)) {
@@ -494,15 +519,16 @@ class Engine(val w: World) {
 
     fun jobKey(j: Job) = j.id + "@" + w.day
     /** Jobs offered today, whatever the time; [canWork] says which can be done right now. */
-    fun jobsToday(): List<Job> = Content.jobs.filter { (it.cond.copy(slots = emptySet()).ok(w) && Unlocks.jobOpen(w, it.id)) || jobKey(it) in w.jobsDone }
+    fun jobsToday(): List<Job> = Content.jobs.filter { (it.cond.copy(slots = emptySet()).ok(w) && it.onShift(w.day) && Unlocks.jobOpen(w, it.id)) || jobKey(it) in w.jobsDone }
     /** Jobs that will be offered on a later [day], as far as can be told now. */
     fun jobsOn(day: Int): List<Job> = Content.jobs.filter { j ->
-        day in j.cond.dayFrom..j.cond.dayTo && j.cond.all.all { w.has(it) } && j.cond.none.none { w.has(it) } && Unlocks.jobOpen(w, j.id)
+        day in j.cond.dayFrom..j.cond.dayTo && j.onShift(day) && j.cond.all.all { w.has(it) } && j.cond.none.none { w.has(it) } && Unlocks.jobOpen(w, j.id)
     }
     fun canWork(j: Job): Boolean = workBlocked(j) == null
 
     /** Why [j] can't be started now, or null. Jobs in the city are done where they are; nothing runs past midnight. */
     fun workBlocked(j: Job): String? = when {
+        !j.onShift(w.day) && Unlocks.jobOpen(w, j.id) -> "Shift ${j.title}: ${j.shiftText}."
         !(j.cond.ok(w) && Unlocks.jobOpen(w, j.id)) || jobKey(j) in w.jobsDone -> "Bisa dikerjakan saat: " + j.cond.slots.joinToString(", ") { it.label }.ifEmpty { "kapan saja" }
         w.location == "bukit" -> "Tidak bisa bekerja dari sini."
         j.at != Campus.PLACE && w.location != j.at -> "Datang dulu ke ${Content.place(j.at).name} lewat Peta."
@@ -535,6 +561,7 @@ class Engine(val w: World) {
     fun finishJob(j: Job, score: Int): Long {
         val s = score.coerceIn(0, jobCap(j))
         w.jobsDone[jobKey(j)] = s
+        w.vars.remove("shift_lewat_" + j.id)
         val earned = jobPay(j, s)
         pay(earned, "Gaji: " + j.title)
         apply(j.effects)
@@ -598,7 +625,11 @@ class Engine(val w: World) {
 
     // ------------------------------------------------------------- calendar
 
-    fun calendarFor(day: Int): List<CalEvent> = Content.calendar.filter { it.day == day && it.cond.ok(w) }.sortedBy { it.minutes }
+    fun calendarFor(day: Int): List<CalEvent> = (Content.calendar.filter { it.day == day && it.cond.ok(w) } + shiftsOn(day)).sortedBy { it.minutes }
+
+    /** The shifts of the city jobs you have, on [day] (shown in the Calendar). */
+    fun shiftsOn(day: Int): List<CalEvent> = Content.jobs.filter { it.shifts.isNotEmpty() && Lowongan.hired(w, it.id) && it.onShift(day) && day >= w.day }
+        .map { j -> CalEvent(day, World.clockText(j.cond.slots.firstOrNull()?.start ?: (16 * 60)), "Shift: " + j.title, open = "map:" + j.at) }
 
     /** The next event today worth waiting for, at least [lead] minutes away. */
     fun nextEvent(): CalEvent? = calendarFor(w.day).firstOrNull { it.waitable && it.arrive > w.minutes }
