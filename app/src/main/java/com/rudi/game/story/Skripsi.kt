@@ -23,6 +23,12 @@ object Skripsi {
     const val SEMINAR = 900
     const val SEMINAR_2 = 914
 
+    /** Days an unanswered question from a lecturer or the boss stays open. */
+    const val LAPSE = 3
+    /** The pick recorded for a question nobody answered: no reply is shown and no effect applied. */
+    const val UNANSWERED = -1
+    private val WAIT_THREADS = setOf("seno", "harun")
+
     const val PUJIAN = 115
     const val LULUS = 80
 
@@ -38,6 +44,11 @@ object Skripsi {
         val w = e.w
         if (!w.has(Life.DONE) || w.day < 841) return
         fun set(f: String) { w.flags += f }
+        // A question from Pak Seno or Pak Harun left three days goes unanswered, so the next ones still come.
+        for (b in ChatTahun4.beats) if (b.thread in WAIT_THREADS && b.replies.isNotEmpty() && b.id !in w.choices && b.id in w.delivered &&
+            (w.deliveredDay[b.id] ?: w.day) + LAPSE <= w.day) w.choices[b.id] = UNANSWERED
+        // No topic named: Pak Seno writes one down himself (the night market, close to campus).
+        if (w.choices["seno_t4a"] == UNANSWERED && !w.has("skripsi_pesisir") && !w.has("skripsi_kota")) { set("skripsi_kota"); set("judul_dari_seno") }
         // The proposal.
         if (w.day > SEMINAR && !w.has("proposal_diterima") && !w.has("seminar_susulan")) set("seminar_susulan")
         if (w.day > SEMINAR_2 && !w.has("proposal_diterima")) { set("proposal_diterima"); set("proposal_terlambat") }

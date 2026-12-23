@@ -33,6 +33,9 @@ class YearFourTest {
 
     private fun liveTo(e: Engine, day: Int) { while (e.w.day < day) { AutoPlay.passTo(e, 21 * 60); e.sleep() } }
 
+    /** Live on without answering any chat. */
+    private fun liveSilent(e: Engine, day: Int) { while (e.w.day < day) { var g = 0; while (e.w.minutes < 21 * 60 && g++ < 40) e.advance(30); e.sleep() } }
+
     private fun play(e: Engine, s: Scene) {
         fun run(lines: List<Line>) {
             for (l in lines) when (l) {
@@ -125,6 +128,29 @@ class YearFourTest {
         assertTrue(StoryEnd.text(e.w).contains("sarjana"))
         assertTrue(Mimpi.dreamed(e.w).any { it.id == "wisuda" })
         assertTrue(Life.chapter(1121).title.startsWith("Bersambung"))
+    }
+
+    @Test
+    fun anUnansweredTopicDoesNotStopTheYear() {
+        val e = afterBab1()
+        liveTo(e, 844)
+        liveSilent(e, 849)
+        // Nobody answered Pak Seno: he notes a topic himself, and his later messages still come.
+        assertTrue(e.w.has("skripsi_kota"))
+        assertTrue(e.w.has("judul_dari_seno"))
+        liveSilent(e, 877)
+        assertTrue("jadwal seminar tetap datang", "seno_t4b" in e.w.delivered)
+        liveSilent(e, 958)
+        val field = run { e.w.day = 958; e.w.minutes = 19 * 60; e.w.location = "rumah"; e.refresh(); e.travel("pasar") }
+        assertEquals("penelitian_kota", field?.id)
+    }
+
+    @Test
+    fun aDelayedGraduationIsNotCalledAGown() {
+        val beat = Content.beats.first { it.id == "gkelas_t4c_b" }
+        assertTrue(beat.replies.none { it.text.contains("toga") && !it.text.contains("Tanpa toga") })
+        val scene = Content.moreScenes.first { it.id == "bukit_empat_tahun_b" }
+        assertTrue(scene.lines.filterIsInstance<Line.Say>().none { it.text.startsWith("Tujuh toga") })
     }
 
     @Test

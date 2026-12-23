@@ -48,6 +48,13 @@ object ChatTahun4 {
             Reply("Nelayan Tanjung Lentera dan musim angin barat, Pak.", listOf(friend("seno", 2), flag("skripsi_pesisir")), listOf(t("Bagus. Kamu kenal tempatnya, tapi jangan sampai merasa sudah tahu jawabannya."), t("Libur semester nanti, kamu turun ke lapangan."))),
             Reply("Pedagang Pasar Malam Kota Senja, Pak.", listOf(friend("seno", 2), flag("skripsi_kota")), listOf(t("Bagus. Pasar itu ramai, tapi jarang ditanya."), t("Libur semester nanti, kamu wawancara pedagangnya satu per satu."))),
         )),
+        Beat("seno_t4a2", "seno", dr(848..860, 9, all = setOf("judul_dari_seno")), listOf(
+            t("Saya belum menerima judul darimu, jadi saya catat sementara: pedagang Pasar Malam Kota Senja."),
+            t("Pasar itu dekat kampus, jadi kamu tidak perlu biaya ke desa untuk penelitian."),
+            t("Kalau ada yang mengganjal, Kamis sore ruangan saya terbuka."),
+        ), listOf(
+            Reply("Maaf, Pak. Pasar Malam saja, saya mulai sekarang.", listOf(friend("seno", 1)), listOf(t("Baik."), t("Jawab pesan saya lebih cepat lain kali. Sidang nanti tidak menunggu."))),
+        )),
         Beat("nadia_t4a", "nadia", d(855, 20, all = setOf("nadia_ke_kota")), listOf(
             t("Kak, guru BK tanya aku mau kuliah apa"),
             t("Aku jawab Pendidikan Olahraga. Biar bisa jadi pelatih badminton anak-anak di desa"),
@@ -63,13 +70,21 @@ object ChatTahun4 {
         ), listOf(
             Reply("Kakak bangga, Dik. Itu cita-cita yang bagus.", listOf(friend("nadia", 2), flag("cita_nadia_pelatih")), listOf(t("Makasih, Kak"), t("Ayah bilang netnya harus diganti kalau aku sudah juara"))),
         )),
-        Beat("aira_t4a", "aira", Cond(dayFrom = 850, dayTo = 850, from = 20 * 60, all = LIFE, none = NOT_LATE), listOf(
+        Beat("aira_t4a", "aira", Cond(dayFrom = 850, dayTo = 860, from = 20 * 60, all = LIFE + setOf("skripsi_pesisir"), none = NOT_LATE), listOf(
             t("Aku juga mulai skripsi. Kualitas air di dermaga Kota Pelabuhan"),
             t("Tiap pagi ambil sampel, tiap malam menghitung. Kadang aku bicara sendiri dengan tabung reaksi"),
             t("Skripsimu tentang apa?"),
         ), listOf(
-            Reply("Nanti kita saling baca bab pertama, ya.", listOf(love(2), flag("baca_skripsi_aira")), listOf(t("Deal"), t("Tapi jangan dikoreksi pakai tinta merah"), t("Aku trauma"))),
-            Reply("Rahasia dulu. Nanti kamu baca waktu sudah jadi.", listOf(love(1)), listOf(t("Ih"), t("Oke, aku tunggu versi jadinya"))),
+            Reply("Nelayan Tanjung Lentera dan musim angin barat. Nanti kita saling baca bab pertama.", listOf(love(2), flag("baca_skripsi_aira")), listOf(t("Deal. Laut kita sama, cuma beda dermaga"), t("Tapi jangan dikoreksi pakai tinta merah"), t("Aku trauma"))),
+            Reply("Tentang nelayan desaku. Kamu baca nanti waktu sudah jadi.", listOf(love(1)), listOf(t("Desamu? Pasti Ayahmu masuk bab empat"), t("Oke, aku tunggu versi jadinya"))),
+        )),
+        Beat("aira_t4a_b", "aira", Cond(dayFrom = 850, dayTo = 860, from = 20 * 60, all = LIFE + setOf("skripsi_kota"), none = NOT_LATE), listOf(
+            t("Aku juga mulai skripsi. Kualitas air di dermaga Kota Pelabuhan"),
+            t("Tiap pagi ambil sampel, tiap malam menghitung. Kadang aku bicara sendiri dengan tabung reaksi"),
+            t("Skripsimu tentang apa?"),
+        ), listOf(
+            Reply("Pedagang Pasar Malam Kota Senja. Nanti kita saling baca bab pertama.", listOf(love(2), flag("baca_skripsi_aira")), listOf(t("Deal. Pasar malam yang dekat stasiun itu?"), t("Tapi jangan dikoreksi pakai tinta merah"), t("Aku trauma"))),
+            Reply("Tentang pasar malam dekat stasiun. Kamu baca nanti waktu sudah jadi.", listOf(love(1)), listOf(t("Yang ada martabaknya? Aku iri"), t("Oke, aku tunggu versi jadinya"))),
         )),
         Beat("fikri_t4a", "fikri", d(862, 20), listOf(
             t("Seminar proposal kita {tgl:900}"),
@@ -178,6 +193,7 @@ object ChatTahun4 {
             t("Semester terakhir. Sekarang menulis."),
             t("Perpustakaan kampus buka sampai pukul 20.00. Satu sore satu bagian. Delapan sore, naskahmu utuh."),
             t("Naskah utuh paling lambat {tgl:1040}. Setelah itu saya jadwalkan sidang."),
+            t("Di sidang, penguji melihat tiga hal: naskahmu, data lapanganmu, dan caramu menjawab. Makin banyak sore menulis, makin kuat naskahnya."),
         ), listOf(
             Reply("Baik, Pak. Saya mulai minggu ini.", listOf(friend("seno", 1)), listOf(t("Mulai hari ini lebih baik."), t("Tapi minggu ini juga boleh."))),
         )),
@@ -277,6 +293,21 @@ object ChatTahun4 {
         ), listOf(
             Reply("Baik, Pak. Saya kerjakan, dan terima kasih.", listOf(friend("seno", 2)), listOf(t("Kamis sore, ruangan saya."), t("Bawa kopi."))),
         )),
+        // Why the grade was what it was, in Pak Seno's words.
+        Beat("sidang_catatan", "seno", Cond(dayFrom = Skripsi.SIDANG_1, from = 13 * 60, all = LIFE + setOf("lulus"), none = setOf("lulus_pujian", "penelitian_lapangan")), listOf(
+            t("Satu catatan dari rapat penguji, supaya kamu tahu."),
+            t("Nilaimu tertahan karena skripsimu tidak punya data lapangan sendiri. Pak Danu bertanya tiga kali soal itu."),
+            t("Kalau suatu hari kamu meneliti lagi, turunlah ke lapangan. Itu yang membedakan."),
+        ), listOf(
+            Reply("Saya mengerti, Pak. Terima kasih sudah jujur.", listOf(friend("seno", 1)), listOf(t("Itu tugas saya."), t("Kamu tetap lulus. Ingat itu juga."))),
+        )),
+        Beat("sidang_catatan_b", "seno", Cond(dayFrom = Skripsi.SIDANG_1, from = 13 * 60, all = LIFE + setOf("lulus", "penelitian_lapangan"), none = setOf("lulus_pujian")), listOf(
+            t("Satu catatan dari rapat penguji, supaya kamu tahu."),
+            t("Datamu bagus. Yang menahan nilaimu adalah naskah yang terasa ditulis terburu-buru di beberapa bab."),
+            t("Lebih banyak sore di perpustakaan, dan latihan menjawab sebelum sidang, akan membuatnya lebih tenang."),
+        ), listOf(
+            Reply("Saya mengerti, Pak. Terima kasih sudah jujur.", listOf(friend("seno", 1)), listOf(t("Itu tugas saya."), t("Kamu tetap lulus. Ingat itu juga."))),
+        )),
         Beat("tertunda_seno", "seno", Cond(dayFrom = Skripsi.SIDANG_2 + 2, from = 9 * 60, all = LIFE + setOf("wisuda_tertunda")), listOf(
             t("Sidangmu belum terlaksana, jadi wisudamu ikut gelombang berikutnya."),
             t("Saya tidak marah. Saya hanya ingin tahu apa yang bisa saya bantu."),
@@ -317,13 +348,22 @@ object ChatTahun4 {
             Reply("Datang, Ra. Jangan berdiri di belakang.", listOf(love(2), flag("aira_datang_wisuda")), listOf(t("Oke"), t("Aku berdiri di samping Nadia saja. Dia lebih galak dari aku"))),
             Reply("Hari itu buat keluargaku dulu, Ra. Kita ketemu sesudahnya.", listOf(love(1)), listOf(t("Aku mengerti"), t("Kirim fotomu pakai toga ya"))),
         )),
-        Beat("gkelas_t4c", "grup_kelas", d(1110, 16), listOf(
+        Beat("gkelas_t4c", "grup_kelas", d(1110, 16, all = setOf("lulus")), listOf(
             g("salsa", "Foto kelima di Bukit Senja. Pakai toga. Nanti malam. Jangan ada yang menolak"),
             g("gilang", "Togaku pinjaman. Agak kekecilan. Aku tetap datang"),
             g("reza", "Aku bawa gitar. Lagunya sudah punya judul sekarang"),
             g("putri", "Aku bawa kue. Resep Ayah, edisi terakhir sebagai mahasiswa"),
         ), listOf(
             Reply("Aku datang. Jam 7, dengan toga.", listOf(friend("salsa", 1), friend("reza", 1), friend("putri", 1), friend("gilang", 1), flag("bukit_empat_tahun")), listOf(g("fikri", "Termos teh, tahun keempat"), g("nayla", "Senter dua. Yang terakhir"))),
+        )),
+        Beat("gkelas_t4c_b", "grup_kelas", d(1110, 16, none = setOf("lulus")), listOf(
+            g("salsa", "Foto kelima di Bukit Senja nanti malam. Yang sudah wisuda pakai toga"),
+            g("gilang", "Yang belum juga wajib datang. Kamu masih kelas kita, toga atau tidak"),
+            g("putri", "Aku bawa kue. Satu potong besar buat yang sidangnya semester depan"),
+            g("reza", "Lagunya untuk tujuh orang. Bukan enam"),
+        ), listOf(
+            Reply("Aku datang. Tanpa toga, tapi datang.", listOf(friend("salsa", 1), friend("gilang", 2), friend("putri", 1), friend("reza", 1), flag("bukit_empat_tahun")), listOf(g("fikri", "Termos teh, tahun keempat. Gelasmu tetap ada"), g("nayla", "Kamu berdiri di tengah. Itu aturannya"))),
+            Reply("Aku malu, teman-teman. Tahun ini aku tidak ikut.", listOf(friend("gilang", 1)), listOf(g("salsa", "Oke. Tapi semester depan foto keenam, khusus kamu pakai toga"), g("gilang", "Janji ya"))),
         )),
         Beat("aira_t4e", "aira", Cond(dayFrom = 1114, dayTo = 1114, from = 20 * 60, all = LIFE, none = NOT_LATE), listOf(
             t("Laboratorium di Kota Pelabuhan sudah menunggu jawabanku. Aku bilang ya"),
@@ -440,13 +480,21 @@ object ChatTahun4 {
             Say("Aira", "Kamu kelihatan lain pakai toga. Lebih tua dua menit.", Mood.SENYUM),
             Say("", "Nadia menyusul dengan kamera pinjaman dan memotret kalian tanpa izin. Hasilnya bagus, katanya, karena kalian tidak tahu."),
         ), effects = listOf(love(2), friend("nadia", 1), Effect.Need(Needs.WARAS, 10), flag("aira_di_wisuda"))),
-        Scene("bukit_empat_tahun", "Empat tahun di Bukit Senja", Cond(dayFrom = 1110, dayTo = 1110, from = 18 * 60 + 30, until = 22 * 60, at = "bukit", all = LIFE + setOf("bukit_empat_tahun")), listOf(
+        Scene("bukit_empat_tahun", "Empat tahun di Bukit Senja", Cond(dayFrom = 1110, dayTo = 1110, from = 18 * 60 + 30, until = 22 * 60, at = "bukit", all = LIFE + setOf("bukit_empat_tahun", "lulus")), listOf(
             Say("", "Tujuh toga di Bukit Senja. Toga Gilang memang kekecilan, dan ia memakainya dengan bangga."),
             Say("", "Reza memetik lagu yang sekarang punya judul: Tujuh Orang dan Satu Bukit. Fikri menuang teh ke gelas plastik yang sama sejak tahun pertama."),
             Say("Nayla", "Foto terakhir. Aku sudah bilang aku nggak siap.", Mood.SEDIH),
             Say("Putri", "Bukan foto terakhir. Foto pertama dari yang berikutnya.", Mood.SENYUM),
             Say("", "Salsa memasang kamera di atas batu yang sama, lalu berlari ke barisan. Lampu kota menyala di bawah kalian, satu per satu, seperti empat tahun lalu."),
         ), effects = listOf(friend("salsa", 2), friend("nayla", 2), friend("reza", 1), friend("putri", 1), friend("fikri", 1), friend("gilang", 1), Effect.Need(Needs.WARAS, 25), flag("foto_empat_tahun"))),
+        Scene("bukit_empat_tahun_b", "Empat tahun di Bukit Senja", Cond(dayFrom = 1110, dayTo = 1110, from = 18 * 60 + 30, until = 22 * 60, at = "bukit", all = LIFE + setOf("bukit_empat_tahun"), none = setOf("lulus")), listOf(
+            Say("", "Enam toga dan satu jaket di Bukit Senja. Gilang melepas toganya yang kekecilan dan memakaikannya di kepalamu untuk foto."),
+            Say("Gilang", "Pinjam dulu. Semester depan kamu pakai punyamu sendiri.", Mood.SENYUM),
+            Say("", "Reza memetik lagu yang sekarang punya judul: Tujuh Orang dan Satu Bukit. Fikri menuang teh ke gelas plastik yang sama sejak tahun pertama."),
+            Say("Nayla", "Foto terakhir. Aku sudah bilang aku nggak siap.", Mood.SEDIH),
+            Say("Putri", "Bukan foto terakhir. Foto pertama dari yang berikutnya.", Mood.SENYUM),
+            Say("", "Salsa memasang kamera di atas batu yang sama, lalu berlari ke barisan. Lampu kota menyala di bawah kalian, satu per satu, seperti empat tahun lalu."),
+        ), effects = listOf(friend("salsa", 2), friend("nayla", 2), friend("reza", 1), friend("putri", 1), friend("fikri", 1), friend("gilang", 1), Effect.Need(Needs.WARAS, 25), flag("foto_empat_tahun"), flag("foto_toga_pinjaman"))),
     )
 
     /** The proposal seminar, the same on either date. */

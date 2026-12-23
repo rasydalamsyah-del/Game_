@@ -319,6 +319,7 @@ object Profiles {
             f(C, "Nilainya bangkit lagi. Katanya ia berutang es teh seumur hidup padamu.", memory("gilang_bangkit")),
             f(C, "Kalian memenangkan panjat pinang tujuh belasan, kipas angin kecil.", memory("lomba_17an_2")),
             f(C, "Kalian menulis skripsi bersama di perpustakaan kampus.", memory("nulis_bareng_gilang")),
+            f(C, "Ia meminjamkan toganya untuk foto kelima, waktu wisudamu mundur.", memory("foto_toga_pinjaman")),
         )),
         "salsa" to Profile("Teman sekelas", "Anggota UKM Fotografi, ceria, pengikutnya banyak di Jendela. Ingin jadi fotografer.", listOf(
             f(T, "Kameranya selalu menggantung di leher.", ALWAYS),
@@ -404,6 +405,7 @@ object Profiles {
             f(C, "Kamu menulis cerita ibu penjual kopi tanpa namanya, seperti permintaannya.", memory("tanya_tanpa_nama")),
             f(C, "Skripsimu tentang nelayan Tanjung Lentera dan musim angin barat.", memory("skripsi_pesisir")),
             f(C, "Skripsimu tentang pedagang Pasar Malam Kota Senja.", memory("skripsi_kota")),
+            f(C, "Ia mencatat judul skripsimu sendiri karena kamu tidak membalas.", memory("judul_dari_seno")),
         )),
         "ibu" to Profile("Ibu", "Tinggal di Desa Tanjung Lentera, berjualan gorengan di depan rumah. Selalu menanyakan apakah kamu sudah makan.", listOf(
             f(T, "Masih menyimpan rapor SD-mu di lemari.", near(2)),
