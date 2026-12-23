@@ -84,7 +84,9 @@ class RouteApp(private val h: PhoneHost) {
         val w = e.w
         val tree = com.rudi.game.story.RouteTree.build(w)
         val view = RouteTreeView(c, tree, w.day, { store.endingSeen(it) }, w.ending) { _, s -> go(s.step) }
+        view.pageWidth = c.resources.displayMetrics.widthPixels - c.dp(32)
         val pan = android.widget.HorizontalScrollView(c).apply { isHorizontalScrollBarEnabled = true; addView(view) }
+        pan.viewTreeObserver.addOnScrollChangedListener { view.panX = pan.scrollX }
         into.addView(pan, W.lp())
         into.addView(c.ptext("Batang utama: rute Aira. Cabang tumbuh di hari rute lain dimulai. Kotak bercincin: langkah sekarang, ketuk untuk menuju ke sana. ??? belum terbuka, coret: terlewat. Di bawah: akhir baik (hijau), netral (kuning) dan buruk (merah).",
             12.5f, t.textDim).apply { setLineSpacing(0f, 1.2f); setPadding(c.dp(4), c.dp(10), c.dp(4), 0) })

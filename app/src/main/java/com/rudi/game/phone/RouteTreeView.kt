@@ -32,6 +32,11 @@ class RouteTreeView(context: Context, private val tree: RouteTree.Tree, private 
     private val t get() = Themes.cur.t
     private val scale = com.rudi.game.ui.TextLook.scale
     private val gutter = context.dp(34)
+    /** The width of the visible page (set by the Rute app), so four routes fit without scrolling. */
+    var pageWidth = 0
+    /** How far the tree is scrolled sideways: the day numbers stay pinned to the left edge. */
+    var panX = 0
+        set(v) { if (field != v) { field = v; invalidate() } }
     private val gapY = context.dp(18)
     private val pad = context.dp(5)
     private val boxes = HashMap<String, View>()
@@ -104,10 +109,11 @@ class RouteTreeView(context: Context, private val tree: RouteTree.Tree, private 
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val avail = MeasureSpec.getSize(widthMeasureSpec).let { if (it == 0) resources.displayMetrics.widthPixels else it }
+        // Inside a HorizontalScrollView the width comes as 0: fit the page that is visible instead.
+        val avail = MeasureSpec.getSize(widthMeasureSpec).let { if (it == 0) pageWidth.takeIf { w -> w > 0 } ?: resources.displayMetrics.widthPixels else it }
         val n = tree.cols.size
-        // A box keeps about 110dp (more with large text); past that the tree scrolls sideways.
-        colW = maxOf((avail - gutter) / n, (context.dp(110) * scale).toInt())
+        // A box keeps about 80dp (more with large text); only past that the tree scrolls sideways.
+        colW = maxOf((avail - gutter) / n, (context.dp(80) * scale).toInt())
         val totalW = gutter + colW * n
         val boxSpec = MeasureSpec.makeMeasureSpec(colW - pad * 2, MeasureSpec.EXACTLY)
         val any = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
@@ -140,15 +146,6 @@ class RouteTreeView(context: Context, private val tree: RouteTree.Tree, private 
 
     override fun dispatchDraw(canvas: Canvas) {
         // Today's band and the day numbers down the left edge.
-        var lastDay = -1
-        label.textSize = context.dpf(11) * scale
-        for (node in tree.nodes.filter { it.ending == null }.sortedBy { it.row }) {
-            if (node.day == lastDay) continue
-            lastDay = node.day
-            val y = rowTop[node.row].toFloat()
-            label.color = if (node.day == today) W.ink(t.accent) else t.textDim
-            canvas.drawText("H${node.day}", gutter / 2f, y + context.dpf(14), label)
-        }
         val todayRows = tree.nodes.filter { it.ending == null && it.day == today }.map { it.row }
         if (todayRows.isNotEmpty()) {
             fill.color = (t.accent and 0x00FFFFFF) or 0x1A000000
@@ -173,5 +170,16 @@ class RouteTreeView(context: Context, private val tree: RouteTree.Tree, private 
         }
         line.pathEffect = null
         super.dispatchDraw(canvas)
+        // Day numbers last, on their own strip that stays at the left edge when the tree scrolls.
+        if (panX > 0) { fill.color = t.bg; canvas.drawRect(panX.toFloat(), 0f, panX + gutter.toFloat(), height.toFloat(), fill) }
+        var lastDay = -1
+        label.textSize = context.dpf(11) * scale
+        for (node in tree.nodes.filter { it.ending == null }.sortedBy { it.row }) {
+            if (node.day == lastDay) continue
+            lastDay = node.day
+            val y = rowTop[node.row].toFloat()
+            label.color = if (node.day == today) W.ink(t.accent) else t.textDim
+            canvas.drawText("H${node.day}", panX + gutter / 2f, y + context.dpf(14), label)
+        }
     }
 }

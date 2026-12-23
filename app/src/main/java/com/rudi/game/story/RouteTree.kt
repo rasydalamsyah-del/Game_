@@ -38,9 +38,12 @@ object RouteTree {
         val perKey = HashMap<Int, Int>()
         val seq = HashMap<Pair<Int, Int>, Int>()
         val placed = ArrayList<Triple<Int, Int, Int>>() // col, key, index within that key
+        // A route's boxes keep the order the story gives them: a step open for many days (sending the
+        // application, from day 3) sits after the step listed before it (the news at the cafe, day 7).
         shown.forEachIndexed { col, list ->
+            var prev = -1
             for (s in list) {
-                val k = keyOf(s.step)
+                val k = maxOf(keyOf(s.step), if (prev >= 0 && s.step.dayTo > s.step.dayFrom) prev + 1 else 0).also { prev = it }
                 val n = seq.getOrDefault(col to k, 0)
                 seq[col to k] = n + 1
                 perKey[k] = maxOf(perKey.getOrDefault(k, 0), n + 1)
@@ -55,7 +58,7 @@ object RouteTree {
         shown.forEachIndexed { col, list ->
             for (s in list) {
                 val (_, k, n) = placed[i++]
-                nodes += Node("${cols[col].id}:${s.step.id}", col, base.getValue(k) + n, s.step.dayFrom, cols[col], s)
+                nodes += Node("${cols[col].id}:${s.step.id}", col, base.getValue(k) + n, maxOf(s.step.dayFrom, k / 10), cols[col], s)
             }
         }
         val endRow = r
