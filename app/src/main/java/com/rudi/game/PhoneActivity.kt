@@ -336,7 +336,7 @@ class PhoneActivity : Activity(), PhoneHost {
             d > e.w.day || ev.time >= e.w.clock
         }
         // The next event on one line (cut with … when long), the weather on its own line under it.
-        val eventLine = next?.let { (d, ev) -> (if (d == e.w.day) "" else "Hari $d · ") + "${ev.time} ${ev.title}" } ?: "Tidak ada acara"
+        val eventLine = next?.let { (d, ev) -> (if (d == e.w.day) "" else "${com.rudi.game.story.Tanggal.text(d)} · ") + "${ev.time} ${ev.title}" } ?: "Tidak ada acara"
         for ((text, top) in listOf(eventLine to dp(4), "${sky.weather.text} · ${sky.temp}°" to dp(1))) {
             glance.addView(ptext(text, 13.5f, t.homeText).apply {
                 maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
@@ -606,7 +606,7 @@ class PhoneActivity : Activity(), PhoneHost {
         val guarded: (List<Effect>) -> Unit = { fx -> if (com.rudi.game.phone.remembers(fx) != null) saveBeforeChoice(); onEffects(fx) }
         // The game as it was when the scene began: a save made mid-scene replays the scene from its start.
         val atStart = e.w.toJson()
-        val label = if (title.startsWith("Telepon")) title else "$title  ·  Hari ${e.w.day}, ${e.w.clock}"
+        val label = if (title.startsWith("Telepon")) title else "$title  ·  ${com.rudi.game.story.Tanggal.text(e.w.day)}, ${e.w.clock}"
         val view = SceneView(this, place, e.sky.slot, e.sky.rain,
             e.w.day == World.LAST_DAY && e.w.slot == Slot.MALAM && place == "bukit", label, lines, guarded) {
             busy = false

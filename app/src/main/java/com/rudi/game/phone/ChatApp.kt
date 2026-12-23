@@ -290,7 +290,7 @@ class ChatApp(private val h: PhoneHost) {
         /** One of your own photos, sent in this chat: large, with where and when it was taken. */
         private fun showSnap(ph: com.rudi.game.story.Photo, m: Msg) {
             viewer(PlaceView(c).apply { photo(ph); ratio = 0.72f },
-                "${Content.place(ph.location).name} · Hari ${ph.day} · ${com.rudi.game.story.World.clockText(ph.minutes)}",
+                "${Content.place(ph.location).name} · ${com.rudi.game.story.Tanggal.text(ph.day)} · ${com.rudi.game.story.World.clockText(ph.minutes)}",
                 if (m.fromMe) "Fotomu. Aslinya ada di Galeri." else "Dari ${who(m)}")
         }
 
@@ -309,7 +309,7 @@ class ChatApp(private val h: PhoneHost) {
                 m.day == 0 -> lastDay.ifEmpty { "Hari ini" }
                 m.day == today -> "Hari ini"
                 m.day == today - 1 -> "Kemarin"
-                else -> "Hari ${m.day}"
+                else -> com.rudi.game.story.Tanggal.text(m.day)
             }
             if (day != lastDay) { bubbles.addView(dayChip(day)); lastDay = day; lastFrom = "" }
             // In a group, the writer's name heads their first bubble in a row, in their colour.

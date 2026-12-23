@@ -273,7 +273,7 @@ class NewsApp(private val h: PhoneHost) {
     }
 
     /** "Hari ini" or "Hari 2": the day the item came out, not today. */
-    private fun published(n: News) = if (n.day >= e.w.day) "Hari ini" else "Hari ${n.day}"
+    private fun published(n: News) = if (n.day >= e.w.day) "Hari ini" else com.rudi.game.story.Tanggal.text(n.day)
 
     /** The item's picture: a painting of its place with nobody in it, or its own picture. */
     private fun picture(n: News, r: Float): View = if (n.place != null)
@@ -333,7 +333,7 @@ class WeatherApp(private val h: PhoneHost) {
         body.addView(W.header(c, "5 hari ke depan"))
         for (wx in Content.weather.filter { it.day > e.w.day }.take(5)) {
             val row = W.row(c).apply { setPadding(c.dp(4), c.dp(8), c.dp(4), c.dp(8)) }
-            row.addView(c.ptext("Hari ${wx.day}", 15f, t.text), LinearLayout.LayoutParams(c.dp(90), ViewGroup.LayoutParams.WRAP_CONTENT))
+            row.addView(c.ptext(com.rudi.game.story.Tanggal.text(wx.day), 15f, t.text), LinearLayout.LayoutParams(c.dp(90), ViewGroup.LayoutParams.WRAP_CONTENT))
             row.addView(WeatherIcon(c, wx.kind), LinearLayout.LayoutParams(c.dp(30), c.dp(30)))
             row.addView(c.ptext(wx.text, 14f, t.textDim).apply { setPadding(c.dp(12), 0, 0, 0) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             row.addView(c.ptext("${Sky.at(wx.day, 0).tempAt(Slot.PAGI)}° / ${Sky.at(wx.day, 0).tempAt(Slot.SIANG)}°", 15f, t.text, bold = true))

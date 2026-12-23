@@ -68,7 +68,7 @@ class ProfilePage(private val h: PhoneHost, private val ct: Contact) {
             val r = W.row(c)
             val mid = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
             mid.addView(c.ptext(g.name, 15f, t.text, bold = true))
-            mid.addView(c.ptext("Hari ${g.day}", 12.5f, t.textDim))
+            mid.addView(c.ptext(com.rudi.game.story.Tanggal.text(g.day), 12.5f, t.textDim))
             r.addView(mid, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             when {
                 g.liked -> r.addView(W.pill(c, "♥ suka", 0xFFEC628C.toInt()))

@@ -137,12 +137,12 @@ class JendelaApp(private val h: PhoneHost, private val ref: String = "") {
             W.tappable(frame) {
                 h.sfx(Sfx.TAP)
                 val name = Content.places.firstOrNull { it.id == place }?.name ?: place
-                if (cg >= 0) PhotoViewer.memory(h, cg, "Posting $by · Hari $day")
+                if (cg >= 0) PhotoViewer.memory(h, cg, "Posting $by · ${com.rudi.game.story.Tanggal.text(day)}")
                 else PhotoViewer.show(h, PlaceView(c).apply {
                     this.place = place; this.slot = slot; ratio = 0.72f
                     rain = Sky.at(day, minutes).rain
                     festival = day == World.LAST_DAY && place == "bukit" && slot == Slot.MALAM
-                }, name, "Posting $by · Hari $day · ${World.clockText(minutes)}")
+                }, name, "Posting $by · ${com.rudi.game.story.Tanggal.text(day)} · ${World.clockText(minutes)}")
             }
         }
         return frame

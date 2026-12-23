@@ -143,7 +143,7 @@ class GalleryApp(private val h: PhoneHost) {
     private fun openPhoto(ph: Photo) {
         val body = W.col(c)
         body.addView(PlaceView(c).apply { photo(ph); ratio = 0.7f })
-        body.addView(c.ptext("${Content.place(ph.location).name} · Hari ${ph.day} · ${World.clockText(ph.minutes)}", 14f, t.textDim, gravity = Gravity.CENTER), W.lp().apply { topMargin = c.dp(10) })
+        body.addView(c.ptext("${Content.place(ph.location).name} · ${com.rudi.game.story.Tanggal.text(ph.day)} · ${World.clockText(ph.minutes)}", 14f, t.textDim, gravity = Gravity.CENTER), W.lp().apply { topMargin = c.dp(10) })
         body.addView(W.button(c, "Hapus foto", filled = false, color = 0xFFE5484D.toInt()) {
             h.overlay.confirm("Hapus foto ini?", "Hapus") {
                 // A photo already sent in a chat or posted on Jendela leaves the Gallery but stays there.

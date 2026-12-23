@@ -199,7 +199,7 @@ class PhoneApp(private val h: PhoneHost) {
                 mid.addView(LinearLayout(c).apply { addView(pill) }, W.lp().apply { topMargin = c.dp(4) })
             }
             row.addView(mid, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            row.addView(c.ptext("Hari ${r.day} · ${World.clockText(r.minutes)}", 12f, t.textDim))
+            row.addView(c.ptext("${com.rudi.game.story.Tanggal.text(r.day)} · ${World.clockText(r.minutes)}", 12f, t.textDim))
             // Any call in the log can be returned with a tap, a missed one above all.
             if (ct != null && com.rudi.game.story.Unlocks.contacts(h.engine.w).any { it.id == ct.id }) {
                 row.contentDescription = "${ct.name}, ${arrow.drop(2)}. Ketuk untuk menelepon balik"

@@ -46,7 +46,7 @@ class MemoApp(private val h: PhoneHost) {
             val card = W.card(c)
             card.addView(c.ptext(m.title.ifBlank { "Tanpa judul" }, 16f, W.ink(Apps.MEMO.color), bold = true))
             card.addView(c.ptext(m.text, 14.5f, t.text).apply { maxLines = 4; setLineSpacing(0f, 1.2f) }, W.lp().apply { topMargin = c.dp(6) })
-            card.addView(c.ptext("Hari ${m.day}", 11f, t.textDim), W.lp().apply { topMargin = c.dp(6) })
+            card.addView(c.ptext(com.rudi.game.story.Tanggal.text(m.day), 11f, t.textDim), W.lp().apply { topMargin = c.dp(6) })
             W.tappable(card) { edit(m) }
             list.addView(card, W.lp().apply { bottomMargin = c.dp(10) })
         }
@@ -198,7 +198,7 @@ class WebApp(private val h: PhoneHost) {
             val card = W.card(c)
             val top = W.row(c)
             top.addView(c.ptext(f.author, 14f, t.text, bold = true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            top.addView(c.ptext(if (f.day == e.w.day) "Hari ini" else "Hari ${f.day}", 12f, t.textDim))
+            top.addView(c.ptext(if (f.day == e.w.day) "Hari ini" else com.rudi.game.story.Tanggal.text(f.day), 12f, t.textDim))
             card.addView(top)
             card.addView(c.ptext(f.text, 14.5f, t.text).apply { setLineSpacing(0f, 1.25f) }, W.lp().apply { topMargin = c.dp(4) })
             for ((who, what) in f.replies) {
