@@ -15,6 +15,10 @@ object Kos {
         val energy: Int, val waras: Int,
         /** Minutes to the campus from here. */
         val toCampus: Int,
+        /** Homes outside Kota Senja after graduation (ChatTahun4): not for rent in Rumah, reached by train. */
+        val away: Boolean = false,
+        /** Extra minutes by train to anywhere in Kota Senja. */
+        val commute: Int = 0,
     )
 
     val options = listOf(
@@ -27,7 +31,19 @@ object Kos {
         Option("residence", "Senja Residence", "Mas Bram", 1_300_000, 1_300_000,
             "AC, kamar mandi dalam, Wi-Fi kencang. Bayar deposit satu bulan di muka.",
             "Tidur paling nyenyak: Energi +10, Kewarasan +3 tiap tidur.", 10, 3, 20),
+        // After graduation, if you chose to move (ChatTahun4).
+        Option("pelabuhan", "Kos Gang Dermaga, Kota Pelabuhan", "Bu Ratih", 700_000, 0,
+            "Kamar kecil berpintu hijau, dua pintu dari kos Aira. Dari jendela, laut kelihatan sedikit di antara dua atap.",
+            "Angin laut: Kewarasan +3 tiap tidur. Kota Senja dua jam naik kereta.", 0, 3, 150, away = true, commute = 120),
+        Option("desa", "Rumah di Tanjung Lentera", "Ibu", 0, 0,
+            "Kamar lamamu di rumah Ayah dan Ibu. Suara ombak dan bau gorengan Ibu tiap pagi.",
+            "Rumah sendiri: Energi +5, Kewarasan +5 tiap tidur. Kota Senja dua jam naik kereta.", 5, 5, 150, away = true, commute = 120),
     )
+    /** The rooms you can rent in the Rumah app. */
+    val forRent get() = options.filter { !it.away }
+    /** Extra minutes by train from home to anywhere in Kota Senja. */
+    fun commute(w: World): Int = current(w)?.commute ?: 0
+    private val MOVES = listOf("pindah_pelabuhan" to "pelabuhan", "pindah_desa" to "desa")
 
     /** Ibu's help when you first rent a room, and her monthly transfer after that. */
     const val FIRST_HELP = 700_000L
@@ -103,6 +119,20 @@ object Kos {
     /** Every morning: Ibu's transfer when it is due, and the rent when it is due. */
     fun morning(e: Engine) {
         val w = e.w
+        // Graduated: Ibu's monthly transfer has ended (ChatTahun4).
+        if (w.has("kiriman_ibu_selesai")) w.vars.remove(NEXT_TRANSFER)
+        // The move you chose after graduation, done on the morning after the train.
+        for ((f, id) in MOVES) if (w.has(f) && current(w)?.id != id && !w.has(f + "_selesai")) {
+            w.flags += f + "_selesai"
+            val o = option(id)
+            current(w)?.let { old -> if (old.deposit > 0) e.pay(old.deposit, "Deposit ${old.name} kembali") }
+            options.forEach { w.flags -= "kos_" + it.id }
+            w.flags -= EVICTED
+            w.flags += "kos_" + o.id
+            w.vars[OWED] = 0; w.vars[LATE] = 0
+            w.vars[DUE] = w.day
+            e.notify("rumah", "Rumah baru", o.name + if (o.price > 0) ". Sewa ${rp(o.price)} tiap 30 hari." else ". Tidak ada sewa.")
+        }
         w.vars[NEXT_TRANSFER]?.let { if (w.day >= it) {
             e.pay(MONTHLY, "Kiriman bulanan dari Ibu")
             w.vars[NEXT_TRANSFER] = it + PERIOD
@@ -121,6 +151,7 @@ object Kos {
         if (w.day < due) return
         val rent = price(w, o)
         w.vars[DUE] = due + PERIOD
+        if (rent == 0L) return
         if (owed(w) == 0L && w.money >= rent) {
             e.pay(-rent, "Sewa ${o.name}")
             w.vars[LATE] = 0

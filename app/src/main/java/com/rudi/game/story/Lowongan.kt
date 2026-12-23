@@ -17,6 +17,8 @@ object Lowongan {
         val insider: String?,
         val test: String,
         val fromDay: Int = 15,
+        /** Open only to those with this flag (a graduate's opening needs "lulus"). */
+        val needsFlag: String? = null,
     )
 
     val openings = listOf(
@@ -30,6 +32,8 @@ object Lowongan {
             "Wawancara dan tes meracik tiga minuman."),
         Opening("les_privat", "Guru les anak SD", "sekolah", Campus.AKADEMIK, 28, "wulan",
             "Tes mengajar: menjelaskan pecahan kepada anak kelas 4."),
+        Opening("asisten_peneliti", "Proyek penelitian Pak Seno", "kantor", Campus.AKADEMIK, 40, "seno",
+            "Wawancara singkat soal skripsimu dan cara mengolah data lapangan.", fromDay = Skripsi.WISUDA + 1, needsFlag = "lulus"),
     )
 
     val ids: Set<String> = openings.map { it.job }.toSet()
@@ -38,9 +42,11 @@ object Lowongan {
     const val RETRY = 7
 
     fun opening(job: String) = openings.first { it.job == job }
+    /** What you print to apply: the student card while studying, the diploma once you graduated. */
+    fun papers(w: World): String = if (w.has("lulus")) "Fotokopi CV dan ijazah" else "Fotokopi CV dan KTM"
     /** At most this many city jobs at once. */
     const val MAX_JOBS = 2
-    fun visible(w: World): List<Opening> = if (!Life.bab1Done(w)) emptyList() else openings.filter { w.day >= it.fromDay }
+    fun visible(w: World): List<Opening> = if (!Life.bab1Done(w)) emptyList() else openings.filter { w.day >= it.fromDay && (it.needsFlag == null || w.has(it.needsFlag)) }
     fun hired(w: World, job: String): Boolean = "job:$job" in w.unlocked
     fun appliedDay(w: World, job: String): Int? = w.vars["lamar_$job"]
     fun waiting(w: World, job: String): Boolean = w.has("lamar_tunggu_$job")
@@ -76,7 +82,7 @@ object Lowongan {
         val last = appliedDay(w, o.job)
         return when {
             hired(w, o.job) -> "Kamu sudah bekerja di sini."
-            openings.count { hired(w, it.job) } >= MAX_JOBS -> "Kamu sudah punya $MAX_JOBS pekerjaan di kota. Kuliahmu juga butuh waktu."
+            openings.count { hired(w, it.job) } >= MAX_JOBS -> "Kamu sudah punya $MAX_JOBS pekerjaan di kota. " + if (w.has("lulus")) "Waktumu juga terbatas." else "Kuliahmu juga butuh waktu."
             waiting(w, o.job) -> "Lamaranmu sedang dibaca. Jawabannya besok pagi."
             last != null && w.day < last + RETRY -> "Kamu bisa melamar lagi ${Tanggal.text(last + RETRY)}."
             !passes(w, o) -> "Belum memenuhi syarat: ${Campus.statName(o.stat)} ${Campus.stat(w, o.stat)} dari ${asked(w, o)}. ${Campus.statHint(o.stat)}"
@@ -90,7 +96,7 @@ object Lowongan {
     fun apply(e: Engine, o: Opening): String? {
         if (whyNot(e, o) != null) return null
         val w = e.w
-        e.pay(-FEE, "Fotokopi CV dan KTM")
+        e.pay(-FEE, papers(w))
         w.vars["lamar_${o.job}"] = w.day
         w.flags += "lamar_tunggu_${o.job}"
         e.advance(MINUTES)

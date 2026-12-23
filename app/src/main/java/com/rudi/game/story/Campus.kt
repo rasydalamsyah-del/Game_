@@ -105,6 +105,13 @@ object Campus {
     /** The first day of lectures in the next semester (a Monday). */
     fun nextSemesterStart(day: Int): Int = (semester(day) + 1) * SEMESTER + FIRST_DAY
     /** Lectures are over for good: the break after the eighth semester, and every day after it. */
+    /** What the Kuliah app says once lectures are over: the thesis may still be open (Skripsi). */
+    fun afterLectures(w: World): String = when {
+        w.has("lulus") -> "Kuliahmu sudah selesai. Kamu sarjana."
+        w.has("jadwal_sidang_ulang") -> "Kuliahmu sudah selesai. Naskah skripsimu utuh: sidang ulang bisa Rabu pagi mana saja, pukul 09.00, di Kampus."
+        w.has("proposal_diterima") -> "Kuliahmu sudah selesai, skripsimu belum. Tulis di perpustakaan kampus, 13.00 sampai 20.00, sampai naskahmu utuh, lalu sidang ulang."
+        else -> "Kuliahmu sudah selesai. Tidak ada kelas lagi."
+    }
     fun lecturesOver(day: Int): Boolean = semester(day) >= SEMESTERS || (semester(day) == SEMESTERS - 1 && onBreak(day))
 
     fun courseOn(day: Int): Course? = if (!inLectures(day) || Tanggal.noClass(day)) null else coursesOn(day).firstOrNull { it.weekday == weekday(day) }
@@ -126,7 +133,7 @@ object Campus {
         val c = courseOn(w.day)
         return when {
             w.ending != null -> "Cerita sudah selesai."
-            c == null -> if (w.day < FIRST_DAY) "Kuliah mulai ${Tanggal.full(FIRST_DAY)}." else if (lecturesOver(w.day)) "Kuliahmu sudah selesai. Tidak ada kelas lagi." else Tanggal.holidayOn(w.day)?.takeIf { it.noClass }?.let { "Hari ini libur kuliah: ${it.name}." } ?: "Hari ini libur kuliah."
+            c == null -> if (w.day < FIRST_DAY) "Kuliah mulai ${Tanggal.full(FIRST_DAY)}." else if (lecturesOver(w.day)) afterLectures(w) else Tanggal.holidayOn(w.day)?.takeIf { it.noClass }?.let { "Hari ini libur kuliah: ${it.name}." } ?: "Hari ini libur kuliah."
             attended(w, c, w.day) -> "Kamu sudah ikut kuliah hari ini."
             w.minutes > c.start + LATE -> "Kelas sudah mulai lebih dari $LATE menit. Dosen tidak mengizinkan masuk."
             w.location != PLACE -> "Kuliah di Kampus. Berangkat lewat Peta."

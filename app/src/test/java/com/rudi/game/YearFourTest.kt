@@ -161,6 +161,95 @@ class YearFourTest {
         assertTrue(e.w.has("wisuda_tertunda"))
         assertFalse(e.w.has("lulus"))
         assertTrue(e.w.has(Life.WRITTEN_END_FLAG))
-        assertTrue(StoryEnd.text(e.w).contains("semester depan"))
+        assertTrue(StoryEnd.text(e.w).contains("sidang ulang"))
+    }
+
+    private fun writeDraft(e: Engine, from: Int): Int {
+        val write = HomeLife.all.first { it.id == "skripsi" }
+        var day = from
+        while (e.w.v(Skripsi.SESI) < Skripsi.DRAFT && day < from + 60) {
+            e.w.day = day++; e.w.minutes = 14 * 60; e.w.location = "kantor"
+            com.rudi.game.story.Needs.ALL.forEach { com.rudi.game.story.Needs.set(e.w, it, 80) }
+            if (HomeLife.offered(e.w, write) && HomeLife.blocked(e, write) == null) HomeLife.doIt(e, write)
+        }
+        return day
+    }
+
+    @Test
+    fun aLateThesisGetsASecondChanceAndALaterGraduation() {
+        val e = afterBab1()
+        liveTo(e, 1090)
+        assertTrue(e.w.has("wisuda_tertunda"))
+        // The library stays open; a whole draft opens the second-chance defence on Wednesdays.
+        val day = writeDraft(e, Skripsi.WISUDA + 1)
+        e.w.day = day; e.refresh()
+        assertTrue(e.w.has("jadwal_sidang_ulang"))
+        assertTrue(Campus.afterLectures(e.w).contains("sidang ulang"))
+        val wed = (day..day + 7).first { Campus.dayName(it) == "Rabu" }
+        val s = goTo(e, wed, 8 * 60 + 30, "rumah", "kantor")
+        assertEquals("sidang_ulang", s?.id); play(e, s!!)
+        e.refresh()
+        assertTrue(e.w.has("lulus"))
+        val c = Skripsi.ceremony(e.w)!!
+        assertEquals(Skripsi.WISUDA_DAYS[1], c)
+        // The yudisium reads the grade, then the next graduation day.
+        val y = goTo(e, c - Skripsi.YUDISIUM_BEFORE, 8 * 60 + 30, "rumah", "kantor")
+        assertTrue(y?.id?.startsWith("yudisium_") == true); play(e, y!!)
+        assertFalse("tidak pujian kalau terlambat", e.w.has("predikat_pujian"))
+        val g = goTo(e, c, 6 * 60 + 30, "rumah", "kantor")
+        assertEquals("wisuda_$c", g?.id); play(e, g!!)
+        assertTrue(e.w.has("wisuda_selesai"))
+    }
+
+    @Test
+    fun aMissedGraduationIsAskedAboutAndCanBeMadeUp() {
+        val e = afterBab1()
+        liveTo(e, 1100)
+        e.w.flags += setOf("sidang_selesai")
+        e.w.day = 1101; e.refresh()
+        assertTrue(e.w.has("lulus"))
+        liveTo(e, 1106)
+        assertTrue("gkel_wisuda_lewat_1105" in e.w.delivered)
+        assertTrue(e.w.has("wisuda_terlewat"))
+        assertEquals(Skripsi.WISUDA_DAYS[1], Skripsi.ceremony(e.w))
+        liveTo(e, 1121)
+        assertTrue(StoryEnd.text(e.w).contains("belum naik panggung"))
+        assertFalse(StoryEnd.text(e.w).contains("Kamu sarjana.\n"))
+    }
+
+    @Test
+    fun theTownKeepsItsHolidaysAfterTheStory() {
+        val later = Content.beats.filter { it.cond.dayFrom > Life.WRITTEN_DAYS }.map { it.id }
+        for (kind in listOf("ramadan_", "lebaran_", "tujuh_belas_", "tahun_baru_", "ultah_ibu_", "ultah_aira_"))
+            assertTrue("$kind sesudah hari ${Life.WRITTEN_DAYS}", later.any { it.startsWith(kind) })
+        assertTrue(Tanggal.ramadans.any { it.lebaran > 1500 && Tanggal.holidayOn(it.lebaran) != null })
+    }
+
+    @Test
+    fun movingAwayChangesWhereYouLive() {
+        val e = afterBab1()
+        e.w.flags += setOf("kos_melati", "kos_pernah", "lulus", "ikut_ke_pelabuhan")
+        val kafe = Content.place("kafe")
+        val before = e.fromKos(kafe)
+        val s = goTo(e, 1116, 7 * 60, "rumah", "stasiun")
+        assertEquals("pindah_pelabuhan", s?.id); play(e, s!!)
+        assertEquals("pelabuhan", com.rudi.game.story.Kos.current(e.w)?.id)
+        assertEquals(before + 120, e.fromKos(kafe))
+        assertTrue(com.rudi.game.story.Kos.forRent.none { it.away })
+    }
+
+    @Test
+    fun graduatesWorkAndPayTheirOwnWay() {
+        val e = afterBab1()
+        e.w.flags += setOf("magang_tu", "terima_kerja_tu", "lulus", "staf_tu", "kiriman_ibu_selesai", "kos_melati", "kos_pernah")
+        val monday = (1110..1116).first { Campus.dayName(it) == "Senin" }
+        val jobs = e.jobsOn(monday).map { it.id }
+        assertTrue("staf_tu" in jobs)
+        assertFalse("magang_tu" in jobs)
+        assertEquals("Fotokopi CV dan ijazah", com.rudi.game.story.Lowongan.papers(e.w))
+        assertTrue(com.rudi.game.story.Lowongan.visible(e.w.also { it.day = 1120 }).any { it.job == "asisten_peneliti" })
+        e.w.vars["kiriman_berikut"] = e.w.day
+        com.rudi.game.story.Kos.morning(e)
+        assertNull(com.rudi.game.story.Kos.nextTransfer(e.w))
     }
 }

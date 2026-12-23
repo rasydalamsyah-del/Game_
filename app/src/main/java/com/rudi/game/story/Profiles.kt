@@ -111,6 +111,7 @@ object Profiles {
             f(C, "Kamu datang ke wisudanya di Kota Pelabuhan, membawa bunga melati.", memory("wisuda_aira_datang")),
             f(C, "Ia datang ke wisudamu dan berdiri di samping Nadia.", memory("aira_di_wisuda")),
             f(C, "Setelah wisuda, kamu memilih ke Kota Pelabuhan, dekat laut dan dekat dengannya.", memory("ikut_ke_pelabuhan")),
+            f(C, "Kamu pindah ke kos berpintu hijau, dua pintu dari kosnya.", memory("pindah_pelabuhan")),
             f(C, "Setelah wisuda, kamu pulang ke Tanjung Lentera. Dua jam kereta darinya.", memory("pulang_ke_desa")),
             f(C, "Setelah wisuda, kamu tetap di Kota Senja. Ia bilang Bukit Senja tetap tempat kalian.", memory("tetap_di_kota")),
         )),
@@ -196,6 +197,7 @@ object Profiles {
             f(C, "Menerimamu magang administrasi di ruang TU di semester enam.", memory("magang_tu")),
             f(C, "Kamu menerima tawarannya jadi staf TU setelah lulus.", memory("terima_kerja_tu")),
             f(C, "Kamu menolak tawarannya dengan sopan untuk mencoba di luar dulu.", memory("tolak_kerja_tu")),
+            f(C, "Kamu jadi staf TU fakultas setelah lulus.", memory("staf_tu")),
         )),
         "ayah" to Profile("Ayah", "Nelayan di Desa Tanjung Lentera, perahunya bernama Lentera Kecil. Menjengukmu di kota di {tgl:15}. Pendiam, sayangnya lewat perbuatan.", listOf(
             f(T, "Membalas apa pun di grup dengan satu jempol.", ALWAYS),
@@ -398,7 +400,8 @@ object Profiles {
             f(C, "Kamu menyusul KKN dengan kereta hari Senin.", memory("kkn_menyusul")),
             f(C, "Di KKN kalian membantu warga mencatat hasil dan utang mereka.", memory("kkn_buku_warga")),
             f(C, "Seminar proposalmu lancar. Bu Wening memuji jawabanmu.", memory("seminar_lancar")),
-            f(C, "Kamu lulus sidang dengan pujian.", memory("lulus_pujian")),
+            f(C, "Nilai sidangmu A, nilai tertinggi.", memory("lulus_pujian")),
+            f(C, "Kamu lulus lewat sidang ulang, satu semester lebih lambat. Ia memintamu jangan menghilang, dan kamu tidak menghilang.", memory("sidang_ulang_selesai")),
             f(C, "Sidangmu lulus, hanya revisi kecil di bab empat.", memory("lulus_sidang")),
             f(C, "Revisi besar setelah sidang. Ia membantumu menyelesaikannya.", memory("lulus_revisi")),
             f(C, "Waktu meneliti, kamu menanyakan harapan orang-orang, bukan hanya angka.", memory("tanya_harapan_nelayan")),
@@ -434,6 +437,8 @@ object Profiles {
             f(C, "Kamu berjanji membantu mencari tahu soal SMA untuk Nadia.", memory("cari_sma_nadia")),
             f(C, "Kamu pulang untuk Lebaran kedua.", memory("lebaran2_di_desa")),
             f(C, "Kamu pulang untuk Lebaran ketiga, sebelum UAS.", memory("lebaran3_di_desa")),
+            f(C, "Setelah kamu sarjana, kiriman bulanannya berhenti. Ia bangga.", memory("kiriman_ibu_selesai")),
+            f(C, "Kamu pulang tinggal di rumah setelah lulus.", memory("pindah_desa")),
         )),
     )
 

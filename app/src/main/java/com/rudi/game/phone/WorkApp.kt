@@ -79,7 +79,7 @@ class WorkApp(private val h: PhoneHost) {
         val list = Lowongan.visible(e.w)
         if (list.isEmpty()) return
         body.addView(W.header(c, "Lowongan di kota"))
-        body.addView(c.ptext("Melamar memakan 1 jam dan Rp 5.000 untuk fotokopi CV dan KTM. Jawabannya datang besok pagi. Kenal orang dalam membantu.", 13f, t.textDim), W.lp().apply { bottomMargin = c.dp(6) })
+        body.addView(c.ptext("Melamar memakan 1 jam dan Rp 5.000 untuk " + com.rudi.game.story.Lowongan.papers(e.w).lowercase() + ". Jawabannya datang besok pagi. Kenal orang dalam membantu.", 13f, t.textDim), W.lp().apply { bottomMargin = c.dp(6) })
         for (o in list) {
             val job = Content.jobs.first { it.id == o.job }
             val card = W.card(c)

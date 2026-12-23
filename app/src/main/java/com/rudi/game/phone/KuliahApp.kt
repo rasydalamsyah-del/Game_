@@ -83,7 +83,7 @@ class KuliahApp(private val h: PhoneHost) {
         if (course == null) {
             box.addView(c.ptext(when {
                 w.day < Campus.FIRST_DAY -> "Kuliah mulai ${com.rudi.game.story.Tanggal.full(Campus.FIRST_DAY)}."
-                Campus.lecturesOver(w.day) -> "Kuliahmu sudah selesai. Semua mata kuliah delapan semester sudah lewat."
+                Campus.lecturesOver(w.day) -> Campus.afterLectures(w)
                 Campus.onBreak(w.day) -> "Libur semester. Kuliah semester ${Campus.semester(w.day) + 2} mulai ${com.rudi.game.story.Tanggal.full(Campus.nextSemesterStart(w.day))}."
                 else -> "Hari ini libur kuliah. Waktu yang pas untuk mengerjakan tugas atau bertemu teman."
             }, 14f, t.text))

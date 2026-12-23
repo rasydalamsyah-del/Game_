@@ -367,7 +367,7 @@ class Engine(val w: World) {
     }
 
     /** Minutes from your kos to [p]: the place's own number, or for the campus, as far as the kos you chose (see Kos.toCampus). */
-    fun fromKos(p: Place): Int = if (p.id == Campus.PLACE) Kos.toCampus(w) ?: p.travel else p.travel
+    fun fromKos(p: Place): Int = if (p.id == Campus.PLACE) Kos.toCampus(w) ?: p.travel else p.travel + Kos.commute(w)
 
     /**
      * Minutes on the road from [a] to [b]. To or from your kos it is the place's own

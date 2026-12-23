@@ -14,24 +14,30 @@ object StoryEnd {
     fun text(w: World): String {
         val close = Content.contacts.filter { !it.isGroup && it.id != "aira" && w.v(it.id) > 0 }.sortedByDescending { w.v(it.id) }.take(3).map { it.name }
         val lines = ArrayList<String>()
-        lines += if (w.has("lulus")) "Empat tahun selesai. Kamu sarjana." else "Empat tahun selesai, tapi sidangmu belum terlaksana. Wisudamu menunggu semester depan."
-        when {
-            w.has("lulus_pujian") -> lines += "Lulus dengan pujian."
-            w.has("lulus_revisi") -> lines += "Lulus dengan revisi besar, dan Pak Seno membantumu menyelesaikannya."
+        lines += when {
+            w.has("lulus") && w.has("wisuda_selesai") -> "Empat tahun selesai. Kamu sarjana."
+            w.has("lulus") -> "Empat tahun selesai. Kamu sarjana, tapi belum naik panggung wisuda." +
+                (Skripsi.ceremony(w)?.let { " Wisuda berikutnya {tgl:$it}." } ?: "")
+            else -> "Empat tahun selesai, tapi sidangmu belum terlaksana. Selesaikan naskahmu di perpustakaan kampus, lalu sidang ulang Rabu pagi; wisuda ikut gelombang berikutnya."
         }
+        Skripsi.PREDIKAT_NAMES.entries.firstOrNull { w.has("predikat_" + it.key) }?.let { lines += "Predikat kelulusan: ${it.value}." }
+        if (w.has("lulus_revisi")) lines += "Revisi besar setelah sidang, dan Pak Seno membantumu menyelesaikannya."
         if (close.isNotEmpty()) lines += "Paling dekat denganmu: " + close.joinToString(", ") + "."
         when {
-            w.has("ikut_ke_pelabuhan") -> lines += "Langkah berikutnya: Kota Pelabuhan, dekat laut, dekat {lead}."
-            w.has("pulang_ke_desa") -> lines += "Langkah berikutnya: pulang ke Tanjung Lentera, dua jam kereta dari {lead}."
+            w.has("pindah_pelabuhan") -> lines += "Kamu tinggal di Kota Pelabuhan, dua pintu dari {lead}."
+            w.has("pindah_desa") -> lines += "Kamu pulang ke rumah di Tanjung Lentera, dua jam kereta dari {lead}."
+            w.has("ikut_ke_pelabuhan") -> lines += "Langkah berikutnya: Kota Pelabuhan, dekat laut, dekat {lead}. Kereta pindahan berangkat dari Stasiun Senja."
+            w.has("pulang_ke_desa") -> lines += "Langkah berikutnya: pulang ke Tanjung Lentera. Kereta pagi berangkat dari Stasiun Senja."
             w.has("tetap_di_kota") -> lines += "Langkah berikutnya: tetap di Kota Senja."
         }
         when {
+            w.has("staf_tu") -> lines += "Kamu staf TU fakultas, Senin sampai Jumat, di meja dekat jendela."
             w.has("terima_kerja_tu") -> lines += "Pak Harun menunggumu di kantor TU sebagai staf."
             w.has("tolak_kerja_tu") -> lines += "Kamu menolak kerja di TU untuk mencoba di luar dulu."
         }
         if (w.has("cita_nadia_pelatih")) lines += "Nadia ingin jadi pelatih badminton. Giliranmu jadi penonton."
         lines += ""
-        lines += "Cerita setelah wisuda belum ditulis. Kamu tetap bisa hidup di Kota Senja: kerja, kos dan kejadian harian berjalan terus, tanpa bab baru."
+        lines += "Cerita setelah wisuda belum ditulis. Hidupmu tetap berjalan: kerja, tempat tinggal, ulang tahun, Lebaran dan hari besar lainnya terus datang, tanpa bab baru."
         return Persona.text(lines.joinToString("\n"))
     }
 

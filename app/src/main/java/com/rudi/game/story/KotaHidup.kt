@@ -30,9 +30,17 @@ object KotaHidup {
     private fun birthday(who: String, day: Int): Beat? {
         val id = "ultah_${who}_$day"
         val wish = Reply("Selamat ulang tahun! Semoga tahun ini baik sama kamu.", listOf(friend(who, 2), flag("ucap_$who")))
-        fun personal(vararg lines: String, back: List<String>) = Beat(id, who, d(day, 8), lines.map { t(it) },
+        // After the written years everyone lives further apart; one more line says so.
+        val late = day > Life.WRITTEN_DAYS
+        val farLine = when (who) {
+            "nadia" -> "Tahun ini aku hampir setinggi Kakak. Hampir"
+            "ibu", "ayah" -> "Kakak sekarang sibuk kerja, jadi kita rayakan lewat sini dulu"
+            in setOf("seno", "nayla", "fikri", "gilang", "salsa", "reza", "putri") -> "Kelas kita sudah ke mana-mana, tapi grup ini tetap hidup"
+            else -> "Sudah lama kita tidak ketemu. Semoga kerjamu lancar"
+        }
+        fun personal(vararg lines: String, back: List<String>) = Beat(id, who, d(day, 8), lines.map { t(it) } + (if (late) listOf(t(farLine)) else emptyList()),
             listOf(wish.copy(answer = back.map { t(it) }), Reply("Wah, selamat ya. Traktirannya kapan?", listOf(friend(who, 1)), back.map { t(it) })))
-        fun group(thread: String, by: String, line: String, back: List<String>, answeredBy: String = who) = Beat(id, thread, d(day, 7, 30), listOf(g(by, line), g(by, "Ayo ramaikan!")),
+        fun group(thread: String, by: String, line: String, back: List<String>, answeredBy: String = who) = Beat(id, thread, d(day, 7, 30), listOf(g(by, line), g(by, "Ayo ramaikan!")) + (if (late) listOf(g(by, farLine)) else emptyList()),
             listOf(Reply("Selamat ulang tahun, ${NAMES[who] ?: who}!", listOf(friend(who, 2), flag("ucap_$who")), back.map { g(answeredBy, it) })))
         return when (who) {
             "aira" -> personal("Hari ini aku ulang tahun", "Rencanaku sederhana: lihat senja dari atap kos, sambil ingat bukit kita",
@@ -61,7 +69,7 @@ object KotaHidup {
     }
 
     private val birthdayBeats: List<Beat> = Tanggal.birthdays.flatMap { (who, date, month) ->
-        Tanggal.daysOn(date, month, from = World.LAST_DAY + 1, to = Life.WRITTEN_DAYS)
+        Tanggal.daysOn(date, month, from = World.LAST_DAY + 1, to = Life.LIVED_DAYS)
             .filter { !(who == "nadia" && it == 126) }   // Nadia's first one is Bab 8's (ChatBab7)
             .mapNotNull { birthday(who, it) }
     }
@@ -167,11 +175,11 @@ object KotaHidup {
         CalEvent(R1.lebaran - 1, "06.00", "Mudik Lebaran: kereta pagi ke Tanjung Lentera", Cond(all = LIFE + setOf("mudik_lebaran")), open = "map:stasiun"),
         CalEvent(360, "08.00", "Lomba tujuh belasan di Lapangan Kota", Cond(all = LIFE + setOf("ikut_17an")), open = "map:lapangan"),
         CalEvent(496, "23.00", "Malam tahun baru di Bukit Senja", Cond(all = LIFE + setOf("tahun_baru_bukit")), open = "map:bukit"),
-    ) + Tanggal.holidays.filter { it.id != "ramadan" && it.days.first in (World.LAST_DAY + 1)..Life.WRITTEN_DAYS }
-        .map { CalEvent(it.days.first, "00.00", it.name + if (it.noClass) " · libur kuliah" else "", Cond(all = LIFE)) } +
-        Tanggal.holidays.filter { it.id == "ramadan" && it.days.first <= Life.WRITTEN_DAYS }.map { CalEvent(it.days.first, "04.00", "Puasa Ramadan hari pertama", Cond(all = LIFE)) } +
+    ) + Tanggal.holidays.filter { it.id != "ramadan" && it.days.first in (World.LAST_DAY + 1)..Life.LIVED_DAYS }
+        .map { CalEvent(it.days.first, "00.00", it.name + if (it.noClass && !Campus.lecturesOver(it.days.first)) " · libur kuliah" else "", Cond(all = LIFE)) } +
+        Tanggal.holidays.filter { it.id == "ramadan" && it.days.first <= Life.LIVED_DAYS }.map { CalEvent(it.days.first, "04.00", "Puasa Ramadan hari pertama", Cond(all = LIFE)) } +
         listOf("ibu", "ayah", "aira", "bima").flatMap { who ->
-            Tanggal.birthdays.filter { it.first == who }.flatMap { (_, date, month) -> Tanggal.daysOn(date, month, World.LAST_DAY + 1, Life.WRITTEN_DAYS) }
+            Tanggal.birthdays.filter { it.first == who }.flatMap { (_, date, month) -> Tanggal.daysOn(date, month, World.LAST_DAY + 1, Life.LIVED_DAYS) }
                 .filter { !(who == "nadia" && it == 126) }
                 .map { CalEvent(it, "08.00", "Ulang tahun " + (NAMES[who] ?: who), Cond(all = LIFE)) }
         }
@@ -294,7 +302,49 @@ object KotaHidup {
             o("Foto terbaik", "Semua matanya terbuka kali ini!"), o("Dua tahun lagi pakai toga", "Janji")),
     ) }
 
-    val beats: List<Beat> = birthdayBeats + holidayBeats
+    // ------------------------------------------------------------- after graduation
+
+    /**
+     * The holidays go on after the written years (Life.WRITTEN_DAYS to Life.LIVED_DAYS): the family
+     * at Ramadan and Lebaran, the village games on 17 August, and the class at New Year, wherever
+     * everyone lives now.
+     */
+    private val laterHolidayBeats: List<Beat> by lazy {
+        val after = Life.WRITTEN_DAYS + 1..Life.LIVED_DAYS
+        val out = ArrayList<Beat>()
+        for (r in Tanggal.ramadans.filter { it.start - 1 in after }) {
+            out += Beat("ramadan_${r.start}", "grup_keluarga", d(r.start - 1, 19), listOf(
+                g("ibu", "Besok puasa lagi, Nak. Jangan lupa sahur, sesibuk apa pun kerjamu"),
+                g("nadia", "Aku tetap bangunin Kakak jam 3. Tradisi"),
+            ), listOf(
+                Reply("Selamat berpuasa semua. Nadia, jam 3 lewat lima saja.", listOf(friend("ibu", 1), friend("nadia", 1)), listOf(g("nadia", "Jam 3 tepat. Tidak ada tawar-menawar"), g("ayah", "Selamat berpuasa."), g("ibu", "Mohon maaf lahir batin ya, Nak"))),
+            ))
+            out += Beat("lebaran_${r.lebaran}", "grup_keluarga", d(r.lebaran, 7), listOf(
+                g("ibu", "Selamat Idul Fitri, Nak. Mohon maaf lahir dan batin"),
+                g("ayah", "Ketupat sudah matang sejak subuh."),
+                g("nadia", "Pulang, Kak? Kalau tidak, aku foto semua kue nastarnya"),
+            ), listOf(
+                Reply("Mohon maaf lahir dan batin. Aku telepon setelah salat Id.", listOf(friend("ibu", 1), friend("ayah", 1)), listOf(g("ibu", "Ibu tunggu"), g("nadia", "Aku yang angkat duluan"))),
+            ))
+        }
+        for (day in Tanggal.daysOn(17, 8, from = after.first, to = after.last)) out += Beat("tujuh_belas_$day", "grup_keluarga", d(day - 1, 19), listOf(
+            g("ayah", "Besok tujuh belasan. Ayah jadi juri lomba perahu hias di dermaga."),
+            g("nadia", "Ayah jurinya paling galak. Semua perahu dikasih nilai tujuh"),
+            g("ibu", "Di kotamu ada lomba juga, Nak?"),
+        ), listOf(
+            Reply("Ada, Bu. Aku nonton panjat pinang, mengenang masa kuliah.", listOf(friend("ayah", 1), friend("ibu", 1)), listOf(g("ayah", "Jangan ikut panjat. Punggungmu sudah bukan punggung mahasiswa."), g("nadia", "Hahaha"))),
+        ))
+        for (day in Tanggal.daysOn(1, 1, from = after.first, to = after.last)) out += Beat("tahun_baru_$day", "grup_kelas", d(day - 1, 20), listOf(
+            g("salsa", "Malam tahun baru! Siapa yang masih di Kota Senja? Bukit Senja kosong tanpa kita"),
+            g("fikri", "Aku di Kota Pelabuhan. Kembang apinya kelihatan dari jendela kos"),
+            g("gilang", "Aku di Lapangan Kota. Sendirian. Tapi ada jagung"),
+        ), listOf(
+            Reply("Selamat tahun baru, semuanya. Kita masih satu kelas.", listOf(friend("salsa", 1), friend("gilang", 1), friend("fikri", 1)), listOf(g("nayla", "Selamat tahun baru dari Kaki Gunung. Dingin sekali di sini"), g("reza", "Satu lagu lagi untuk kelas kita, nanti aku kirim rekamannya"))),
+        ))
+        out
+    }
+
+    val beats: List<Beat> = birthdayBeats + holidayBeats + laterHolidayBeats
     val scenes: List<Scene> = holidayScenes
     val calendar: List<CalEvent> = holidayCalendar
 }

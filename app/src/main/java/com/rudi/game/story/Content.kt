@@ -489,7 +489,13 @@ object Content {
             Cond(slots = setOf(Slot.SORE), all = setOf(Life.DONE)), at = "kafe", shifts = setOf(0, 1, 4)),
         // Year three: the TU office takes you back as an intern, two afternoons a week (ChatTahun3).
         Job("magang_tu", "Magang administrasi TU", "Ruang TU", "Cocokkan berkas skripsi mahasiswa tingkat akhir.", 70_000, 150, JobGame.MATCH, 2,
-            Cond(dayFrom = 711, slots = setOf(Slot.SORE), all = setOf("magang_tu")), listOf(friend("harun", 1)), at = "kantor", shifts = setOf(3, 5)),
+            Cond(dayFrom = 711, slots = setOf(Slot.SORE), all = setOf("magang_tu"), none = setOf("lulus")), listOf(friend("harun", 1)), at = "kantor", shifts = setOf(3, 5)),
+        // After graduation (ChatTahun4): staff at the TU office, five mornings a week, for those who took Pak Harun's offer.
+        Job("staf_tu", "Staf administrasi TU", "Ruang TU", "Kerja tetap: arsip, surat dan berkas fakultas. Senin sampai Jumat, tujuh jam.", 250_000, 420, JobGame.MATCH, 2,
+            Cond(slots = setOf(Slot.PAGI), all = setOf("staf_tu")), listOf(friend("harun", 1)), at = "kantor", shifts = setOf(2, 3, 4, 5, 6)),
+        // And for any graduate: Pak Seno's research project (Lowongan).
+        Job("asisten_peneliti", "Asisten peneliti Pak Seno", "Kampus", "Urutkan data wawancara dari lapangan untuk proyek penelitian.", 150_000, 240, JobGame.SORT, 2,
+            Cond(slots = setOf(Slot.SIANG), all = setOf(Life.DONE, "lulus")), listOf(friend("seno", 1)), at = "kantor", shifts = setOf(2, 4, 6)),
         Job("les_privat", "Les privat anak SD", "Dekat SD Tunas Senja", "Urutkan soal latihan dari yang termudah.", 80_000, 120, JobGame.SORT, 2,
             Cond(slots = setOf(Slot.SORE), all = setOf(Life.DONE)), at = "sekolah", shifts = setOf(2, 5)),
     )

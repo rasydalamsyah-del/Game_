@@ -73,6 +73,8 @@ object Life {
     )
     /** The chapters written out: four years of university, from the first train to graduation. */
     const val WRITTEN_DAYS = 1120
+    /** How far daily life is kept up after the written story: birthdays, holidays and Ramadan, eight story years in all. */
+    const val LIVED_DAYS = 2240
     /** Set on the evening of the last written day; the "story so far" card follows (StoryEnd). */
     const val WRITTEN_END_FLAG = "tahun4_selesai"
     /** One semester and its holiday: from here on the pattern repeats, semester after semester. */

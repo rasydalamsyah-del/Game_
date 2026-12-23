@@ -112,7 +112,7 @@ class HomeApp(private val h: PhoneHost) {
     private fun kosSheet() {
         val list = W.col(c)
         list.addView(c.ptext("Survei tiga kos di Kota Senja. Sewa dibayar di muka untuk 30 hari, lalu ditagih tiap 30 hari dari uangmu.", 13f, t.textDim), W.lp().apply { bottomMargin = c.dp(8) })
-        for (o in Kos.options) {
+        for (o in Kos.forRent) {
             val box = W.card(c)
             box.addView(c.ptext(o.name, 16f, t.text, bold = true))
             box.addView(c.ptext("${Kos.rp(o.price)} per 30 hari" + (if (o.deposit > 0) " + deposit ${Kos.rp(o.deposit)}, kembali saat pindah" else "") + " · ${o.toCampus} menit ke kampus", 13f, t.text), W.lp().apply { topMargin = c.dp(2) })

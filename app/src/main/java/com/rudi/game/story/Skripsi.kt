@@ -13,6 +13,11 @@ package com.rudi.game.story
  *
  * The result of the defence comes from Akademik, the afternoons of writing, the fieldwork and the
  * seminar: lulus_pujian, lulus_sidang or lulus_revisi. Every result passes, with flag "lulus".
+ *
+ * Late: after day 1085 the library stays open for the thesis, and once the draft is whole Pak Seno
+ * holds a second-chance defence (sidang ulang) any Wednesday morning. Graduation is held every
+ * semester on a Thursday (WISUDA_DAYS), with the yudisium nine days before it, where the grade
+ * (predikat) is read out from the IPK. A ceremony missed is not lost: the next one is open.
  */
 object Skripsi {
     const val SESI = "skripsi_sesi"
@@ -28,6 +33,8 @@ object Skripsi {
     /** The pick recorded for a question nobody answered: no reply is shown and no effect applied. */
     const val UNANSWERED = -1
     private val WAIT_THREADS = setOf("seno", "harun")
+    /** Set on Wednesdays while a second-chance defence is open. */
+    const val TODAY = "sidang_ulang_hari_ini"
 
     const val PUJIAN = 115
     const val LULUS = 80
@@ -38,6 +45,38 @@ object Skripsi {
             (if (w.has("latihan_proposal")) 5 else 0)
 
     fun passed(w: World): Boolean = w.has("lulus")
+
+    /** Graduation days, one per semester (all Thursdays), and the yudisium nine days before each. */
+    val WISUDA_DAYS: List<Int> = (0 until 8).map { WISUDA + it * Campus.SEMESTER }
+    const val YUDISIUM_BEFORE = 9
+    /** The day of the defence that passed. */
+    const val HARI_LULUS = "hari_lulus"
+    private const val MISSED = "wisuda_lewat"
+
+    /** The ceremony that is yours now: the first after you passed, past the ones you missed. */
+    fun ceremony(w: World): Int? {
+        val passedOn = w.vars[HARI_LULUS] ?: return null
+        val missed = w.vars[MISSED] ?: 0
+        return WISUDA_DAYS.firstOrNull { it > passedOn && it > missed }
+    }
+
+    /** IPK: the average of the semester IPs (Campus keeps them as ips_N times 100). */
+    fun ipk(w: World): Double? {
+        val ips = (0 until Campus.SEMESTERS).mapNotNull { w.vars["ips_$it"] }
+        return if (ips.isEmpty()) Campus.ip(w) else ips.average() / 100.0
+    }
+
+    /** The grade read at the yudisium (Indonesian convention), from the IPK and graduating on time. */
+    fun predikat(w: World): String {
+        val v = ipk(w) ?: 0.0
+        return when {
+            v >= 3.51 && !w.has("wisuda_tertunda") -> "pujian"
+            v >= 3.01 -> "sangat_memuaskan"
+            v >= 2.76 -> "memuaskan"
+            else -> "lulus"
+        }
+    }
+    val PREDIKAT_NAMES = mapOf("pujian" to "Dengan Pujian", "sangat_memuaskan" to "Sangat Memuaskan", "memuaskan" to "Memuaskan", "lulus" to "Lulus")
 
     /** Called on every refresh: dates set and results decided at their hour. */
     fun tick(e: Engine) {
@@ -64,6 +103,13 @@ object Skripsi {
         if (w.has("sidang_selesai") && !passed(w)) {
             set(score(w).let { when { it >= PUJIAN -> "lulus_pujian"; it >= LULUS -> "lulus_sidang"; else -> "lulus_revisi" } })
             set("lulus")
+            w.vars[HARI_LULUS] = w.day
+            set("predikat_" + predikat(w))
         }
+        // Late: a second-chance defence any Wednesday once the draft is whole.
+        if (w.has("wisuda_tertunda") && !w.has("sidang_selesai") && w.v(SESI) >= DRAFT) set("jadwal_sidang_ulang")
+        if (w.has("jadwal_sidang_ulang") && !w.has("sidang_selesai") && Campus.dayName(w.day) == "Rabu") set(TODAY) else w.flags -= TODAY
+        // A graduation day that went by without you: the next one is yours.
+        if (passed(w) && !w.has("wisuda_selesai")) ceremony(w)?.let { c -> if (w.day > c) { w.vars[MISSED] = c; set("wisuda_terlewat") } }
     }
 }

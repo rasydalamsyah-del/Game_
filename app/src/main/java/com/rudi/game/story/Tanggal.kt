@@ -42,7 +42,7 @@ object Tanggal {
     fun short(day: Int): String = of(day).let { "${it.first} ${MONTHS[it.second - 1].take(3)}" }
 
     /** Every game day from [from] to [to] that falls on [date] [month]. */
-    fun daysOn(date: Int, month: Int, from: Int = 1, to: Int = 1_200): List<Int> =
+    fun daysOn(date: Int, month: Int, from: Int = 1, to: Int = Life.LIVED_DAYS): List<Int> =
         (from..to).filter { of(it).let { d -> d.first == date && d.second == month } }
 
     class Holiday(val id: String, val name: String, val days: IntRange, val noClass: Boolean, val note: String)
@@ -73,12 +73,12 @@ object Tanggal {
      * The holiday is a week around Idul Fitri, shorter where the finals would start.
      */
     val ramadans: List<Ramadan> by lazy {
-        (0 until 5).map { n ->
+        (0 until 8).map { n ->
             val k = 7 + 12 * n
             val start = kotlin.math.ceil(Life.newMoon(k)).toInt() + 1
             val lebaran = kotlin.math.ceil(Life.newMoon(k + 1)).toInt() + 1
             var holiday = (lebaran - 2)..(lebaran + 4)
-            val finals = (0 until 12).map { it * Campus.SEMESTER + Campus.UAS_WEEK }.firstOrNull { it in holiday }
+            val finals = (0 until Campus.SEMESTERS).map { it * Campus.SEMESTER + Campus.UAS_WEEK }.firstOrNull { it in holiday }
             if (finals != null) holiday = (lebaran - 1) until finals
             Ramadan(start, lebaran, holiday)
         }

@@ -273,7 +273,7 @@ object ChatTahun4 {
             Reply("Kamu bukan membosankan, Fik. Kamu bisa diandalkan.", listOf(friend("fikri", 3)), listOf(t("Hah"), t("Itu kalimat paling baik yang pernah aku dengar"), t("Aku simpan di catatan"))),
         )),
         Beat("lulus_pujian_seno", "seno", Cond(dayFrom = Skripsi.SIDANG_1, from = 12 * 60, all = LIFE + setOf("lulus_pujian")), listOf(
-            t("Hasil sidangmu: lulus dengan pujian."),
+            t("Hasil sidangmu: lulus dengan nilai A."),
             t("Bu Wening jarang memberi nilai setinggi itu. Ia bilang kamu menjawab dengan jujur, bukan dengan hafalan."),
             t("Selamat. Saya bangga pernah jadi dosen walimu."),
         ), listOf(
@@ -311,7 +311,7 @@ object ChatTahun4 {
         Beat("tertunda_seno", "seno", Cond(dayFrom = Skripsi.SIDANG_2 + 2, from = 9 * 60, all = LIFE + setOf("wisuda_tertunda")), listOf(
             t("Sidangmu belum terlaksana, jadi wisudamu ikut gelombang berikutnya."),
             t("Saya tidak marah. Saya hanya ingin tahu apa yang bisa saya bantu."),
-            t("Naskahmu tetap saya tunggu. Semester depan kita selesaikan."),
+            t("Perpustakaan tetap terbuka untukmu. Tulis sampai naskahmu utuh, lalu sidang ulang bisa Rabu pagi mana saja."),
         ), listOf(
             Reply("Maaf, Pak. Semester depan saya selesaikan.", listOf(friend("seno", 1)), listOf(t("Saya pegang."), t("Jangan menghilang. Itu saja permintaan saya."))),
         )),
@@ -382,7 +382,7 @@ object ChatTahun4 {
         ), listOf(
             Reply("Makasih sudah menemani empat tahun ini.", listOf(friend("ibu", 1), friend("ayah", 1), friend("nadia", 1)), listOf(g("ayah", "Bukan menemani. Bersama."), g("nadia", "Kakak lebay, edisi terakhir"))),
         ), effects = listOf(flag("tahun4_selesai"))),
-    )
+    ) + afterBeats()
 
     val scenes = listOf(
         // The proposal seminar, on its day or the one Pak Seno gives again.
@@ -495,7 +495,7 @@ object ChatTahun4 {
             Say("Putri", "Bukan foto terakhir. Foto pertama dari yang berikutnya.", Mood.SENYUM),
             Say("", "Salsa memasang kamera di atas batu yang sama, lalu berlari ke barisan. Lampu kota menyala di bawah kalian, satu per satu, seperti empat tahun lalu."),
         ), effects = listOf(friend("salsa", 2), friend("nayla", 2), friend("reza", 1), friend("putri", 1), friend("fikri", 1), friend("gilang", 1), Effect.Need(Needs.WARAS, 25), flag("foto_empat_tahun"), flag("foto_toga_pinjaman"))),
-    )
+    ) + afterScenes()
 
     /** The proposal seminar, the same on either date. */
     private fun seminarLines(): List<Line> = listOf(
@@ -562,5 +562,143 @@ object ChatTahun4 {
         CalEvent(Skripsi.WISUDA, "07.00", "Wisuda di aula Universitas Senja", Cond(all = LIFE + setOf("lulus")), open = "map:kantor"),
         CalEvent(Skripsi.WISUDA, "11.00", "Bertemu {lead} di Kafe Lentera setelah wisuda", Cond(all = LIFE + setOf("aira_datang_wisuda", "lulus")), open = "map:kafe"),
         CalEvent(1110, "19.00", "Foto empat tahun di Bukit Senja, pakai toga", Cond(all = LIFE + setOf("bukit_empat_tahun")), open = "map:bukit"),
-    )
+    ) + afterCalendar()
+
+    // ================================================================ after the defence dates
+
+    private fun afterBeats(): List<Beat> {
+        val out = ArrayList<Beat>()
+        out += Beat("sidang_ulang_seno", "seno", Cond(dayFrom = Skripsi.SIDANG_2 + 2, from = 9 * 60, all = LIFE + setOf("jadwal_sidang_ulang"), none = setOf("sidang_selesai")), listOf(
+            t("Naskahmu sudah utuh. Saya senang sekali membacanya."),
+            t("Sidang ulang bisa Rabu pagi mana saja, pukul 09.00, di Kampus. Pengujinya tetap saya, Bu Wening dan Pak Danu."),
+            t("Pilih Rabu yang membuatmu paling siap. Tapi jangan terlalu lama."),
+        ), listOf(
+            Reply("Terima kasih, Pak. Rabu ini saya datang.", listOf(friend("seno", 2)), listOf(t("Saya tunggu."), t("Kemeja putih, seperti biasa."))),
+        ))
+        Skripsi.WISUDA_DAYS.forEachIndexed { k, c ->
+            val next = c + Campus.SEMESTER
+            out += Beat("seno_yudisium_$c", "seno", Cond(dayFrom = c - Skripsi.YUDISIUM_BEFORE - 3, dayTo = c - Skripsi.YUDISIUM_BEFORE - 1, from = 9 * 60, all = LIFE + setOf("lulus"), none = setOf("yudisium_selesai")), listOf(
+                t("Yudisium {tgl:${c - Skripsi.YUDISIUM_BEFORE}}, pukul 09.00, di aula Kampus."),
+                t("Di sana dekan membacakan predikat kelulusan setiap wisudawan, dari IPK empat tahunmu."),
+                t("Wisudanya {tgl:$c}. Daftarkan keluargamu di TU kalau mereka datang."),
+            ), listOf(
+                Reply("Baik, Pak. Saya datang.", listOf(friend("seno", 1)), listOf(t("Bagus."), t("Hari itu saya ikut duduk di belakang."))),
+            ))
+            if (k >= 1) out += Beat("gkel_wisuda_$c", "grup_keluarga", Cond(dayFrom = c - 7, dayTo = c - 1, from = 19 * 60, all = LIFE + setOf("lulus"), none = setOf("wisuda_selesai")), listOf(
+                g("ibu", "Nak, wisudamu {tgl:$c}. Kami datang naik kereta subuh"),
+                g("ayah", "Batik Ayah masih ada. Masih kaku juga."),
+                g("nadia", "Kamera pinjaman sudah aku pinjam lagi. Kali ini aku tidak naik kursi"),
+            ), listOf(
+                Reply("Aku tunggu di aula. Makasih sudah sabar menunggu.", listOf(friend("ibu", 2), friend("ayah", 1), friend("nadia", 1)), listOf(g("ibu", "Ibu tidak menunggu. Ibu mendoakan"), g("nadia", "Kakak lebay edisi wisuda, akhirnya"))),
+            ))
+            out += Beat("gkel_wisuda_lewat_$c", "grup_keluarga", Cond(dayFrom = c, dayTo = c, from = 12 * 60 + 30, all = LIFE + setOf("lulus"), none = setOf("wisuda_selesai")), listOf(
+                g("ibu", "Nak, kamu di mana? Kami di aula sejak pagi"),
+                g("nadia", "Namamu dipanggil, Kak. Kursimu kosong. Aku sudah siap motret"),
+                g("ayah", "Kamu baik-baik saja? Itu yang penting."),
+            ), listOf(
+                Reply("Maaf, Bu, Yah. Aku tidak sampai ke aula. Aku ikut wisuda berikutnya.", listOf(friend("ibu", 1), friend("ayah", 1)), listOf(g("ibu", "Ya sudah, Nak. Ijazahmu tetap sah"), g("ayah", "Wisuda berikutnya {tgl:$next}. Ayah sudah tanya petugasnya."), g("nadia", "Aku simpan baterai kameranya"))),
+            ))
+        }
+        out += Beat("aira_wisuda_lewat", "aira", Cond(dayFrom = Skripsi.WISUDA, dayTo = Skripsi.WISUDA, from = 13 * 60, all = LIFE + setOf("lulus", "aira_datang_wisuda"), none = setOf("wisuda_selesai")), listOf(
+            t("Aku sudah di aula dari jam tujuh. Berdiri di samping Nadia"),
+            t("Kamu tidak naik panggung. Ada apa?"),
+            t("Aku tidak marah. Aku cuma khawatir"),
+        ), listOf(
+            Reply("Maaf, Ra. Aku ikut wisuda berikutnya. Kamu datang lagi?", listOf(love(1)), listOf(t("Datang"), t("Tapi kali ini aku jemput kamu dari kos, biar pasti sampai"))),
+        ))
+        // After graduation: a job at the TU office, Ibu's transfers end, and the move you chose.
+        out += Beat("harun_staf", "harun", Cond(dayFrom = Skripsi.WISUDA + 1, from = 9 * 60, all = LIFE + setOf("terima_kerja_tu", "lulus")), listOf(
+            t("Selamat atas kelulusanmu."),
+            t("Mulai Senin kamu staf TU. Senin sampai Jumat, pukul 08.00, tujuh jam sehari. Rp 250.000 tiap hari kerja."),
+            t("Magangmu selesai. Meja di dekat jendela sekarang milikmu."),
+        ), listOf(
+            Reply("Terima kasih, Pak. Senin saya datang.", listOf(friend("harun", 2)), listOf(t("Jangan terlambat."), t("Dita membawakan kue. Itu rahasia."))),
+        ), effects = listOf(flag("staf_tu")))
+        out += Beat("ibu_kiriman_akhir", "ibu", Cond(dayFrom = Skripsi.WISUDA + 2, from = 19 * 60, all = LIFE + setOf("lulus")), listOf(
+            t("Nak, mulai bulan depan Ibu tidak kirim uang bulanan lagi ya"),
+            t("Kamu sudah sarjana. Ibu mau kamu belajar berdiri di kakimu sendiri"),
+            t("Tapi kalau kurang, bilang. Tabungan gorengan Ibu masih ada"),
+        ), listOf(
+            Reply("Iya, Bu. Terima kasih untuk empat tahun kirimannya.", listOf(friend("ibu", 2)), listOf(t("Sama-sama, Nak"), t("Sekarang giliran Ibu yang ditraktir kalau Lebaran"))),
+        ), effects = listOf(flag("kiriman_ibu_selesai")))
+        out += Beat("aira_pindah", "aira", Cond(dayFrom = 1116, from = 20 * 60, all = LIFE + setOf("ikut_ke_pelabuhan"), none = NOT_LATE + setOf("pindah_pelabuhan")), listOf(
+            t("Kos di Gang Dermaga sudah aku tanyakan. Dua pintu dari kosku, Rp 700.000 sebulan"),
+            t("Bu Ratih pemiliknya galak, tapi masakannya enak"),
+            t("Kapan pun kamu siap, naik kereta pagi dari Stasiun Senja. Aku jemput"),
+        ), listOf(
+            Reply("Aku siap. Minggu ini aku naik kereta pagi.", listOf(love(2)), listOf(t("Aku tunggu di peron"), t("Bawa barang secukupnya. Kamarnya kecil"))),
+        ))
+        out += Beat("ibu_pulang", "ibu", Cond(dayFrom = 1116, from = 19 * 60, all = LIFE + setOf("pulang_ke_desa"), none = setOf("pindah_desa")), listOf(
+            t("Nak, kamarmu sudah Ibu bersihkan. Gambar-gambar Nadia sudah dipindah"),
+            t("Ayah bilang perahunya butuh orang yang bisa menghitung. Katanya bercanda, tapi Ibu tahu Ayah serius"),
+            t("Pulang naik kereta pagi kapan pun kamu siap"),
+        ), listOf(
+            Reply("Minggu ini aku pulang, Bu.", listOf(friend("ibu", 2)), listOf(t("Alhamdulillah"), t("Ibu masak ikan bakar"))),
+        ))
+        return out
+    }
+
+    private fun yudisium(c: Int, p: String): Scene {
+        val day = c - Skripsi.YUDISIUM_BEFORE
+        val name = Skripsi.PREDIKAT_NAMES[p] ?: p
+        val reaction = when (p) {
+            "pujian" -> Say("Pak Seno", "Dengan pujian. Saya sudah menebak, tapi tetap senang mendengarnya.", Mood.SENYUM)
+            "sangat_memuaskan" -> Say("Pak Seno", "Sangat memuaskan. Empat tahun yang dikerjakan dengan sungguh-sungguh.", Mood.SENYUM)
+            "memuaskan" -> Say("Pak Seno", "Memuaskan. Angka tidak menceritakan semuanya. Saya tahu kerjamu.", Mood.SENYUM)
+            else -> Say("Pak Seno", "Lulus. Itu kata yang paling penting di kertas itu.", Mood.SENYUM)
+        }
+        return Scene("yudisium_${c}_$p", "Yudisium", Cond(dayFrom = day, dayTo = day, from = 8 * 60, until = 12 * 60, at = "kantor", all = LIFE + setOf("lulus", "predikat_$p"), none = setOf("yudisium_selesai")), listOf(
+            Say("", "Aula kampus belum sepenuh hari wisuda. Kursi plastik berjajar, dan para calon wisudawan duduk dengan kemeja terbaik mereka."),
+            Say("", "Dekan membacakan nama satu per satu, lalu IPK dan predikatnya. Setiap kali, ada tepuk tangan kecil dari teman-teman."),
+            Say("", "Namamu dibacakan. Predikat: $name."),
+            reaction,
+        ), effects = listOf(friend("seno", 1), Effect.Need(Needs.WARAS, 10), Effect.Time(2 * 60), flag("yudisium_selesai")))
+    }
+
+    private fun afterScenes(): List<Scene> {
+        val out = ArrayList<Scene>()
+        out += Scene("sidang_ulang", "Sidang ulang", Cond(dayFrom = Skripsi.SIDANG_2 + 2, from = 8 * 60, until = 12 * 60, at = "kantor", all = LIFE + setOf("jadwal_sidang_ulang", Skripsi.TODAY), none = setOf("sidang_selesai")),
+            listOf(Say("", "Ruang sidang yang sama, satu semester lebih lambat dari teman-temanmu. Kali ini tidak ada yang menunggu di luar, kecuali Gilang, yang kebetulan lewat dan memutuskan menunggu.")) + sidangLines(),
+            effects = sidangEnd() + flag("sidang_ulang_selesai"))
+        for (c in Skripsi.WISUDA_DAYS) for (p in Skripsi.PREDIKAT_NAMES.keys) out += yudisium(c, p)
+        // Later graduation days: the family again, and friends who come to watch.
+        for (c in Skripsi.WISUDA_DAYS.drop(1)) out += Scene("wisuda_$c", "Wisuda", Cond(dayFrom = c, dayTo = c, from = 6 * 60, until = 12 * 60, at = "kantor", all = LIFE + setOf("lulus"), none = setOf("wisuda_selesai")), listOf(
+            Say("", "Aula Universitas Senja penuh toga hitam lagi, kali ini dengan wajah-wajah adik tingkat. Ayah memakai batik yang sama, kerahnya tetap kaku."),
+            Say("", "Di barisan penonton ada Gilang dan Salsa, yang datang tanpa diberi tahu. Salsa membawa kamera, Gilang membawa balon."),
+            Say("", "Namamu dipanggil. Pak Seno memindahkan tali togamu dari kiri ke kanan, sedikit lebih lama dari yang lain."),
+            Say("Pak Seno", "Terlambat sedikit, tapi sampai. Itu yang saya minta: jangan menghilang.", Mood.SENYUM),
+            Say("Ibu", "Ibu bangga, Nak. Sama bangganya dengan kalau kamu wisuda paling awal.", Mood.SEDIH),
+            Say("", "Di halaman, Nadia menyusun semua orang untuk satu foto. Gilang ikut masuk barisan keluarga, dan tidak ada yang keberatan."),
+        ), effects = listOf(friend("ibu", 3), friend("ayah", 3), friend("nadia", 2), friend("seno", 2), friend("gilang", 1), Effect.Need(Needs.WARAS, 30), Effect.Time(3 * 60), flag("wisuda_selesai")))
+        out += Scene("pindah_pelabuhan", "Pindah ke Kota Pelabuhan", Cond(dayFrom = 1116, from = 6 * 60, until = 12 * 60, at = "stasiun", all = LIFE + setOf("ikut_ke_pelabuhan"), none = setOf("pindah_pelabuhan")), listOf(
+            Say("", "Dua kardus dan satu ransel. Empat tahun di Kota Senja ternyata muat di bagasi kereta pagi."),
+            Say("", "Dari jendela kereta, Bukit Senja terlihat sebentar, lalu hilang di balik tikungan."),
+            Say("Aira", "Selamat datang di Kota Pelabuhan. Kosmu yang pintunya hijau. Jangan salah masuk ke kosku.", Mood.SENYUM),
+            Say("", "Bu Ratih menyerahkan kunci dan sepiring pisang goreng. Dari jendela kamar barumu, laut kelihatan sedikit, di antara dua atap."),
+            Line.Do(listOf(flag("pindah_pelabuhan"), Effect.Overnight(7 * 60))),
+            Say("", "Pagi pertama di Kota Pelabuhan. Bau laut, suara kapal, dan pesan dari Aira: sarapan di warung ujung gang?"),
+        ), effects = listOf(love(3), Effect.Money(-150_000, "Kirim barang pindahan lewat Kilat Senja"), Effect.Need(Needs.WARAS, 15)))
+        out += Scene("pindah_desa", "Pulang ke Tanjung Lentera", Cond(dayFrom = 1116, from = 6 * 60, until = 12 * 60, at = "stasiun", all = LIFE + setOf("pulang_ke_desa"), none = setOf("pindah_desa")), listOf(
+            Say("", "Dua kardus dan satu ransel. Kereta pagi yang sama yang membawamu ke kota empat tahun lalu, sekarang ke arah sebaliknya."),
+            Say("", "Ayah menunggu di stasiun kecil Tanjung Lentera dengan motor. Kali ini Nadia ikut, duduk di belakang, memegang toga yang kamu titipkan."),
+            Say("Ayah", "Selamat datang di rumah. Kamarmu masih kamarmu.", Mood.SENYUM),
+            Line.Do(listOf(flag("pindah_desa"), Effect.Overnight(7 * 60))),
+            Say("", "Pagi pertama di rumah. Suara ombak, bau gorengan Ibu, dan Ayah yang bertanya apakah kamu mau ikut ke dermaga."),
+        ), effects = listOf(friend("ayah", 3), friend("ibu", 2), friend("nadia", 2), Effect.Money(-100_000, "Kirim barang pindahan lewat Kilat Senja"), Effect.Need(Needs.WARAS, 20)))
+        return out
+    }
+
+    private fun afterCalendar(): List<CalEvent> {
+        val out = ArrayList<CalEvent>()
+        // Wednesdays a second-chance defence can be held on, while it is open.
+        val wednesdays = (Skripsi.SIDANG_2 + 3..Life.LIVED_DAYS).filter { Campus.dayName(it) == "Rabu" }
+        for (w in wednesdays.take(40)) out += CalEvent(w, "09.00", "Sidang ulang bisa diadakan di Kampus", Cond(all = LIFE + setOf("jadwal_sidang_ulang"), none = setOf("sidang_selesai")), open = "map:kantor")
+        for (c in Skripsi.WISUDA_DAYS) {
+            out += CalEvent(c - Skripsi.YUDISIUM_BEFORE, "09.00", "Yudisium di aula Kampus", Cond(all = LIFE + setOf("lulus"), none = setOf("yudisium_selesai")), open = "map:kantor")
+            if (c != Skripsi.WISUDA) out += CalEvent(c, "07.00", "Wisuda di aula Universitas Senja", Cond(all = LIFE + setOf("lulus"), none = setOf("wisuda_selesai")), open = "map:kantor")
+        }
+        out += CalEvent(1116, "06.00", "Pindah ke Kota Pelabuhan: kereta pagi", Cond(all = LIFE + setOf("ikut_ke_pelabuhan"), none = setOf("pindah_pelabuhan")), open = "map:stasiun")
+        out += CalEvent(1116, "06.00", "Pulang ke Tanjung Lentera: kereta pagi", Cond(all = LIFE + setOf("pulang_ke_desa"), none = setOf("pindah_desa")), open = "map:stasiun")
+        return out
+    }
 }
