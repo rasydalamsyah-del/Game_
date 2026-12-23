@@ -81,8 +81,8 @@ object ChatSem3 {
 
         // ------------------------------------------------------------ Bab 17. Day 323, Saturday: the third midterms
         Beat("seno_s3b", "seno", d(323, 9), listOf(
-            t("Pengingat: UTS semester tiga Senin sampai Jumat, hari ke-325 sampai 329."),
-            t("Bagi asisten penelitian: kunjungan ke Tanjung Lentera hari Sabtu, hari ke-344, setelah UTS."),
+            t("Pengingat: UTS semester tiga {tgl:325} sampai {tgl:329}."),
+            t("Bagi asisten penelitian: kunjungan ke Tanjung Lentera {tgl:344}, setelah UTS."),
             t("Semoga lancar."),
         ), listOf(
             Reply("Terima kasih, Pak.", listOf(friend("seno", 1)), listOf(t("Sama-sama."), t("Jangan begadang."))),
@@ -136,7 +136,7 @@ object ChatSem3 {
 
         // ------------------------------------------------------------ Bab 19. Day 372, Saturday: the third finals
         Beat("seno_s3d", "seno", d(372, 9), listOf(
-            t("Jadwal UAS semester tiga: Senin sampai Jumat, hari ke-388 sampai 392."),
+            t("Jadwal UAS semester tiga: {tgl:388} sampai {tgl:392}."),
             t("Setelah itu libur. Setengah jalan kuliah kalian sudah lewat."),
             t("Beasiswa prestasi tetap berlaku untuk IP 3,50 ke atas."),
         ), listOf(
@@ -155,7 +155,7 @@ object ChatSem3 {
         Beat("wulan_s3a", "wulan", d(400, 9, all = setOf("mangga_ditanam")), listOf(
             t("KAMU HARUS LIHAT INI"),
             t("Pohon mangga kita berbuah! Cuma tiga, kecil-kecil, tapi berbuah"),
-            t("Janji kita dulu: buah pertama buat kita berdua. Sabtu ini, hari ke-407?"),
+            t("Janji kita dulu: buah pertama buat kita berdua. Sabtu ini, {tg:407}?"),
         ), listOf(
             Reply("Sabtu ini. Aku bawa pisau, kamu bawa garam.", listOf(friend("wulan", 2), flag("petik_mangga")), listOf(t("Garam dan cabai"), t("Jam 9 di SD ya"))),
             Reply("Aku masih di desa, Lan. Petik saja duluan, sisakan satu.", listOf(friend("wulan", 1), flag("mangga_tunggu")), listOf(t("Nggak mau. Aku tunggu kamu pulang"), t("Buah pertama harus berdua"))),
@@ -195,7 +195,7 @@ object ChatSem3 {
         )),
         Beat("wulan_s3b", "wulan", d(413, 19, all = setOf("mangga_tunggu"), none = setOf("mangga_berbuah")), listOf(
             t("Mangganya masih aku jaga dari anak-anak SD, hahaha"),
-            t("Besok Sabtu, hari ke-414. Kamu sudah balik ke kota?"),
+            t("Besok {tgl:414}. Kamu sudah balik ke kota?"),
             t("Jam 9 di SD. Aku bawa garam dan cabai"),
         ), listOf(
             Reply("Sudah. Jam 9, aku datang.", listOf(friend("wulan", 2), flag("petik_mangga_b")), listOf(t("Akhirnya!"), t("Buah pertama tetap buah pertama"))),

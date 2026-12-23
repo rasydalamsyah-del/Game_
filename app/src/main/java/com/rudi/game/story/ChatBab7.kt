@@ -22,7 +22,7 @@ object ChatBab7 {
     val beats: List<Beat> = listOf(
         // ------------------------------------------------------------ Bab 7. Day 92, Saturday: the finals timetable
         Beat("seno_b7a", "seno", d(92, 9), listOf(
-            t("Selamat pagi. Jadwal UAS: Senin sampai Jumat, hari ke-108 sampai 112, pukul 08.00 seperti UTS."),
+            t("Selamat pagi. Jadwal UAS: {tgl:108} sampai {tgl:112}, pukul 08.00 seperti UTS."),
             t("Setelah itu libur semester empat minggu. Rapor keluar hari pertama libur."),
             t("Yang mengincar beasiswa prestasi, dua minggu terakhir ini penentunya."),
         ), listOf(
@@ -53,7 +53,7 @@ object ChatBab7 {
         // ------------------------------------------------------------ Day 101, Monday: Aira is coming home for the break
         Beat("aira_b7a", "aira", Cond(dayFrom = 101, dayTo = 101, from = 20 * 60, all = LIFE, none = setOf("bab1_akhir_terlambat")), listOf(
             t("{nama}! Aku pulang ke Kota Senja waktu libur semester"),
-            t("Aku di kota hari ke-115 sampai Kamis, hari ke-118. Siangnya kosong"),
+            t("Aku di kota {tg:115} sampai {tg:118}. Siangnya kosong"),
             t("Bukit Senja lagi? Kali ini siang hari, biar kita lihat kotanya"),
         ), listOf(
             Reply("Iya! Aku tunggu di Bukit Senja.", listOf(love(2), flag("aira_bukit_siang")), listOf(t("Aku bawa roti dari Kota Pelabuhan"), t("Jangan telat ya. Kali ini serius, hehe"))),
@@ -61,7 +61,7 @@ object ChatBab7 {
         )),
         Beat("aira_b7b", "aira", Cond(dayFrom = 110, dayTo = 110, from = 19 * 60, all = LIFE + setOf("aira_lihat_jadwal"), none = setOf("bab1_akhir_terlambat")), listOf(
             t("UAS-mu tinggal tiga hari ya"),
-            t("Jadi gimana, bisa ke Bukit Senja siang? Aku di kota hari ke-115 sampai 118"),
+            t("Jadi gimana, bisa ke Bukit Senja siang? Aku di kota {tg:115} sampai {tg:118}"),
             t("Kalau nggak bisa juga nggak apa-apa. Aku cuma mau tahu"),
         ), listOf(
             Reply("Bisa! Siang, di bukit. Aku bawa minum.", listOf(love(2), flag("aira_bukit_siang")), listOf(t("Yay. Aku bawa roti dari Kota Pelabuhan"), t("Sampai ketemu, {nama}"))),
@@ -94,7 +94,7 @@ object ChatBab7 {
             t("Nadia sudah beresin kamarmu"),
         ), listOf(
             Reply("Iya, Bu. Aku pulang minggu ini.", listOf(friend("ibu", 2), flag("pulang_libur")), listOf(t("Alhamdulillah. Ibu masak opor"), t("Kabari jam keretanya ya"))),
-            Reply("Aku kerja dulu di kota, Bu. Pulangnya minggu depan.", listOf(friend("ibu", 1), flag("pulang_libur"), flag("kerja_libur"), Effect.Var(Campus.SOSIAL, 1)), listOf(t("Iya, nggak apa-apa. Jaga badan"), t("Ibu tunggu. Pulangnya mulai hari Sabtu, hari ke-120 ya"))),
+            Reply("Aku kerja dulu di kota, Bu. Pulangnya minggu depan.", listOf(friend("ibu", 1), flag("pulang_libur"), flag("kerja_libur"), Effect.Var(Campus.SOSIAL, 1)), listOf(t("Iya, nggak apa-apa. Jaga badan"), t("Ibu tunggu. Pulangnya mulai {tgl:120} ya"))),
         )),
         Beat("seno_b8a", "seno", d(113, 9), listOf(
             t("Rapor semester satu sudah ada di aplikasi Kuliah."),
@@ -141,7 +141,7 @@ object ChatBab7 {
 
         // ------------------------------------------------------------ Day 133, Friday: semester two registration
         Beat("seno_b8b", "seno", d(133, 10), listOf(
-            t("Pengisian rencana studi semester dua dibuka sampai hari ke-140."),
+            t("Pengisian rencana studi semester dua dibuka sampai {tgl:140}."),
             t("Mata kuliahnya sama dengan semester ini, ditambah praktikum. Kalau ingin pindah UKM, sekarang waktunya."),
         ), listOf(
             Reply("Baik, Pak. Saya isi minggu ini.", listOf(friend("seno", 1)), listOf(t("Bagus."), t("Sampai jumpa di semester dua."))),

@@ -65,6 +65,7 @@ object Content {
         Contact("grup_kantor", "Tim TU Fakultas", 0xFFC88C46.toInt(), "Pak Harun, Dita, Yoga, kamu", "", members = listOf("harun", "dita", "yoga")),
         Contact("grup_sd", "Anak Tunas Senja", 0xFFEC628C.toInt(), "Aira, Bima, Sekar, kamu", "", members = listOf("aira", "bima", "sekar")),
         Contact("grup_keluarga", "Keluarga Kita", 0xFF46B482.toInt(), "Ayah, Ibu, Nadia, kamu", "", members = listOf("ayah", "ibu", "nadia")),
+        Contact("grup_kkn", "KKN Kelompok 3", 0xFF3F9E8C.toInt(), "Nayla, Fikri, Gilang, Putri, kamu", "", members = listOf("nayla", "fikri", "gilang", "putri")),
         Contact("grup_kelompok", "Kelompok 3", 0xFF4D8CC8.toInt(), "Nayla, Fikri, Gilang, kamu", "", members = listOf("nayla", "fikri", "gilang")),
         Contact("grup_kelas", "Kelas 1A Ilmu Sosial", 0xFF2FA8A8.toInt(), "teman sekelas", "", members = listOf("salsa", "reza", "putri", "gilang", "fikri", "nayla")),
     )
@@ -486,6 +487,9 @@ object Content {
             Cond(slots = setOf(Slot.SIANG), all = setOf(Life.DONE)), listOf(Effect.Need(Needs.ENERGI, -5)), at = "stasiun", shifts = setOf(3, 5, 0)),
         Job("barista", "Shift barista", "Kafe Lentera", "Cocokkan pesanan dengan cangkir yang benar.", 75_000, 180, JobGame.MATCH, 2,
             Cond(slots = setOf(Slot.SORE), all = setOf(Life.DONE)), at = "kafe", shifts = setOf(0, 1, 4)),
+        // Year three: the TU office takes you back as an intern, two afternoons a week (ChatTahun3).
+        Job("magang_tu", "Magang administrasi TU", "Ruang TU", "Cocokkan berkas skripsi mahasiswa tingkat akhir.", 70_000, 150, JobGame.MATCH, 2,
+            Cond(dayFrom = 711, slots = setOf(Slot.SORE), all = setOf("magang_tu")), listOf(friend("harun", 1)), at = "kantor", shifts = setOf(3, 5)),
         Job("les_privat", "Les privat anak SD", "Dekat SD Tunas Senja", "Urutkan soal latihan dari yang termudah.", 80_000, 120, JobGame.SORT, 2,
             Cond(slots = setOf(Slot.SORE), all = setOf(Life.DONE)), at = "sekolah", shifts = setOf(2, 5)),
     )

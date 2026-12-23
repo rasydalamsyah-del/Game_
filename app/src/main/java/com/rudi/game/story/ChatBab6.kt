@@ -54,7 +54,7 @@ object ChatBab6 {
             t("Sejak ada bengkel besar di jalan utama, pelanggan tinggal sedikit"),
             t("Aku nggak tahu harus bagaimana. Bapak sudah 20 tahun di situ"),
         ), listOf(
-            Reply("Gimana kalau buka cuci motor tiap Minggu? Aku bantu.", listOf(friend("damar", 2), flag("ide_cuci_motor")), listOf(t("Hmm... Bisa dicoba. Hari Minggu ya, hari ke-79"), t("Kamu memang dari dulu banyak ide"))),
+            Reply("Gimana kalau buka cuci motor tiap Minggu? Aku bantu.", listOf(friend("damar", 2), flag("ide_cuci_motor")), listOf(t("Hmm... Bisa dicoba. Hari Minggu ya, {tgl:79}"), t("Kamu memang dari dulu banyak ide"))),
             Reply("Kita sama, Mar. Di rumahku juga lagi susah.", listOf(friend("damar", 1)), listOf(t("Ternyata bukan cuma aku. Makasih sudah cerita juga"))),
         )),
 
@@ -80,7 +80,7 @@ object ChatBab6 {
         // ------------------------------------------------------------ Day 80, Monday: an emergency grant
         Beat("seno_b6a", "seno", d(80, 10), listOf(
             t("Selamat pagi. Saya dengar dari teman kelasmu, keluargamu sedang terdampak musim angin barat."),
-            t("Kampus punya beasiswa darurat untuk mahasiswa yang keluarganya kesulitan: Rp 1.000.000 sekali. Perlu surat keterangan dari desa dan esai satu halaman, paling lambat hari ke-84."),
+            t("Kampus punya beasiswa darurat untuk mahasiswa yang keluarganya kesulitan: Rp 1.000.000 sekali. Perlu surat keterangan dari desa dan esai satu halaman, paling lambat {tgl:84}."),
         ), listOf(
             Reply("Saya mau mendaftar, Pak.", listOf(flag("daftar_beasiswa_darurat"), friend("seno", 1)), listOf(t("Baik. Kirim berkasnya lewat surel saya."), t("Jangan malu. Beasiswa ini memang untuk keadaan seperti ini."))),
             Reply("Biar untuk yang lebih membutuhkan, Pak.", listOf(friend("seno", 1)), listOf(t("Itu sikap yang baik. Kalau berubah pikiran, kabari saya."))),

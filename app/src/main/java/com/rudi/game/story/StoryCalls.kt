@@ -94,7 +94,7 @@ object StoryCalls {
                 Option("\"Kamu jago kok. Aku lihat sendiri di lapangan.\"", listOf(friend("bima", 1), flag("hibur_bima")), listOf(
                     Say("Bima", "...Serius?"),
                     Say("Bima", "Makasih, bro. Itu berarti banget."),
-                    Say("Bima", "Sebenarnya ada seleksi ulang, Senin, hari ke-10. Jam 4 sore di Lapangan Kota."),
+                    Say("Bima", "Sebenarnya ada seleksi ulang, {tgl:10}. Jam 4 sore di Lapangan Kota."),
                     Say("Bima", "Datang ya? Aku mau latihan penalti dulu sebelum mulai. Kamu jaga gawang, aku yang nendang. Kiper harus ngerti cara penendang mikir."),
                     Say("Bima", "Wkwk. Oke, aku semangat lagi.", Mood.SENYUM),
                 )),

@@ -57,7 +57,32 @@ object Campus {
         Course("sos", "Pengantar Ilmu Sosial", "Pak Seno", 4),
     )
 
-    fun course(id: String): Course = courses.first { it.id == id }
+    /**
+     * The courses grow with you: the same five weekday slots (and ids, which saves and quizzes
+     * keep), with new names from year two (methods and social statistics) and year three
+     * (electives and the thesis seminar).
+     */
+    private val laterCourses = listOf(
+        listOf(
+            Course("bind", "Penulisan Karya Ilmiah", "Bu Laras", 0),
+            Course("stat", "Statistik Sosial", "Pak Danu", 1),
+            Course("sej", "Sejarah Ekonomi Pesisir", "Bu Wening", 2),
+            Course("ing", "Bahasa Inggris Akademik", "Mr. Hadi", 3),
+            Course("sos", "Metode Penelitian Sosial", "Pak Seno", 4),
+        ),
+        listOf(
+            Course("bind", "Penulisan Proposal Penelitian", "Bu Laras", 0),
+            Course("stat", "Analisis Data Kuantitatif", "Pak Danu", 1),
+            Course("sej", "Sosiologi Masyarakat Pesisir", "Bu Wening", 2),
+            Course("ing", "Membaca Jurnal Internasional", "Mr. Hadi", 3),
+            Course("sos", "Seminar Proposal", "Pak Seno", 4),
+        ),
+    )
+
+    /** 0 in year one, 1 in year two, 2 from year three on. */
+    fun stage(day: Int): Int = (semester(day) / 2).coerceIn(0, 2)
+    fun coursesOn(day: Int): List<Course> = if (stage(day) == 0) courses else laterCourses[stage(day) - 1]
+    fun course(id: String, day: Int = 1): Course = coursesOn(day).first { it.id == id }
     // ------------------------------------------------------------ semesters
 
     /** A semester is 140 days (20 weeks): lectures until day 112 of it, then the semester break. */
@@ -73,7 +98,7 @@ object Campus {
     /** The first day of lectures in the next semester (a Monday). */
     fun nextSemesterStart(day: Int): Int = (semester(day) + 1) * SEMESTER + FIRST_DAY
 
-    fun courseOn(day: Int): Course? = if (!inLectures(day) || Tanggal.noClass(day)) null else courses.firstOrNull { it.weekday == weekday(day) }
+    fun courseOn(day: Int): Course? = if (!inLectures(day) || Tanggal.noClass(day)) null else coursesOn(day).firstOrNull { it.weekday == weekday(day) }
     /** The class days of [c] up to and including [upTo]. */
     fun classDays(c: Course, upTo: Int): List<Int> = (FIRST_DAY..upTo).filter { inLectures(it) && !Tanggal.noClass(it) && weekday(it) == c.weekday }
 
@@ -260,8 +285,8 @@ object Campus {
         statOf[a.id]?.let { (k, add) -> raise(w, k, add) }
         if (a.id != "kantin" && quiz != null) w.flags += prepKey(quiz)
         return when (a.id) {
-            "perpus" -> if (quiz != null) "Kamu belajar untuk ${quiz.title} ${course(quiz.course).name}." else "Perpustakaan sepi. Kamu bisa fokus."
-            "belajar" -> if (quiz != null) "Kamu mengulang materi untuk ${quiz.title} ${course(quiz.course).name}." else "Satu bab selesai dibaca."
+            "perpus" -> if (quiz != null) "Kamu belajar untuk ${quiz.title} ${course(quiz.course, quiz.day).name}." else "Perpustakaan sepi. Kamu bisa fokus."
+            "belajar" -> if (quiz != null) "Kamu mengulang materi untuk ${quiz.title} ${course(quiz.course, quiz.day).name}." else "Satu bab selesai dibaca."
             "kantin" -> "Teman sekelasmu ternyata seru diajak ngobrol."
             else -> r
         }
@@ -381,7 +406,7 @@ object Campus {
             e.notify(APP, title, text)
         }
         for (t in tasks) if (t.given <= w.day && w.day <= t.due && !taskDone(w, t))
-            once("tugas:" + t.id, "Tugas baru · " + course(t.course).name, t.title + " · batas " + dayName(t.due) + ", hari ke-" + t.due)
+            once("tugas:" + t.id, "Tugas baru · " + course(t.course, t.due).name, t.title + " · batas " + dayName(t.due) + ", hari ke-" + t.due)
         // The report at the start of each semester break: the semester's IP (IPS), kept for the Nilai page.
         if (onBreak(w.day)) {
             val s = semester(w.day)
@@ -399,8 +424,8 @@ object Campus {
         }
         // A quiz or exam missed (not there, or later than the door): say so once, it counts as 0.
         for (q in quizzes) if (q.day <= w.day && quizKey(q) !in w.vars && (q.day < w.day || w.minutes > course(q.course).start + LATE) && q.day >= w.day - 1)
-            once("lewat:" + q.id, q.title + " terlewat", course(q.course).name + ": kamu tidak ikut, jadi nilainya 0." + if (isExam(q)) " Tanyakan ujian susulan ke Pak Seno lewat chat." else "")
+            once("lewat:" + q.id, q.title + " terlewat", course(q.course, q.day).name + ": kamu tidak ikut, jadi nilainya 0." + if (isExam(q)) " Tanyakan ujian susulan ke Pak Seno lewat chat." else "")
         for (q in quizzes) if (w.day == q.day - 1)
-            once("kuis:" + q.id, q.title + " besok", course(q.course).name + " pukul " + World.clockText(course(q.course).start) + ". Belajar dulu biar siap.")
+            once("kuis:" + q.id, q.title + " besok", course(q.course, q.day).name + " pukul " + World.clockText(course(q.course).start) + ". Belajar dulu biar siap.")
     }
 }

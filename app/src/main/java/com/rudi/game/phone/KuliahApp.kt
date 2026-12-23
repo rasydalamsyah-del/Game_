@@ -138,7 +138,7 @@ class KuliahApp(private val h: PhoneHost) {
         for (task in shown.sortedBy { (if (Campus.taskDone(w, it) || w.day > it.due) 100 else 0) + it.due }) {
             val box = W.card(c)
             box.addView(c.ptext(task.title, 15f, t.text, bold = true))
-            box.addView(c.ptext(Campus.course(task.course).name + " · " + task.desc, 12.5f, t.textDim), W.lp().apply { topMargin = c.dp(2) })
+            box.addView(c.ptext(Campus.course(task.course, task.due).name + " · " + task.desc, 12.5f, t.textDim), W.lp().apply { topMargin = c.dp(2) })
             val score = Campus.taskScore(w, task)
             when {
                 score != null -> box.addView(W.pill(c, "Dikumpulkan · nilai $score", 0xFF3CAA78.toInt()), ShopUi.wrap().apply { topMargin = c.dp(6) })
@@ -173,7 +173,7 @@ class KuliahApp(private val h: PhoneHost) {
         Campus.nextQuiz(w)?.let { q ->
             val ready = Campus.prepared(w, q)
             val when_ = if (q.day == w.day) "hari ini" else if (q.day == w.day + 1) "besok" else "hari ke-${q.day}"
-            gap(c.ptext("${q.title} ${Campus.course(q.course).name} $when_. " + if (ready) "Kamu sudah belajar untuk ${q.title} ini." else "Belajar dulu supaya nilainya lebih baik.", 13f, t.textDim))
+            gap(c.ptext("${q.title} ${Campus.course(q.course, q.day).name} $when_. " + if (ready) "Kamu sudah belajar untuk ${q.title} ini." else "Belajar dulu supaya nilainya lebih baik.", 13f, t.textDim))
         }
         for (a in Campus.study) {
             val why = Campus.activityBlocked(e, a)
@@ -257,7 +257,7 @@ class KuliahApp(private val h: PhoneHost) {
         // Earlier semesters' reports.
         for (s in 0 until sem) w.vars["ips_$s"]?.let { box.addView(c.ptext("Rapor semester ${s + 1}: IP ${Campus.ipText(it / 100.0)}", 13f, t.textDim)) }
         box.addView(c.ptext("Dari kehadiran (30%), tugas (40%) dan kuis (30%).", 12f, t.textDim), W.lp().apply { topMargin = c.dp(2); bottomMargin = c.dp(6) })
-        for (course in Campus.courses) {
+        for (course in Campus.coursesOn(w.day)) {
             val score = Campus.courseScore(w, course, sem)
             val row = W.row(c).apply { setPadding(0, c.dp(5), 0, c.dp(5)) }
             val name = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
@@ -276,7 +276,7 @@ class KuliahApp(private val h: PhoneHost) {
     private fun timetable() {
         body.addView(W.header(c, "Jadwal mingguan"))
         val box = W.card(c)
-        for (course in Campus.courses) {
+        for (course in Campus.coursesOn(w.day)) {
             val row = W.row(c).apply { setPadding(0, c.dp(4), 0, c.dp(4)) }
             val today = Campus.courseOn(w.day)?.id == course.id
             row.addView(c.ptext(Campus.DAY_NAMES[course.weekday + 2], 14f, if (today) accent else t.textDim, bold = true), LinearLayout.LayoutParams(c.dp(64), ViewGroup.LayoutParams.WRAP_CONTENT))

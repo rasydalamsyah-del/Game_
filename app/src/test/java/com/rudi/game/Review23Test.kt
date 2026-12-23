@@ -216,4 +216,14 @@ class Review23Test {
         f.refresh()
         assertTrue(f.w.has("ketua_himpunan"))
     }
+
+    /** People say dates, not day numbers: chats use {tgl:N}, shown as "Rabu, 24 Maret". */
+    @Test
+    fun peopleSayDates() {
+        assertEquals("Rabu, 24 Maret", com.rudi.game.story.Persona.text("{tgl:579}"))
+        assertEquals("Ibu libur 22 Maret sampai 28 Maret", com.rudi.game.story.Persona.text("Ibu libur {tg:577} sampai {tg:583}"))
+        val said = Content.beats.flatMap { b -> b.msgs.map { it.text } + b.replies.flatMap { r -> listOf(r.text) + r.answer.map { it.text } } }
+        val numbered = said.filter { it.contains("hari ke-") }
+        assertTrue(numbered.joinToString("\n"), numbered.isEmpty())
+    }
 }

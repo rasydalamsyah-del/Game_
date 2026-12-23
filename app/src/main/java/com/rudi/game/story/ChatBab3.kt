@@ -25,7 +25,7 @@ object ChatBab3 {
         Beat("seno_b3a", "seno", d(24, 7, 30), listOf(
             t("Selamat pagi. Saya Seno, dosen wali kelas kalian sekaligus pengampu Pengantar Ilmu Sosial."),
             t("Mulai minggu ini saya bagi kelompok belajar tetap untuk satu semester. Kamu di Kelompok 3 bersama Nayla, Fikri dan Gilang."),
-            t("Bimbingan pertama hari Kamis ini, hari ke-27, di ruang dosen lantai dua. Datang antara pukul 10.00 dan 14.00."),
+            t("Bimbingan pertama hari Kamis ini, {tg:27}, di ruang dosen lantai dua. Datang antara pukul 10.00 dan 14.00."),
         ), listOf(
             Reply("Baik, Pak. Terima kasih.", listOf(friend("seno", 1)), listOf(t("Sama-sama. Semoga kelompoknya cocok."))),
             Reply("Siap, Pak. Saya datang Kamis.", listOf(flag("janji_bimbingan")), listOf(t("Baik. Saya tunggu."))),
@@ -54,7 +54,7 @@ object ChatBab3 {
             t("Ini Wulan! Yang tadi di kantin"),
             t("Aku masih nggak percaya kamu sudah sebesar ini, padahal dulu kamu nangis gara-gara pensil warnamu patah"),
             t("Eh, kamu ingat janji kita di kelas 3? Tanam pohon mangga di halaman sekolah kalau sudah besar"),
-            t("Hari Minggu, hari ke-30, aku mau ke SD. Ikut yuk, kita tepati janjinya"),
+            t("{tgl:30}, aku mau ke SD. Ikut yuk, kita tepati janjinya"),
         ), listOf(
             Reply("Ingat! Ayo, Minggu aku ikut.", listOf(friend("wulan", 2), flag("janji_mangga")), listOf(t("Aku bawa bibitnya. Kamu bawa sekop ya!"))),
             Reply("Maaf, aku lupa janjinya. Tapi ayo.", listOf(friend("wulan", 1), flag("janji_mangga")), listOf(t("Hehe nggak apa-apa. Aku yang ingat buat kita berdua"))),
@@ -65,7 +65,7 @@ object ChatBab3 {
         Beat("gkelas_b3a", "grup_kelas", d(27, 12), listOf(
             g("salsa", "Guys aku mau foto-foto kelas buat Jendela kampus. Boleh ya?"),
             g("reza", "Asal aku di belakang aja"),
-            g("putri", "Jangan lupa Kuis Statistika kedua hari Selasa, hari ke-39. Aku sudah mulai belajar"),
+            g("putri", "Jangan lupa Kuis Statistika kedua {tgl:39}. Aku sudah mulai belajar"),
             g("gilang", "PUTRI TOLONG ITU MASIH DUA MINGGU LAGI"),
             g("salsa", "Hahaha. Sore ini Reza main gitar di taman kampus, mampir yuk"),
         ), listOf(
@@ -123,7 +123,7 @@ object ChatBab3 {
         // ------------------------------------------------------------ Day 28: the missed appointment, if it was missed
         Beat("seno_b3b", "seno", d(28, 8, none = setOf("bimbingan_1")), listOf(
             t("Selamat pagi. Kemarin saya menunggu sampai pukul 14.00 untuk bimbingan."),
-            t("Kalau berhalangan, kabari saya sebelumnya. Bimbingan pengganti hari Senin, hari ke-31, jam yang sama."),
+            t("Kalau berhalangan, kabari saya sebelumnya. Bimbingan pengganti {tgl:31}, jam yang sama."),
         ), listOf(
             Reply("Maaf, Pak. Saya lupa. Senin saya datang.", listOf(flag("janji_bimbingan")), listOf(t("Baik. Jangan diulangi."))),
             Reply("Maaf, Pak. Saya sedang kerja.", listOf(flag("seno_tahu_kerja")), listOf(t("Saya paham. Tapi kuliah tetap yang utama. Senin, ya."))),

@@ -22,7 +22,7 @@ object ChatBab5 {
     val beats: List<Beat> = listOf(
         // ------------------------------------------------------------ Day 57, Saturday: the announcement
         Beat("gkelas_b5a", "grup_kelas", d(57, 9), listOf(
-            g("salsa", "PENGUMUMAN. Dies Natalis kampus hari Rabu, hari ke-68!"),
+            g("salsa", "PENGUMUMAN. Dies Natalis kampus {tgl:68}!"),
             g("salsa", "Pagi bazar, siang lomba antar-UKM, malam pentas di lapangan kampus"),
             g("reza", "Aku nonton dari pojok saja"),
             g("putri", "Itu seminggu sebelum kuis Inggris. Hati-hati, semuanya"),

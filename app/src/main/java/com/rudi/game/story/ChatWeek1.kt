@@ -224,7 +224,7 @@ object ChatWeek1 {
         Beat("harun_d3a", "harun", d(3, 8, 40), listOf(
             t("Selamat pagi, {nama}. Selamat bergabung."),
             t("Format laporan mingguan sudah saya kirim lewat surel. Mohon dikerjakan lewat aplikasi Kerja."),
-            t("Batasnya hari Rabu, hari ke-5, paling lambat pukul 23.59."),
+            t("Batasnya {tgl:5}, paling lambat pukul 23.59."),
         ), listOf(
             Reply("Baik, Pak. Akan saya kerjakan.", emptyList(), listOf(
                 t("Terima kasih. Bila ada yang kurang jelas, tanyakan pada Dita."))),

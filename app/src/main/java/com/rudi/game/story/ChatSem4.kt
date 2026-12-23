@@ -29,12 +29,12 @@ object ChatSem4 {
     val beats: List<Beat> = listOf(
         // ------------------------------------------------------------ Bab 21. Day 423, Monday: who leads next
         Beat("fikri_s4a", "fikri", d(423, 20, all = setOf("dampingi_maba")), listOf(
-            t("Masa jabatanku selesai bulan ini. Pemilihan ketua himpunan hari Jumat, hari ke-434, jam 13 di aula kampus"),
+            t("Masa jabatanku selesai bulan ini. Pemilihan ketua himpunan {tgl:434}, jam 13 di aula kampus"),
             t("Banyak yang menyebut namamu. Anak-anak baru yang dulu kamu dampingi juga"),
             t("Mau maju? Aku jadi tim suksesmu"),
         ), standReplies),
         Beat("fikri_s4a2", "fikri", d(423, 20, none = setOf("dampingi_maba")), listOf(
-            t("Masa jabatanku selesai bulan ini. Pemilihan ketua himpunan hari Jumat, hari ke-434, jam 13 di aula kampus"),
+            t("Masa jabatanku selesai bulan ini. Pemilihan ketua himpunan {tgl:434}, jam 13 di aula kampus"),
             t("Ada yang menyebut namamu. Katanya kamu kakak tingkat yang paling ramah"),
             t("Mau maju? Aku jadi tim suksesmu"),
         ), standReplies),
@@ -86,7 +86,7 @@ object ChatSem4 {
 
         // ------------------------------------------------------------ Bab 22. Day 435, Saturday: the essay contest
         Beat("seno_s4a", "seno", d(435, 9, all = setOf("jurnal_kampus")), listOf(
-            t("Ada lomba karya tulis mahasiswa tingkat provinsi. Naskah dikirim paling lambat hari Jumat, hari ke-448."),
+            t("Ada lomba karya tulis mahasiswa tingkat provinsi. Naskah dikirim paling lambat {tgl:448}."),
             t("Penelitian Tanjung Lentera kita bisa dikembangkan jadi karya tulis tentang nelayan dan musim angin barat."),
             t("Kamu, Putri dan Nayla bisa jadi satu tim. Tulis di perpustakaan kampus sore hari. Saya pembimbingnya."),
         ), listOf(
@@ -94,7 +94,7 @@ object ChatSem4 {
             Reply("Semester ini saya penuh, Pak.", listOf(friend("seno", 1)), listOf(t("Saya mengerti."), t("Mungkin tahun depan."))),
         )),
         Beat("seno_s4b", "seno", d(435, 9, none = setOf("jurnal_kampus")), listOf(
-            t("Ada lomba karya tulis mahasiswa tingkat provinsi. Naskah dikirim paling lambat hari Jumat, hari ke-448."),
+            t("Ada lomba karya tulis mahasiswa tingkat provinsi. Naskah dikirim paling lambat {tgl:448}."),
             t("Kalau kamu punya ide tentang kehidupan di kampungmu, ini kesempatan."),
             t("Putri dan Nayla sedang mencari anggota tim. Mereka menulis di perpustakaan kampus sore hari."),
         ), listOf(
@@ -104,17 +104,17 @@ object ChatSem4 {
         // Day 446, Wednesday: Pak Seno reads the draft (Lomba.essayChance).
         Beat("seno_s4e", "seno", d(446, 19, all = setOf("peluang_lomba_kuat")), listOf(
             t("Saya sudah membaca draf kalian. Menurut saya peluangnya kuat."),
-            t("Rapikan daftar pustakanya. Kirim paling lambat hari Jumat, hari ke-448 dari perpustakaan kampus."),
+            t("Rapikan daftar pustakanya. Kirim paling lambat {tgl:448} dari perpustakaan kampus."),
         ), listOf(Reply("Baik, Pak. Terima kasih.", listOf(friend("seno", 1)), listOf(t("Sama-sama."), t("Saya bangga pada tim ini."))))),
         Beat("seno_s4f", "seno", d(446, 19, all = setOf("peluang_lomba_imbang")), listOf(
             t("Saya sudah membaca draf kalian. Peluangnya imbang."),
             t("Bagian datanya masih tipis. Satu atau dua sore lagi di perpustakaan akan sangat membantu."),
-            t("Kirim paling lambat hari Jumat, hari ke-448."),
+            t("Kirim paling lambat {tgl:448}."),
         ), listOf(Reply("Kami tambah datanya, Pak.", listOf(friend("seno", 1)), listOf(t("Bagus."), t("Jujur pada data, itu saja."))))),
         Beat("seno_s4g", "seno", d(446, 19, all = setOf("peluang_lomba_tipis")), listOf(
             t("Saya sudah membaca draf kalian. Terus terang, peluangnya masih tipis."),
             t("Naskahnya baru kerangka. Kalau bisa, luangkan sore-sore terakhir di perpustakaan."),
-            t("Kirim paling lambat hari Jumat, hari ke-448. Apa pun hasilnya, menulis itu sendiri pelajaran."),
+            t("Kirim paling lambat {tgl:448}. Apa pun hasilnya, menulis itu sendiri pelajaran."),
         ), listOf(Reply("Saya usahakan, Pak.", listOf(friend("seno", 1)), listOf(t("Baik."), t("Saya tunggu."))))),
         Beat("nayla_s4d", "nayla", d(449, 9, all = setOf("naskah_tak_terkirim")), listOf(
             t("Kemarin batas kirimnya lewat"),
@@ -125,7 +125,7 @@ object ChatSem4 {
             t("Putri yang menekan tombol kirim kemarin malam, jam 22.58"),
             t("Kamu nggak sempat datang ke perpustakaan, jadi kami rapikan berdua"),
             t("Bagianmu tetap ada. Namamu juga"),
-        ), listOf(Reply("Maaf aku nggak datang. Makasih, Nay.", listOf(friend("nayla", 1), friend("putri", 1)), listOf(t("Nggak apa-apa"), t("Pengumumannya hari ke-456"))))),
+        ), listOf(Reply("Maaf aku nggak datang. Makasih, Nay.", listOf(friend("nayla", 1), friend("putri", 1)), listOf(t("Nggak apa-apa"), t("Pengumumannya {tgl:456}"))))),
         Beat("nayla_s4a", "nayla", d(456, 19, all = setOf("juara_karya_tulis", "ke_desa_penelitian")), listOf(
             t("Pengumuman lomba sudah keluar"),
             t("Kita juara 2 tingkat provinsi! Dapat uang pembinaan Rp 1.500.000 dibagi tiga"),
@@ -157,7 +157,7 @@ object ChatSem4 {
 
         // ------------------------------------------------------------ Bab 23. Day 463, Saturday: the fourth midterms, and a song
         Beat("seno_s4c", "seno", d(463, 9), listOf(
-            t("Pengingat: UTS semester empat hari ke-465 sampai 469."),
+            t("Pengingat: UTS semester empat {tg:465} sampai {tg:469}."),
             t("Setelah semester ini, tahun depan ada Kuliah Kerja Nyata. Mulai pikirkan desa tujuan."),
             t("Semoga lancar."),
         ), listOf(
@@ -247,7 +247,7 @@ object ChatSem4 {
 
         // ------------------------------------------------------------ Bab 25. Day 512, Saturday: the fourth finals
         Beat("seno_s4d", "seno", d(512, 9), listOf(
-            t("Jadwal UAS semester empat: hari ke-528 sampai 532."),
+            t("Jadwal UAS semester empat: {tg:528} sampai {tg:532}."),
             t("Dua tahun kuliah kalian akan selesai. Saya senang melihat perkembangan kelas ini."),
             t("Beasiswa prestasi tetap berlaku untuk IP 3,50 ke atas."),
         ), listOf(
@@ -300,7 +300,7 @@ object ChatSem4 {
                 Option("Baca sekali lagi dari awal, lalu kirim", listOf(Effect.Var(Lomba.NASKAH, 1), Effect.Time(60)), listOf(
                     Say("", "Kamu menemukan dua angka yang tertukar di tabel. Nayla memelukmu. Lalu tombol kirim ditekan."))),
             )),
-            Say("Nayla", "Pengumumannya hari ke-456. Sampai saat itu, jangan buka laptop ini lagi.", Mood.SENYUM),
+            Say("Nayla", "Pengumumannya {tgl:456}. Sampai saat itu, jangan buka laptop ini lagi.", Mood.SENYUM),
         ), effects = listOf(flag(Lomba.SENT), friend("putri", 1), friend("nayla", 1), Effect.Time(30))),
         Scene("kafe_harapan", "Merayakan juara harapan", Cond(dayFrom = 457, dayTo = 457, from = 18 * 60 + 30, until = 22 * 60, at = "kafe", all = LIFE + setOf("harapan_karya_tulis")), listOf(
             Say("", "Kafe Lentera, meja pojok yang sama dengan setahun lalu. Piagam juara harapan berdiri di antara tiga gelas teh."),

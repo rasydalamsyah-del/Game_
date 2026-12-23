@@ -77,11 +77,11 @@ object KotaHidup {
         )),
         // Lebaran: Ibu asks you home.
         Beat("lebaran_ajak", "grup_keluarga", d(216, 19), listOf(
-            g("ibu", "Nak, kampusmu libur Lebaran hari ke-224 sampai 230 kan?"),
+            g("ibu", "Nak, kampusmu libur Lebaran {tg:224} sampai {tg:230} kan?"),
             g("ibu", "Pulang ya. Ibu masak opor dan ketupat"),
             g("nadia", "Takbiran di dermaga, Kak! Ada lomba bedug"),
         ), listOf(
-            Reply("Pulang, Bu. Aku naik kereta pagi hari Sabtu, hari ke-225.", listOf(friend("ibu", 2), flag("mudik_lebaran")), listOf(g("ibu", "Alhamdulillah"), g("ayah", "Ayah jemput di stasiun."))),
+            Reply("Pulang, Bu. Aku naik kereta pagi {tgl:225}.", listOf(friend("ibu", 2), flag("mudik_lebaran")), listOf(g("ibu", "Alhamdulillah"), g("ayah", "Ayah jemput di stasiun."))),
             Reply("Maaf, Bu. Tiketnya habis dan aku ada sif kerja. Aku telepon pagi Lebaran ya.", listOf(friend("ibu", 1), flag("lebaran_kota")), listOf(g("ibu", "Ya sudah, Nak. Yang penting sehat"), g("nadia", "Nanti aku kirim foto opornya biar Kakak iri"))),
         )),
         Beat("lebaran_jauh", "grup_keluarga", d(226, 8, none = setOf("mudik_lebaran_pulang")), listOf(

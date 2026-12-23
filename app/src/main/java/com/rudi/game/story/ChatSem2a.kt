@@ -33,7 +33,7 @@ object ChatSem2a {
         // ------------------------------------------------------------ Day 143, Monday: Pak Seno
         Beat("seno_s2a", "seno", d(143, 7, 30), listOf(
             t("Selamat datang di semester dua."),
-            t("Mata kuliahnya berlanjut, ditambah praktikum tiap Kamis sore. UTS hari ke-185 sampai 189, UAS hari ke-248 sampai 252."),
+            t("Mata kuliahnya berlanjut, ditambah praktikum tiap Kamis sore. UTS {tg:185} sampai {tg:189}, UAS {tg:248} sampai {tg:252}."),
             t("Kalau semester lalu ada yang berat, ceritakan ke saya. Semester baru, kesempatan baru."),
         ), listOf(
             Reply("Terima kasih, Pak. Saya mau lebih rapi semester ini.", listOf(friend("seno", 1)), listOf(t("Mulai dari kehadiran. Itu yang paling mudah dijaga."), t("Semangat."))),
@@ -51,7 +51,7 @@ object ChatSem2a {
         )),
         Beat("fikri_s2b", "fikri", d(144, 20, none = setOf("wakil_himpunan")), listOf(
             t("Aku jadi ketua himpunan. Doakan ya"),
-            t("Kami bikin malam keakraban di Pantai Senja hari Sabtu, hari ke-162"),
+            t("Kami bikin malam keakraban di Pantai Senja {tgl:162}"),
             t("Kamu ikut, kan? Biayanya Rp 75.000, sudah makan dan tenda"),
         ), listOf(
             Reply("Ikut! Selamat, Pak Ketua.", listOf(friend("fikri", 1), flag("ikut_makrab")), listOf(t("Hahaha jangan panggil Pak"), t("Nanti aku catat namamu"))),
@@ -80,7 +80,7 @@ object ChatSem2a {
 
         // ------------------------------------------------------------ Bab 10. Day 155, Saturday: the camp
         Beat("gk3_s2a", "grup_kelompok", d(155, 10), listOf(
-            g("fikri", "Pengumuman resmi: malam keakraban Sabtu depan, hari ke-162, di Pantai Senja. Berangkat jam 3 sore"),
+            g("fikri", "Pengumuman resmi: malam keakraban Sabtu depan, {tg:162}, di Pantai Senja. Berangkat jam 3 sore"),
             g("gilang", "Aku bawa gitar Reza. Reza belum tahu"),
             g("nayla", "Aku belum pernah kemah"),
         ), listOf(
@@ -90,7 +90,7 @@ object ChatSem2a {
 
         // ------------------------------------------------------------ Day 157, Monday: Salsa's contest
         Beat("salsa_s2a", "salsa", d(157, 19), listOf(
-            t("Ada lomba foto kota: Wajah Kota Senja. Batasnya hari ke-171"),
+            t("Ada lomba foto kota: Wajah Kota Senja. Batasnya {tgl:171}"),
             t("Aku mau memotret orang-orang yang bekerja subuh: nelayan, tukang sayur, penjaga palang kereta"),
             t("Temani aku motret subuh hari Sabtu ini? Aku takut sendirian"),
         ), listOf(
@@ -139,7 +139,7 @@ object ChatSem2a {
 
         // ------------------------------------------------------------ Bab 11. Day 183, Saturday: midterms again
         Beat("seno_s2b", "seno", d(183, 9), listOf(
-            t("Pengingat: UTS semester dua mulai Senin, hari ke-185 sampai 189."),
+            t("Pengingat: UTS semester dua mulai {tg:185} sampai {tg:189}."),
             t("Kalian sudah tahu caranya sekarang. Tidur cukup, sarapan, datang tepat waktu."),
             t("Satu lagi: Putri dari kelasmu minta konsultasi minggu depan. Kalau kamu temannya, temani dia."),
         ), listOf(

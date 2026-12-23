@@ -13,7 +13,8 @@ package com.rudi.game.story
  *   away is Arya, a man. The whole word "Aira" (also with an Indonesian suffix
  *   such as "Airanya") becomes "Arya", and Bima's "bro" becomes her name.
  * - A few tokens let writers use words that depend on the player's gender:
- *   `{lead}` the lead's name, `{ganteng}` ganteng / cantik, `{cowok}` cowok / cewek, `{mas}` Mas / Mbak.
+ *   `{lead}` the lead's name, `{ganteng}` ganteng / cantik, `{cowok}` cowok / cewek, `{mas}` Mas / Mbak,
+ *   `{tgl:N}` the date of day N with its weekday, `{tg:N}` the date alone.
  */
 object Persona {
     const val MALE = "L"
@@ -69,6 +70,7 @@ object Persona {
 
     private val airaWord = Regex("\\b(Aira|AIRA|aira)(?=(nya|lah|kah|pun|ku|mu)?\\b)")
     private val broWord = Regex("\\b[Bb][Rr][Oo]\\b")
+    private val DATE = Regex("\\{(tgl|tg):(\\d+)\\}")
 
     /** Make a line fit the current player. Fast when nothing needs to change. */
     fun text(s: String): String {
@@ -86,7 +88,9 @@ object Persona {
                 .replace("{ganteng}", if (female) "cantik" else "ganteng")
                 .replace("{cowok}", if (female) "cewek" else "cowok")
                 .replace("{mas}", if (female) "Mbak" else "Mas")
-                .replace("{nama}", name)
+            // Dates as people say them: {tgl:579} "Rabu, 24 Maret", {tg:579} "24 Maret" (Tanggal.kt).
+            if ("{tg" in out) out = DATE.replace(out) { m -> m.groupValues[2].toInt().let { d -> if (m.groupValues[1] == "tgl") Tanggal.full(d) else Tanggal.text(d) } }
+            out = out.replace("{nama}", name)
         }
         return out
     }

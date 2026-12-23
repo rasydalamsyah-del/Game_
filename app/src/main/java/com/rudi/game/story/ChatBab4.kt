@@ -22,7 +22,7 @@ object ChatBab4 {
     val beats: List<Beat> = listOf(
         // ------------------------------------------------------------ Day 43, Saturday: the timetable
         Beat("seno_b4a", "seno", d(43, 9), listOf(
-            t("Selamat pagi. Jadwal UTS sudah ada di aplikasi Kuliah: Senin sampai Jumat, hari ke-45 sampai 49, satu mata kuliah tiap pagi pukul 08.00."),
+            t("Selamat pagi. Jadwal UTS sudah ada di aplikasi Kuliah: {tgl:45} sampai {tgl:49}, satu mata kuliah tiap pagi pukul 08.00."),
             t("Pintu ditutup 30 menit setelah ujian mulai. Tidur cukup, sarapan, dan bawa kartu mahasiswa."),
         ), listOf(
             Reply("Baik, Pak. Terima kasih infonya.", listOf(friend("seno", 1)), listOf(t("Semoga lancar."), t("Satu lagi: jangan begadang malam sebelum ujian."))),

@@ -34,7 +34,7 @@ object ChatSem2b {
             t("Ibumu cerita ke ibuku soal mesin perahu ayahmu. Ibu-ibu kita masih saling telepon ternyata"),
             t("Mesinnya diesel kecil, kan"),
             t("Kemungkinan cuma pompa injeksi atau ring piston. Kalau ganti onderdil saja paling Rp 300.000"),
-            t("Sabtu, hari ke-204, aku ikut ke desamu. Bawa kunci-kunci dari bengkel Bapak"),
+            t("{tgl:204}, aku ikut ke desamu. Bawa kunci-kunci dari bengkel Bapak"),
         ), listOf(
             Reply("Serius, Mar? Aku traktir tiket keretanya.", listOf(friend("damar", 3), flag("damar_ke_desa")), listOf(t("Tiket boleh. Makan siang dari ibumu juga boleh"), t("Jam 6 pagi di stasiun ya"))),
         ), effects = listOf(unlock("contact:damar"))),
@@ -42,7 +42,7 @@ object ChatSem2b {
         // ------------------------------------------------------------ Day 206, Monday: Nadia's final
         Beat("nadia_s2a", "nadia", d(206, 17), listOf(
             t("KAK! Aku juara 2 tingkat kabupaten!"),
-            t("Aku masuk final tingkat provinsi. Tempatnya di Kota Senja, Sabtu, hari ke-211, di Lapangan Kota"),
+            t("Aku masuk final tingkat provinsi. Tempatnya di Kota Senja, {tgl:211}, di Lapangan Kota"),
             t("Kakak datang nonton ya? Ayah sama Ibu juga datang"),
         ), listOf(
             Reply("Pasti datang! Kakak yang paling keras teriak.", listOf(friend("nadia", 2), flag("nonton_nadia")), listOf(t("Jangan malu-maluin ya, Kak"), t("Hehe. Aku tunggu"))),
@@ -51,7 +51,7 @@ object ChatSem2b {
 
         // ------------------------------------------------------------ Day 216, Thursday: the band's first show
         Beat("reza_s2b", "reza", d(216, 20), listOf(
-            t("Senja Akustik dapat tawaran main di Kafe Lentera. Sabtu, hari ke-218, jam 7 malam"),
+            t("Senja Akustik dapat tawaran main di Kafe Lentera. {tgl:218}, jam 7 malam"),
             t("Tiga lagu. Aku sudah gemetar dari sekarang"),
             t("Datang ya. Kalau kamu di depan, aku lebih tenang"),
         ), listOf(
@@ -71,7 +71,7 @@ object ChatSem2b {
 
         // ------------------------------------------------------------ Bab 13. Day 232, Saturday: the second finals
         Beat("seno_s2c", "seno", d(232, 9), listOf(
-            t("Jadwal UAS semester dua: Senin sampai Jumat, hari ke-248 sampai 252."),
+            t("Jadwal UAS semester dua: {tgl:248} sampai {tgl:252}."),
             t("Setelah itu libur. Satu tahun pertama kalian selesai."),
             t("Beasiswa prestasi berlaku lagi untuk IP 3,50 ke atas, bagi yang mengincarnya."),
         ), listOf(
