@@ -171,14 +171,14 @@ class PlaceView(context: Context) : View(context) {
                 p.color = shade(0xFF9AA0AA.toInt()); c.drawRect(0f, h * 0.7f, w, h, p)
                 p.color = shade(0xFFC9CDD4.toInt()); c.drawRect(0f, h * 0.68f, w, h * 0.7f, p)
                 // Window with blinds, cool morning light.
-                r.set(w * 0.06f, h * 0.14f, w * 0.34f, h * 0.48f)
+                r.set(w * 0.06f, h * 0.19f, w * 0.34f, h * 0.5f)
                 p.shader = LinearGradient(0f, r.top, 0f, r.bottom, skyColors(slot, false), null, Shader.TileMode.CLAMP); c.drawRect(r, p); p.shader = null
                 p.color = shade(0xCCF2F2F2.toInt()); var y = r.top; while (y < r.bottom) { c.drawRect(r.left, y, r.right, y + h * 0.008f, p); y += h * 0.02f }
-                // The screen: a title slide.
-                p.color = shade(0xFF2A2E38.toInt()); c.drawRect(w * 0.42f, h * 0.12f, w * 0.94f, h * 0.13f, p)
-                p.color = shade(0xFFFAFAFA.toInt()); r.set(w * 0.44f, h * 0.13f, w * 0.92f, h * 0.42f); c.drawRect(r, p)
-                p.color = shade(0xFF3A5A9A.toInt()); c.drawRect(w * 0.48f, h * 0.18f, w * 0.88f, h * 0.2f, p)
-                p.color = shade(0xFFB8BEC8.toInt()); for (i in 0 until 4) c.drawRect(w * 0.48f, h * (0.25f + i * 0.035f), w * (0.84f - i * 0.06f), h * (0.262f + i * 0.035f), p)
+                // The screen: a title slide, below the scene's title chip at the top left.
+                p.color = shade(0xFF2A2E38.toInt()); c.drawRect(w * 0.42f, h * 0.18f, w * 0.94f, h * 0.19f, p)
+                p.color = shade(0xFFFAFAFA.toInt()); r.set(w * 0.44f, h * 0.19f, w * 0.92f, h * 0.46f); c.drawRect(r, p)
+                p.color = shade(0xFF3A5A9A.toInt()); c.drawRect(w * 0.48f, h * 0.235f, w * 0.88f, h * 0.255f, p)
+                p.color = shade(0xFFB8BEC8.toInt()); for (i in 0 until 4) c.drawRect(w * 0.48f, h * (0.3f + i * 0.035f), w * (0.84f - i * 0.06f), h * (0.312f + i * 0.035f), p)
                 // The examiners' table, with water bottles and papers.
                 p.color = shade(0xFF6B4E3C.toInt()); c.drawRect(w * 0.08f, h * 0.56f, w * 0.92f, h * 0.6f, p)
                 p.color = shade(0xFF4A3628.toInt()); c.drawRect(w * 0.08f, h * 0.6f, w * 0.92f, h * 0.68f, p)

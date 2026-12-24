@@ -72,7 +72,8 @@ object Basi {
 
     /** Eat a stale [id]: an upset stomach. Returns the line for the toast. */
     fun eatStale(e: Engine, id: String): String {
-        e.apply(listOf(Effect.Need(Needs.SEHAT, -15), Effect.Need(Needs.WARAS, -6), Effect.Need(Needs.MAKAN, 5), Effect.Item(id, -1)))
+        Needs.hurt(e.w, "basi", 15)
+        e.apply(listOf(Effect.Need(Needs.WARAS, -6), Effect.Need(Needs.MAKAN, 5), Effect.Item(id, -1)))
         e.advance(15)
         return "Rasanya asam. Tidak lama kemudian perutmu mulas."
     }

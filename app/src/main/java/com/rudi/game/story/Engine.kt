@@ -128,6 +128,12 @@ class Engine(val w: World) {
             if (j.shifts.isEmpty() || !Lowongan.hired(w, j.id) || !j.onShift(w.day) || jobKey(j) in w.jobsDone) continue
             val since = w.vars["kerja_mulai_" + j.id] ?: 0
             if (w.day <= since) continue
+            val boss0 = Lowongan.openings.firstOrNull { it.job == j.id }?.employer ?: j.place
+            // A shift missed because you fainted is not skipping work: the employer covers it.
+            if (w.has("pingsan@${w.day}")) {
+                announce("sakit_shift:${j.id}@${w.day}", true) { notify("work", boss0, "Semoga cepat sembuh. Shift ${j.title.lowercase()} hari ini kami ganti dulu, tidak dihitung bolos.") }
+                continue
+            }
             val n = w.v("shift_lewat_" + j.id) + 1
             w.vars["shift_lewat_" + j.id] = n
             val boss = Lowongan.openings.firstOrNull { it.job == j.id }?.employer ?: j.place
@@ -454,6 +460,7 @@ class Engine(val w: World) {
         w.doneEvents += s.id
         Romance.touchScene(w, s)
         apply(s.effects)
+        Content.laterMemory(s.id)?.let { newCgs += it }   // years two to four in Galeri > Kenangan
         if (s.id == "festival") Content.pickEnding(w).let { w.ending = it.id; newCgs += it.cg }
         refresh()
     }

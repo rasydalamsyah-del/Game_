@@ -111,8 +111,11 @@ class GalleryApp(private val h: PhoneHost) {
         })
         val store = SaveStore(c)
         body.addView(W.header(c, "Kenangan (${store.unlockedCount()} / ${SaveStore.GALLERY_SIZE})"))
-        // Each memory tile carries its title; a locked one shows "???" and a small hint at where it waits.
-        grid(body, (0 until SaveStore.GALLERY_SIZE).map { i ->
+        // An album for each year of college; each memory tile carries its title, and a locked one shows
+        // "???" and a small hint at where (and roughly when) it waits.
+        for ((year, items) in (0 until SaveStore.GALLERY_SIZE).groupBy { CgView.year(it) }) {
+        body.addView(c.ptext("Tahun $year · ${items.count { store.isUnlocked(it) }} / ${items.size}", 13f, t.textDim, bold = true).apply { setPadding(c.dp(6), c.dp(10), 0, c.dp(2)) })
+        grid(body, items.map { i ->
             val locked = !store.isUnlocked(i)
             val tile = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
             val pic = CgView(c, i, locked).apply { ratio = 0.8f; clipToOutline = true }
@@ -125,6 +128,7 @@ class GalleryApp(private val h: PhoneHost) {
             tile.setOnClickListener { if (locked) { tile.shake(); h.toast("Belum terbuka. ${CgView.hints.getOrElse(i) { "Lanjutkan cerita dulu." }}") } else { tile.haptic(); openCg(i) } }
             tile
         })
+        }
         return h.nav.page(Apps.GALLERY.name, Apps.GALLERY.color, W.scroll(c, body))
     }
 

@@ -755,6 +755,25 @@ object Content {
             .map { c -> c.name to Regex("(?<![\\p{L}])" + Regex.escape(c.name) + "(?![\\p{L}])(?! kos)") }
     }
 
+    /** Another painting of [artId] for a scene's backdrop: Ayah wears his new batik in the graduation hall. */
+    fun outfit(backdrop: String, artId: String): String? = if (backdrop == "aula_wisuda" && artId == "ayah") "ayah_batik" else null
+
+    /**
+     * The memory picture (Galeri > Kenangan) a scene of years two to four leaves, by scene id. Year one's
+     * pictures are Effect.Cg in the scenes themselves.
+     */
+    fun laterMemory(sceneId: String): Int? = when {
+        sceneId == "bukit_dua_tahun" -> 14
+        sceneId == "mudik_lebaran_t2" -> 15
+        sceneId.startsWith("kkn_") -> 16
+        sceneId == "bukit_tiga_tahun" -> 17
+        sceneId in setOf("sidang_1", "sidang_2", "sidang_ulang") -> 18
+        sceneId == "wisuda" || Regex("wisuda_\\d+").matches(sceneId) -> 19
+        sceneId.startsWith("bukit_empat_tahun") -> 20
+        sceneId == "wisuda_aira" -> 21
+        else -> null
+    }
+
     /**
      * The backdrop of a scene: its place on the map, or a room of its own where the place's picture would
      * contradict the story (the campus courtyard at dusk for a morning ceremony in the hall).

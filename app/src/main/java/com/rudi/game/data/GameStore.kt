@@ -106,7 +106,9 @@ object GameStore {
 
     /** The first moment of a day: day 1 at the opening, later days on waking up. */
     private fun atDayStart(w: World) =
-        if (w.day == 1) w.minutes == World.START_MINUTES else w.minutes == 7 * 60 && w.location == "rumah"
+        if (w.day == 1) w.minutes == World.START_MINUTES else (w.minutes == 7 * 60 && w.location == "rumah") || wokeInHospital(w)
+    /** The morning after fainting starts at 08.00 in hospital, bill paid (Pingsan): that is the morning point, not home at 07.00. */
+    private fun wokeInHospital(w: World) = w.has("pingsan@${w.day}") && w.minutes == 8 * 60 && w.location == com.rudi.game.story.Pingsan.PLACE
 
     private fun clearDayStarts(c: Context, keepDaysUpTo: Int) {
         val ed = prefs(c).edit()
@@ -134,12 +136,14 @@ object GameStore {
         val e = engine(c)
         val json = e.w.toJson()
         prefs(c).edit().putString("world", json).putLong("played_at", System.currentTimeMillis()).remove(SCENE_CUT).apply()
-        if (e.w.ending == null && atDayStart(e.w) && !hasMorning(c, e.w.day)) {
+        if (e.w.ending == null && atDayStart(e.w) && (!hasMorning(c, e.w.day) || wokeInHospital(e.w))) {
             writeMorning(c, e.w.day, json)
             tidyMornings(c, e.w.day)
         }
         val store = SaveStore(c)
         val fresh = e.newCgs.filter { store.unlock(it) }
+        // Saves from before these memories existed: the scenes already played open them quietly.
+        for (id in e.w.doneEvents) com.rudi.game.story.Content.laterMemory(id)?.let { store.unlock(it) }
         e.newCgs.clear()
         e.w.ending?.let { store.recordEnding(it) }
         store.markFound(com.rudi.game.story.ChoiceMap.keysTaken(e.w))

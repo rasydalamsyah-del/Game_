@@ -42,3 +42,8 @@ Gambar mentah: /mnt/project-files/game/art/potret-baru/.
 Ditambahkan 24 Des 2026: latar ruangan adegan (Content.backdrop), digambar dengan kode di PlaceView.room:
 - aula_wisuda (wisuda, kursi penuh toga), aula (yudisium), ruang_sidang (seminar proposal dan sidang).
   Belum ada gambar; bila nanti ada place_aula_wisuda.jpg dan seterusnya, gambar itu yang dipakai.
+
+Ditambahkan 24 Des 2026 (siang), disusun dengan kode (Python/PIL) dari latar dan potret yang sudah ada:
+- cg_14 sampai cg_21 (dan cg_21_f dengan Arya): Kenangan tahun kedua sampai keempat. Skrip: /mnt/project-files/game/art/kode/cgs.py.
+- portrait_ayah_batik.webp: potret Ayah dengan kemeja diwarnai ulang jadi batik (skrip batik.py), dipakai di aula wisuda.
+- portrait_seno.webp: tulisan Inggris di map ditutup warna sampul.

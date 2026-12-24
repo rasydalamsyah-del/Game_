@@ -54,6 +54,7 @@ class Review23Test {
         val e = afterBab1()
         val day = e.w.day
         e.w.money = 500_000
+        e.w.minutes = 12 * 60; e.w.location = "taman"   // fainting in the day, not on waking (Review24Test)
         Needs.set(e.w, Needs.SEHAT, 0)
         assertTrue(Pingsan.due(e.w))
         val s = Pingsan.happen(e)
@@ -67,11 +68,13 @@ class Review23Test {
         // Ibu calls, worried, the first time.
         e.advance(30)
         assertEquals("ibu_call_pingsan", e.incomingCall()?.id)
-        // No money: the hospital lets it go, never below zero.
+        // No money: the hospital lets it go, never below zero, and Ibu sends money for food.
         val poor = afterBab1(); poor.w.money = 20_000
+        poor.w.minutes = 12 * 60; poor.w.location = "taman"
         Needs.set(poor.w, Needs.SEHAT, 0)
         Pingsan.happen(poor)
-        assertEquals(0L, poor.w.money)
+        assertEquals(0L, poor.w.txns.filter { it.label.contains("IGD") }.sumOf { it.amount } + 20_000)
+        assertEquals(Pingsan.HELP, poor.w.money)
         // The IGD can also be visited by choice.
         val igd = HomeLife.all.first { it.id == "igd" }
         assertEquals("rumah_sakit", igd.place)

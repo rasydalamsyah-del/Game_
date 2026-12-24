@@ -50,7 +50,7 @@ object Kejadian {
     val all: List<Event> = listOf(
         // --- kesehatan
         Event("flu", "Demam dan flu", "Kepalamu berat dan badanmu panas. Sepertinya kamu kena flu.", 4,
-            now = { Needs.add(it.w, Needs.SEHAT, -12); Needs.add(it.w, Needs.ENERGI, -15) },
+            now = { Needs.hurt(it.w, "flu", 12); Needs.add(it.w, Needs.ENERGI, -15) },
             picks = listOf(
                 Pick("Beli obat di apotek (Rp 15.000)", "Setelah minum obat dan tidur sebentar, badanmu terasa lebih ringan.", cost = 15000L) {
                     it.pay(-15_000, "Obat flu"); Needs.add(it.w, Needs.SEHAT, 12) },
@@ -59,7 +59,7 @@ object Kejadian {
                 Pick("Tahan saja, minum air hangat", "Kamu meringkuk di balik selimut. Semoga cepat sembuh.") {
                     Needs.add(it.w, Needs.ENERGI, 5); Needs.add(it.w, Needs.WARAS, -4) })),
         Event("kehujanan", "Kehujanan", "Hujan turun tiba-tiba waktu kamu keluar beli sarapan. Kamu basah kuyup sebelum sempat berteduh.", 6,
-            cond = ::rain, now = { Needs.add(it.w, Needs.SEHAT, -6); Needs.add(it.w, Needs.ENERGI, -6) }),
+            cond = ::rain, now = { Needs.hurt(it.w, "hujan", 6); Needs.add(it.w, Needs.ENERGI, -6) }),
         Event("begadang", "Kurang tidur", "Tetangga kamar menyetel musik sampai lewat tengah malam. Pagi ini matamu berat.", 4,
             cond = { Kos.current(it.w)?.id != "melati" }, now = need(Needs.ENERGI, -12)),
 

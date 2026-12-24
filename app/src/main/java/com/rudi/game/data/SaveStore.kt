@@ -77,7 +77,7 @@ class SaveStore(context: Context) {
     companion object {
         const val AUTOSAVE = 0
         const val SLOT_COUNT = 5
-        const val GALLERY_SIZE = 14
+        val GALLERY_SIZE get() = com.rudi.game.story.Kenangan.titles.size
         /** Slots after the player's that hold the starts of the last days, by themselves. */
         const val DAY_SLOTS = 3
 

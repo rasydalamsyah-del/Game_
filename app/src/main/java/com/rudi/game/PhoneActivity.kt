@@ -622,6 +622,10 @@ class PhoneActivity : Activity(), PhoneHost {
             changed()
         }
         view.onPick = { e.w.picked += it }
+        // The Log reaches back into earlier scenes; a call keeps its own title.
+        val heading = title.substringBefore("  ·  ")
+        view.history = { e.w.dialog }
+        view.onSaid = { who, text -> e.w.said(heading, who, text) }
         view.onQuickSave = {
             SaveStore(this).put(SaveStore.AUTOSAVE, World.fromJson(atStart))
             "Disimpan di simpanan otomatis (awal adegan ini)"
@@ -1197,6 +1201,8 @@ class PhoneActivity : Activity(), PhoneHost {
                     GameStore.newGame(this)
                     engine.w.day = s.cond.dayFrom
                     s.cond.slots.minByOrNull { it.ordinal }?.let { engine.w.minutes = it.start + 30 }
+                    // A scene with its own hours (a morning ceremony) is shown inside them.
+                    if (s.cond.from > 0) engine.w.minutes = s.cond.from + 60
                     engine.w.location = s.cond.at ?: "rumah"
                     // The day's own weather, so a rainy-day scene shows its rain.
                     if (Content.weatherOn(engine.w.day).kind == "hujan") engine.w.flags += "hujan"

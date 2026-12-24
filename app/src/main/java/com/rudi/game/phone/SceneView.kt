@@ -206,10 +206,18 @@ class SceneView(
     /** Set to offer "Simpan cepat" in the scene's menu; returns the toast to show. */
     var onQuickSave: (() -> String)? = null
 
+    /**
+     * The Log across scenes: earlier lines (World.dialog) and a place to keep each new one. Without it the
+     * Log shows this scene only.
+     */
+    var history: (() -> List<com.rudi.game.story.Said>)? = null
+    var onSaid: ((who: String, text: String) -> Unit)? = null
+
     /** Called once when the scene closes, before [onDone]. */
     var onEnd: (() -> Unit)? = null
 
     private val sceneSlot = slot
+    private val scenePlace = place
     private val sceneRain = rain
     private val queue = ArrayDeque(lines)
     private val nameTag: TextView
@@ -331,8 +339,17 @@ class SceneView(
         com.rudi.game.audio.Narrator.stop(); com.rudi.game.audio.Narrator.takeCutOff()
         val box = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; setPadding(context.dp(20), context.dp(70), context.dp(20), context.dp(30)) }
         box.addView(context.label("Riwayat dialog", 20f, Palette.GOLD, Fonts.title))
-        if (log.isEmpty()) box.addView(context.label("Belum ada dialog.", 14f, Palette.TEXT_DIM))
-        for ((who, text) in log) {
+        // Across scenes: each earlier scene under its title and date, this one last.
+        val all = history?.invoke()
+        val rows: List<Triple<String?, String, String>> = if (all == null) log.map { Triple(null, it.first, it.second) } else {
+            var last = ""
+            all.map { l -> val head = "${l.scene} · ${com.rudi.game.story.Tanggal.text(l.day)}"; Triple(if (head != last) head.also { last = it } else null, l.who, l.text) }
+        }
+        if (rows.isEmpty()) box.addView(context.label("Belum ada dialog.", 14f, Palette.TEXT_DIM))
+        for ((head, who, text) in rows) {
+            if (head != null) box.addView(context.label(head, 12.5f, Palette.TEXT_DIM, Fonts.medium).apply {
+                setPadding(0, context.dp(20), 0, context.dp(2))
+            })
             if (who.isNotEmpty()) box.addView(context.label(who, 13f, Palette.GOLD, Fonts.medium), LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = context.dp(12) })
             box.addView(context.label(text, 15f, Palette.TEXT, Fonts.body).apply {
                 setLineSpacing(0f, 1.25f); if (who.isEmpty()) setPadding(0, context.dp(12), 0, 0)
@@ -386,6 +403,7 @@ class SceneView(
         }
         // The log keeps the line as it was shown: names and dates filled in for this player.
         log += shownWho to shownText
+        onSaid?.invoke(shownWho, shownText)
         val key = "l" + (l.who + l.text).hashCode()
         val wasSeen = seen.getBoolean(key, false)
         seen.edit().putBoolean(key, true).apply()
@@ -488,7 +506,9 @@ class SceneView(
         old?.animate()?.alpha(0f)?.setDuration(200)?.withEndAction { portraitHolder.removeView(old) }?.start()
         val contact = Content.contacts.firstOrNull { it.name == who } ?: return
         // Who matches the raw Content name (Say.who "Aira"); for a perempuan player the lead is Arya, drawn, never Aira's art.
-        val art = com.rudi.game.art.Art.bitmap(context, "portrait_${Persona.artId(contact.id)}.png")
+        // Dressed for the day where a scene asks for it (Ayah's new batik at the graduation), else the usual painting.
+        val art = Content.outfit(scenePlace, Persona.artId(contact.id))?.let { com.rudi.game.art.Art.bitmap(context, "portrait_$it.png") }
+            ?: com.rudi.game.art.Art.bitmap(context, "portrait_${Persona.artId(contact.id)}.png")
         // The same painting with another face (senyum, sedih, kaget), where one was made.
         val faces = if (art == null) emptyMap() else listOf(Mood.SENYUM, Mood.SEDIH, Mood.KAGET)
             .mapNotNull { m -> com.rudi.game.art.Art.bitmap(context, "portrait_${Persona.artId(contact.id)}_${m.name.lowercase()}.png")?.let { m to it } }.toMap()
@@ -517,6 +537,7 @@ class SceneView(
                     choices.removeAllViews()
                     waitingChoice = false
                     onPick?.invoke(o.text)
+                    com.rudi.game.story.SceneText.option(o).let { log += "Kamu" to it; onSaid?.invoke("Kamu", it) }
                     onEffects(o.effects)
                     com.rudi.game.story.SceneText.note(o)?.let { note -> body.text = ""; showNote(note) }
                     o.then.asReversed().forEach { queue.addFirst(it) }

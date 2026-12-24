@@ -13,6 +13,8 @@ enum class Slot(val label: String, val start: Int) {
 data class Txn(val day: Int, val minutes: Int, val amount: Long, val label: String, val count: Int = 0)
 data class CallRecord(val day: Int, val minutes: Int, val contact: String, val incoming: Boolean, val answered: Boolean)
 data class Photo(val id: Int, val day: Int, val minutes: Int, val location: String)
+/** A line of a scene as it was shown, for the dialogue log that runs across scenes (SceneView, Log). */
+data class Said(val day: Int, val scene: String, val who: String, val text: String)
 /** A photo the player sent in a chat, placed after the first [after] delivered beats of that chat. */
 /** An online order on its way. */
 /** [paid], [pointsUsed] and [pointsEarned] let an order still on its way be cancelled with a full refund. */
@@ -73,6 +75,12 @@ class World {
     val orders = ArrayList<Order>()
     var points = 0
     val memos = ArrayList<Memo>()
+    /** The last [DIALOG_KEEP] lines shown in scenes, newest last (the Log reaches back into earlier scenes). */
+    val dialog = ArrayList<Said>()
+    fun said(scene: String, who: String, text: String) {
+        dialog += Said(day, scene, who, text)
+        if (dialog.size > DIALOG_KEEP) dialog.subList(0, dialog.size - DIALOG_KEEP).clear()
+    }
     val notes = ArrayList<Note>()
     /** Mail, news, jobs and reminders already announced with a notification. */
     val announced = LinkedHashSet<String>()
@@ -98,6 +106,7 @@ class World {
 
     /** Remember the current state as the start of the day. */
     fun markDayStart() {
+        vars.keys.removeAll { it.startsWith(Needs.FELL) }   // why Kesehatan fell is told per day
         startMoney = money
         startVars.clear(); startVars.putAll(vars)
         startFlags.clear(); startFlags.addAll(flags)
@@ -167,6 +176,7 @@ class World {
         "orders" to orders.map { listOf(it.id, it.item, it.shop, it.day, it.minutes, it.arrived, it.paid, it.pointsUsed, it.pointsEarned, it.qty) },
         "sent" to sent.map { listOf(it.thread, it.photo, it.after, it.time, it.reply, it.day, it.note) },
         "memos" to memos.map { listOf(it.id, it.title, it.text, it.day) },
+        "dialog" to dialog.map { listOf(it.day, it.scene, it.who, it.text) },
         "notes" to notes.map { listOf(it.id, it.app, it.title, it.text, it.ref, it.day, it.minutes, it.seen) },
         "announced" to announced.toList(),
         "picks" to picks.toList(),
@@ -184,6 +194,8 @@ class World {
         const val TXN_DAYS = 60
         const val NOTE_DAYS = 30
         const val SUMMARY = "Ringkasan"
+        /** Lines the cross-scene Log keeps: about 30 KB in the save. */
+        const val DIALOG_KEEP = 200
         /** Paydays folded into monthly summaries by [prune]. */
         const val PAYDAYS_MERGED = "gajian_diringkas"
         /** One study year: two semesters of 140 days. */
@@ -237,6 +249,7 @@ class World {
                 (l.getOrNull(6) as? Number)?.toLong() ?: 0L, l.getOrNull(7).asInt(), l.getOrNull(8).asInt(), l.getOrNull(9).asInt(1)) }
             m["sent"].asList().forEach { val l = it.asList(); w.sent += SentPhoto(l[0].asStr(), l[1].asInt(), l[2].asInt(), l[3].asStr(), l[4].asList().map { x -> x.asStr() }, l.getOrNull(5).asInt(), l.getOrNull(6)?.asStr() ?: "") }
             m["memos"].asList().forEach { val l = it.asList(); w.memos += Memo(l[0].asInt(), l[1].asStr(), l[2].asStr(), l[3].asInt()) }
+            m["dialog"].asList().forEach { val l = it.asList(); w.dialog += Said(l[0].asInt(), l[1].asStr(), l[2].asStr(), l[3].asStr()) }
             m["notes"].asList().forEach { val l = it.asList(); w.notes += Note(l[0].asInt(), l[1].asStr(), l[2].asStr(), l[3].asStr(), l[4].asStr(), l[5].asInt(), l[6].asInt(), l[7].asBool()) }
             m["announced"].asList().forEach { w.announced += it.asStr() }
             m["picks"].asList().forEach { w.picks += it.asStr() }

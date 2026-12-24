@@ -125,7 +125,8 @@ object Campus {
     fun held(w: World, c: Course, sem: Int? = null): List<Int> = classDays(c, w.day).filter { d ->
         (sem == null || semester(d) == sem) && (d < w.day || attended(w, c, d) || w.minutes > c.start + LATE)
     }
-    fun absences(w: World, c: Course): Int = held(w, c).count { !attended(w, c, it) }
+    /** Missed classes; a day you fainted (Pingsan) is excused. */
+    fun absences(w: World, c: Course): Int = held(w, c).count { !attended(w, c, it) && !w.has("pingsan@$it") }
 
     /** Why you can't go to today's lecture now, or null when you can. */
     fun attendBlocked(e: Engine): String? {

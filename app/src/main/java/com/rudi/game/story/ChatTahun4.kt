@@ -462,7 +462,7 @@ object ChatTahun4 {
             Say("", "Kereta sore membawamu kembali ke Kota Senja. Bau laut masih menempel di bajumu."),
         ), effects = listOf(love(3), Effect.Money(-120_000, "Tiket kereta dan bunga"), Effect.Need(Needs.WARAS, 20), Effect.Time(10 * 60), flag("wisuda_aira_datang"))),
         Scene("wisuda", "Wisuda", Cond(dayFrom = Skripsi.WISUDA, dayTo = Skripsi.WISUDA, from = 6 * 60, until = 12 * 60, at = "kantor", all = LIFE + setOf("lulus")), listOf(
-            Say("", "Aula Universitas Senja penuh toga hitam dan keluarga yang memakai baju terbaik mereka. Ayah memakai batik baru, dan kerahnya masih kaku."),
+            Say("", "Aula Universitas Senja penuh toga hitam dan keluarga yang memakai baju terbaik mereka. Ayah memakai batik baru, kerahnya masih kaku, dan di tangannya ada sekantong kacang goreng untuk dibagi kalau acaranya lama."),
             Say("", "Nadia berdiri di kursi untuk memotret, sampai petugas menyuruhnya turun. Ia turun, lalu naik lagi."),
             Say("", "Namamu dipanggil. Kamu berjalan ke panggung. Pak Seno memindahkan tali togamu dari kiri ke kanan."),
             Say("Pak Seno", "Selamat, Sarjana. Sekarang pergilah ke mana pun, dan sesekali pulang.", Mood.SENYUM),

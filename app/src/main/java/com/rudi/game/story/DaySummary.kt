@@ -47,7 +47,7 @@ object DaySummary {
         val out = todays.filter { it.amount < 0 }.sumOf { -it.amount }
         if (dm != 0L || inn > 0 || out > 0) money += "Uang hari ini: " + (if (dm >= 0) "+" else "-") + rp(kotlin.math.abs(dm)) +
             (if (inn > 0 && out > 0) " (masuk ${rp(inn)} · keluar ${rp(out)})." else ".")
-        val body = listOf("Tubuh: " + listOf(Needs.SEHAT, Needs.MAKAN, Needs.MINUM, Needs.ENERGI).joinToString(" · ") { "${Needs.SHORT[it] ?: it} ${Needs.get(w, it)}" } + ".")
+        val body = listOfNotNull("Tubuh: " + listOf(Needs.SEHAT, Needs.MAKAN, Needs.MINUM, Needs.ENERGI).joinToString(" · ") { "${Needs.SHORT[it] ?: it} ${Needs.get(w, it)}" } + ".", Needs.hurtLine(w))
         val parts = ArrayList<Part>()
         if (people.isNotEmpty()) parts += Part("Orang", people)
         if (money.isNotEmpty()) parts += Part("Kerja dan uang", money)

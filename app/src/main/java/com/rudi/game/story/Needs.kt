@@ -86,10 +86,11 @@ object Needs {
         if (get(w, WARAS) > GLAD) add(w, WARAS, -minOf(ticks(FADE_EVERY), get(w, WARAS) - GLAD))
         if (get(w, WARAS) > CALM) add(w, WARAS, -minOf(ticks(FADE_EVERY), get(w, WARAS) - CALM))
         // An empty stomach or no water wears the body down.
-        val empty = (if (get(w, MAKAN) == 0) 1 else 0) + (if (get(w, MINUM) == 0) 1 else 0)
-        if (empty > 0) add(w, SEHAT, -empty * ticks(30))
+        if (get(w, MAKAN) == 0) hurt(w, "lapar", ticks(30))
+        if (get(w, MINUM) == 0) hurt(w, "haus", ticks(30))
         // Running on empty, or worn out in mind, wears the body down too, slowly.
-        if (get(w, ENERGI) < TIRED || get(w, WARAS) < LOW) add(w, SEHAT, -ticks(120))
+        if (get(w, ENERGI) < TIRED) hurt(w, "lelah", ticks(120))
+        else if (get(w, WARAS) < LOW) hurt(w, "penat", ticks(120))
     }
 
     /** A night's sleep: energy back, a little hungrier and thirstier, calmer; a fed body heals. */
@@ -101,7 +102,30 @@ object Needs {
         // A night's sleep settles the mind toward calm, from either side.
         if (get(w, WARAS) < CALM) add(w, WARAS, minOf(6, CALM - get(w, WARAS)))
         else add(w, WARAS, -minOf(6, get(w, WARAS) - CALM))
-        add(w, SEHAT, if (fed) 3 else -3)
+        if (fed) add(w, SEHAT, 3) else hurt(w, "tidur_lapar", 3)
+    }
+
+    /**
+     * Lower Kesehatan by [n] for a reason, and keep today's total per reason, so the end-of-day card
+     * and the IGD nurse can say why it fell ("12 dari perut kosong"). Reasons: lapar, haus, lelah,
+     * penat, tidur_lapar, basi, flu, hujan.
+     */
+    fun hurt(w: World, cause: String, n: Int) {
+        if (n <= 0) return
+        val before = get(w, SEHAT)
+        add(w, SEHAT, -n)
+        val lost = before - get(w, SEHAT)
+        if (lost > 0) w.vars[FELL + cause] = w.v(FELL + cause) + lost
+    }
+    const val FELL = "sehat_turun_"
+    /** Today's falls in Kesehatan, biggest first: (reason, points). */
+    fun hurts(w: World): List<Pair<String, Int>> = w.vars.filterKeys { it.startsWith(FELL) }.map { it.key.removePrefix(FELL) to it.value }.filter { it.second > 0 }.sortedByDescending { it.second }
+    val HURT_NAMES = mapOf("lapar" to "perut kosong", "haus" to "kurang minum", "lelah" to "kelelahan", "penat" to "pikiran penat",
+        "tidur_lapar" to "tidur dengan perut kosong", "basi" to "makanan basi", "flu" to "flu", "hujan" to "kehujanan")
+    /** "Kesehatan turun 18 hari ini: 12 dari perut kosong, 6 dari kelelahan.", or null. */
+    fun hurtLine(w: World): String? {
+        val h = hurts(w); if (h.isEmpty()) return null
+        return "Kesehatan turun ${h.sumOf { it.second }} hari ini: " + h.joinToString(", ") { "${it.second} dari ${HURT_NAMES[it.first] ?: it.first}" } + "."
     }
 
     /** The extra cost of a job of [minutes] (on top of the time passing). */
@@ -141,7 +165,8 @@ object Needs {
     /** Short warnings about the bars, most serious first. Empty when all is well. */
     fun warnings(w: World): List<String> {
         val out = ArrayList<String>()
-        if (get(w, SEHAT) < 30) out += "Badanmu kurang sehat. Makan, minum, dan tidur yang cukup."
+        if (get(w, SEHAT) <= 10) out += "Kesehatanmu hampir habis. Kalau sampai 0, kamu pingsan, kehilangan sisa hari ini, dan dibawa ke IGD (biaya sampai ${Kos.rp(Pingsan.COST)})."
+        else if (get(w, SEHAT) < 30) out += "Badanmu kurang sehat. Makan, minum, dan tidur yang cukup. Kalau Kesehatan habis, kamu pingsan."
         if (get(w, ENERGI) < TIRED) out += "Energimu hampir habis. Kamu tak kuat bekerja atau pergi jauh."
         else if (get(w, ENERGI) < LOW) out += "Kamu mulai lelah."
         if (get(w, MAKAN) == 0) out += "Kamu kelaparan. Kesehatanmu turun pelan-pelan."
