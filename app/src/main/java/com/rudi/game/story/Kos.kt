@@ -134,7 +134,10 @@ object Kos {
             e.notify("rumah", "Rumah baru", o.name + if (o.price > 0) ". Sewa ${rp(o.price)} tiap 30 hari." else ". Tidak ada sewa.")
         }
         w.vars[NEXT_TRANSFER]?.let { if (w.day >= it) {
-            e.pay(MONTHLY, "Kiriman bulanan dari Ibu")
+            // Money Ibu sent early after a stay in the IGD (Pingsan) comes off this month's transfer.
+            val early = minOf(w.v(Pingsan.ADVANCED).toLong(), MONTHLY)
+            w.vars.remove(Pingsan.ADVANCED)
+            e.pay(MONTHLY - early, if (early > 0) "Kiriman bulanan dari Ibu (dipotong ${rp(early)} yang sudah dikirim lebih dulu)" else "Kiriman bulanan dari Ibu")
             w.vars[NEXT_TRANSFER] = Tanggal.plusDates(it, PERIOD)
         } }
         // Still no room by Monday: Ibu books Kos Melati and pays the first month herself.

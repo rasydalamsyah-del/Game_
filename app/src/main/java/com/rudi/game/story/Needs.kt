@@ -165,7 +165,7 @@ object Needs {
     /** Short warnings about the bars, most serious first. Empty when all is well. */
     fun warnings(w: World): List<String> {
         val out = ArrayList<String>()
-        if (get(w, SEHAT) <= 10) out += "Kesehatanmu hampir habis. Kalau sampai 0, kamu pingsan, kehilangan sisa hari ini, dan dibawa ke IGD (biaya sampai ${Kos.rp(Pingsan.COST)})."
+        if (get(w, SEHAT) <= 10) out += "Kesehatanmu hampir habis. Kalau sampai 0, kamu pingsan, kehilangan sisa hari ini, dan dibawa ke IGD. Biayanya sepersepuluh uangmu, paling sedikit ${Kos.rp(Pingsan.MIN_COST)}."
         else if (get(w, SEHAT) < 30) out += "Badanmu kurang sehat. Makan, minum, dan tidur yang cukup. Kalau Kesehatan habis, kamu pingsan."
         if (get(w, ENERGI) < TIRED) out += "Energimu hampir habis. Kamu tak kuat bekerja atau pergi jauh."
         else if (get(w, ENERGI) < LOW) out += "Kamu mulai lelah."

@@ -17,9 +17,20 @@ object Pingsan {
         Needs.get(w, Needs.SEHAT) <= 0 && w.ending == null && !w.has("pingsan@${w.day}") &&
             !(w.day >= World.LAST_DAY && !Life.bab1Done(w))
 
-    /** Money left after the bill below which Ibu sends some, so one faint doesn't lead to the next. */
+    /**
+     * The IGD bill: a tenth of what you have, at least what a short stay costs ([MIN_COST], or all you
+     * have if less) and at most [COST]. Fainting never pays: Ibu's help below is part of next month's
+     * transfer, sent early, and comes at most once every 30 dates.
+     */
+    fun bill(money: Long): Long = minOf(COST, maxOf(minOf(MIN_COST, money), money / 10 / 1000 * 1000)).coerceAtLeast(0)
+    const val MIN_COST = 25_000L
+    /** Money left after the bill below which Ibu sends some, so you can eat and one faint doesn't lead to the next. */
     const val LOW_MONEY = 50_000L
-    const val HELP = 300_000L
+    /** What Ibu sends early: enough for about a week of plain food. */
+    const val HELP = 150_000L
+    /** How much of next month's transfer Ibu already sent (Kos takes it off). */
+    const val ADVANCED = "kiriman_dimajukan"
+    private const val HELPED = "bantuan_ibu_igd"
 
     /** Why you fainted, from today's falls in Kesehatan (Needs.hurt) and the bars now. */
     fun cause(w: World): String {
@@ -62,7 +73,7 @@ object Pingsan {
         w2.flags += "pingsan@${w2.day}"
         w2.location = PLACE
         w2.minutes = 8 * 60
-        val bill = minOf(COST, maxOf(0L, w2.money))
+        val bill = bill(maxOf(0L, w2.money))
         if (bill > 0) e.pay(-bill, "Biaya IGD Rumah Sakit Harapan")
         Needs.set(w2, Needs.SEHAT, 50)
         Needs.set(w2, Needs.ENERGI, maxOf(Needs.get(w2, Needs.ENERGI), 60))
@@ -74,10 +85,14 @@ object Pingsan {
         w2.vars[COUNT] = w2.v(COUNT) + 1
         e.notify("pay", "Biaya IGD", if (bill > 0) "Rumah Sakit Harapan: ${Kos.rp(bill)}." else "Rumah Sakit Harapan memberi keringanan, kamu tidak bisa membayar hari ini.")
         // With almost nothing left, Ibu sends money for food, so you can eat before the next faint.
-        val helped = w2.money < LOW_MONEY
+        val last = w2.vars[HELPED]
+        // Only while Ibu still sends money each month: after graduation you live on your own pay.
+        val helped = w2.money < LOW_MONEY && Kos.nextTransfer(w2) != null && (last == null || Tanggal.pastDates(w2.day, last, 30))
         if (helped) {
-            e.pay(HELP, "Kiriman darurat dari Ibu")
-            e.notify("chat", "Ibu", "Nak, Ibu kirim ${Kos.rp(HELP)} buat makan. Jangan dihemat-hemat, yang penting kamu sehat dulu.")
+            w2.vars[HELPED] = w2.day
+            e.pay(HELP, "Kiriman Ibu dimajukan")
+            w2.vars[ADVANCED] = w2.v(ADVANCED) + HELP.toInt()
+            e.notify("chat", "Ibu", "Nak, Ibu kirim ${Kos.rp(HELP)} dulu buat makan. Nanti kiriman bulan depan Ibu kurangi segitu, ya. Yang penting kamu sehat.")
         } else if (!first) e.notify("chat", "Ibu", "Nak, Ibu dengar kamu ke rumah sakit lagi. Makan yang teratur ya, jangan begadang. Ibu doakan dari sini.")
         e.refresh()
         val paid = if (bill > 0) "Perawat menyerahkan nota ${Kos.rp(bill)} yang sudah dibayar lewat Pay." else "Perawat bilang biayanya diberi keringanan kali ini."
@@ -87,7 +102,7 @@ object Pingsan {
             Line.Say("", if (onWaking) "Kamu sadar di ranjang IGD Rumah Sakit Harapan. Tetanggamu yang menemukanmu dan memanggil ambulans. Jam dinding menunjuk pukul delapan." else "Kamu bangun di ranjang IGD Rumah Sakit Harapan. Ada selang infus di tanganmu, dan jam dinding menunjuk pukul delapan pagi."),
             Line.Say("Perawat", said + " Infusnya sudah habis, kamu boleh pulang."),
             Line.Say("", "$paid Ada nasi kotak dan sebotol air di meja samping ranjang. Kamu menghabiskannya."),
-            if (helped) Line.Say("", "HP-mu bergetar. Ibu baru saja mengirim uang, dengan pesan pendek: buat makan.") else null,
+            if (helped) Line.Say("", "HP-mu bergetar. Ibu mengirim sebagian kiriman bulan depan lebih dulu, dengan pesan pendek: buat makan.") else null,
             Line.Say("Perawat", advice),
         ))
     }

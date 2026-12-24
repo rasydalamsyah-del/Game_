@@ -27,13 +27,26 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      # Maven Central sometimes answers "429 Too Many Requests" while a library is fetched. That is the
+      # network, not the game: wait and try again (up to three times). A failing test fails at once.
       - name: Unit tests
         run: |
           chmod +x gradlew
-          ./gradlew testDebugUnitTest --stacktrace
+          for i in 1 2 3; do
+            if ./gradlew testDebugUnitTest --stacktrace 2>&1 | tee gradle-test.log; [ "${PIPESTATUS[0]}" = 0 ]; then exit 0; fi
+            grep -qE "Could not (resolve|GET|download)|status code (429|5[0-9][0-9])|Connection reset|timed out" gradle-test.log || exit 1
+            echo "Library download failed (network); retrying in $((i * 60)) s"; sleep $((i * 60))
+          done
+          exit 1
 
       - name: Build debug APK
-        run: ./gradlew assembleDebug --stacktrace
+        run: |
+          for i in 1 2 3; do
+            if ./gradlew assembleDebug --stacktrace 2>&1 | tee gradle-build.log; [ "${PIPESTATUS[0]}" = 0 ]; then exit 0; fi
+            grep -qE "Could not (resolve|GET|download)|status code (429|5[0-9][0-9])|Connection reset|timed out" gradle-build.log || exit 1
+            echo "Library download failed (network); retrying in $((i * 60)) s"; sleep $((i * 60))
+          done
+          exit 1
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

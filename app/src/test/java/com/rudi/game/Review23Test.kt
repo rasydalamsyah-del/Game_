@@ -62,7 +62,7 @@ class Review23Test {
         assertEquals(day + 1, e.w.day)
         assertEquals(Pingsan.PLACE, e.w.location)
         assertEquals(8 * 60, e.w.minutes)
-        assertEquals(-Pingsan.COST, e.w.txns.last { it.label.contains("IGD") }.amount)
+        assertEquals(-Pingsan.bill(500_000), e.w.txns.last { it.label.contains("IGD") }.amount)
         assertEquals(50, Needs.get(e.w, Needs.SEHAT))
         assertNull(e.w.ending)
         // Ibu calls, worried, the first time.
@@ -73,7 +73,7 @@ class Review23Test {
         poor.w.minutes = 12 * 60; poor.w.location = "taman"
         Needs.set(poor.w, Needs.SEHAT, 0)
         Pingsan.happen(poor)
-        assertEquals(0L, poor.w.txns.filter { it.label.contains("IGD") }.sumOf { it.amount } + 20_000)
+        assertEquals(-20_000L, poor.w.txns.filter { it.label.contains("IGD") }.sumOf { it.amount })
         assertEquals(Pingsan.HELP, poor.w.money)
         // The IGD can also be visited by choice.
         val igd = HomeLife.all.first { it.id == "igd" }

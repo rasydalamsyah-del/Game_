@@ -100,4 +100,32 @@ class FaintAndMemoriesTest {
         assertTrue(java.io.File("src/main/assets/art/portrait_ayah_batik.webp").exists())
         assertNull(Content.outfit("rumah", "ayah"))
     }
+
+    @Test fun faintingNeverPays() {
+        assertEquals(150_000L, Pingsan.bill(3_000_000))
+        assertEquals(40_000L, Pingsan.bill(400_000))
+        assertEquals(25_000L, Pingsan.bill(60_000))
+        assertEquals(10_000L, Pingsan.bill(10_000))
+        val e = afterBab1()
+        assertNotNull(com.rudi.game.story.Kos.nextTransfer(e.w))
+        e.w.money = 10_000
+        e.w.minutes = 12 * 60; e.w.location = "taman"
+        Needs.set(e.w, Needs.SEHAT, 0)
+        Pingsan.happen(e)
+        assertEquals("Ibu sends part of next month early", Pingsan.HELP, e.w.money)
+        assertEquals(Pingsan.HELP.toInt(), e.w.v(Pingsan.ADVANCED))
+        // A second faint soon after brings no more.
+        e.sleep()
+        e.w.money = 10_000
+        e.w.minutes = 12 * 60; e.w.location = "taman"
+        Needs.set(e.w, Needs.SEHAT, 0)
+        Pingsan.happen(e)
+        assertEquals(0L, e.w.money)
+        // The next monthly transfer is that much smaller.
+        val due = com.rudi.game.story.Kos.nextTransfer(e.w)!!
+        while (e.w.day < due) e.sleep()
+        val got = e.w.txns.last { it.label.startsWith("Kiriman bulanan") }.amount
+        assertEquals(com.rudi.game.story.Kos.MONTHLY - Pingsan.HELP, got)
+        assertEquals(0, e.w.v(Pingsan.ADVANCED))
+    }
 }

@@ -47,3 +47,5 @@ Ditambahkan 24 Des 2026 (siang), disusun dengan kode (Python/PIL) dari latar dan
 - cg_14 sampai cg_21 (dan cg_21_f dengan Arya): Kenangan tahun kedua sampai keempat. Skrip: /mnt/project-files/game/art/kode/cgs.py.
 - portrait_ayah_batik.webp: potret Ayah dengan kemeja diwarnai ulang jadi batik (skrip batik.py), dipakai di aula wisuda.
 - portrait_seno.webp: tulisan Inggris di map ditutup warna sampul.
+- cg_19 dan cg_20 (dengan versi _f untuk pemain perempuan) dibuat ulang: kamu bertoga di tengah. Kepala dari create_male/create_female,
+  toga, kerah dan selempang digambar dengan kode; foto keluarga dicetak miring di halaman album; Tujuh Toga malam hari di Bukit Senja.
