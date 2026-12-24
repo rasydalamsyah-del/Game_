@@ -49,6 +49,25 @@ object Kejadian {
 
     val all: List<Event> = listOf(
         // --- kesehatan
+        // --- Ramadan (Tanggal.ramadan): the month has its own small things.
+        Event("patroli_sahur", "Patroli sahur", "Pukul tiga pagi, anak-anak kampung lewat depan kos sambil memukul galon dan kentongan. \"Sahur! Sahur!\"", 6,
+            cond = { Tanggal.ramadan(it.w.day) },
+            picks = listOf(
+                Pick("Keluar dan beri mereka jajan (Rp 10.000)", "Mereka bersorak dan memukul galon lebih keras di depan kosmu. Kamu tertawa, sudah terlanjur bangun.", cost = 10_000L) {
+                    it.pay(-10_000, "Jajan patroli sahur"); Needs.add(it.w, Needs.WARAS, 6) },
+                Pick("Tutup jendela dan tarik selimut", "Suara kentongan menjauh ke gang sebelah. Kamu tidur lagi sebentar.") {
+                    Needs.add(it.w, Needs.ENERGI, 3) })),
+        Event("bukber_grup", "Ajakan bukber di grup kelas", "Salsa menulis di grup kelas: \"Bukber dadakan sore ini di warung lesehan dekat kampus. Yang mau ikut, angkat tangan.\"", 5,
+            cond = { Tanggal.ramadan(it.w.day) && knows(it, "salsa") },
+            picks = listOf(
+                Pick("Ikut bukber (Rp 30.000)", "Es teh, ayam bakar dan obrolan sampai tarawih. Gilang menghabiskan dua porsi.", until = 17 * 60, cost = 30_000L) {
+                    it.pay(-30_000, "Bukber kelas"); Needs.add(it.w, Needs.MAKAN, 30); Needs.add(it.w, Needs.MINUM, 25); Needs.add(it.w, Needs.WARAS, 8)
+                    it.apply(listOf(Effect.Var("salsa", 1), Effect.Var("gilang", 1))) },
+                Pick("Tidak ikut, buka di kos saja", "Kamu membalas dengan stiker tangan menangkup. Grup tetap ramai sampai magrib.") {
+                    Needs.add(it.w, Needs.WARAS, -1) })),
+        Event("takjil_tetangga", "Takjil dari tetangga", "Tetangga kamar sebelah mengetuk pintu membawa sebungkus kolak pisang. \"Kebanyakan, buat buka nanti.\"", 4,
+            cond = { Tanggal.ramadan(it.w.day) },
+            now = { Needs.add(it.w, Needs.MAKAN, 10); Needs.add(it.w, Needs.MINUM, 10); Needs.add(it.w, Needs.WARAS, 3) }),
         Event("flu", "Demam dan flu", "Kepalamu berat dan badanmu panas. Sepertinya kamu kena flu.", 4,
             now = { Needs.hurt(it.w, "flu", 12); Needs.add(it.w, Needs.ENERGI, -15) },
             picks = listOf(
@@ -203,8 +222,27 @@ object Kejadian {
         val w = e.w
         w.flags.removeAll { it.startsWith(TODAY) }
         if (!Life.bab1Done(w)) return
-        // Up at 03.30 for sahur: the day's small event waits for daylight, not the dark before dawn.
-        if (w.minutes < 5 * 60) return
+        // Up at 03.30 for sahur: the day's small event waits for daylight (later()), not the dark before dawn.
+        if (w.minutes < DAWN) { w.flags += WAITING; return }
+        roll(e, rng)
+    }
+
+    /** After sahur and Tidur lagi (or any time past [DAWN]): the day's chance of an event, once. */
+    fun later(e: Engine) {
+        val w = e.w
+        if (WAITING !in w.flags || w.minutes < DAWN) return
+        w.flags -= WAITING
+        roll(e, null)
+    }
+    const val DAWN = 5 * 60
+    private const val WAITING = TODAY + "menunggu_pagi"
+
+    /** Tests that count money to the rupiah switch the morning's chance off. */
+    @JvmField var quiet = false
+
+    private fun roll(e: Engine, rng: Random?) {
+        if (quiet) return
+        val w = e.w
         val seed = w.vars.getOrPut(SEED) { Random.nextInt() }
         val r = rng ?: Random(seed * 31 + w.day)
         if (r.nextInt(100) >= CHANCE) return

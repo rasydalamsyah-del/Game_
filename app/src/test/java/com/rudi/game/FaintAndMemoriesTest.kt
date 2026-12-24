@@ -101,7 +101,10 @@ class FaintAndMemoriesTest {
         assertNull(Content.outfit("rumah", "ayah"))
     }
 
+    @org.junit.After fun eventsBack() { com.rudi.game.story.Kejadian.quiet = false }
+
     @Test fun faintingNeverPays() {
+        com.rudi.game.story.Kejadian.quiet = true   // no lost wallet on the morning in the IGD
         assertEquals(150_000L, Pingsan.bill(3_000_000))
         assertEquals(40_000L, Pingsan.bill(400_000))
         assertEquals(25_000L, Pingsan.bill(60_000))

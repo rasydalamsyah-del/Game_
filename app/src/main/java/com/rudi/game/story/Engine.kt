@@ -151,6 +151,7 @@ class Engine(val w: World) {
 
     /** Deliver new chat beats and record notices. Call after anything changes. */
     fun refresh() {
+        Kejadian.later(this)   // the day's small event, held back while you were up for sahur
         // Note any choice made since the last look, in order: the recap names the newest one.
         for (k in ChoiceMap.keysTaken(w)) if (k !in w.picks) w.picks += k
         syncWeatherFlags()

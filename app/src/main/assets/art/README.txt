@@ -51,3 +51,4 @@ Ditambahkan 24 Des 2026 (siang), disusun dengan kode (Python/PIL) dari latar dan
   toga, kerah dan selempang digambar dengan kode; foto keluarga dicetak miring di halaman album; Tujuh Toga malam hari di Bukit Senja.
 - portrait_nadia.webp: tulisan Inggris di buku catatan Nadia ditutup warna sampul.
 - cg_19/cg_20 (24 Des sore): Tujuh Toga dua baris supaya semua wajah terlihat, tepi jubah dihaluskan; foto keluarga tanpa noda di leher, tulisan bingkai lebih besar.
+- cg_19/cg_20 (24 Des, 15.40): setiap wisudawan kini berjubah gambar (kepala dari potret, jubah dengan lipatan, kerah dan selempang digambar di bawah dagu); spanduk aula tidak tertutup topi; tepi langit ungu di sekitar kepala pemain dibuang.

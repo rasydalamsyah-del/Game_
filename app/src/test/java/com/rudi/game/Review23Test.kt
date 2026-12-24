@@ -62,7 +62,9 @@ class Review23Test {
         assertEquals(day + 1, e.w.day)
         assertEquals(Pingsan.PLACE, e.w.location)
         assertEquals(8 * 60, e.w.minutes)
-        assertEquals(-Pingsan.bill(500_000), e.w.txns.last { it.label.contains("IGD") }.amount)
+        // A tenth of what you had when the bill came (a small event of the morning may have changed it first).
+        val paid = -e.w.txns.last { it.label.contains("IGD") }.amount
+        assertEquals(Pingsan.bill(e.w.money + paid), paid)
         assertEquals(50, Needs.get(e.w, Needs.SEHAT))
         assertNull(e.w.ending)
         // Ibu calls, worried, the first time.
