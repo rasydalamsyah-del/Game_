@@ -203,6 +203,8 @@ object Kejadian {
         val w = e.w
         w.flags.removeAll { it.startsWith(TODAY) }
         if (!Life.bab1Done(w)) return
+        // Up at 03.30 for sahur: the day's small event waits for daylight, not the dark before dawn.
+        if (w.minutes < 5 * 60) return
         val seed = w.vars.getOrPut(SEED) { Random.nextInt() }
         val r = rng ?: Random(seed * 31 + w.day)
         if (r.nextInt(100) >= CHANCE) return
