@@ -133,6 +133,6 @@ adb shell input swipe 540 1900 540 300 500 </dev/null; sleep 1
 adb exec-out screencap -p </dev/null > "$OUT/a15-44-kuliah-nilai.png"; echo "captured a15-44-kuliah-nilai"
 shot a15-45-kampus phone:at:kantor:10 --ei theme 0
 adb logcat -d > "$OUT/logcat.txt"
-grep -A 30 "FATAL EXCEPTION" "$OUT/logcat.txt" > "$OUT/crashes.txt" || true
+bash "$(dirname "$0")/app_crashes.sh" "$OUT/logcat.txt" "$OUT/crashes.txt"
 if [ -s "$OUT/crashes.txt" ]; then echo "App crashed on Android 15:"; cat "$OUT/crashes.txt"; exit 1; fi
 echo "No crashes on Android 15."

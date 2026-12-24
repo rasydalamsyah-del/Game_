@@ -231,7 +231,7 @@ home; sleep 1
 echo "selesai" >> "$LOG"
 
 adb logcat -d > "$OUT/logcat.txt"
-grep -A 30 "FATAL EXCEPTION" "$OUT/logcat.txt" > "$OUT/crashes.txt" || true
+bash "$(dirname "$0")/app_crashes.sh" "$OUT/logcat.txt" "$OUT/crashes.txt"
 if [ -s "$OUT/crashes.txt" ]; then
   echo "App crashed during screenshots:"; cat "$OUT/crashes.txt"; exit 1
 fi
