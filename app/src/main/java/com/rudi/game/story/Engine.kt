@@ -546,7 +546,8 @@ class Engine(val w: World) {
 
     // ------------------------------------------------------------- mail, news
 
-    fun inbox(): List<Mail> = Content.mails.filter { it.cond.ok(w) && it.id !in w.deletedMail }.reversed()
+    /** Newest first, by the day each mail came. */
+    fun inbox(): List<Mail> = Content.mails.filter { it.cond.ok(w) && it.id !in w.deletedMail }.reversed().sortedByDescending { mailDay(it) }
     fun unreadMail(): Int = if (!Unlocks.appOpen(w, "mail")) 0 else inbox().count { it.id !in w.readMail }
     fun mailDone(m: Mail): Boolean = "mail:" + m.id in w.doneEvents
     /** The day a mail arrived (older saves: its first possible day). */
