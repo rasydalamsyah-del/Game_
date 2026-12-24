@@ -97,6 +97,10 @@ class CalendarApp(private val h: PhoneHost) {
                 (com.rudi.game.story.Tanggal.holidayOn(d)?.let { " · " + it.name } ?: "")))
             // Ramadan days: the times of the fast, the same as the sahur and buka puasa windows.
             com.rudi.game.story.Puasa.schedule(d)?.let { body.addView(c.ptext("Jadwal puasa: $it", 13.5f, W.ink(Apps.CALENDAR.color), bold = true).apply { setPadding(c.dp(4), 0, 0, c.dp(4)) }) }
+            // Today: where the fast stands, and the month so far.
+            if (d == e.w.day) listOfNotNull(com.rudi.game.story.Puasa.status(e.w), com.rudi.game.story.Puasa.tally(e.w)).takeIf { it.isNotEmpty() }?.let {
+                body.addView(c.ptext(it.joinToString(" · "), 13.5f, t.textDim).apply { setPadding(c.dp(4), 0, 0, c.dp(4)) })
+            }
             if (events.isEmpty() && steps.isEmpty()) body.addView(c.ptext("Tidak ada acara.", 14f, t.textDim).apply { setPadding(c.dp(4), 0, 0, c.dp(4)) })
             // Steps and appointments in one list by time: a step without an hour goes first, one with a part of
             // the day sits where that part begins.
@@ -222,7 +226,10 @@ class MailApp(private val h: PhoneHost) {
             W.tappable(row) { open(m) }
             row.addView(Avatar(c, m.from, Apps.MAIL.color), LinearLayout.LayoutParams(c.dp(42), c.dp(42)))
             val mid = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; setPadding(c.dp(14), 0, 0, 0) }
-            mid.addView(c.ptext(m.from, 15f, t.text, bold = unread))
+            val top = W.row(c)
+            top.addView(c.ptext(m.from, 15f, t.text, bold = unread), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            top.addView(c.ptext(com.rudi.game.story.Tanggal.text(e.mailDay(m)), 12f, t.textDim))
+            mid.addView(top)
             mid.addView(c.ptext(m.subject, 14f, if (unread) t.text else t.textDim, bold = unread).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
             mid.addView(c.ptext(m.body.replace("\n", " "), 12.5f, t.textDim).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
             row.addView(mid, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
@@ -239,12 +246,13 @@ class MailApp(private val h: PhoneHost) {
         h.changed()
         val body = W.col(c)
         body.addView(c.ptext(m.subject, 21f, t.text, bold = true))
-        body.addView(c.ptext("${m.from} <${m.address}>", 13f, t.textDim), W.lp().apply { topMargin = c.dp(4); bottomMargin = c.dp(14) })
+        body.addView(c.ptext("${m.from} <${m.address}>\n${com.rudi.game.story.Tanggal.full(e.mailDay(m))}", 13f, t.textDim), W.lp().apply { topMargin = c.dp(4); bottomMargin = c.dp(14) })
         body.addView(c.ptext(m.body, 15.5f, t.text).apply { setLineSpacing(0f, 1.3f) })
         if (m.actions.isNotEmpty()) {
             body.addView(W.header(c, "Balas"))
             if (e.mailDone(m)) body.addView(c.ptext("Kamu sudah membalas surel ini.", 14f, W.ink(Apps.MAIL.color, t.bg), bold = true))
-            else for (a in m.actions) {
+            else if (m.actions.all { e.w.day > it.dayTo }) body.addView(c.ptext("Batas waktunya sudah lewat, ${com.rudi.game.story.Tanggal.full(m.actions.maxOf { it.dayTo })}.", 14f, t.textDim, bold = true))
+            else for (a in m.actions.filter { e.w.day <= it.dayTo }) {
                 body.addView(W.button(c, a.label, color = Apps.MAIL.color) {
                     h.overlay.confirm("Kirim balasan ini?\n\n\"${a.reply}\"", "Kirim") {
                         e.mailAction(m, a); h.sfx(Sfx.SUCCESS); h.changed(); h.toast("Balasan terkirim")

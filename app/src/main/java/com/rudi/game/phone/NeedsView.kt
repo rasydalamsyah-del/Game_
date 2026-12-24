@@ -179,6 +179,8 @@ object NeedsCard {
             val e = h.engine
             body.addView(c.ptext("Kondisi tubuh", 18f, t.text, bold = true))
             body.addView(c.ptext("${com.rudi.game.story.Tanggal.full(e.w.day)} · ${e.w.clock}. Bar turun seiring waktu dan aktivitas.", 13f, t.textDim), W.lp().apply { bottomMargin = c.dp(6) })
+            // Ramadan: where today's fast stands, as a small pill.
+            com.rudi.game.story.Puasa.status(e.w)?.let { body.addView(LinearLayout(c).apply { addView(W.pill(c, it, Apps.CALENDAR.color)) }, W.lp().apply { bottomMargin = c.dp(6) }) }
             val warn = Needs.warnings(e.w)
             val red = W.ink(0xFFE5484D.toInt())
             for (s in warn) body.addView(c.ptext("! $s", 13.5f, red, bold = true), W.lp().apply { topMargin = c.dp(4) })

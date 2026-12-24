@@ -167,7 +167,7 @@ class Engine(val w: World) {
         // A beat can open a contact whose own beats come earlier in the list, so look again.
         var opened = -1
         while (opened != w.unlocked.size) { opened = w.unlocked.size; deliverBeats() }
-        for (m in Content.mails) announce("mail:" + m.id, m.cond.ok(w) && Unlocks.appOpen(w, "mail")) { notify("mail", m.from, m.subject, m.id) }
+        for (m in Content.mails) announce("mail:" + m.id, m.cond.ok(w) && Unlocks.appOpen(w, "mail")) { notify("mail", m.from, m.subject, m.id); w.vars[MAIL_DAY + m.id] = w.day }
         for (n in Content.news) announce("news:" + n.id, n.cond.ok(w) && Unlocks.appOpen(w, "news")) { notify("news", "Berita · " + n.category, n.title, n.id) }
         for (j in Content.jobs) announce("job:" + j.id + "@" + w.day, j.cond.copy(slots = emptySet()).ok(w) && j.onShift(w.day) && Unlocks.jobOpen(w, j.id)) {
             notify("work", "Pekerjaan hari ini", j.title + " · " + j.place, j.id)
@@ -549,9 +549,11 @@ class Engine(val w: World) {
     fun inbox(): List<Mail> = Content.mails.filter { it.cond.ok(w) && it.id !in w.deletedMail }.reversed()
     fun unreadMail(): Int = if (!Unlocks.appOpen(w, "mail")) 0 else inbox().count { it.id !in w.readMail }
     fun mailDone(m: Mail): Boolean = "mail:" + m.id in w.doneEvents
+    /** The day a mail arrived (older saves: its first possible day). */
+    fun mailDay(m: Mail): Int = w.vars[MAIL_DAY + m.id] ?: maxOf(1, m.cond.dayFrom)
 
     fun mailAction(m: Mail, a: MailAction) {
-        if (mailDone(m)) return
+        if (mailDone(m) || w.day > a.dayTo) return
         w.doneEvents += "mail:" + m.id
         apply(a.effects)
         refresh()
@@ -691,6 +693,7 @@ class Engine(val w: World) {
     }
 
     companion object {
+        const val MAIL_DAY = "surel_hari_"
         /** The sahur alarm, set at home during Ramadan: sleeping then wakes you at 03.30. */
         const val ALARM_SAHUR = "alarm_sahur"
         /** Set on Ramadan days and the eve of the first: the sahur alarm can be set then. */

@@ -99,7 +99,8 @@ data class Scene(val id: String, val title: String, val cond: Cond, val lines: L
 
 data class Call(val id: String, val contact: String, val incoming: Boolean, val cond: Cond, val lines: List<Line>, val effects: List<Effect> = emptyList())
 
-data class MailAction(val label: String, val reply: String, val effects: List<Effect>)
+/** A reply a mail offers. [dayTo]: its last day (a deadline in the mail); after it the button is gone. */
+data class MailAction(val label: String, val reply: String, val effects: List<Effect>, val dayTo: Int = Int.MAX_VALUE)
 data class Mail(
     val id: String, val from: String, val address: String, val subject: String, val body: String,
     val cond: Cond, val actions: List<MailAction> = emptyList(),

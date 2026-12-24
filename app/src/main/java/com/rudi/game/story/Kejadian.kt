@@ -123,7 +123,10 @@ object Kejadian {
 
         // --- kos
         Event("teh_ratmi", "Teh dari Bu Ratmi", "Bu Ratmi mengetuk pintu membawa segelas teh manis. \"Anak rantau harus kuat, ya.\"", 4,
-            cond = { Kos.current(it.w)?.id == "ratmi" }, now = { Needs.add(it.w, Needs.WARAS, 4); Needs.add(it.w, Needs.MINUM, 15) }),
+            cond = { Kos.current(it.w)?.id == "ratmi" && !Tanggal.ramadan(it.w.day) }, now = { Needs.add(it.w, Needs.WARAS, 4); Needs.add(it.w, Needs.MINUM, 15) }),
+        // In Ramadan the same kindness comes for later: a bag of kolak to break the fast.
+        Event("kolak_ratmi", "Kolak dari Bu Ratmi", "Bu Ratmi mengetuk pintu membawa sebungkus kolak. \"Buat buka nanti. Anak rantau harus kuat, ya.\" Kolaknya kamu simpan di Tas.", 4,
+            cond = { Kos.current(it.w)?.id == "ratmi" && Tanggal.ramadan(it.w.day) }, now = { Needs.add(it.w, Needs.WARAS, 4); it.apply(listOf(Effect.Item("kolak", 1))) }),
         Event("listrik_padam", "Listrik padam", "Listrik di kosmu padam sejak subuh. Kipas mati dan kamarmu pengap.", 3,
             now = { Needs.add(it.w, Needs.WARAS, -4) }),
         Event("jam_malam", "Ditegur Bu Hartini", "Bu Hartini mengingatkan semua penghuni: pintu dikunci pukul 22.00, tidak ada tawar-menawar.", 2,
@@ -140,7 +143,9 @@ object Kejadian {
         Event("serabutan_warung", "Warung Bu Sri kekurangan orang", "Bu Sri kewalahan pagi ini. \"Bisa bantu cuci piring dua jam sebelum makan siang? Ibu bayar.\"", 4,
             picks = listOf(
                 Pick("Bantu dua jam (Rp 40.000)", "Tanganmu keriput kena air sabun, tapi Bu Sri menambahkan sebungkus nasi.", until = 11 * 60) {
-                    it.advance(120); it.pay(40_000, "Bantu warung Bu Sri"); Needs.add(it.w, Needs.ENERGI, -12); Needs.add(it.w, Needs.MAKAN, 30) },
+                    it.advance(120); it.pay(40_000, "Bantu warung Bu Sri"); Needs.add(it.w, Needs.ENERGI, -12)
+                    // Fasting: the rice is wrapped for magrib, into the bag; otherwise eaten at the warung.
+                    if (Puasa.fasting(it.w)) it.apply(listOf(Effect.Item("nasi_bungkus", 1))) else Needs.add(it.w, Needs.MAKAN, 30) },
                 Pick("Tidak bisa hari ini", "Bu Sri tersenyum. \"Lain kali ya.\"") {})),
         Event("serabutan_paket", "Titip antar paket", "Tetangga kos minta tolong antar paket ke kantor pos sebelum siang.", 3,
             picks = listOf(
@@ -185,11 +190,17 @@ object Kejadian {
             cond = { it.w.has("damar_utang") && it.w.day >= it.w.v("damar_pinjam_hari") + 7 }, now = {
                 it.pay(50_000, "Damar bayar utang"); it.w.flags -= "damar_utang"; it.w.vars["damar"] = it.w.v("damar") + 1 }),
         Event("bima_traktir", "Ditraktir Bima", "Bima menang lomba desain kecil-kecilan dan mentraktirmu bakso di depan kampus.", 3,
-            cond = { knows(it, "bima") }, now = {
+            cond = { knows(it, "bima") && !Tanggal.ramadan(it.w.day) }, now = {
                 Needs.add(it.w, Needs.MAKAN, 35); Needs.add(it.w, Needs.WARAS, 4); it.w.vars["bima"] = it.w.v("bima") + 1 }),
+        Event("bima_takjil", "Takjil dari Bima", "Bima menang lomba desain kecil-kecilan dan membelikanmu takjil untuk berbuka nanti. \"Jangan dimakan sekarang, ya.\" Takjilnya kamu simpan di Tas.", 3,
+            cond = { knows(it, "bima") && Tanggal.ramadan(it.w.day) }, now = {
+                it.apply(listOf(Effect.Item("takjil", 1))); Needs.add(it.w, Needs.WARAS, 4); it.w.vars["bima"] = it.w.v("bima") + 1 }),
         Event("bekal_wulan", "Bekal dari Wulan", "Wulan menitipkan sekotak nasi goreng di kantin. \"Kebanyakan masak. Jangan geer.\"", 3,
-            cond = { knows(it, "wulan") }, now = {
+            cond = { knows(it, "wulan") && !Tanggal.ramadan(it.w.day) }, now = {
                 Needs.add(it.w, Needs.MAKAN, 30); it.w.vars["wulan"] = it.w.v("wulan") + 1 }),
+        Event("bekal_buka_wulan", "Bekal buka dari Wulan", "Wulan menitipkan sekotak nasi goreng di kantin. \"Buat buka puasa. Kebanyakan masak, jangan geer.\" Kotaknya kamu simpan di Tas.", 3,
+            cond = { knows(it, "wulan") && Tanggal.ramadan(it.w.day) }, now = {
+                it.apply(listOf(Effect.Item("nasi_goreng", 1))); it.w.vars["wulan"] = it.w.v("wulan") + 1 }),
 
         // --- kampus
         Event("kuliah_batal", "Kuliah dibatalkan", "Grup kelas ramai: dosen pagi ini berhalangan, kuliah diganti tugas baca.", 3,

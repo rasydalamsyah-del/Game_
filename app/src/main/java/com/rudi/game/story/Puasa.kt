@@ -40,17 +40,37 @@ object Puasa {
     fun ate(w: World) {
         if (!Tanggal.ramadan(w.day) || !fastingHours(w)) return
         w.flags += ATE
-        if (w.flags.remove(FLAG)) w.flags += BROKEN
+        if (w.flags.remove(FLAG)) { w.flags += BROKEN; w.flags += TOLD_BROKEN }
+    }
+    /** The break is told once, by [check]. */
+    private const val TOLD_BROKEN = "puasa_batal_kabar"
+
+    /** For Kalender and the needs card: where today's fast stands, or null outside Ramadan. */
+    fun status(w: World): String? = when {
+        !Tanggal.ramadan(w.day) -> null
+        fasting(w) -> "Puasa · magrib ${World.clockText(MAGRIB)}"
+        w.has(DONE) -> "Puasa hari ini tuntas"
+        w.has(BROKEN) -> "Puasa hari ini batal"
+        else -> null
     }
 
+    /** Days held to magrib in the Ramadan that holds [day], out of the days that have gone by. */
+    fun tally(w: World): String? {
+        val r = Tanggal.ramadans.firstOrNull { w.day in it.start until it.lebaran } ?: return null
+        val held = (r.start..w.day).count { w.has("$DAY_DONE$it") }
+        return "Puasa tuntas $held dari ${w.day - r.start + 1} hari Ramadan ini"
+    }
+    private const val DAY_DONE = "puasa_tuntas@"
+
     /** A new day: yesterday's fast is over. */
-    fun morning(w: World) { w.flags -= FLAG; w.flags -= DONE; w.flags -= BROKEN; w.flags -= ATE }
+    fun morning(w: World) { w.flags -= FLAG; w.flags -= DONE; w.flags -= BROKEN; w.flags -= ATE; w.flags -= TOLD_BROKEN }
 
     /** After anything changes: magrib ends a held fast. */
     fun check(e: Engine) {
         val w = e.w
+        if (w.flags.remove(TOLD_BROKEN)) e.notify("rumah", "Puasa hari ini batal", "Kamu makan atau minum sebelum magrib. Besok bisa niat puasa lagi saat sahur.")
         if (FLAG !in w.flags || w.minutes < MAGRIB) return
-        w.flags -= FLAG; w.flags += DONE
+        w.flags -= FLAG; w.flags += DONE; w.flags += "$DAY_DONE${w.day}"
         Needs.add(w, Needs.WARAS, CALM)
         w.vars[COUNT] = w.v(COUNT) + 1
         e.notify("rumah", "Puasa hari ini tuntas", "Azan magrib terdengar dari Masjid Al-Hikmah. Waras +$CALM. Selamat berbuka.")

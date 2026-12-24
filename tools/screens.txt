@@ -111,3 +111,6 @@
 # Cuaca well after Bab 1, so the five-day forecast shows (review 24 Dec 23.37); Jelajah after graduation's first years.
 136-cuaca-hari-60     phone:life:60:0900:rumah:weather --ei theme 0
 137-jelajah-hari-60   phone:life:60:1000:rumah:web --ei theme 0
+# Surel the day after the festival and two months on (review 25 Dec 00.37): dates, and the closed sign-up.
+138-surel-hari-15     phone:life:15:1000:rumah:mail --ei theme 0
+139-surel-hari-60     phone:life:60:1000:rumah:mail --ei theme 0

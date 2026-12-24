@@ -152,4 +152,51 @@ class FastingAndForecastTest {
         e.w.minutes = 16 * 60; e.refresh()
         assertTrue(e.w.has("hujan"))
     }
+
+    /** Review 25 Dec 01.37: no random event breaks a fast, a broken fast is told, and the month is counted. */
+    @Test fun eventsKeepTheFastAndTheMonthIsCounted() {
+        val e = afterBab1()
+        val r = Tanggal.ramadans[0]
+        e.w.day = r.start + 2; e.w.minutes = 7 * 60; e.w.location = "rumah"; e.refresh()
+        e.w.unlocked += setOf("contact:bima", "contact:wulan")
+        // Bakso and a lunch box are not for a Ramadan morning; their Ramadan versions go into the bag.
+        for (id in listOf("bima_traktir", "bekal_wulan", "teh_ratmi")) assertFalse(id, Kejadian.all.first { it.id == id }.cond(e))
+        assertNotNull(HomeLife.doIt(e, act("puasa")))
+        e.w.minutes = 9 * 60
+        Kejadian.happen(e, Kejadian.all.first { it.id == "bima_takjil" })
+        Kejadian.happen(e, Kejadian.all.first { it.id == "bekal_buka_wulan" })
+        assertTrue(e.w.has(Puasa.FLAG))
+        assertEquals(1, e.w.bag["takjil"]); assertEquals(1, e.w.bag["nasi_goreng"])
+        // Helping Bu Sri while fasting: the rice is wrapped for magrib.
+        val warung = Kejadian.all.first { it.id == "serabutan_warung" }
+        Kejadian.happen(e, warung); assertNotNull(Kejadian.choose(e, 0))
+        assertTrue(e.w.has(Puasa.FLAG)); assertEquals(1, e.w.bag["nasi_bungkus"])
+        assertEquals("Puasa · magrib 17.45", Puasa.status(e.w))
+        // Held to magrib: counted.
+        e.advance(Puasa.MAGRIB - e.w.minutes); e.refresh()
+        assertTrue(Puasa.tally(e.w)!!.startsWith("Puasa tuntas 1 dari 3"))
+        // The next day it breaks, and the phone says so once.
+        e.sleep(); e.w.minutes = 7 * 60; e.refresh()
+        assertNotNull(HomeLife.doIt(e, act("puasa")))
+        e.w.minutes = 10 * 60
+        HomeLife.doIt(e, act("minum"))
+        assertEquals("Puasa hari ini batal", Puasa.status(e.w))
+        assertTrue(e.takeNotices().any { it.title == "Puasa hari ini batal" })
+        e.refresh()
+        assertFalse(e.takeNotices().any { it.title == "Puasa hari ini batal" })
+    }
+
+    /** Review 25 Dec 00.37: the exchange's sign-up closes with the festival, and Pak Harun's welcome is in Surel. */
+    @Test fun mailsKeepTheirDeadlines() {
+        val e = afterBab1()
+        e.w.flags += setOf("kafe_dita", "tekad", "kenal_dita")
+        e.w.day = World.LAST_DAY + 20
+        val m = Content.mails.first { it.id == "m_lowongan_awal" }
+        e.mailAction(m, m.actions.first())
+        assertFalse(e.w.has("lamaran"))
+        assertFalse(e.mailDone(m))
+        val welcome = Content.mails.first { it.id == "m_harun_sambutan" }
+        e.w.day = 2
+        assertTrue(welcome.cond.ok(e.w))
+    }
 }

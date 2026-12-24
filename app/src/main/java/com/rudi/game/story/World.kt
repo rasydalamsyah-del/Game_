@@ -159,6 +159,7 @@ class World {
             ?: Regex("^(?:cal:|weather:)(\\d+)").find(key)?.groupValues?.get(1)?.toIntOrNull()
         announced.removeAll { k -> stamped(k)?.let { it < day - 2 } == true }
         flags.removeAll { k -> k.startsWith("aksi_") && (stamped(k)?.let { it < day - 1 } == true) }
+        flags.removeAll { k -> k.startsWith("puasa_tuntas@") && (stamped(k)?.let { it < day - 40 } == true) }   // a Ramadan's tally, kept past Lebaran
     }
 
     fun toJson(): String = Json.write(mapOf(
