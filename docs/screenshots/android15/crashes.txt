@@ -1,0 +1,155 @@
+12-24 17:50:34.565  4533  4552 E AndroidRuntime: FATAL EXCEPTION: pool-4-thread-1
+12-24 17:50:34.565  4533  4552 E AndroidRuntime: Process: com.rudi.game, PID: 4533
+12-24 17:50:34.565  4533  4552 E AndroidRuntime: java.lang.ArrayIndexOutOfBoundsException: length=1270079; index=1270079
+12-24 17:50:34.565  4533  4552 E AndroidRuntime: 	at com.rudi.game.audio.Audio.render(Audio.kt:303)
+12-24 17:50:34.565  4533  4552 E AndroidRuntime: 	at com.rudi.game.audio.Audio.play$lambda$12(Audio.kt:145)
+12-24 17:50:34.565  4533  4552 E AndroidRuntime: 	at com.rudi.game.audio.Audio.$r8$lambda$TDp5Vm3kpaymIjndFEqKzc84Q_o(Unknown Source:0)
+12-24 17:50:34.565  4533  4552 E AndroidRuntime: 	at com.rudi.game.audio.Audio$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
+12-24 17:50:34.565  4533  4552 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 17:50:34.565  4533  4552 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 17:50:34.565  4533  4552 E AndroidRuntime: 	at java.lang.Thread.run(Thread.java:1012)
+12-24 17:50:34.570   554  4565 I DropBoxManagerService: add tag=data_app_crash isTagEnabled=true flags=0x2
+12-24 17:50:34.571   554  1656 W ActivityTaskManager:   Force finishing activity com.rudi.game/.PhoneActivity
+12-24 17:50:34.573   900   962 V WindowManagerShell: Transition requested (#32): android.os.BinderProxy@1fa7bca TransitionRequestInfo { type = CLOSE, triggerTask = null, pipTask = null, remoteTransition = null, displayChange = null, flags = 16, debugId = 32 }
+12-24 17:50:34.582  4533  4552 I Process : Sending signal. PID: 4533 SIG: 9
+12-24 17:50:34.583   431   431 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-24 17:50:34.596   554  1791 I WindowManager: WIN DEATH: Window{7bc3875 u0 com.rudi.game/com.rudi.game.PhoneActivity}
+12-24 17:50:34.596   554  1791 W InputManager-JNI: Input channel object '7bc3875 com.rudi.game/com.rudi.game.PhoneActivity (client)' was disposed without first being removed with the input manager!
+12-24 17:50:34.596   554  1614 I ActivityManager: Process com.rudi.game (pid 4533) has died: fg  TOP 
+12-24 17:50:34.596   554  1595 I ImeTracker: com.rudi.game:5e783133: onRequestHide at ORIGIN_SERVER reason HIDE_REMOVE_CLIENT fromUser false
+12-24 17:50:34.597   554  1595 I ImeTracker: com.rudi.game:5e783133: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-24 17:50:34.598   554   581 I DisplayDeviceRepository: Display device changed: DisplayDeviceInfo{"Built-in Screen": uniqueId="local:4619827259835644672", 1080 x 2400, modeId 1, renderFrameRate 60.000004, defaultModeId 1, userPreferredModeId -1, supportedModes [{id=1, width=1080, height=2400, fps=60.000004, vsync=60.000004, synthetic=false, alternativeRefreshRates=[], supportedHdrTypes=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities HdrCapabilities{mSupportedHdrTypes=[], mMaxLuminance=500.0, mMaxAverageLuminance=500.0, mMinLuminance=0.0}, allmSupported false, gameContentTypeSupported false, density 420, 420.0 x 420.0 dpi, appVsyncOff 1000000, presDeadline 16666666, cutout DisplayCutout{insets=Rect(0, 128 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(492, 0 - 610, 128), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=1080 displayHeight=2400 physicalDisplayWidth=1080 physicalDisplayHeight=2400 density={2.625} cutoutSpec={M 507,64 a 33,33 0 1 0 66,0 33,33 0 1 0 -66,0 Z @left} rotation={0} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}} sideOverrides={}}, touch INTERNAL, rotation 0, type INTERNAL, address {port=0, model=0x401cec6a7a2b7b}, deviceProductInfo DeviceProductInfo{name=EMU_display_0, manufacturerPnpId=GGL, productId=1, modelYear=null, manufactureDate=ManufactureDate{week=27, year=2006}, connectionToSinkType=0}, state ON, committedState ON, frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 1.0, brightnessDefault 0.39763778, hdrSdrRatio NaN, roundedCorners RoundedCorners{[RoundedCorner{position=TopLeft, radius=28, center=Point(28, 28)}, RoundedCorner{position=TopRight, radius=28, center=Point(1052, 28)}, RoundedCorner{position=BottomRight, radius=28, center=Point(1052, 2372)}, RoundedCorner{position=BottomLeft, radius=28, center=Point(28, 2372)}]}, FLAG_ALLOWED_TO_BE_DEFAULT_DISPLAY, FLAG_ROTATES_WITH_CONTENT, FLAG_SECURE, FLAG_SUPPORTS_PROTECTED_BUFFERS, FLAG_TRUSTED, installOrientation 0, displayShape DisplayShape{ spec=-1893857183 displayWidth=1080 displayHeight=2400 physicalPixelDisplaySizeRatio=1.0 rotation=0 offsetX=0 offsetY=0 scale=1.0}}
+12-24 17:50:34.598   437   437 I adbd    : Remote process closed the socket (on MSG_PEEK)
+12-24 17:50:34.599   554  1791 I WindowManager: WIN DEATH: Window{45f1b81 u0 com.rudi.game/com.rudi.game.MainActivity}
+12-24 17:50:34.599   554  1791 W InputManager-JNI: Input channel object '45f1b81 com.rudi.game/com.rudi.game.MainActivity (client)' was disposed without first being removed with the input manager!
+12-24 17:50:34.599   554   591 I libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_10209/pid_4533
+12-24 17:50:34.601   364   364 I Zygote  : Process 4533 exited due to signal 9 (Killed)
+12-24 17:50:34.601   554   579 D DisplayManagerService: Drop pending events for gone uid 10209
+12-24 17:50:34.602   554  1614 D CompatChangeReporter: Compat change id reported: 151861875; UID 10209; state: ENABLED
+12-24 17:50:34.603   554   579 V GameManagerService: Game power mode OFF (no games in foreground)
+12-24 17:50:34.606   554  1614 V SplashScreenExceptionList: SplashScreen checking exception for package com.rudi.game (target sdk:35) -> false
+12-24 17:50:34.606   554   581 W ActivityManager: setHasOverlayUi called on unknown pid: 4533
+12-24 17:50:42.642  4566  4605 E AndroidRuntime: FATAL EXCEPTION: pool-4-thread-1
+12-24 17:50:42.642  4566  4605 E AndroidRuntime: Process: com.rudi.game, PID: 4566
+12-24 17:50:42.642  4566  4605 E AndroidRuntime: java.lang.ArrayIndexOutOfBoundsException: length=1270079; index=1270079
+12-24 17:50:42.642  4566  4605 E AndroidRuntime: 	at com.rudi.game.audio.Audio.render(Audio.kt:303)
+12-24 17:50:42.642  4566  4605 E AndroidRuntime: 	at com.rudi.game.audio.Audio.play$lambda$12(Audio.kt:145)
+12-24 17:50:42.642  4566  4605 E AndroidRuntime: 	at com.rudi.game.audio.Audio.$r8$lambda$TDp5Vm3kpaymIjndFEqKzc84Q_o(Unknown Source:0)
+12-24 17:50:42.642  4566  4605 E AndroidRuntime: 	at com.rudi.game.audio.Audio$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
+12-24 17:50:42.642  4566  4605 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 17:50:42.642  4566  4605 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 17:50:42.642  4566  4605 E AndroidRuntime: 	at java.lang.Thread.run(Thread.java:1012)
+12-24 17:50:42.643   554   579 D DisplayManagerService: Drop pending events for gone uid 10209
+12-24 17:50:42.643   554   579 V GameManagerService: Game power mode OFF (no games in foreground)
+12-24 17:50:42.644   554   575 I ActivityManager: Killing 4566:com.rudi.game/u0a209 (adj 0): stop com.rudi.game due to from pid 4628
+12-24 17:50:42.645   554   575 W ActivityTaskManager: Force removing ActivityRecord{998fe24 u0 com.rudi.game/.PhoneActivity t11 f}}: app died, no saved state
+12-24 17:50:42.646   900   962 V WindowManagerShell: Transition requested (#34): android.os.BinderProxy@63a31fc TransitionRequestInfo { type = CLOSE, triggerTask = null, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 34 }
+12-24 17:50:42.648   554   575 W ActivityTaskManager: Force removing ActivityRecord{1bb6af u0 com.rudi.game/.MainActivity t11 f}}: app died, no saved state
+12-24 17:50:42.648   554   647 W UsageStatsService: Unexpected activity event reported! (com.rudi.game/com.rudi.game.MainActivity event : 23 instanceId : 64834117)
+12-24 17:50:42.651   554   979 I AppWidgetServiceImpl: startListening() 0
+12-24 17:50:42.652  1145  1145 D StatsLog: LAUNCHER_ONRESUME
+12-24 17:50:42.652  1145  1214 D QuickstepModelDelegate: notifyAppTargetEvent action=1 launchLocation=workspace/0/[-1,-1]/[1,1]
+12-24 17:50:42.653   900   962 D WindowManagerShell: setLauncherKeepClearAreaHeight: visible=true, height=527
+12-24 17:50:42.655  1425  1626 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-24 17:50:42.655  1425  1626 I AiAiEcho: EchoTargets: 
+12-24 17:50:42.655  1425  1626 I AiAiEcho: Filtered by AiAi flag check: 
+12-24 17:50:42.655  1425  1626 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+12-24 17:50:42.655  1425  1626 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+12-24 17:50:42.656  1425  1626 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+12-24 17:50:42.656   554  1653 I WindowManager: WIN DEATH: Window{52d4cd8 u0 com.rudi.game/com.rudi.game.PhoneActivity}
+12-24 17:50:42.657   554  1653 W InputManager-JNI: Input channel object '52d4cd8 com.rudi.game/com.rudi.game.PhoneActivity (client)' was disposed without first being removed with the input manager!
+12-24 17:50:42.657   554  1801 I ImeTracker: com.rudi.game:af0351f6: onRequestHide at ORIGIN_SERVER reason HIDE_REMOVE_CLIENT fromUser false
+12-24 17:50:42.657   554  1801 I ImeTracker: com.rudi.game:af0351f6: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-24 17:50:52.193  4640  4660 E AndroidRuntime: FATAL EXCEPTION: pool-4-thread-1
+12-24 17:50:52.193  4640  4660 E AndroidRuntime: Process: com.rudi.game, PID: 4640
+12-24 17:50:52.193  4640  4660 E AndroidRuntime: java.lang.ArrayIndexOutOfBoundsException: length=1270079; index=1270079
+12-24 17:50:52.193  4640  4660 E AndroidRuntime: 	at com.rudi.game.audio.Audio.render(Audio.kt:303)
+12-24 17:50:52.193  4640  4660 E AndroidRuntime: 	at com.rudi.game.audio.Audio.play$lambda$12(Audio.kt:145)
+12-24 17:50:52.193  4640  4660 E AndroidRuntime: 	at com.rudi.game.audio.Audio.$r8$lambda$TDp5Vm3kpaymIjndFEqKzc84Q_o(Unknown Source:0)
+12-24 17:50:52.193  4640  4660 E AndroidRuntime: 	at com.rudi.game.audio.Audio$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
+12-24 17:50:52.193  4640  4660 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 17:50:52.193  4640  4660 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 17:50:52.193  4640  4660 E AndroidRuntime: 	at java.lang.Thread.run(Thread.java:1012)
+12-24 17:50:52.194   554  4677 I DropBoxManagerService: add tag=data_app_crash isTagEnabled=true flags=0x2
+12-24 17:50:52.195   554   573 W ActivityTaskManager:   Force finishing activity com.rudi.game/.PhoneActivity
+12-24 17:50:52.195   900   962 V WindowManagerShell: Transition requested (#36): android.os.BinderProxy@b14ab24 TransitionRequestInfo { type = CLOSE, triggerTask = null, pipTask = null, remoteTransition = null, displayChange = null, flags = 16, debugId = 36 }
+12-24 17:50:52.197   554   579 I ActivityManager: Showing crash dialog for package com.rudi.game u0
+12-24 17:50:52.200   431   431 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-24 17:50:52.215   554   581 I DisplayDeviceRepository: Display device changed: DisplayDeviceInfo{"Built-in Screen": uniqueId="local:4619827259835644672", 1080 x 2400, modeId 1, renderFrameRate 60.000004, defaultModeId 1, userPreferredModeId -1, supportedModes [{id=1, width=1080, height=2400, fps=60.000004, vsync=60.000004, synthetic=false, alternativeRefreshRates=[], supportedHdrTypes=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities HdrCapabilities{mSupportedHdrTypes=[], mMaxLuminance=500.0, mMaxAverageLuminance=500.0, mMinLuminance=0.0}, allmSupported false, gameContentTypeSupported false, density 420, 420.0 x 420.0 dpi, appVsyncOff 1000000, presDeadline 16666666, cutout DisplayCutout{insets=Rect(0, 128 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(492, 0 - 610, 128), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=1080 displayHeight=2400 physicalDisplayWidth=1080 physicalDisplayHeight=2400 density={2.625} cutoutSpec={M 507,64 a 33,33 0 1 0 66,0 33,33 0 1 0 -66,0 Z @left} rotation={0} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}} sideOverrides={}}, touch INTERNAL, rotation 0, type INTERNAL, address {port=0, model=0x401cec6a7a2b7b}, deviceProductInfo DeviceProductInfo{name=EMU_display_0, manufacturerPnpId=GGL, productId=1, modelYear=null, manufactureDate=ManufactureDate{week=27, year=2006}, connectionToSinkType=0}, state ON, committedState ON, frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 1.0, brightnessDefault 0.39763778, hdrSdrRatio NaN, roundedCorners RoundedCorners{[RoundedCorner{position=TopLeft, radius=28, center=Point(28, 28)}, RoundedCorner{position=TopRight, radius=28, center=Point(1052, 28)}, RoundedCorner{position=BottomRight, radius=28, center=Point(1052, 2372)}, RoundedCorner{position=BottomLeft, radius=28, center=Point(28, 2372)}]}, FLAG_ALLOWED_TO_BE_DEFAULT_DISPLAY, FLAG_ROTATES_WITH_CONTENT, FLAG_SECURE, FLAG_SUPPORTS_PROTECTED_BUFFERS, FLAG_TRUSTED, installOrientation 0, displayShape DisplayShape{ spec=-1893857183 displayWidth=1080 displayHeight=2400 physicalPixelDisplaySizeRatio=1.0 rotation=0 offsetX=0 offsetY=0 scale=1.0}}
+12-24 17:50:52.242   554   581 D OomAdjuster: Not killing cached processes
+12-24 17:50:52.259   554   579 D CoreBackPreview: Window{45142cf u0 Application Error: com.rudi.game}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.WindowOnBackInvokedDispatcher$OnBackInvokedCallbackWrapper@9c170e1, mPriority=0, mIsAnimationCallback=false}
+12-24 17:50:52.677  1642  1642 I A       : (REDACTED) disposing SearchServiceClient after timeout %s
+12-24 17:50:53.262  4640  4666 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[MainActivity]#4) as ready
+12-24 17:50:53.263  4640  4666 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[MainActivity]#5) as ready
+12-24 17:50:53.265   900  4394 V WindowManagerShell: onTransitionReady(transaction=2379411883184)
+12-24 17:50:53.266   554   578 V WindowManager: Sent Transition (#36) createdAt=12-24 17:50:52.195 via request=TransitionRequestInfo { type = CLOSE, triggerTask = null, pipTask = null, remoteTransition = null, displayChange = null, flags = 16, debugId = 36 }
+12-24 17:50:53.266   900   962 V WindowManagerShell: onTransitionReady (#36) android.os.BinderProxy@b14ab24: {id=36 t=CLOSE f=0x10 trk=0 opt={t=FROM_STYLE} r=[0@Point(0, 0)] c=[{null m=CLOSE f=FILLS_TASK leash=Surface(name=ActivityRecord{7f61210 u0 com.rudi.game/.PhoneActivity)/@0x5ca068d sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 bc=ff000000 component=com.rudi.game/.PhoneActivity},{null m=TO_FRONT f=FILLS_TASK leash=Surface(name=ActivityRecord{91370b9 u0 com.rudi.game/.MainActivity)/@0x311f042 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 bc=ff000000 component=com.rudi.game/.MainActivity}]}
+12-24 17:50:53.266   900   962 V WindowManagerShell: Playing animation for (#36) android.os.BinderProxy@b14ab24@0
+12-24 17:50:53.266   900   962 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@4628cf2
+12-24 17:50:53.303   900   962 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@a13ef43
+12-24 17:50:53.303   900   962 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@e3579c0
+12-24 17:50:53.303   900   962 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@25d86f9
+12-24 17:50:53.303   900   962 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@e88863e
+12-24 17:50:53.303   900   962 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+12-24 17:58:13.577  6881  6901 E AndroidRuntime: FATAL EXCEPTION: pool-4-thread-1
+12-24 17:58:13.577  6881  6901 E AndroidRuntime: Process: com.rudi.game, PID: 6881
+12-24 17:58:13.577  6881  6901 E AndroidRuntime: java.lang.ArrayIndexOutOfBoundsException: length=1270079; index=1270079
+12-24 17:58:13.577  6881  6901 E AndroidRuntime: 	at com.rudi.game.audio.Audio.render(Audio.kt:303)
+12-24 17:58:13.577  6881  6901 E AndroidRuntime: 	at com.rudi.game.audio.Audio.play$lambda$12(Audio.kt:145)
+12-24 17:58:13.577  6881  6901 E AndroidRuntime: 	at com.rudi.game.audio.Audio.$r8$lambda$TDp5Vm3kpaymIjndFEqKzc84Q_o(Unknown Source:0)
+12-24 17:58:13.577  6881  6901 E AndroidRuntime: 	at com.rudi.game.audio.Audio$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
+12-24 17:58:13.577  6881  6901 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 17:58:13.577  6881  6901 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 17:58:13.577  6881  6901 E AndroidRuntime: 	at java.lang.Thread.run(Thread.java:1012)
+12-24 17:58:13.581   554  6917 I DropBoxManagerService: add tag=data_app_crash isTagEnabled=true flags=0x2
+12-24 17:58:13.583   554  1614 W ActivityTaskManager:   Force finishing activity com.rudi.game/.PhoneActivity
+12-24 17:58:13.583   900   962 V WindowManagerShell: Transition requested (#99): android.os.BinderProxy@eefcd88 TransitionRequestInfo { type = CLOSE, triggerTask = null, pipTask = null, remoteTransition = null, displayChange = null, flags = 16, debugId = 99 }
+12-24 17:58:13.590  6881  6901 I Process : Sending signal. PID: 6881 SIG: 9
+12-24 17:58:13.600   431   431 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-24 17:58:13.601   554   581 I DisplayDeviceRepository: Display device changed: DisplayDeviceInfo{"Built-in Screen": uniqueId="local:4619827259835644672", 1080 x 2400, modeId 1, renderFrameRate 60.000004, defaultModeId 1, userPreferredModeId -1, supportedModes [{id=1, width=1080, height=2400, fps=60.000004, vsync=60.000004, synthetic=false, alternativeRefreshRates=[], supportedHdrTypes=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities HdrCapabilities{mSupportedHdrTypes=[], mMaxLuminance=500.0, mMaxAverageLuminance=500.0, mMinLuminance=0.0}, allmSupported false, gameContentTypeSupported false, density 420, 420.0 x 420.0 dpi, appVsyncOff 1000000, presDeadline 16666666, cutout DisplayCutout{insets=Rect(0, 128 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(492, 0 - 610, 128), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=1080 displayHeight=2400 physicalDisplayWidth=1080 physicalDisplayHeight=2400 density={2.625} cutoutSpec={M 507,64 a 33,33 0 1 0 66,0 33,33 0 1 0 -66,0 Z @left} rotation={0} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}} sideOverrides={}}, touch INTERNAL, rotation 0, type INTERNAL, address {port=0, model=0x401cec6a7a2b7b}, deviceProductInfo DeviceProductInfo{name=EMU_display_0, manufacturerPnpId=GGL, productId=1, modelYear=null, manufactureDate=ManufactureDate{week=27, year=2006}, connectionToSinkType=0}, state ON, committedState ON, frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 1.0, brightnessDefault 0.39763778, hdrSdrRatio NaN, roundedCorners RoundedCorners{[RoundedCorner{position=TopLeft, radius=28, center=Point(28, 28)}, RoundedCorner{position=TopRight, radius=28, center=Point(1052, 28)}, RoundedCorner{position=BottomRight, radius=28, center=Point(1052, 2372)}, RoundedCorner{position=BottomLeft, radius=28, center=Point(28, 2372)}]}, FLAG_ALLOWED_TO_BE_DEFAULT_DISPLAY, FLAG_ROTATES_WITH_CONTENT, FLAG_SECURE, FLAG_SUPPORTS_PROTECTED_BUFFERS, FLAG_TRUSTED, installOrientation 0, displayShape DisplayShape{ spec=-1893857183 displayWidth=1080 displayHeight=2400 physicalPixelDisplaySizeRatio=1.0 rotation=0 offsetX=0 offsetY=0 scale=1.0}}
+12-24 17:58:13.609   554   581 E IPCThreadState: Binder transaction failure. id: 575500, BR_*: 29189, error: -3 (No such process)
+12-24 17:58:13.744     0     0 I binder_alloc: 6881: binder_alloc_buf, no vma
+12-24 17:58:13.745     0     0 I binder  : cannot allocate buffer: vma cleared, target dead or dying
+12-24 17:58:13.745     0     0 I binder  : 554:581 transaction async to 6881:0 failed 575500/29189/-3, size 124-0 line 3544
+12-24 17:58:13.610   554   581 W ActivityManager: pid 554 system sent binder code 1 with flags 1 to frozen apps and got error -32
+12-24 17:58:13.613   554   581 W DisplayManagerService: Failed to notify process 6881 that displays changed, assuming it died.
+12-24 17:58:13.613   554   581 W DisplayManagerService: android.os.DeadObjectException
+12-24 17:58:13.613   554   581 W DisplayManagerService: 	at android.os.BinderProxy.transactNative(Native Method)
+12-24 17:58:13.613   554   581 W DisplayManagerService: 	at android.os.BinderProxy.transact(BinderProxy.java:586)
+12-24 17:58:13.613   554   581 W DisplayManagerService: 	at android.hardware.display.IDisplayManagerCallback$Stub$Proxy.onDisplayEvent(IDisplayManagerCallback.java:119)
+12-24 17:58:13.613   554   581 W DisplayManagerService: 	at com.android.server.display.DisplayManagerService$CallbackRecord.notifyDisplayEventAsync(DisplayManagerService.java:3766)
+12-24 17:58:13.613   554   581 W DisplayManagerService: 	at com.android.server.display.DisplayManagerService.deliverDisplayEvent(DisplayManagerService.java:3220)
+12-24 17:58:13.613   554   581 W DisplayManagerService: 	at com.android.server.display.DisplayManagerService.-$$Nest$mdeliverDisplayEvent(DisplayManagerService.java:0)
+12-24 17:58:13.613   554   581 W DisplayManagerService: 	at com.android.server.display.DisplayManagerService$DisplayManagerHandler.handleMessage(DisplayManagerService.java:3644)
+12-24 17:58:13.613   554   581 W DisplayManagerService: 	at android.os.Handler.dispatchMessage(Handler.java:107)
+12-24 17:58:25.601  6981  7002 E AndroidRuntime: FATAL EXCEPTION: pool-4-thread-1
+12-24 17:58:25.601  6981  7002 E AndroidRuntime: Process: com.rudi.game, PID: 6981
+12-24 17:58:25.601  6981  7002 E AndroidRuntime: java.lang.ArrayIndexOutOfBoundsException: length=1270079; index=1270079
+12-24 17:58:25.601  6981  7002 E AndroidRuntime: 	at com.rudi.game.audio.Audio.render(Audio.kt:303)
+12-24 17:58:25.601  6981  7002 E AndroidRuntime: 	at com.rudi.game.audio.Audio.play$lambda$12(Audio.kt:145)
+12-24 17:58:25.601  6981  7002 E AndroidRuntime: 	at com.rudi.game.audio.Audio.$r8$lambda$TDp5Vm3kpaymIjndFEqKzc84Q_o(Unknown Source:0)
+12-24 17:58:25.601  6981  7002 E AndroidRuntime: 	at com.rudi.game.audio.Audio$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
+12-24 17:58:25.601  6981  7002 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 17:58:25.601  6981  7002 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 17:58:25.601  6981  7002 E AndroidRuntime: 	at java.lang.Thread.run(Thread.java:1012)
+12-24 17:58:25.604   554  7017 I DropBoxManagerService: add tag=data_app_crash isTagEnabled=true flags=0x2
+12-24 17:58:25.604   554  1656 W ActivityTaskManager:   Force finishing activity com.rudi.game/.PhoneActivity
+12-24 17:58:25.605   900   962 V WindowManagerShell: Transition requested (#103): android.os.BinderProxy@113bf2 TransitionRequestInfo { type = CLOSE, triggerTask = null, pipTask = null, remoteTransition = null, displayChange = null, flags = 16, debugId = 103 }
+12-24 17:58:25.608   554   579 I ActivityManager: Showing crash dialog for package com.rudi.game u0
+12-24 17:58:25.617   554   581 I DisplayDeviceRepository: Display device changed: DisplayDeviceInfo{"Built-in Screen": uniqueId="local:4619827259835644672", 1080 x 2400, modeId 1, renderFrameRate 60.000004, defaultModeId 1, userPreferredModeId -1, supportedModes [{id=1, width=1080, height=2400, fps=60.000004, vsync=60.000004, synthetic=false, alternativeRefreshRates=[], supportedHdrTypes=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities HdrCapabilities{mSupportedHdrTypes=[], mMaxLuminance=500.0, mMaxAverageLuminance=500.0, mMinLuminance=0.0}, allmSupported false, gameContentTypeSupported false, density 420, 420.0 x 420.0 dpi, appVsyncOff 1000000, presDeadline 16666666, cutout DisplayCutout{insets=Rect(0, 128 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(492, 0 - 610, 128), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=1080 displayHeight=2400 physicalDisplayWidth=1080 physicalDisplayHeight=2400 density={2.625} cutoutSpec={M 507,64 a 33,33 0 1 0 66,0 33,33 0 1 0 -66,0 Z @left} rotation={0} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}} sideOverrides={}}, touch INTERNAL, rotation 0, type INTERNAL, address {port=0, model=0x401cec6a7a2b7b}, deviceProductInfo DeviceProductInfo{name=EMU_display_0, manufacturerPnpId=GGL, productId=1, modelYear=null, manufactureDate=ManufactureDate{week=27, year=2006}, connectionToSinkType=0}, state ON, committedState ON, frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 1.0, brightnessDefault 0.39763778, hdrSdrRatio NaN, roundedCorners RoundedCorners{[RoundedCorner{position=TopLeft, radius=28, center=Point(28, 28)}, RoundedCorner{position=TopRight, radius=28, center=Point(1052, 28)}, RoundedCorner{position=BottomRight, radius=28, center=Point(1052, 2372)}, RoundedCorner{position=BottomLeft, radius=28, center=Point(28, 2372)}]}, FLAG_ALLOWED_TO_BE_DEFAULT_DISPLAY, FLAG_ROTATES_WITH_CONTENT, FLAG_SECURE, FLAG_SUPPORTS_PROTECTED_BUFFERS, FLAG_TRUSTED, installOrientation 0, displayShape DisplayShape{ spec=-1893857183 displayWidth=1080 displayHeight=2400 physicalPixelDisplaySizeRatio=1.0 rotation=0 offsetX=0 offsetY=0 scale=1.0}}
+12-24 17:58:25.619   554   579 D CoreBackPreview: Window{a75e713 u0 Application Error: com.rudi.game}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.WindowOnBackInvokedDispatcher$OnBackInvokedCallbackWrapper@8b2fe7c, mPriority=0, mIsAnimationCallback=false}
+12-24 17:58:25.642   554   581 D OomAdjuster: Not killing cached processes
+12-24 17:58:26.362   554   579 W Looper  : Slow dispatch took 743ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@c74b48e m=0
+12-24 17:58:26.363   554   579 W Looper  : Slow delivery took 749ms android.ui h=com.android.server.wm.DisplayPolicy$PolicyHandler c=com.android.server.wm.DisplayPolicy$$ExternalSyntheticLambda12@3d0775 m=0
+12-24 17:58:26.364   554   579 I Choreographer: Skipped 43 frames!  The application may be doing too much work on its main thread.
+12-24 17:58:26.480   554  1614 I HWUI    : Davey! duration=747ms; Flags=1, FrameTimelineVsyncId=287980, IntendedVsync=607211779709, Vsync=607211779709, InputEventId=0, HandleInputStart=607214252815, AnimationStart=607214253847, PerformTraversalsStart=607214253987, DrawStart=607222806969, FrameDeadline=607228446375, FrameInterval=607214249120, FrameStartTime=16666666, SyncQueued=607223143037, SyncStart=607225560965, IssueDrawCommandsStart=607225611019, SwapBuffers=607761244497, FrameCompleted=607961983202, DequeueBufferDuration=3225, QueueBufferDuration=643094, GpuCompleted=607961983202, SwapBuffersCompleted=607956903635, DisplayPresentTime=21110941085597770, CommandSubmissionCompleted=607761244497, 
+12-24 17:58:26.678  6981  7007 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[MainActivity]#4) as ready
+12-24 17:58:26.678  6981  7007 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[MainActivity]#5) as ready
+12-24 17:58:26.697   900  1293 V WindowManagerShell: onTransitionReady(transaction=2379411886781)
+12-24 17:58:26.697   900   962 V WindowManagerShell: onTransitionReady (#103) android.os.BinderProxy@113bf2: {id=103 t=CLOSE f=0x10 trk=0 opt={t=FROM_STYLE} r=[0@Point(0, 0)] c=[{null m=CLOSE f=FILLS_TASK leash=Surface(name=ActivityRecord{5e51b1d u0 com.rudi.game/.PhoneActivity)/@0x6c67243 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 bc=ff000000 component=com.rudi.game/.PhoneActivity},{null m=TO_FRONT f=FILLS_TASK leash=Surface(name=ActivityRecord{10862f7 u0 com.rudi.game/.MainActivity)/@0xc2140c0 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 bc=ff000000 component=com.rudi.game/.MainActivity}]}
+12-24 17:58:26.697   900   962 V WindowManagerShell: Playing animation for (#103) android.os.BinderProxy@113bf2@0
+12-24 17:58:26.697   900   962 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@4628cf2
+12-24 17:58:26.697   900   962 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@a13ef43
+12-24 17:58:26.697   900   962 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@e3579c0
+12-24 17:58:26.697   900   962 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@25d86f9
+12-24 17:58:26.697   900   962 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@e88863e
