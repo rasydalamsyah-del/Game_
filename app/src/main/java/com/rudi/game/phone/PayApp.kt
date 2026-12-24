@@ -41,6 +41,31 @@ class PayApp(private val h: PhoneHost) {
         body.addView(box, W.lp().apply { bottomMargin = c.dp(6) })
     }
 
+    /** "Bulan lalu": last month's money in and out, the three biggest kinds of spending, and the change from the month before. */
+    private fun lastMonth(body: LinearLayout) {
+        val r = com.rudi.game.story.PayRecap.lastMonth(e.w) ?: return
+        body.addView(W.header(c, "Bulan lalu, ${r.month}"))
+        val box = W.card(c)
+        fun line(label: String, value: String, color: Int = t.text, dim: Boolean = false) = box.addView(W.row(c).apply {
+            setPadding(0, c.dp(2), 0, c.dp(2))
+            addView(c.ptext(label, 14f, if (dim) t.textDim else t.text), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            addView(c.ptext(value, 14f, color, bold = !dim))
+        })
+        line("Masuk", "+" + SaveStore.money(r.income), W.ink(Apps.PAY.color))
+        line("Keluar", "-" + SaveStore.money(r.spending), W.ink(WorkApp.CLASH))
+        for ((kind, sum) in r.top) line("   $kind", SaveStore.money(sum), t.textDim, dim = true)
+        r.spendingBefore?.takeIf { it > 0 }?.let { before ->
+            val diff = r.spending - before
+            val text = when {
+                diff == 0L -> "Pengeluaran sama dengan bulan sebelumnya"
+                diff > 0 -> "Pengeluaran naik ${SaveStore.money(diff)} dari bulan sebelumnya"
+                else -> "Pengeluaran turun ${SaveStore.money(-diff)} dari bulan sebelumnya"
+            }
+            box.addView(c.ptext(text, 12.5f, t.textDim), W.lp().apply { topMargin = c.dp(6) })
+        }
+        body.addView(box, W.lp().apply { bottomMargin = c.dp(6) })
+    }
+
     fun build(): View {
         e.markSeen("pay")
         val body = W.col(c)
@@ -62,6 +87,7 @@ class PayApp(private val h: PhoneHost) {
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = c.dp(6) })
         body.addView(actions)
         month(body)
+        lastMonth(body)
 
         // Where the money went, by kind, over the last seven days (today included), said in the title.
         val spent = e.w.txns.filter { it.amount < 0 && it.day > e.w.day - 7 }.groupBy { kindOf(it.label) }.mapValues { (_, l) -> l.sumOf { -it.amount } }
@@ -108,7 +134,7 @@ class PayApp(private val h: PhoneHost) {
                 val mid = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
                 mid.addView(c.ptext(tx.label, 15f, t.text))
                 // A monthly summary has no time of its own.
-                mid.addView(c.ptext(if (tx.label.startsWith(World.SUMMARY)) "Ringkasan bulanan" else World.clockText(tx.minutes), 12f, t.textDim))
+                mid.addView(c.ptext(if (tx.count > 0) "Ringkasan bulanan · ${tx.count} transaksi" else if (tx.label.startsWith(World.SUMMARY)) "Ringkasan bulanan" else World.clockText(tx.minutes), 12f, t.textDim))
                 row.addView(mid, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                 val plus = tx.amount > 0
                 row.addView(c.ptext((if (plus) "+" else "−") + SaveStore.money(kotlin.math.abs(tx.amount)), 15f,
@@ -129,20 +155,7 @@ class PayApp(private val h: PhoneHost) {
         return h.nav.page(Apps.PAY.name, Apps.PAY.color, W.scroll(c, body))
     }
 
-    /** The kind of spending a transaction is, from its label and the shop item it names. */
-    private fun kindOf(label: String): String {
-        val l = label.lowercase()
-        val item = com.rudi.game.story.Catalog.items.firstOrNull { l.contains(it.name.lowercase()) }
-        return when {
-            l.startsWith("kirim ke") -> "Kiriman uang"
-            l.startsWith("patungan") || l.startsWith("iuran") -> "Patungan"
-            item?.kind == "hadiah" -> "Hadiah"
-            item?.kind == "hiburan" || l.contains("bioskop") || l.startsWith("pasar malam") -> "Hiburan"
-            item?.kind == "makanan" || item?.kind == "minuman" || l.contains("mi instan") || l.contains("sarapan") -> "Makan dan minum"
-            item?.kind == "kebutuhan" -> "Kebutuhan"
-            else -> "Lainnya"
-        }
-    }
+    private fun kindOf(label: String): String = com.rudi.game.story.PayRecap.kindOf(label)
 
     private fun sendPage() {
         val body = W.col(c)

@@ -229,7 +229,8 @@ class SceneView(
     private val settings = GameSettings(context)
     private val seen = context.getSharedPreferences("seen_lines", Context.MODE_PRIVATE)
     private val advance = Runnable { if (!waitingChoice && !finished) next() }
-    private val firstSpeaker: String = lines.firstOrNull { it is Line.Say && it.who.isNotEmpty() }?.let { (it as Line.Say).who } ?: ""
+    /** The character a narration line names first, among those with a contact ("Ayah memakai batik baru" is Ayah). */
+    private fun named(text: String): String = Content.namedIn(text) ?: ""
 
     init {
         isClickable = true
@@ -369,9 +370,11 @@ class SceneView(
 
     private fun say(l: Line.Say) {
         nameTag.visibility = if (l.who.isEmpty()) View.INVISIBLE else View.VISIBLE
-        nameTag.text = Persona.text(l.who)
-        // Narration keeps the last (or the coming) speaker on screen, dimmed; a speaker steps forward.
-        val who = l.who.ifEmpty { portraitFor.ifEmpty { firstSpeaker } }
+        val (shownWho, shownText) = com.rudi.game.story.SceneText.say(l)
+        nameTag.text = shownWho
+        // Narration keeps the last speaker on screen, dimmed; a speaker steps forward. Narration before anyone
+        // has spoken shows the one it names (the wedding batik is Ayah's, not the coming speaker's), or no one.
+        val who = l.who.ifEmpty { portraitFor.ifEmpty { named(l.text) } }
         showPortrait(who)
         // A listening character is darkened, never see-through. Narration about them can still change their face.
         (portraitHolder.getChildAt(portraitHolder.childCount - 1) as? Portrait)?.let { pv ->
@@ -381,7 +384,8 @@ class SceneView(
                 duration = 250; addUpdateListener { pv.dim = it.animatedValue as Float }; start()
             }
         }
-        log += l.who to l.text
+        // The log keeps the line as it was shown: names and dates filled in for this player.
+        log += shownWho to shownText
         val key = "l" + (l.who + l.text).hashCode()
         val wasSeen = seen.getBoolean(key, false)
         seen.edit().putBoolean(key, true).apply()
@@ -389,7 +393,7 @@ class SceneView(
         if (skip && settings.skipRead && !wasSeen) setSkip(false)
         arrow.animate().cancel(); arrow.alpha = 0f
         val cps = if (skip) Float.POSITIVE_INFINITY else GameSettings.charsPerSecond(settings.textSpeed)
-        typer.type(Persona.text(l.text), cps) { lineDone() }
+        typer.type(shownText, cps) { lineDone() }
         // "Bacakan teks cerita": the line read aloud, with who says it.
         current = l
         if (settings.readAloud && !skip) {
@@ -503,7 +507,7 @@ class SceneView(
         if (skip) setSkip(false)
         arrow.alpha = 0f
         l.options.forEachIndexed { i, o ->
-            val b = context.label(o.text, 15f, Palette.TEXT, Fonts.medium, Gravity.CENTER).apply {
+            val b = context.label(com.rudi.game.story.SceneText.option(o), 15f, Palette.TEXT, Fonts.medium, Gravity.CENTER).apply {
                 background = roundRect(0xE6281A40.toInt(), context.dpf(22), Palette.GOLD, context.dp(1.5f))
                 setPadding(context.dp(16), context.dp(12), context.dp(16), context.dp(12))
                 isClickable = true
@@ -514,7 +518,7 @@ class SceneView(
                     waitingChoice = false
                     onPick?.invoke(o.text)
                     onEffects(o.effects)
-                    remembers(o.effects)?.let { note -> body.text = ""; showNote(note) }
+                    com.rudi.game.story.SceneText.note(o)?.let { note -> body.text = ""; showNote(note) }
                     o.then.asReversed().forEach { queue.addFirst(it) }
                     next()
                 }

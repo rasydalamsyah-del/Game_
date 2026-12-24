@@ -57,4 +57,41 @@ class MovingHolidayTest {
         assertEquals("paydays still counted", paydays, w.paydays())
         assertEquals(sum, w.txns.sumOf { it.amount })
     }
+
+    @Test fun nightlyPruneKeepsTwoSummariesAMonth() {
+        val w = World()
+        val start = 300
+        for (d in start until start + 180) {
+            w.day = d
+            w.txns += Txn(d, 600, 40_000, "Gaji kafe")
+            w.txns += Txn(d, 700, -15_000, "Beli: Mi instan")
+            w.prune()
+        }
+        val summaries = w.txns.filter { it.count > 0 }
+        assertTrue("summaries made", summaries.size >= 4)
+        val perMonth = summaries.groupBy { com.rudi.game.story.Tanggal.of(it.day).let { d -> d.third * 12 + d.second } }
+        for ((m, l) in perMonth) assertTrue("month $m has ${l.size} summaries", l.size <= 2)
+        assertEquals("every payday counted", 180, w.paydays())
+        assertEquals("balance kept", 180L * 25_000, w.txns.sumOf { it.amount })
+        assertEquals("folded payments counted", w.txns.filter { it.count > 0 }.sumOf { it.count } + w.txns.count { it.count == 0 }, 360)
+        // The save keeps the count: a reload reads the same summaries back.
+        val back = World.fromJson(w.toJson())
+        assertEquals(w.txns, back.txns)
+    }
+
+    @Test fun lastMonthRecap() {
+        val w = World()
+        w.day = 300
+        val (_, m, _) = com.rudi.game.story.Tanggal.of(300)
+        var d = 300
+        while (com.rudi.game.story.Tanggal.of(d).second == m) d++
+        w.day = d + 2
+        w.txns += Txn(300, 600, 500_000, "Kiriman Ibu")
+        w.txns += Txn(300, 700, -350_000, "Sewa Kos Melati")
+        w.txns += Txn(301, 700, -20_000, "Beli: Mi instan")
+        val r = com.rudi.game.story.PayRecap.lastMonth(w)!!
+        assertEquals(500_000L, r.income)
+        assertEquals(370_000L, r.spending)
+        assertEquals("Sewa kos", r.top.first().first)
+    }
 }

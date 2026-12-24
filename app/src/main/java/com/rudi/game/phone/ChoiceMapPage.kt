@@ -61,19 +61,19 @@ class ChoiceMapPage(private val h: PhoneHost, private val onJump: () -> Unit) {
                 val taken = ChoiceMap.taken(f, w)
                 val anyFound = taken != null || f.branches.any { store.found(it.key) }
                 val card = W.card(c)
-                card.addView(c.ptext(f.who, 12f, W.ink(t.accent), bold = true))
+                card.addView(c.ptext(com.rudi.game.story.Persona.text(f.who), 12f, W.ink(t.accent), bold = true))
                 if (!anyFound) {
                     card.addView(c.ptext("Belum ditemukan", 14.5f, t.textDim), W.lp().apply { topMargin = c.dp(2) })
                 } else {
-                    card.addView(c.ptext(f.title, 14.5f, t.text), W.lp().apply { topMargin = c.dp(2) })
+                    card.addView(c.ptext(com.rudi.game.story.Persona.text(f.title), 14.5f, t.text), W.lp().apply { topMargin = c.dp(2) })
                     f.branches.forEachIndexed { i, b ->
                         val (mark, color) = when {
-                            i == taken -> "●  " + b.label to W.ink(t.accent)
-                            store.found(b.key) -> "○  " + b.label to t.text
-                            else -> (if (hints && b.note != null) "○  ???  · ${b.note}" else "○  ???") to t.textDim
+                            i == taken -> "●  " + com.rudi.game.story.Persona.text(b.label) to W.ink(t.accent)
+                            store.found(b.key) -> "○  " + com.rudi.game.story.Persona.text(b.label) to t.text
+                            else -> (if (hints && b.note != null) "○  ???  · ${com.rudi.game.story.Persona.text(b.note)}" else "○  ???") to t.textDim
                         }
                         card.addView(c.ptext(mark, 14f, color, bold = i == taken), W.lp().apply { topMargin = c.dp(4) })
-                        val note = b.note
+                        val note = b.note?.let { com.rudi.game.story.Persona.text(it) }
                         if (note != null && (i == taken || store.found(b.key))) card.addView(c.ptext("     → $note", 12.5f, t.textDim))
                     }
                 }

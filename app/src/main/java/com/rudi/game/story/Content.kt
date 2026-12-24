@@ -740,10 +740,30 @@ object Content {
 
     /** One short line on what [effects] change, or null if nothing worth telling. */
     fun consequence(effects: List<Effect>): String? {
-        effects.filterIsInstance<Effect.Flag>().firstNotNullOfOrNull { flagNotes[it.name] }?.let { return it }
+        // As the player reads it: a perempuan player's lead is Arya, never Aira (Persona).
+        effects.filterIsInstance<Effect.Flag>().firstNotNullOfOrNull { flagNotes[it.name] }?.let { return Persona.text(it) }
         val v = effects.filterIsInstance<Effect.Var>().firstOrNull { it.add != 0 } ?: return null
         val name = contact(v.name)?.name ?: return null
-        return if (v.add > 0) "$name akan mengingat ini" else "$name kecewa"
+        return Persona.text(if (v.add > 0) "$name akan mengingat ini" else "$name kecewa")
+    }
+
+    /** The contact a narration line names first, as their name stands in scenes ("Ayah", "Pak Seno"), or null. */
+    fun namedIn(text: String): String? = nameWords.mapNotNull { (name, re) -> re.find(text)?.let { it.range.first to name } }.minByOrNull { it.first }?.second
+    // "Ibu kos" is the landlady, not Ibu.
+    private val nameWords by lazy {
+        contacts.filter { it.name.isNotEmpty() && !it.id.startsWith("grup_") }
+            .map { c -> c.name to Regex("(?<![\\p{L}])" + Regex.escape(c.name) + "(?![\\p{L}])(?! kos)") }
+    }
+
+    /**
+     * The backdrop of a scene: its place on the map, or a room of its own where the place's picture would
+     * contradict the story (the campus courtyard at dusk for a morning ceremony in the hall).
+     */
+    fun backdrop(sceneId: String, place: String): String = when {
+        sceneId == "wisuda" || Regex("wisuda_\\d+").matches(sceneId) -> "aula_wisuda"
+        sceneId.startsWith("yudisium_") -> "aula"
+        sceneId.startsWith("seminar_proposal") || sceneId.startsWith("sidang_") -> "ruang_sidang"
+        else -> place
     }
 
     /** Ways to follow Aira to Kota Pelabuhan that the week opened up. */

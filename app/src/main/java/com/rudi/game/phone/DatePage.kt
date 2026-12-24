@@ -107,7 +107,7 @@ class DateSheet(private val h: PhoneHost, private val ct: Contact, private val s
             val scene = r.scene
             if (!r.accepted || scene == null) { h.toast(r.message); return@show }
             h.toast(r.message)
-            h.playScene(scene.title, p.id, scene.lines) {
+            h.playScene(scene.title, com.rudi.game.story.Content.backdrop(scene.id, p.id), scene.lines) {
                 val after = e.messages(ct.id).size
                 e.finishDate(scene)
                 h.sfx(Sfx.SUCCESS)
@@ -115,7 +115,7 @@ class DateSheet(private val h: PhoneHost, private val ct: Contact, private val s
                 show(after) {
                     h.changed()
                     // A story moment that became due at the place plays after the date.
-                    r.then?.let { st -> h.playScene(st.title, p.id, st.lines) { e.finishScene(st); h.changed() } }
+                    r.then?.let { st -> h.playScene(st.title, com.rudi.game.story.Content.backdrop(st.id, p.id), st.lines) { e.finishScene(st); h.changed() } }
                 }
             }
         }

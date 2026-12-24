@@ -38,3 +38,7 @@ lalu latarnya dibuang (chroma key) dan dipotong ke 540x702, foto profil 192x192 
 - portrait_/avatar_ gilang dan salsa: dari Canva (kiriman Rudi 22 Des), latar hijau dibuang, dipotong
   setengah badan atas. Mentah: potret-baru/gilang_raw.png dan salsa_raw.png.
 Gambar mentah: /mnt/project-files/game/art/potret-baru/.
+
+Ditambahkan 24 Des 2026: latar ruangan adegan (Content.backdrop), digambar dengan kode di PlaceView.room:
+- aula_wisuda (wisuda, kursi penuh toga), aula (yudisium), ruang_sidang (seminar proposal dan sidang).
+  Belum ada gambar; bila nanti ada place_aula_wisuda.jpg dan seterusnya, gambar itu yang dipakai.

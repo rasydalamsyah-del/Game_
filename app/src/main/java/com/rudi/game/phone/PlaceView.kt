@@ -106,6 +106,8 @@ class PlaceView(context: Context) : View(context) {
         fun paint(c: Canvas, w: Float, h: Float, place: String, slot: Slot, rain: Boolean, festival: Boolean,
                   p: Paint, path: Path, r: RectF) {
             val sky = skyColors(slot, rain)
+            // Rooms of a scene, not places on the map: the campus hall and the defence room.
+            if (place in ROOMS) { room(c, w, h, place, slot, p, r); return }
             val indoor = place in setOf("rumah", "kantor", "kafe")
             if (indoor) interior(c, w, h, place, slot, rain, sky, p, r)
             else exterior(c, w, h, place, slot, rain, festival, sky, p, path, r)
@@ -154,6 +156,105 @@ class PlaceView(context: Context) : View(context) {
                 wholeDay && graded == null -> com.rudi.game.art.Art.placeTint(slotName).let { if (it != 0) c.drawColor(it) }
                 wholeDay && slotName == "malam" -> c.drawColor(com.rudi.game.art.Art.placeTint(slotName))
             }
+        }
+
+        /** Backdrops a scene names for itself (Content.backdrop): the campus hall, and the room for seminars and the defence. */
+        val ROOMS = setOf("aula", "aula_wisuda", "ruang_sidang")
+
+        private fun room(c: Canvas, w: Float, h: Float, place: String, slot: Slot, p: Paint, r: RectF) {
+            val dim = if (dark(slot)) 0.7f else 1f
+            fun shade(col: Int): Int = mixColor(col, 0xFF000000.toInt(), 1f - dim)
+            p.shader = null; p.style = Paint.Style.FILL
+            if (place == "ruang_sidang") {
+                // A small seminar room: pale walls, a long table with three chairs for the examiners, a screen with the title slide.
+                p.color = shade(0xFFE4E6EA.toInt()); c.drawRect(0f, 0f, w, h, p)
+                p.color = shade(0xFF9AA0AA.toInt()); c.drawRect(0f, h * 0.7f, w, h, p)
+                p.color = shade(0xFFC9CDD4.toInt()); c.drawRect(0f, h * 0.68f, w, h * 0.7f, p)
+                // Window with blinds, cool morning light.
+                r.set(w * 0.06f, h * 0.14f, w * 0.34f, h * 0.48f)
+                p.shader = LinearGradient(0f, r.top, 0f, r.bottom, skyColors(slot, false), null, Shader.TileMode.CLAMP); c.drawRect(r, p); p.shader = null
+                p.color = shade(0xCCF2F2F2.toInt()); var y = r.top; while (y < r.bottom) { c.drawRect(r.left, y, r.right, y + h * 0.008f, p); y += h * 0.02f }
+                // The screen: a title slide.
+                p.color = shade(0xFF2A2E38.toInt()); c.drawRect(w * 0.42f, h * 0.12f, w * 0.94f, h * 0.13f, p)
+                p.color = shade(0xFFFAFAFA.toInt()); r.set(w * 0.44f, h * 0.13f, w * 0.92f, h * 0.42f); c.drawRect(r, p)
+                p.color = shade(0xFF3A5A9A.toInt()); c.drawRect(w * 0.48f, h * 0.18f, w * 0.88f, h * 0.2f, p)
+                p.color = shade(0xFFB8BEC8.toInt()); for (i in 0 until 4) c.drawRect(w * 0.48f, h * (0.25f + i * 0.035f), w * (0.84f - i * 0.06f), h * (0.262f + i * 0.035f), p)
+                // The examiners' table, with water bottles and papers.
+                p.color = shade(0xFF6B4E3C.toInt()); c.drawRect(w * 0.08f, h * 0.56f, w * 0.92f, h * 0.6f, p)
+                p.color = shade(0xFF4A3628.toInt()); c.drawRect(w * 0.08f, h * 0.6f, w * 0.92f, h * 0.68f, p)
+                for (i in 0 until 3) {
+                    val cx = w * (0.24f + i * 0.26f)
+                    p.color = shade(0xFF2E3440.toInt()); r.set(cx - w * 0.06f, h * 0.47f, cx + w * 0.06f, h * 0.56f); c.drawRoundRect(r, w * 0.02f, w * 0.02f, p)
+                    p.color = shade(0xFFF7F7F2.toInt()); c.drawRect(cx - w * 0.05f, h * 0.548f, cx + w * 0.02f, h * 0.558f, p)
+                    p.color = shade(0xCC8FC4E8.toInt()); c.drawRect(cx + w * 0.035f, h * 0.525f, cx + w * 0.05f, h * 0.558f, p)
+                }
+            } else {
+                val toga = place == "aula_wisuda"
+                // The hall: warm wooden walls, a stage with a deep red curtain and the university banner, ceiling lamps.
+                p.shader = LinearGradient(0f, 0f, 0f, h * 0.7f, shade(0xFF7A5238.toInt()), shade(0xFFB88A5E.toInt()), Shader.TileMode.CLAMP)
+                c.drawRect(0f, 0f, w, h, p); p.shader = null
+                // Wall panels.
+                p.color = shade(0x22000000); for (i in 0..6) c.drawRect(w * (i / 6f) - w * 0.004f, 0f, w * (i / 6f) + w * 0.004f, h * 0.5f, p)
+                // Curtain and valance.
+                r.set(w * 0.1f, h * 0.1f, w * 0.9f, h * 0.44f)
+                p.shader = LinearGradient(r.left, 0f, r.right, 0f, intArrayOf(shade(0xFF5A0E1A.toInt()), shade(0xFF9A1E2E.toInt()), shade(0xFF5A0E1A.toInt()), shade(0xFF9A1E2E.toInt()), shade(0xFF5A0E1A.toInt())), null, Shader.TileMode.CLAMP)
+                c.drawRect(r, p); p.shader = null
+                p.color = shade(0x33000000); for (i in 1 until 16) c.drawRect(r.left + r.width() * i / 16f - w * 0.003f, r.top, r.left + r.width() * i / 16f + w * 0.003f, r.bottom, p)
+                p.color = shade(0xFF6E1422.toInt()); c.drawRect(w * 0.08f, h * 0.08f, w * 0.92f, h * 0.13f, p)
+                p.color = shade(0xFFD9A441.toInt()); c.drawRect(w * 0.08f, h * 0.128f, w * 0.92f, h * 0.134f, p)
+                // Banner over the curtain.
+                p.color = shade(0xFF16305A.toInt()); r.set(w * 0.2f, h * 0.16f, w * 0.8f, h * 0.25f); c.drawRect(r, p)
+                p.color = shade(0xFFD9A441.toInt()); p.textAlign = Paint.Align.CENTER; p.typeface = Typeface.DEFAULT_BOLD
+                p.textSize = w * 0.045f; c.drawText(if (toga) "WISUDA SARJANA" else "YUDISIUM", w / 2, h * 0.198f, p)
+                p.textSize = w * 0.026f; p.typeface = Typeface.DEFAULT; c.drawText("UNIVERSITAS SENJA", w / 2, h * 0.232f, p)
+                p.textAlign = Paint.Align.LEFT
+                // The stage and a lectern with flowers.
+                p.color = shade(0xFF4A2E1E.toInt()); c.drawRect(w * 0.04f, h * 0.44f, w * 0.96f, h * 0.5f, p)
+                p.color = shade(0xFF6B4430.toInt()); c.drawRect(w * 0.04f, h * 0.43f, w * 0.96f, h * 0.445f, p)
+                p.color = shade(0xFF5A3A26.toInt()); r.set(w * 0.44f, h * 0.33f, w * 0.56f, h * 0.43f); c.drawRect(r, p)
+                p.color = shade(0xFFD9A441.toInt()); c.drawCircle(w / 2, h * 0.37f, w * 0.018f, p)
+                for ((fx, col) in listOf(0.12f to 0xFFF2F2F2.toInt(), 0.16f to 0xFFE8C05A.toInt(), 0.84f to 0xFFF2F2F2.toInt(), 0.88f to 0xFFE8C05A.toInt())) {
+                    p.color = shade(0xFF3F6B3A.toInt()); c.drawRect(w * fx - w * 0.012f, h * 0.39f, w * fx + w * 0.012f, h * 0.43f, p)
+                    p.color = shade(col); c.drawCircle(w * fx, h * 0.385f, w * 0.028f, p)
+                }
+                // Lamps hanging from the ceiling, lit.
+                for (i in 0 until 4) {
+                    val lx = w * (0.14f + i * 0.24f)
+                    p.color = shade(0xFF2A1A12.toInt()); c.drawRect(lx - 1f, 0f, lx + 1f, h * 0.04f, p)
+                    p.shader = RadialGradient(lx, h * 0.05f, w * 0.12f, 0x88FFE2A8.toInt(), 0x00FFE2A8, Shader.TileMode.CLAMP); c.drawCircle(lx, h * 0.05f, w * 0.12f, p); p.shader = null
+                    p.color = 0xFFFFF2D0.toInt(); c.drawCircle(lx, h * 0.05f, w * 0.014f, p)
+                }
+                // The floor and rows of seated people from behind, the nearest rows larger.
+                p.color = shade(0xFF8A6A4E.toInt()); c.drawRect(0f, h * 0.5f, w, h, p)
+                val rnd = Random(11)
+                val hair = intArrayOf(0xFF1E1612.toInt(), 0xFF2A1E18.toInt(), 0xFF151010.toInt(), 0xFF3A2A20.toInt())
+                val shirts = intArrayOf(0xFFF4F4F0.toInt(), 0xFFE8ECF2.toInt(), 0xFFF0E8DC.toInt(), 0xFF2E3A5A.toInt())
+                for (row in 0 until 5) {
+                    val y = h * (0.56f + row * 0.065f); val s = w * (0.03f + row * 0.008f)
+                    val n = 9 - row; val gap = w / n
+                    // Chair backs.
+                    p.color = shade(0xFF3A2A22.toInt()); c.drawRect(0f, y + s * 1.6f, w, y + s * 2.2f, p)
+                    for (i in 0 until n) {
+                        val x = gap * (i + 0.5f) + (rnd.nextFloat() - 0.5f) * gap * 0.2f
+                        p.color = shade(if (toga) 0xFF15151C.toInt() else shirts[rnd.nextInt(shirts.size)])
+                        r.set(x - s * 1.3f, y + s * 0.6f, x + s * 1.3f, y + s * 2.6f); c.drawRoundRect(r, s, s, p)
+                        p.color = shade(hair[rnd.nextInt(hair.size)]); c.drawCircle(x, y, s * 0.8f, p)
+                        if (toga) {
+                            // A mortarboard: a flat square seen at an angle, and its gold tassel.
+                            p.color = shade(0xFF0C0C12.toInt())
+                            val path = Path(); path.moveTo(x - s * 1.25f, y - s * 0.55f); path.lineTo(x, y - s * 0.95f); path.lineTo(x + s * 1.25f, y - s * 0.55f); path.lineTo(x, y - s * 0.15f); path.close()
+                            c.drawPath(path, p)
+                            p.color = shade(0xFFD9A441.toInt()); c.drawRect(x + s * 0.5f, y - s * 0.55f, x + s * 0.58f, y + s * 0.2f, p)
+                        }
+                    }
+                }
+            }
+            p.shader = RadialGradient(w / 2, h / 2, w, 0x00000000, 0x55000000, Shader.TileMode.CLAMP); c.drawRect(0f, 0f, w, h, p); p.shader = null
+        }
+
+        private fun mixColor(a: Int, b: Int, t: Float): Int {
+            fun ch(sh: Int) = (((a shr sh) and 255) * (1 - t) + ((b shr sh) and 255) * t).toInt().coerceIn(0, 255) shl sh
+            return (a and 0xFF000000.toInt()) or ch(16) or ch(8) or ch(0)
         }
 
         /** Rain seen from inside: drops beaded on the window glass, a few running down, in the upper part. */

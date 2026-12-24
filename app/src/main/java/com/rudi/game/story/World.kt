@@ -9,7 +9,8 @@ enum class Slot(val label: String, val start: Int) {
     }
 }
 
-data class Txn(val day: Int, val minutes: Int, val amount: Long, val label: String)
+/** [count] > 0 marks a monthly summary (World.prune) and says how many payments it holds. */
+data class Txn(val day: Int, val minutes: Int, val amount: Long, val label: String, val count: Int = 0)
 data class CallRecord(val day: Int, val minutes: Int, val contact: String, val incoming: Boolean, val answered: Boolean)
 data class Photo(val id: Int, val day: Int, val minutes: Int, val location: String)
 /** A photo the player sent in a chat, placed after the first [after] delivered beats of that chat. */
@@ -118,22 +119,30 @@ class World {
      */
     fun prune() {
         val cut = day - TXN_DAYS
-        val old = txns.filter { it.day < cut && !it.label.startsWith(SUMMARY) }
+        // Summaries an earlier version wrote one a night ("Ringkasan Maret: uang keluar, 3 transaksi") join in too.
+        val legacy = Regex(": uang (masuk|keluar), (\\d+) transaksi$")
+        val old = txns.filter { (it.day < cut && !it.label.startsWith(SUMMARY)) || (it.count == 0 && it.label.startsWith(SUMMARY) && legacy.containsMatchIn(it.label)) }
         if (old.isNotEmpty()) {
             txns.removeAll(old.toSet())
             // Money in and money out stay apart, so the history still shows what came in and what went
-            // out that month, and the number of paydays is kept for the Achievements card.
-            vars[PAYDAYS_MERGED] = v(PAYDAYS_MERGED) + old.count { it.amount > 0 }
-            val merged = old.groupBy { Tanggal.of(it.day).let { d -> d.third * 12 + d.second } }.flatMap { (_, list) ->
-                val first = list.minByOrNull { it.day }!!
-                val month = Tanggal.MONTHS[Tanggal.of(first.day).second - 1]
-                listOf(true, false).mapNotNull { inn ->
-                    val part = list.filter { (it.amount > 0) == inn && it.amount != 0L }
-                    if (part.isEmpty()) null
-                    else Txn(first.day, if (inn) 0 else 1, part.sumOf { it.amount }, "$SUMMARY $month: ${if (inn) "uang masuk" else "uang keluar"}, ${part.size} transaksi")
+            // out that month, and the number of paydays is kept for the Achievements card. Each night only
+            // a day or two grows old, so they join the month's summary that is already there.
+            vars[PAYDAYS_MERGED] = v(PAYDAYS_MERGED) + old.count { it.amount > 0 && !it.label.startsWith(SUMMARY) }
+            fun month(d: Int) = Tanggal.of(d).let { it.third * 12 + it.second }
+            for (tx in old) {
+                if (tx.amount == 0L) continue
+                val inn = tx.amount > 0
+                val key = month(tx.day)
+                val i = txns.indexOfFirst { it.label.startsWith(SUMMARY) && it.count > 0 && (it.amount > 0) == inn && month(it.day) == key }
+                val n = legacy.find(tx.label)?.groupValues?.get(2)?.toIntOrNull() ?: 1
+                if (i >= 0) txns[i] = txns[i].let { it.copy(amount = it.amount + tx.amount, count = it.count + n) }
+                else {
+                    var first = tx.day
+                    while (first > 1 && month(first - 1) == key) first--
+                    val name = Tanggal.MONTHS[Tanggal.of(tx.day).second - 1]
+                    txns += Txn(first, if (inn) 0 else 1, tx.amount, "$SUMMARY $name: ${if (inn) "uang masuk" else "uang keluar"}", count = n)
                 }
             }
-            txns.addAll(0, merged)
             txns.sortBy { it.day * 1440 + it.minutes }
         }
         notes.removeAll { it.seen && it.day < day - NOTE_DAYS }
@@ -151,7 +160,7 @@ class World {
         "readBeats" to readBeats.toList(), "doneEvents" to doneEvents.toList(),
         "readMail" to readMail.toList(), "deletedMail" to deletedMail.toList(), "readNews" to readNews.toList(),
         "jobsDone" to jobsDone,
-        "txns" to txns.map { listOf(it.day, it.minutes, it.amount, it.label) },
+        "txns" to txns.map { if (it.count > 0) listOf(it.day, it.minutes, it.amount, it.label, it.count) else listOf(it.day, it.minutes, it.amount, it.label) },
         "calls" to calls.map { listOf(it.day, it.minutes, it.contact, it.incoming, it.answered) },
         "photos" to photos.map { listOf(it.id, it.day, it.minutes, it.location) },
         "needs" to needs, "unlocked" to unlocked.toList(), "bag" to bag, "points" to points,
@@ -217,7 +226,7 @@ class World {
             m["startEvents"].asList().forEach { w.startEvents += it.asStr() }
             (m["playMs"] as? Number)?.let { w.playMs = it.toLong() }
             m["jobsDone"].asMap().forEach { (k, x) -> w.jobsDone[k] = x.asInt() }
-            m["txns"].asList().forEach { val l = it.asList(); w.txns += Txn(l[0].asInt(), l[1].asInt(), l[2].asLong(), l[3].asStr()) }
+            m["txns"].asList().forEach { val l = it.asList(); w.txns += Txn(l[0].asInt(), l[1].asInt(), l[2].asLong(), l[3].asStr(), l.getOrNull(4)?.asInt() ?: 0) }
             m["calls"].asList().forEach { val l = it.asList(); w.calls += CallRecord(l[0].asInt(), l[1].asInt(), l[2].asStr(), l[3].asBool(), l[4].asBool()) }
             m["photos"].asList().forEach { val l = it.asList(); w.photos += Photo(l[0].asInt(), l[1].asInt(), l[2].asInt(), l[3].asStr()) }
             m["needs"].asMap().forEach { (k, x) -> w.needs[k] = x.asInt() }

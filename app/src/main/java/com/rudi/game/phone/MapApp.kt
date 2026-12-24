@@ -395,7 +395,7 @@ class MapApp(private val h: PhoneHost, private val focus: String = "") {
         val scene = if (p.id == e.w.location) e.sceneHere() else e.travel(p.id)
         h.changed()
         if (scene != null) {
-            h.playScene(scene.title, p.id, scene.lines) { e.finishScene(scene); h.changed(); showSheet() }
+            h.playScene(scene.title, Content.backdrop(scene.id, p.id), scene.lines) { e.finishScene(scene); h.changed(); showSheet() }
         } else {
             h.toast("Kamu tiba di ${p.name}")
             showSheet()
