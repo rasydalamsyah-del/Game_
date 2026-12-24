@@ -421,7 +421,7 @@ object KotaHidup {
                 Say("", "Azan magrib terdengar dari Masjid Al-Hikmah. Fikri membagikan kurma dari ibunya, satu untuk tiap orang, dua untuk Gilang."),
                 Say("Salsa", "Foto dulu sebelum kolaknya habis. Satu, dua...", Mood.SENYUM),
                 Say("", "Kalian makan, tertawa, lalu tinggal sampai lampu kafe dimatikan setengah."),
-            ), effects = listOf(friend("salsa", 1), friend("fikri", 1), friend("gilang", 1), Effect.Money(-35_000, "Bukber di Kafe Lentera"), Effect.Need(Needs.MAKAN, 35), Effect.Need(Needs.MINUM, 35), Effect.Need(Needs.WARAS, 10), Effect.Time(90)))
+            ), effects = listOf(friend("salsa", 1), friend("fikri", 1), friend("gilang", 1), Effect.Money(-35_000, "Bukber di Kafe Lentera"), Effect.Need(Needs.MAKAN, 35), Effect.Need(Needs.MINUM, 35), Effect.Need(Needs.WARAS, 10), Effect.Flag(Kejadian.BERBUKA), Effect.Time(90)))
         }
     }
 

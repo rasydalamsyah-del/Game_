@@ -34,7 +34,7 @@ class RamadanEventsTest {
             assertNotNull(HomeLife.doIt(e, HomeLife.all.first { it.id == "tidur_lagi" }))
             val today = e.w.flags.filter { it.startsWith("kej_hari_") && it.endsWith("@${e.w.day}") }
             events += today.size
-            ramadanOnes += today.count { f -> listOf("patroli_sahur", "bukber_grup", "takjil_tetangga").any { f.startsWith("kej_hari_$it@") } }
+            ramadanOnes += today.count { f -> listOf("patroli_sahur", "bukber_grup", "bukber_alumni", "takjil_tetangga").any { f.startsWith("kej_hari_$it@") } }
             // Keep the body fed so nothing else (fainting) gets in the way.
             for (n in Needs.ALL) Needs.set(e.w, n, 80)
             Kejadian.pending(e.w)?.let { Kejadian.choose(e, it.picks.indices.last) }
@@ -45,12 +45,12 @@ class RamadanEventsTest {
     }
 
     @Test fun ramadanEventsOnlyInRamadan() {
-        val ids = listOf("patroli_sahur", "bukber_grup", "takjil_tetangga")
+        val ids = listOf("patroli_sahur", "bukber_grup", "bukber_alumni", "takjil_tetangga")
         val e = Engine(Engine.newWorld())
         assertNotNull(AutoPlay.run(e, "janji"))
         Life.goOn(e)
         val outside = Kejadian.all.filter { it.id in ids }
-        assertEquals(3, outside.size)
+        assertEquals(4, outside.size)
         e.w.day = Tanggal.ramadans[0].start - 20
         assertTrue(outside.none { it.cond(e) })
         e.w.day = Tanggal.ramadans[0].start + 3
@@ -91,6 +91,9 @@ class RamadanEventsTest {
         assertNotNull(HomeLife.doIt(e, evening))
         assertEquals(money - 30_000, e.w.money)
         assertTrue(Needs.get(e.w, Needs.MAKAN) > makan)
+        // One iftar a night: the mosque's is not on top of it.
+        e.w.location = "masjid"; e.w.minutes = 19 * 60
+        assertFalse(HomeLife.offered(e.w, HomeLife.all.first { it.id == "buka_puasa" }))
         // Gone the next morning.
         e.sleep()
         assertFalse(HomeLife.offered(e.w, evening))
@@ -101,5 +104,6 @@ class RamadanEventsTest {
         e.w.day = r.start + 3
         e.w.flags += "lulus"
         assertFalse(bukber.cond(e))
+        assertTrue("a small reunion instead", Kejadian.all.first { it.id == "bukber_alumni" }.cond(e))
     }
 }

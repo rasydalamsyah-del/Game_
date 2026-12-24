@@ -64,6 +64,14 @@ object Kejadian {
                     it.w.flags += BUKBER },
                 Pick("Tidak ikut, buka di kos saja", "\"Oke, lain kali ya.\" Salsa menutup telepon.") {
                     Needs.add(it.w, Needs.WARAS, -1) })),
+        // After graduation the class is scattered: the same evening becomes a small reunion.
+        Event("bukber_alumni", "Ajakan bukber reuni kecil", "Salsa meneleponmu sebentar: \"Anak-anak kelas mau reuni kecil, bukber dadakan nanti sore di Warung Bu Sri. Gilang pulang kerja langsung ke sana. Ikut?\"", 5,
+            cond = { Tanggal.ramadan(it.w.day) && knows(it, "salsa") && it.w.has("lulus") },
+            picks = listOf(
+                Pick("Ikut, nanti aku datang", "\"Jam setengah enam ya, kayak zaman kuliah.\" Bukber menunggu di Warung Bu Sri antara 17.00 dan 19.30.") {
+                    it.w.flags += BUKBER },
+                Pick("Tidak bisa kali ini", "\"Oke, salam dari anak-anak.\" Salsa menutup telepon.") {
+                    Needs.add(it.w, Needs.WARAS, -1) })),
         Event("takjil_tetangga", "Takjil dari tetangga", "Tetangga kamar sebelah mengetuk pintu membawa sebungkus kolak pisang. \"Kebanyakan, buat buka nanti.\" Kolaknya kamu simpan di Tas.", 4,
             cond = { Tanggal.ramadan(it.w.day) },
             now = { it.apply(listOf(Effect.Item("kolak", 1))) }),
@@ -236,6 +244,8 @@ object Kejadian {
     const val DAWN = 5 * 60
     /** Said yes to Salsa's call: tonight's bukber at the warung (cleared with the day's other event flags). */
     const val BUKBER = TODAY + "bukber_dadakan"
+    /** Already broke the fast this evening (mosque, warung or the class at Kafe Lentera): one iftar a night. */
+    const val BERBUKA = TODAY + "sudah_berbuka"
     /** The class's own bukber at Kafe Lentera (KotaHidup, Ramadan start + 10): no second bukber on the days around it. */
     fun nearClassBukber(day: Int) = Tanggal.ramadans.any { kotlin.math.abs(day - (it.start + 10)) <= 2 }
     private const val WAITING = TODAY + "menunggu_pagi"
