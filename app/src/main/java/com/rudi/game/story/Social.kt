@@ -312,7 +312,7 @@ object Social {
         Post("dita_d14", "dita", World.LAST_DAY, "20.10", "bukit", "Lenteraku yang miring ikut terbang juga", 43, listOf(
             o("Terbangnya paling indah", "Hehe, makasih"),
             o("Selamat festival, Dita", "Selamat festival juga!"))),
-    ) + KotaHidup.posts
+    ) + KotaHidup.posts + KotaLanjut.posts
 
     fun post(id: String): Post? = posts.firstOrNull { it.id == id }
 

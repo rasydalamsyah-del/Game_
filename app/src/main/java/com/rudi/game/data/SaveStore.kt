@@ -86,8 +86,14 @@ class SaveStore(context: Context) {
 
         fun money(v: Long): String = "Rp " + NumberFormat.getIntegerInstance(Locale("id", "ID")).format(v)
 
+        /** "3 jam 12 menit", "45 menit". */
+        fun playTime(ms: Long): String {
+            val m = ms / 60_000
+            return if (m >= 60) "${m / 60} jam ${m % 60} menit" else "$m menit"
+        }
         fun describe(w: World): String =
             (if (w.playerName.isNotBlank()) w.playerName + " · " else "") +
-                if (w.ending != null) "Tamat" else "${com.rudi.game.story.Tanggal.now(w)} · ${w.slot.label} ${w.clock} · ${money(w.money)}"
+                (if (w.ending != null) "Tamat" else "${com.rudi.game.story.Tanggal.now(w)} · ${w.slot.label} ${w.clock} · ${money(w.money)}") +
+                    (if (w.playMs >= 60_000) " · main ${playTime(w.playMs)}" else "")
     }
 }

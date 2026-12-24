@@ -93,6 +93,10 @@ class PhoneActivity : Activity(), PhoneHost {
     override lateinit var nav: PhoneNav
     override lateinit var overlay: OverlayHost
     override val engine: Engine get() = GameStore.engine(this)
+    /** The world as it was when the running scene began (null when no scene is running). */
+    private var sceneStart: String? = null
+    /** When the screen came to the front, for the play time. */
+    private var resumedAt = 0L
 
     private lateinit var root: FrameLayout
     private lateinit var wallpaper: View
@@ -128,6 +132,8 @@ class PhoneActivity : Activity(), PhoneHost {
             bannerHide?.invoke()
         }
         Audio.init(this)
+        // Android closed the game in the middle of a scene last time: say why it is not finished.
+        window.decorView.post { if (GameStore.takeSceneCut()) toast("Adegan tadi terputus saat game ditutup, jadi belum dihitung. Datangi lagi tempatnya untuk memutarnya dari awal.") }
         com.rudi.game.art.Art.warm()
         if (DebugShots.allowed(this)) intent.getIntExtra("theme", -1).let { if (it >= 0) GameSettings(this).theme = it }
         if (DebugShots.allowed(this)) intent.getIntExtra("clock", -1).let { if (it >= 0) GameSettings(this).clockDigital = it == 1 }
@@ -144,7 +150,7 @@ class PhoneActivity : Activity(), PhoneHost {
         appLayer = FrameLayout(this)
         root.addView(appLayer, full())
         nav = PhoneNav(appLayer) { refreshHome(); status.onLight = !t.dark }
-        status = StatusBar(this) { Triple("${engine.w.clock}  ·  ${com.rudi.game.story.Tanggal.short(engine.w.day)}  ·  ${if (com.rudi.game.story.Life.bab1Done(engine.w)) com.rudi.game.story.Tanggal.stageShort(engine.w.day) else "Hari " + engine.w.day}", engine.w.notes.count { !it.seen }, engine.w.day) }
+        status = StatusBar(this) { Triple("${engine.w.clock}  ·  ${com.rudi.game.story.Tanggal.short(engine.w.day)}  ·  ${if (com.rudi.game.story.Life.bab1Done(engine.w)) com.rudi.game.story.Tanggal.stageShort(engine.w) else "Hari " + engine.w.day}", engine.w.notes.count { !it.seen }, engine.w.day) }
         status.onLight = !t.dark
         status.setOnClickListener { openShade() }
         root.addView(status, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP))
@@ -216,7 +222,7 @@ class PhoneActivity : Activity(), PhoneHost {
         glance = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(10), 0, dp(10), 0) }
         col.addView(glance, W.lp().apply { topMargin = dp(12) })
 
-        clock = ClockWidget(this) { engine.w.minutes to "${com.rudi.game.story.Tanggal.full(engine.w.day)} · ${if (com.rudi.game.story.Life.bab1Done(engine.w)) com.rudi.game.story.Tanggal.stage(engine.w.day) else "Hari " + engine.w.day}" }
+        clock = ClockWidget(this) { engine.w.minutes to "${com.rudi.game.story.Tanggal.full(engine.w.day)} · ${if (com.rudi.game.story.Life.bab1Done(engine.w)) com.rudi.game.story.Tanggal.stage(engine.w) else "Hari " + engine.w.day}" }
         W.tappable(clock) { openApp("calendar") }
         clock.background = null
         appBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -573,7 +579,7 @@ class PhoneActivity : Activity(), PhoneHost {
         SaveStore(this).saveMorning(engine.w)?.let { later ->
             if (keptNoticeShown) return@let
             keptNoticeShown = true
-            toast("Awal hari ${engine.w.day} tidak disimpan otomatis, supaya simpanan awal hari $later tetap aman. Simpan manual kalau perlu.")
+            toast("Pagi ${com.rudi.game.story.Tanggal.text(engine.w.day)} tidak disimpan otomatis, supaya simpanan pagi ${com.rudi.game.story.Tanggal.text(later)} tetap aman. Simpan manual kalau perlu.")
         }
         showNextBanner()
         if (!busy) checkEvents()
@@ -606,10 +612,12 @@ class PhoneActivity : Activity(), PhoneHost {
         val guarded: (List<Effect>) -> Unit = { fx -> if (com.rudi.game.phone.remembers(fx) != null) saveBeforeChoice(); onEffects(fx) }
         // The game as it was when the scene began: a save made mid-scene replays the scene from its start.
         val atStart = e.w.toJson()
+        sceneStart = atStart
         val label = if (title.startsWith("Telepon")) title else "$title  ·  ${com.rudi.game.story.Tanggal.text(e.w.day)}, ${e.w.clock}"
         val view = SceneView(this, place, e.sky.slot, e.sky.rain,
             e.w.day == World.LAST_DAY && e.w.slot == Slot.MALAM && place == "bukit", label, lines, guarded) {
             busy = false
+            sceneStart = null
             onDone()
             changed()
         }
@@ -912,7 +920,7 @@ class PhoneActivity : Activity(), PhoneHost {
             view.animate().alpha(0f).setDuration(300).withEndAction {
                 root.removeView(view); busy = false; endingShown = false
                 com.rudi.game.story.Life.goOn(engine); changed(); refreshHome(); homeMusic()
-                toast("Bab 2: Setelah festival. Hari ${engine.w.day}.")
+                toast("Bab 2: Setelah festival · ${com.rudi.game.story.Tanggal.label(engine.w.day)}")
             }.start()
         }, W.lp().apply { topMargin = dp(20) })
         buttons.addView(pillButton("Peta Pilihan") {
@@ -1113,6 +1121,7 @@ class PhoneActivity : Activity(), PhoneHost {
 
     override fun onResume() {
         super.onResume()
+        resumedAt = android.os.SystemClock.elapsedRealtime()
         dumpReceiver = DebugShots.listen(this)
         (wallpaper as? SkyView)?.running = true
         (wallpaper as? WallpaperView)?.running = true
@@ -1138,8 +1147,16 @@ class PhoneActivity : Activity(), PhoneHost {
         (wallpaper as? SkyView)?.running = false
         (wallpaper as? WallpaperView)?.running = false
         rain?.running = false
-        SaveStore(this).put(SaveStore.AUTOSAVE, engine.w)
-        GameStore.commit(this)
+        if (resumedAt > 0) { engine.w.playMs += android.os.SystemClock.elapsedRealtime() - resumedAt; resumedAt = 0 }
+        // In the middle of a scene the saves keep the moment before it, so a scene Android cuts off plays again whole.
+        val start = sceneStart
+        if (start != null) {
+            SaveStore(this).put(SaveStore.AUTOSAVE, World.fromJson(start))
+            GameStore.saveSceneStart(this, start)
+        } else {
+            SaveStore(this).put(SaveStore.AUTOSAVE, engine.w)
+            GameStore.commit(this)
+        }
         Audio.foreground = false
         Audio.pause()
         // "Bacakan teks cerita" stops reading the moment the game leaves the screen.

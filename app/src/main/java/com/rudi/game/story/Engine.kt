@@ -95,14 +95,18 @@ class Engine(val w: World) {
         }
         missedShifts()
         w.day += 1
+        w.prune()               // older Pay lines, notifications and marks, so the save stays small
         Needs.sleep(w)
         Kos.night(w)
         w.minutes = 7 * 60
+        // Ramadan with the sahur alarm on (HomeLife): up at 03.30 to eat before dawn, a little more tired.
+        if (w.has(ALARM_SAHUR) && Tanggal.ramadan(w.day)) { w.minutes = 3 * 60 + 30; Needs.add(w, Needs.ENERGI, -5) }
         w.location = "rumah"
         w.markDayStart()
         Romance.nightly(this)   // closeness fades with someone you have ignored for days
         AiraJauh.nightly(this)  // Aira, far away, writes first after two quiet weeks
         Kos.morning(this)       // rent and Ibu's monthly transfer
+        thr()                   // the Lebaran bonus from each job, three days before Idul Fitri
         // The first morning of a break: a word that the days now run faster than the dates.
         if (Life.bab1Done(w) && Campus.onBreak(w.day) && !Campus.lecturesOver(w.day) && Tanggal.datesOf(w.day).size > 1)
             announce("libur_cepat:" + Campus.semester(w.day), true) {
@@ -148,6 +152,7 @@ class Engine(val w: World) {
         Unlocks.auto(this)
         // Ramadan days open sahur, takjil and breaking the fast (HomeLife).
         if (Tanggal.ramadan(w.day)) w.flags += RAMADAN else w.flags -= RAMADAN
+        if (Tanggal.ramadan(w.day) || Tanggal.ramadan(w.day + 1)) w.flags += RAMADAN_NIGHTS else w.flags -= RAMADAN_NIGHTS
         Lomba.tick(this); Skripsi.tick(this)   // the election and the essay contest of semester four
         // A beat can open a contact whose own beats come earlier in the list, so look again.
         var opened = -1
@@ -210,6 +215,27 @@ class Engine(val w: World) {
             if (best == null || m >= best.second) best = (Content.beats.firstOrNull { it.id == id }?.thread ?: continue) to m
         }
         return best
+    }
+
+    /**
+     * THR (tunjangan hari raya): three days before Idul Fitri each job you hold pays a Lebaran bonus,
+     * twice a shift's pay; the TU staff job a month's worth.
+     */
+    private fun thr() {
+        if (!Life.bab1Done(w)) return
+        val r = Tanggal.ramadans.firstOrNull { it.lebaran - 3 == w.day } ?: return
+        val held = Content.jobs.filter { j ->
+            when (j.id) {
+                "staf_tu" -> w.has("staf_tu")
+                "magang_tu" -> w.has("magang_tu") && !w.has("lulus")
+                else -> j.id in Lowongan.ids && Lowongan.hired(w, j.id)
+            }
+        }
+        for (j in held) announce("thr:" + r.lebaran + ":" + j.id, true) {
+            val bonus = if (j.id == "staf_tu") j.pay * 20 else j.pay * 2
+            pay(bonus, "THR Lebaran · " + j.title)
+            notify("pay", "THR Lebaran", "${j.title}: ${Kos.rp(bonus)}. Selamat Idul Fitri.")
+        }
     }
 
     private inline fun announce(key: String, ready: Boolean, raise: () -> Unit) {
@@ -654,6 +680,10 @@ class Engine(val w: World) {
     }
 
     companion object {
+        /** The sahur alarm, set at home during Ramadan: sleeping then wakes you at 03.30. */
+        const val ALARM_SAHUR = "alarm_sahur"
+        /** Set on Ramadan days and the eve of the first: the sahur alarm can be set then. */
+        const val RAMADAN_NIGHTS = "malam_ramadan"
         /** Set on every day of Ramadan (Tanggal.ramadan). */
         const val RAMADAN = "bulan_ramadan"
         /** Minutes a phone call takes: one the story has waiting, and a short chat. */

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and newer: the same as backup_rules.xml, for cloud backup and for moving to a new phone. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="sharedpref" path="game.xml" />
+        <include domain="sharedpref" path="saves.xml" />
+        <include domain="sharedpref" path="settings.xml" />
+        <include domain="sharedpref" path="seen_lines.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="sharedpref" path="game.xml" />
+        <include domain="sharedpref" path="saves.xml" />
+        <include domain="sharedpref" path="settings.xml" />
+        <include domain="sharedpref" path="seen_lines.xml" />
+    </device-transfer>
+</data-extraction-rules>

@@ -58,6 +58,12 @@ object HomeLife {
         Activity("sahur", "Sahur", "Makan +30, Minum +20 · sebelum subuh, 03.00 sampai 04.45", 30,
             listOf(n(Needs.MAKAN, 30), n(Needs.MINUM, 20)), from = 3 * 60, until = 4 * 60 + 45, perDay = true,
             cond = Cond(all = setOf(Engine.RAMADAN))),
+        Activity("alarm_sahur_on", "Pasang alarm sahur", "Selama Ramadan kamu bangun pukul 03.30 untuk sahur, lalu bisa tidur lagi", 1,
+            listOf(Effect.Flag(Engine.ALARM_SAHUR)), cond = Cond(all = setOf(Engine.RAMADAN_NIGHTS), none = setOf(Engine.ALARM_SAHUR))),
+        Activity("alarm_sahur_off", "Matikan alarm sahur", "Tidur sampai pukul 07.00 seperti biasa", 1,
+            emptyList(), cond = Cond(all = setOf(Engine.RAMADAN_NIGHTS, Engine.ALARM_SAHUR))),
+        Activity("tidur_lagi", "Tidur lagi sampai pagi", "Energi +10 · setelah sahur, sampai sekitar pukul 07.00", 200,
+            listOf(n(Needs.ENERGI, 10)), from = 3 * 60, until = 5 * 60 + 30, perDay = true, cond = Cond(all = setOf(Engine.RAMADAN))),
         Activity("takjil", "Beli takjil di pasar takjil", "Makan +15, Minum +20, Waras +3 · kolak, gorengan, es buah · Rp 15.000 · 15.30 sampai 18.30", 30,
             listOf(Effect.Money(-15_000, "Takjil di pasar takjil"), n(Needs.MAKAN, 15), n(Needs.MINUM, 20), n(Needs.WARAS, 3)), place = "masjid", price = 15_000,
             from = 15 * 60 + 30, until = 18 * 60 + 30, perDay = true, cond = Cond(all = setOf(Engine.RAMADAN))),
@@ -103,6 +109,7 @@ object HomeLife {
         if (a.needs != null && !a.keeps) e.apply(listOf(Effect.Item(a.needs, -1)))
         e.apply(a.effects)
         if (a.id == "latihan") Campus.raise(w, Campus.FISIK, 3)
+        if (a.id == "alarm_sahur_off") w.flags -= Engine.ALARM_SAHUR
         a.counts?.let { w.vars[it] = w.v(it) + 1 }
         e.advance(a.minutes)
         e.refresh()
@@ -113,6 +120,9 @@ object HomeLife {
             "latihan" -> "Badan pegal, tapi pikiran segar."
             "kampanye" -> "Kalian menempel poster dan menyapa kelas-kelas. Fikri mencatat siapa yang tertarik."
             "naskah" -> "Dua jam di perpustakaan. Naskahnya bertambah beberapa halaman."
+            "alarm_sahur_on" -> "Alarm sahur terpasang. Selama Ramadan kamu bangun pukul 03.30."
+            "alarm_sahur_off" -> "Alarm sahur dimatikan."
+            "tidur_lagi" -> "Kamu tidur lagi sampai matahari naik."
             "sahur" -> "Nasi, telur dan teh hangat sebelum imsak. Kos masih gelap, tapi dari jauh terdengar orang membangunkan sahur."
             "takjil" -> "Kolak pisang, dua gorengan dan es buah. Lapak-lapak penuh orang yang menunggu azan."
             "buka_puasa" -> "Azan magrib. Kurma, teh manis dan nasi kotak dibagikan di serambi masjid, dan kamu duduk di antara tetangga yang belum kamu kenal namanya."

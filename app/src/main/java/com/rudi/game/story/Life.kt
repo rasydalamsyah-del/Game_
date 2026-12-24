@@ -89,7 +89,7 @@ object Life {
     }
 
     /** "Hari 5 dari 14" during Bab 1, "Hari 23 · Bab 3" after it. */
-    fun dayLabel(w: World): String = if (!bab1Done(w)) "Hari ${w.day} dari ${World.LAST_DAY}" else if (w.day > WRITTEN_DAYS) "Bersambung · ${Tanggal.stage(w.day)}" else "Bab ${chapter(w.day).number} · ${Tanggal.stage(w.day)}"
+    fun dayLabel(w: World): String = if (!bab1Done(w)) "Hari ${w.day} dari ${World.LAST_DAY}" else if (w.day > WRITTEN_DAYS) "Bersambung · ${Tanggal.stage(w)}" else "Bab ${chapter(w.day).number} · ${Tanggal.stage(w)}"
 
     /** How far ahead the calendar and plans look: the festival in Bab 1, two weeks after it. */
     fun horizon(w: World): Int = if (!bab1Done(w)) World.LAST_DAY else w.day + 13

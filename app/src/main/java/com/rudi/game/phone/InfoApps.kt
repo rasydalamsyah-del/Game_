@@ -77,6 +77,7 @@ class CalendarApp(private val h: PhoneHost) {
         }
         // What each band colour means: a dot and the route's name.
         val legend = W.row(c).apply { setPadding(c.dp(4), c.dp(2), 0, c.dp(6)) }
+        legend.addView(c.ptext("• ada acara", 12f, t.text), LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = c.dp(12) })
         legend.addView(c.ptext("Pita rute:", 12f, t.textDim), LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = c.dp(6) })
         for (p in com.rudi.game.story.Route.paths.filter { com.rudi.game.story.Route.visible(e.w, it) }) {
             legend.addView(View(c).apply { background = roundRect(routeColor(p), c.dpf(5)) }, LinearLayout.LayoutParams(c.dp(10), c.dp(10)).apply { marginEnd = c.dp(4) })

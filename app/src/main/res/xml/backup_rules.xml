@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older: back up the game, the save slots and the settings, not the morning points (files/pagi). -->
+<full-backup-content>
+    <include domain="sharedpref" path="game.xml" />
+    <include domain="sharedpref" path="saves.xml" />
+    <include domain="sharedpref" path="settings.xml" />
+    <include domain="sharedpref" path="seen_lines.xml" />
+</full-backup-content>

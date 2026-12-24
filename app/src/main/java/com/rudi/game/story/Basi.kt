@@ -19,7 +19,7 @@ object Basi {
     fun perishable(id: String): Boolean = id in keeps
     fun stale(w: World, id: String): Boolean = w.has(staleFlag(id))
     /** The last day [id] is still good, or null when there is none or it never goes off. */
-    fun goodUntil(w: World, id: String): Int? = w.vars[fresh(id)]?.let { it + (keeps[id] ?: return null) }
+    fun goodUntil(w: World, id: String): Int? = w.vars[fresh(id)]?.let { Tanggal.lastWithin(it, keeps[id] ?: return null) }
 
     /** After the bag changed by [count] of [id] (called from Engine.apply). */
     fun changed(e: Engine, id: String, count: Int) {
@@ -52,10 +52,11 @@ object Basi {
         for ((id, days) in keeps) {
             if ((w.bag[id] ?: 0) <= 0 || stale(w, id)) continue
             val since = w.vars[fresh(id)] ?: continue
-            if (w.day > since + days) {
+            // Days by the calendar: milk keeps three dates, also in a break where a day covers several.
+            if (Tanggal.pastDates(w.day, since, days)) {
                 val fresher = w.vars[newer(id)]
                 val n = w.v(newerCount(id)).coerceAtMost(w.bag[id] ?: 0)
-                if (fresher != null && n > 0 && w.day <= fresher + days) {
+                if (fresher != null && n > 0 && !Tanggal.pastDates(w.day, fresher, days)) {
                     // Only the old ones went off: they go in the bin, the newer ones stay.
                     val old = (w.bag[id] ?: 0) - n
                     w.bag[id] = n

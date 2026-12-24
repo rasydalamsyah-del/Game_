@@ -38,6 +38,8 @@ class World {
     /** The player, chosen on Mulai Baru: a name and "L" (laki-laki) or "P" (perempuan). */
     var playerName = "Raka"
     var playerGender = "L"
+    /** Real time spent playing, in milliseconds (counted while the phone screen is open). */
+    var playMs = 0L
 
     val flags = LinkedHashSet<String>()
     val vars = LinkedHashMap<String, Int>()
@@ -107,6 +109,31 @@ class World {
     fun v(name: String): Int = vars[name] ?: 0
     fun has(flag: String) = flag in flags
 
+    /**
+     * Keep the save small over years of play: Pay entries older than [TXN_DAYS] days become one line
+     * per month, notifications already seen and older than [NOTE_DAYS] go, and the day-stamped marks
+     * of announcements and daily activities from before yesterday are dropped.
+     */
+    fun prune() {
+        val cut = day - TXN_DAYS
+        val old = txns.filter { it.day < cut && !it.label.startsWith(SUMMARY) }
+        if (old.isNotEmpty()) {
+            txns.removeAll(old.toSet())
+            val merged = old.groupBy { Tanggal.of(it.day).let { d -> d.third * 12 + d.second } }.map { (_, list) ->
+                val first = list.minByOrNull { it.day }!!
+                val (_, m, _) = Tanggal.of(first.day)
+                Txn(first.day, 0, list.sumOf { it.amount }, "$SUMMARY ${Tanggal.MONTHS[m - 1]}: ${list.size} transaksi")
+            }
+            txns.addAll(0, merged)
+            txns.sortBy { it.day * 1440 + it.minutes }
+        }
+        notes.removeAll { it.seen && it.day < day - NOTE_DAYS }
+        fun stamped(key: String): Int? = Regex("@(\\d+)").find(key)?.groupValues?.get(1)?.toIntOrNull()
+            ?: Regex("^(?:cal:|weather:)(\\d+)").find(key)?.groupValues?.get(1)?.toIntOrNull()
+        announced.removeAll { k -> stamped(k)?.let { it < day - 2 } == true }
+        flags.removeAll { k -> k.startsWith("aksi_") && (stamped(k)?.let { it < day - 1 } == true) }
+    }
+
     fun toJson(): String = Json.write(mapOf(
         "v" to 1,
         "day" to day, "minutes" to minutes, "money" to money, "location" to location,
@@ -129,13 +156,16 @@ class World {
         "playerName" to playerName, "playerGender" to playerGender, "seen" to seen,
         "lastTouch" to lastTouch, "romance" to romance, "romanceLog" to romanceLog,
         "socialLiked" to socialLiked.toList(), "socialComments" to socialComments, "myPosts" to Social.writeMine(this),
-        "startMoney" to startMoney, "startVars" to startVars, "startFlags" to startFlags.toList(), "startEvents" to startEvents.toList(),
+        "startMoney" to startMoney, "startVars" to startVars, "startFlags" to startFlags.toList(), "startEvents" to startEvents.toList(), "playMs" to playMs,
     ))
 
     companion object {
         const val START_MINUTES = 18 * 60 + 10
         const val START_MONEY = 150_000L
         const val LAST_DAY = 14
+        const val TXN_DAYS = 60
+        const val NOTE_DAYS = 30
+        const val SUMMARY = "Ringkasan"
         /** One study year: two semesters of 140 days. */
         const val YEAR_DAYS = 280
         /** Marks a photo deleted from the Gallery that stays in the chat or post it was sent to ([doneEvents]). */
@@ -174,6 +204,7 @@ class World {
             m["startVars"].asMap().forEach { (k, x) -> w.startVars[k] = x.asInt() }
             m["startFlags"].asList().forEach { w.startFlags += it.asStr() }
             m["startEvents"].asList().forEach { w.startEvents += it.asStr() }
+            (m["playMs"] as? Number)?.let { w.playMs = it.toLong() }
             m["jobsDone"].asMap().forEach { (k, x) -> w.jobsDone[k] = x.asInt() }
             m["txns"].asList().forEach { val l = it.asList(); w.txns += Txn(l[0].asInt(), l[1].asInt(), l[2].asLong(), l[3].asStr()) }
             m["calls"].asList().forEach { val l = it.asList(); w.calls += CallRecord(l[0].asInt(), l[1].asInt(), l[2].asStr(), l[3].asBool(), l[4].asBool()) }

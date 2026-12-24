@@ -670,7 +670,7 @@ object ChatTahun4 {
             Say("Pak Seno", "Terlambat sedikit, tapi sampai. Itu yang saya minta: jangan menghilang.", Mood.SENYUM),
             Say("Ibu", "Ibu bangga, Nak. Sama bangganya dengan kalau kamu wisuda paling awal.", Mood.SEDIH),
             Say("", "Di halaman, Nadia menyusun semua orang untuk satu foto. Gilang ikut masuk barisan keluarga, dan tidak ada yang keberatan."),
-        ), effects = listOf(friend("ibu", 3), friend("ayah", 3), friend("nadia", 2), friend("seno", 2), friend("gilang", 1), Effect.Need(Needs.WARAS, 30), Effect.Time(3 * 60), flag("wisuda_selesai")))
+        ), effects = listOf(friend("ibu", 3), friend("ayah", 3), friend("nadia", 2), friend("seno", 2), friend("gilang", 1), Effect.Need(Needs.WARAS, 30), Effect.Time(3 * 60), flag("wisuda_selesai"), flag("wisuda_" + c)))
         out += Scene("pindah_pelabuhan", "Pindah ke Kota Pelabuhan", Cond(dayFrom = 1116, from = 6 * 60, until = 12 * 60, at = "stasiun", all = LIFE + setOf("ikut_ke_pelabuhan"), none = setOf("pindah_pelabuhan")), listOf(
             Say("", "Dua kardus dan satu ransel. Empat tahun di Kota Senja ternyata muat di bagasi kereta pagi."),
             Say("", "Dari jendela kereta, Bukit Senja terlihat sebentar, lalu hilang di balik tikungan."),

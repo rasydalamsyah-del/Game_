@@ -249,14 +249,23 @@ class KuliahApp(private val h: PhoneHost) {
     // ------------------------------------------------------------ grades
 
     private fun grades() {
-        body.addView(W.header(c, "Nilai"))
+        val over = Campus.semester(w.day) >= Campus.SEMESTERS
+        body.addView(W.header(c, if (over) "Transkrip" else "Nilai"))
         val box = W.card(c)
-        val sem = Campus.semester(w.day)
+        val sem = Campus.semester(w.day).coerceAtMost(Campus.SEMESTERS - 1)
         val ip = Campus.ip(w, sem)
-        val label = if (Campus.onBreak(w.day)) "IP semester ${sem + 1}" else "IP sementara semester ${sem + 1}"
-        box.addView(c.ptext(if (ip == null) "$label: belum ada" else "$label: ${Campus.ipText(ip)}", 16f, t.text, bold = true))
+        if (!over) {
+            val label = if (Campus.onBreak(w.day)) "IP semester ${sem + 1}" else "IP sementara semester ${sem + 1}"
+            box.addView(c.ptext(if (ip == null) "$label: belum ada" else "$label: ${Campus.ipText(ip)}", 16f, t.text, bold = true))
+        }
+        // The running IPK over the semesters reported so far, and what the grades at the yudisium need.
+        com.rudi.game.story.Skripsi.ipk(w)?.let { ipk ->
+            box.addView(c.ptext((if (over) "IPK akhir: " else "IPK sementara: ") + Campus.ipText(ipk), if (over) 16f else 14f, t.text, bold = true))
+        }
+        val grade = com.rudi.game.story.Skripsi.PREDIKAT_NAMES.entries.firstOrNull { w.has("predikat_" + it.key) }
+        box.addView(c.ptext(if (grade != null) "Predikat kelulusan: ${grade.value}." else "Predikat di yudisium: Dengan Pujian butuh IPK 3,51 dan lulus tepat waktu; Sangat Memuaskan 3,01; Memuaskan 2,76.", 12.5f, t.textDim), W.lp().apply { bottomMargin = c.dp(4) })
         // Earlier semesters' reports.
-        for (s in 0 until sem) w.vars["ips_$s"]?.let { box.addView(c.ptext("Rapor semester ${s + 1}: IP ${Campus.ipText(it / 100.0)}", 13f, t.textDim)) }
+        for (s in 0 until (if (over) Campus.SEMESTERS else sem)) w.vars["ips_$s"]?.let { box.addView(c.ptext("Rapor semester ${s + 1}: IP ${Campus.ipText(it / 100.0)}", 13f, t.textDim)) }
         box.addView(c.ptext("Dari kehadiran (30%), tugas (40%) dan kuis (30%).", 12f, t.textDim), W.lp().apply { topMargin = c.dp(2); bottomMargin = c.dp(6) })
         for (course in Campus.coursesOn(w.day)) {
             val score = Campus.courseScore(w, course, sem)

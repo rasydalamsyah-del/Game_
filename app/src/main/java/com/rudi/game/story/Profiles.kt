@@ -437,6 +437,8 @@ object Profiles {
             f(C, "Kamu berjanji membantu mencari tahu soal SMA untuk Nadia.", memory("cari_sma_nadia")),
             f(C, "Kamu pulang untuk Lebaran ketiga.", memory("lebaran2_di_desa")),
             f(C, "Kamu pulang untuk Lebaran keempat, di semester skripsi.", memory("lebaran3_di_desa")),
+            f(C, "Kamu pulang untuk Lebaran kedua. Ketupat anyaman Nadia bentuknya aneh.", memory("lebaran_t2_di_desa")),
+            f(C, "Kamu ikut membagikan daging kurban di Masjid Al-Hikmah.", memory("pernah_iduladha")),
             f(C, "Setelah kamu sarjana, kiriman bulanannya berhenti. Ia bangga.", memory("kiriman_ibu_selesai")),
             f(C, "Kamu pulang tinggal di rumah setelah lulus.", memory("pindah_desa")),
         )),

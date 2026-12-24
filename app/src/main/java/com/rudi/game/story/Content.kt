@@ -84,7 +84,7 @@ object Content {
      * Every chat, in story order (docs/CERITA.md): the one-to-one chats of each week and the two
      * group chats. The engine delivers them one conversation at a time (see Engine.deliverBeats).
      */
-    val beats: List<Beat> = ChatWeek1.beats + ChatWeek2.beats + GroupChats.beats + ChatBab2.beats + ChatBab3.beats + ChatBab4.beats + ChatBab5.beats + ChatBab6.beats + ChatBab7.beats + ChatSem2a.beats + ChatSem2b.beats + ChatSem3.beats + ChatSem4.beats + KotaHidup.beats + AiraJauh.beats + ChatTahun3.beats + ChatTahun4.beats
+    val beats: List<Beat> = ChatWeek1.beats + ChatWeek2.beats + GroupChats.beats + ChatBab2.beats + ChatBab3.beats + ChatBab4.beats + ChatBab5.beats + ChatBab6.beats + ChatBab7.beats + ChatSem2a.beats + ChatSem2b.beats + ChatSem3.beats + ChatSem4.beats + KotaHidup.beats + AiraJauh.beats + ChatTahun3.beats + ChatTahun4.beats + KotaLanjut.beats
 
     // ------------------------------------------------------------------ places
 
@@ -218,7 +218,7 @@ object Content {
     )
 
     // Added after the main list so ids stay stable.
-    val moreScenes = ChatBab2.scenes + ChatBab3.scenes + ChatBab4.scenes + ChatBab5.scenes + ChatBab6.scenes + ChatBab7.scenes + ChatSem2a.scenes + ChatSem2b.scenes + ChatSem3.scenes + ChatSem4.scenes + KotaHidup.scenes + AiraJauh.scenes + ChatTahun3.scenes + ChatTahun4.scenes + listOf(
+    val moreScenes = ChatBab2.scenes + ChatBab3.scenes + ChatBab4.scenes + ChatBab5.scenes + ChatBab6.scenes + ChatBab7.scenes + ChatSem2a.scenes + ChatSem2b.scenes + ChatSem3.scenes + ChatSem4.scenes + KotaHidup.scenes + AiraJauh.scenes + ChatTahun3.scenes + ChatTahun4.scenes + KotaLanjut.scenes + listOf(
         Scene("bima_4", "Taman Kota", Cond(dayFrom = Days.TICKET, dayTo = Days.TICKET, slots = setOf(Slot.SORE, Slot.MALAM), none = setOf("stasiun_4"), at = "taman", minVar = "bima" to 2), listOf(
             Say("", "Lampu taman baru menyala. Bima menendang bola ke dinding, sendirian."),
             Say("Bima", "Eh, datang juga. Aku kepikiran omonganmu soal Aira."),
@@ -462,7 +462,7 @@ object Content {
         News("n_kiper", "Olahraga", "Seleksi ulang futsal: satu nama baru masuk tim kota", "Seorang pemain yang sempat gagal di seleksi pertama akhirnya lolos seleksi ulang. Katanya ia berlatih tiap sore bersama seorang teman yang jadi kipernya.", Cond(dayFrom = Days.TRIAL + 1, all = setOf("bima_lolos"), dayTo = 30), 7, place = "lapangan", at = Slot.SORE),
         News("n_cabang", "Ekonomi", "Universitas Pelabuhan menyambut mahasiswa pertukaran dari Kota Senja", "Rekomendasi dari Universitas Senja membuka jalan bagi beberapa mahasiswa baru untuk kuliah satu semester di sana.", Cond(dayFrom = Days.TRIAL, all = setOf("rekomendasi"), dayTo = 30), 8, place = "stasiun", at = Slot.PAGI),
         News("n_purnama", "Kota", "Malam ini bulan purnama", "Langit diperkirakan cerah. Festival Lentera siap menerbangkan ratusan lentera kertas.", Cond(dayFrom = World.LAST_DAY, dayTo = World.LAST_DAY + 1), 9, place = "bukit", at = Slot.MALAM, festival = true),
-    ) + (KotaHidup.news + ChatTahun4.news).sortedBy { it.day }
+    ) + (KotaHidup.news + ChatTahun4.news + KotaLanjut.news).sortedBy { it.day }
 
     // -------------------------------------------------------------------- jobs
 
@@ -608,7 +608,7 @@ object Content {
             listOf("Bu Ratna (RT 03)" to "Bikin sendiri juga bisa, kertasnya ada di minimarket.")),
         ForumPost(World.LAST_DAY, "Bu Ratna (RT 03)", "Malam ini purnama! Festival Lentera mulai jam 7 di Bukit Senja. Sampai jumpa di sana.",
             listOf("Pak Darto" to "Jangan lupa bawa jaket, angin bukit dingin.")),
-    ) + (KotaHidup.forum + ChatTahun4.forum).sortedBy { it.day }
+    ) + (KotaHidup.forum + ChatTahun4.forum + KotaLanjut.forum).sortedBy { it.day }
 
     val pages = listOf(
         WebPage("beranda.sj", "Beranda", "Selamat datang di Jelajah.\n\n[Berita Kota](berita.sj)\n[Toko Buku Kenanga](kenanga.sj)\n[Info Pertukaran Mahasiswa](lowongan.sj)\n[Forum Warga](forum.sj)"),

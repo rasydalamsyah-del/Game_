@@ -320,4 +320,64 @@ class YearFourTest {
         assertFalse(e.w.has(com.rudi.game.story.Engine.RAMADAN))
         assertFalse(HomeLife.offered(e.w, takjil))
     }
+
+    @Test
+    fun theSahurAlarmWakesYouBeforeDawn() {
+        val e = afterBab1()
+        val r = Tanggal.ramadans[0]
+        e.w.day = r.start - 1; e.w.minutes = 21 * 60; e.w.location = "rumah"; e.refresh()
+        val on = HomeLife.all.first { it.id == "alarm_sahur_on" }
+        assertNotNull(HomeLife.doIt(e, on))
+        e.sleep()
+        assertEquals(3 * 60 + 30, e.w.minutes)
+        e.refresh()
+        assertNotNull(HomeLife.doIt(e, HomeLife.all.first { it.id == "sahur" }))
+        assertNotNull(HomeLife.doIt(e, HomeLife.all.first { it.id == "tidur_lagi" }))
+    }
+
+    @Test
+    fun theCalendarHasIduladhaAndTheNationalHolidays() {
+        for (r in Tanggal.ramadans.take(4)) assertEquals("iduladha", Tanggal.holidayOn(r.adha)?.id)
+        val ids = Tanggal.holidays.map { it.id }.toSet()
+        for (id in listOf("buruh", "pancasila", "imlek", "nyepi", "waisak", "jumat_agung", "kenaikan", "tahun_baru_islam", "maulid", "isra_mikraj"))
+            assertTrue(id, id in ids)
+        assertEquals("1 Mei", Tanggal.text(Tanggal.dayOf(1, 5, 0)))
+        assertTrue(Content.beats.any { it.id.startsWith("iduladha_") })
+    }
+
+    @Test
+    fun graduatesAreCalledGraduates() {
+        val e = afterBab1()
+        e.w.day = 1110; e.w.flags += "lulus"
+        assertEquals("Lulus", Tanggal.stage(e.w))
+        e.w.flags -= "lulus"; e.w.day = 1130
+        assertEquals("Menyelesaikan skripsi", Tanggal.stage(e.w))
+    }
+
+    @Test
+    fun foodKeepsByTheCalendarAndJobsPayThr() {
+        val e = afterBab1()
+        // Milk bought on a break day keeps three dates, not three break days.
+        val buy = 120
+        e.w.day = buy
+        val good = com.rudi.game.story.Basi.goodUntil(e.w.also { it.vars["segar_susu"] = buy }, "susu")
+        if (good != null) assertTrue(Tanggal.calendarIndex(good) - Tanggal.calendarIndex(buy) <= 3)
+        // A job held before Lebaran pays THR.
+        val r = Tanggal.ramadans[0]
+        e.w.unlocked += "job:barista"
+        e.w.day = r.lebaran - 4; e.w.minutes = 21 * 60
+        val before = e.w.money
+        e.sleep()
+        assertTrue(e.w.money > before)
+        assertTrue(e.w.txns.any { it.label.startsWith("THR") })
+    }
+
+    @Test
+    fun theSaveStaysSmallAfterFourYears() {
+        val e = afterBab1()
+        liveTo(e, 1121)
+        val size = e.w.toJson().length
+        assertTrue("simpanan $size karakter", size < 300_000)
+        assertTrue(e.w.txns.any { it.label.startsWith(World.SUMMARY) })
+    }
 }

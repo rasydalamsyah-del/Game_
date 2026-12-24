@@ -72,6 +72,8 @@ object Tanggal {
     fun of(day: Int): Triple<Int, Int, Int> {
         val all = datesOf(day)
         if (all.size == 1) return all[0]
+        val first = calendarIndex(day)
+        all.indices.firstOrNull { first + it in lunarIndex }?.let { return all[it] }
         return all.firstOrNull { d -> FIXED.any { it.first == d.first && it.second == d.second } || birthdays.any { it.second == d.first && it.third == d.second } } ?: all[0]
     }
     /** Holidays on a fixed date: 17 August, Christmas, New Year's Eve and New Year. */
@@ -96,6 +98,15 @@ object Tanggal {
         return d
     }
 
+    /** Whether [day] is more than [n] dates after [since] (food that keeps [n] days has gone off). */
+    fun pastDates(day: Int, since: Int, n: Int): Boolean = calendarIndex(day) > calendarIndex(since) + n
+    /** The last game day that is at most [n] dates after [since]. */
+    fun lastWithin(since: Int, n: Int): Int {
+        var d = since
+        while (!pastDates(d + 1, since, n)) d++
+        return d
+    }
+
     /** "Semester 4", "Libur semester 4", or "Setelah wisuda": where in the four years [day] is. */
     fun stage(day: Int): String {
         val s = Campus.semester(day)
@@ -110,8 +121,22 @@ object Tanggal {
         val s = Campus.semester(day)
         return when { s >= Campus.SEMESTERS -> "Setelah kuliah"; Campus.onBreak(day) -> "Libur smt ${s + 1}"; else -> "Smt ${s + 1}" }
     }
+    /**
+     * The stage as this player lives it: "Lulus" once the defence passed and lectures are over,
+     * "Menyelesaikan skripsi" for one still writing after the eighth semester, otherwise [stage].
+     */
+    fun stage(w: World, day: Int = w.day): String = when {
+        Campus.lecturesOver(day) && Skripsi.passed(w) -> "Lulus"
+        Campus.semester(day) >= Campus.SEMESTERS -> "Menyelesaikan skripsi"
+        else -> stage(day)
+    }
+    fun stageShort(w: World, day: Int = w.day): String = when {
+        Campus.lecturesOver(day) && Skripsi.passed(w) -> "Lulus"
+        Campus.semester(day) >= Campus.SEMESTERS -> "Skripsi"
+        else -> stageShort(day)
+    }
     /** What a save slot or a card says about when you are: the festival countdown in Bab 1, then the stage and date. */
-    fun now(w: World): String = if (!Life.bab1Done(w)) "Hari ${w.day} dari ${World.LAST_DAY}" else label(w.day)
+    fun now(w: World): String = if (!Life.bab1Done(w)) "Hari ${w.day} dari ${World.LAST_DAY}" else stage(w) + " · " + full(w.day)
     /** "Semester 4 · Selasa, 3 Februari". */
     fun label(day: Int): String = stage(day) + " · " + full(day)
 
@@ -150,11 +175,87 @@ object Tanggal {
             list += Holiday("ramadan", "Bulan Ramadan", y.start until y.lebaran, false, "Sahur sebelum subuh, buka puasa saat azan magrib.")
             list += Holiday("lebaran", "Libur Idul Fitri", y.holiday, true, "Idul Fitri jatuh pada ${full(y.lebaran)}. Kampus libur.")
         }
+        // The other national holidays (tanggal merah). In an exam week the faculty keeps the exam and
+        // the day stays on the calendar without closing the campus.
+        fun add(id: String, name: String, day: Int, note: String) {
+            if (day > Life.LIVED_DAYS) return
+            val exam = Campus.semester(day) < Campus.SEMESTERS && Campus.dayInSemester(day).let { it in Campus.UTS_WEEK..Campus.UTS_WEEK + 4 || it in Campus.UAS_WEEK..Campus.UAS_WEEK + 4 }
+            list += Holiday(id, name, day..day, !exam, if (exam) "$note Ujian tetap berjalan sesuai jadwal fakultas." else note)
+        }
+        for (d in on(1, 5)) add("buruh", "Hari Buruh", d, "Libur nasional. Ada pawai kecil di jalan depan pasar.")
+        for (d in on(1, 6)) add("pancasila", "Hari Lahir Pancasila", d, "Libur nasional. Upacara pagi di balai kota.")
+        for (i in lunarHolidays) add(i.first, i.second, i.third, LUNAR_NOTES.getValue(i.first))
         list.sortedBy { it.days.first }
     }
 
-    /** One Ramadan: its first day, Idul Fitri, and the days lectures stop. */
-    class Ramadan(val start: Int, val lebaran: Int, val holiday: IntRange)
+    /** One Ramadan: its first day, Idul Fitri, the days lectures stop, and Iduladha seventy days on. */
+    class Ramadan(val start: Int, val lebaran: Int, val holiday: IntRange, val moon: Int = 0) {
+        /** 10 Dzulhijjah: three new moons after Ramadan's, plus nine dates. */
+        val adha: Int get() = dayOfIndex(kotlin.math.ceil(Life.newMoon(moon + 3) + 9.5).toInt())
+    }
+
+    private val LUNAR_NOTES = mapOf(
+        "iduladha" to "Salat Id di Masjid Al-Hikmah, lalu daging kurban dibagikan ke warga.",
+        "tahun_baru_islam" to "Libur nasional, 1 Muharam. Pawai obor anak-anak selepas magrib.",
+        "maulid" to "Libur nasional, Maulid Nabi. Pengajian dan nasi berkat di masjid.",
+        "isra_mikraj" to "Libur nasional, Isra Mikraj.",
+        "imlek" to "Libur nasional, Tahun Baru Imlek. Lampion merah di toko-toko dekat pasar.",
+        "nyepi" to "Libur nasional, Hari Raya Nyepi.",
+        "waisak" to "Libur nasional, Hari Raya Waisak, saat bulan purnama.",
+        "jumat_agung" to "Libur nasional, Jumat Agung. Ibadah di Gereja Kasih.",
+        "kenaikan" to "Libur nasional, Kenaikan Isa Almasih.",
+    )
+
+    /** The date [index] calendar days from day 1, as (date, month, calendar year counted from the start). */
+    private fun dateOfIndex(index: Int) = dateAt(index)
+    /** The game day whose dates include calendar index [index]. */
+    private fun dayOfIndex(index: Int): Int { var d = 1; while (calendarIndex(d + 1) <= index) d++; return d }
+
+    /** Gregorian Easter Sunday of calendar year [year] as (date, month). */
+    private fun easter(year: Int): Pair<Int, Int> {
+        val a = year % 19; val b = year / 100; val c = year % 100; val d = b / 4; val e = b % 4
+        val f = (b + 8) / 25; val g = (b - f + 1) / 3; val h = (19 * a + b - d - g + 15) % 30
+        val i = c / 4; val k = c % 4; val l = (32 + 2 * e + 2 * i - h - k) % 7; val m = (a + 11 * h + 22 * l) / 451
+        val month = (h + l - 7 * m + 114) / 31; val day = (h + l - 7 * m + 114) % 31 + 1
+        return day to month
+    }
+
+    /** Calendar indexes of the moving holidays (for the headline date of a break day), with their game days. */
+    private val lunarList: List<Triple<String, String, Int>> by lazy {
+        val out = ArrayList<Triple<String, String, Int>>()
+        val last = calendarIndex(Life.LIVED_DAYS)
+        fun put(id: String, name: String, index: Double) { val i = kotlin.math.ceil(index).toInt(); if (i in 1..last) out += Triple(id, name, i) }
+        for (r in ramadans) {
+            put("iduladha", "Iduladha", Life.newMoon(r.moon + 3) + 9.5)
+            put("tahun_baru_islam", "Tahun Baru Islam", Life.newMoon(r.moon + 4) + 0.5)
+            put("maulid", "Maulid Nabi Muhammad", Life.newMoon(r.moon + 6) + 11.5)
+            put("isra_mikraj", "Isra Mikraj", Life.newMoon(r.moon - 2) + 26.5)
+        }
+        // By the moon too: Imlek on the new moon of late January or February, Nyepi the day after
+        // the new moon of March, Waisak on the full moon of May.
+        for (k in 0..90) {
+            val nm = Life.newMoon(k); val i = kotlin.math.ceil(nm).toInt()
+            if (i !in 1..last) continue
+            val (d, m, _) = dateOfIndex(i)
+            if ((m == 1 && d >= 21) || (m == 2 && d <= 20)) put("imlek", "Tahun Baru Imlek", nm)
+            if ((m == 3 && d >= 10) || (m == 4 && d <= 9)) put("nyepi", "Hari Raya Nyepi", nm + 1)
+            val full = nm + Life.LUNATION / 2
+            val fi = kotlin.math.ceil(full).toInt()
+            if (fi in 1..last && dateOfIndex(fi).second == 5) put("waisak", "Hari Raya Waisak", full)
+        }
+        // By the church calendar: Good Friday and Ascension, from Easter of each spring.
+        for (y in 1..(last / 365 + 1)) {
+            val (ed, em) = easter(2025 + y)
+            val start = calendarIndex(y * World.YEAR_DAYS - World.YEAR_DAYS + 1)
+            val idx = (start until start + 370).firstOrNull { dateOfIndex(it).let { d -> d.first == ed && d.second == em } } ?: continue
+            put("jumat_agung", "Jumat Agung", (idx - 2).toDouble())
+            put("kenaikan", "Kenaikan Isa Almasih", (idx + 39).toDouble())
+        }
+        out
+    }
+    private val lunarIndex: Set<Int> by lazy { lunarList.map { it.third }.toSet() }
+    /** The moving holidays as (id, name, game day). */
+    val lunarHolidays: List<Triple<String, String, Int>> by lazy { lunarList.map { Triple(it.first, it.second, dayOfIndex(it.third)) } }
 
     /**
      * Ramadan of each year, twelve lunar months apart (about eleven days earlier each year).
@@ -168,7 +269,7 @@ object Tanggal {
             var holiday = (lebaran - 2)..(lebaran + 4)
             val finals = (0 until Campus.SEMESTERS).map { it * Campus.SEMESTER + Campus.UAS_WEEK }.firstOrNull { it in holiday }
             if (finals != null) holiday = (lebaran - 1) until finals
-            Ramadan(start, lebaran, holiday)
+            Ramadan(start, lebaran, holiday, k)
         }
     }
 
