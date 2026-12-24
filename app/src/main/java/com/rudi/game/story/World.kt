@@ -108,10 +108,12 @@ class World {
 
     fun v(name: String): Int = vars[name] ?: 0
     fun has(flag: String) = flag in flags
+    /** Every time money came in, those already folded into monthly summaries included. */
+    fun paydays(): Int = txns.count { it.amount > 0 && !it.label.startsWith(SUMMARY) } + v(PAYDAYS_MERGED)
 
     /**
-     * Keep the save small over years of play: Pay entries older than [TXN_DAYS] days become one line
-     * per month, notifications already seen and older than [NOTE_DAYS] go, and the day-stamped marks
+     * Keep the save small over years of play: Pay entries older than [TXN_DAYS] days become two lines
+     * per month (money in, money out), notifications already seen and older than [NOTE_DAYS] go, and the day-stamped marks
      * of announcements and daily activities from before yesterday are dropped.
      */
     fun prune() {
@@ -119,10 +121,17 @@ class World {
         val old = txns.filter { it.day < cut && !it.label.startsWith(SUMMARY) }
         if (old.isNotEmpty()) {
             txns.removeAll(old.toSet())
-            val merged = old.groupBy { Tanggal.of(it.day).let { d -> d.third * 12 + d.second } }.map { (_, list) ->
+            // Money in and money out stay apart, so the history still shows what came in and what went
+            // out that month, and the number of paydays is kept for the Achievements card.
+            vars[PAYDAYS_MERGED] = v(PAYDAYS_MERGED) + old.count { it.amount > 0 }
+            val merged = old.groupBy { Tanggal.of(it.day).let { d -> d.third * 12 + d.second } }.flatMap { (_, list) ->
                 val first = list.minByOrNull { it.day }!!
-                val (_, m, _) = Tanggal.of(first.day)
-                Txn(first.day, 0, list.sumOf { it.amount }, "$SUMMARY ${Tanggal.MONTHS[m - 1]}: ${list.size} transaksi")
+                val month = Tanggal.MONTHS[Tanggal.of(first.day).second - 1]
+                listOf(true, false).mapNotNull { inn ->
+                    val part = list.filter { (it.amount > 0) == inn && it.amount != 0L }
+                    if (part.isEmpty()) null
+                    else Txn(first.day, if (inn) 0 else 1, part.sumOf { it.amount }, "$SUMMARY $month: ${if (inn) "uang masuk" else "uang keluar"}, ${part.size} transaksi")
+                }
             }
             txns.addAll(0, merged)
             txns.sortBy { it.day * 1440 + it.minutes }
@@ -166,6 +175,8 @@ class World {
         const val TXN_DAYS = 60
         const val NOTE_DAYS = 30
         const val SUMMARY = "Ringkasan"
+        /** Paydays folded into monthly summaries by [prune]. */
+        const val PAYDAYS_MERGED = "gajian_diringkas"
         /** One study year: two semesters of 140 days. */
         const val YEAR_DAYS = 280
         /** Marks a photo deleted from the Gallery that stays in the chat or post it was sent to ([doneEvents]). */
@@ -224,3 +235,4 @@ class World {
         }
     }
 }
+

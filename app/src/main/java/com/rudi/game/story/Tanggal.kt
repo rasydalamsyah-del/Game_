@@ -211,15 +211,6 @@ object Tanggal {
     /** The game day whose dates include calendar index [index]. */
     private fun dayOfIndex(index: Int): Int { var d = 1; while (calendarIndex(d + 1) <= index) d++; return d }
 
-    /** Gregorian Easter Sunday of calendar year [year] as (date, month). */
-    private fun easter(year: Int): Pair<Int, Int> {
-        val a = year % 19; val b = year / 100; val c = year % 100; val d = b / 4; val e = b % 4
-        val f = (b + 8) / 25; val g = (b - f + 1) / 3; val h = (19 * a + b - d - g + 15) % 30
-        val i = c / 4; val k = c % 4; val l = (32 + 2 * e + 2 * i - h - k) % 7; val m = (a + 11 * h + 22 * l) / 451
-        val month = (h + l - 7 * m + 114) / 31; val day = (h + l - 7 * m + 114) % 31 + 1
-        return day to month
-    }
-
     /** Calendar indexes of the moving holidays (for the headline date of a break day), with their game days. */
     private val lunarList: List<Triple<String, String, Int>> by lazy {
         val out = ArrayList<Triple<String, String, Int>>()
@@ -232,24 +223,32 @@ object Tanggal {
             put("isra_mikraj", "Isra Mikraj", Life.newMoon(r.moon - 2) + 26.5)
         }
         // By the moon too: Imlek on the new moon of late January or February, Nyepi the day after
-        // the new moon of March, Waisak on the full moon of May.
-        for (k in 0..90) {
+        // the new moon of March, Waisak on the full moon of May. Each once a calendar year: the
+        // windows are a little longer than a month, so a second moon in one is left out.
+        val once = HashSet<String>()
+        fun yearly(id: String, name: String, index: Double, year: Int) { if (once.add("$id:$year")) put(id, name, index) }
+        for (k in 0..(last / Life.LUNATION).toInt() + 2) {
             val nm = Life.newMoon(k); val i = kotlin.math.ceil(nm).toInt()
             if (i !in 1..last) continue
-            val (d, m, _) = dateOfIndex(i)
-            if ((m == 1 && d >= 21) || (m == 2 && d <= 20)) put("imlek", "Tahun Baru Imlek", nm)
-            if ((m == 3 && d >= 10) || (m == 4 && d <= 9)) put("nyepi", "Hari Raya Nyepi", nm + 1)
+            val (d, m, y) = dateOfIndex(i)
+            if ((m == 1 && d >= 21) || (m == 2 && d <= 20)) yearly("imlek", "Tahun Baru Imlek", nm, y)
+            if ((m == 3 && d >= 10) || (m == 4 && d <= 9)) yearly("nyepi", "Hari Raya Nyepi", nm + 1, y)
             val full = nm + Life.LUNATION / 2
             val fi = kotlin.math.ceil(full).toInt()
-            if (fi in 1..last && dateOfIndex(fi).second == 5) put("waisak", "Hari Raya Waisak", full)
+            if (fi in 1..last) dateOfIndex(fi).let { f -> if (f.second == 5) yearly("waisak", "Hari Raya Waisak", full, f.third) }
         }
-        // By the church calendar: Good Friday and Ascension, from Easter of each spring.
-        for (y in 1..(last / 365 + 1)) {
-            val (ed, em) = easter(2025 + y)
-            val start = calendarIndex(y * World.YEAR_DAYS - World.YEAR_DAYS + 1)
-            val idx = (start until start + 370).firstOrNull { dateOfIndex(it).let { d -> d.first == ed && d.second == em } } ?: continue
-            put("jumat_agung", "Jumat Agung", (idx - 2).toDouble())
-            put("kenaikan", "Kenaikan Isa Almasih", (idx + 39).toDouble())
+        // By the church calendar: Easter is the first Sunday after the first full moon from 21 March,
+        // counted with this game's own moon and weekdays, so Good Friday is always a Friday and
+        // Ascension, 39 days after Easter, a Thursday.
+        for (y in 0 until Life.LIVED_DAYS / World.YEAR_DAYS) {
+            val start = calendarIndex(y * World.YEAR_DAYS + 1)
+            val equinox = (start until start + 370).firstOrNull { dateOfIndex(it).let { d -> d.first == 21 && d.second == 3 } } ?: continue
+            val k = kotlin.math.ceil((equinox - Life.newMoon(0) - Life.LUNATION / 2) / Life.LUNATION).toInt()
+            val fullDay = dayOfIndex(kotlin.math.ceil(Life.newMoon(k) + Life.LUNATION / 2).toInt())
+            val easter = (fullDay + 1..fullDay + 7).first { Campus.dayName(it) == "Minggu" }
+            if (easter + 39 > Life.LIVED_DAYS) continue
+            put("jumat_agung", "Jumat Agung", calendarIndex(easter - 2).toDouble())
+            put("kenaikan", "Kenaikan Isa Almasih", calendarIndex(easter + 39).toDouble())
         }
         out
     }

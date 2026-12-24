@@ -367,7 +367,7 @@ class SettingsApp(private val h: PhoneHost, private val onLook: () -> Unit, priv
             ach.addView(c.ptext((if (seen) "✓ " else "• ") + (if (seen) en.title else "???"), 13.5f, if (seen) W.ink(t.accent) else t.textDim), W.lp().apply { topMargin = c.dp(2) })
         }
         val w = h.engine.w
-        ach.addView(c.ptext("Permainan ini: ${com.rudi.game.story.Tanggal.now(w)}, ${w.galleryPhotos.size} foto, ${w.txns.count { it.amount > 0 }} kali gajian, ${w.calls.size} panggilan", 13f, t.textDim), W.lp().apply { topMargin = c.dp(8) })
+        ach.addView(c.ptext("Permainan ini: ${com.rudi.game.story.Tanggal.now(w)}, ${w.galleryPhotos.size} foto, ${w.paydays()} kali gajian, ${w.calls.size} panggilan", 13f, t.textDim), W.lp().apply { topMargin = c.dp(8) })
         body.addView(ach)
 
         body.addView(W.header(c, "Permainan"))
