@@ -1290,6 +1290,8 @@ class PhoneActivity : Activity(), PhoneHost {
                     for (call in Content.calls.filter { it.incoming && it.cond.ok(e.w) }) e.w.doneEvents += call.id
                     for (t in Content.threads) e.markRead(t.id)
                     e.takeNotices()
+                    // Months of notices from the story so far are old news here; the picture shows the screen, not a banner over it.
+                    e.w.notes.forEach { it.seen = true }
                     refreshHome()
                     when (val what = parts.getOrNull(4) ?: "home") {
                         "home" -> {}
