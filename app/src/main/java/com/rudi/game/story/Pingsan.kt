@@ -22,7 +22,11 @@ object Pingsan {
      * have if less) and at most [COST]. Fainting never pays: Ibu's help below is part of next month's
      * transfer, sent early, and comes at most once every 30 dates.
      */
-    fun bill(money: Long): Long = minOf(COST, maxOf(minOf(MIN_COST, money), money / 10 / 1000 * 1000)).coerceAtLeast(0)
+    fun bill(money: Long): Long = minOf(COST, maxOf(minOf(MIN_COST, money), money / 10 / 1000 * 1000), maxOf(0L, money - KEEP)).coerceAtLeast(0)
+    /** The hospital never takes your last [KEEP]: enough for a few plain meals. */
+    const val KEEP = 20_000L
+    /** Rice Ibu sends when she can't send money (a second stay in a month, or after graduation). */
+    const val RICE = 7
     const val MIN_COST = 25_000L
     /** Money left after the bill below which Ibu sends some, so you can eat and one faint doesn't lead to the next. */
     const val LOW_MONEY = 50_000L
@@ -93,7 +97,13 @@ object Pingsan {
             e.pay(HELP, "Kiriman Ibu dimajukan")
             w2.vars[ADVANCED] = w2.v(ADVANCED) + HELP.toInt()
             e.notify("chat", "Ibu", "Nak, Ibu kirim ${Kos.rp(HELP)} dulu buat makan. Nanti kiriman bulan depan Ibu kurangi segitu, ya. Yang penting kamu sehat.")
-        } else if (!first) e.notify("chat", "Ibu", "Nak, Ibu dengar kamu ke rumah sakit lagi. Makan yang teratur ya, jangan begadang. Ibu doakan dari sini.")
+        }
+        // Little money and no money from Ibu this time: a parcel of rice from home, to cook in your room.
+        val rice = !helped && w2.money < LOW_MONEY
+        if (rice) {
+            e.apply(listOf(Effect.Item("beras", RICE)))
+            e.notify("chat", "Ibu", "Nak, Ibu kirim beras dari rumah lewat travel, sudah sampai di kos. Masak nasi sendiri ya, jangan sampai tidak makan.")
+        } else if (!helped && !first) e.notify("chat", "Ibu", "Nak, Ibu dengar kamu ke rumah sakit lagi. Makan yang teratur ya, jangan begadang. Ibu doakan dari sini.")
         e.refresh()
         val paid = if (bill > 0) "Perawat menyerahkan nota ${Kos.rp(bill)} yang sudah dibayar lewat Pay." else "Perawat bilang biayanya diberi keringanan kali ini."
         val (said, advice) = nurse(why, atHome)
@@ -103,6 +113,7 @@ object Pingsan {
             Line.Say("Perawat", said + " Infusnya sudah habis, kamu boleh pulang."),
             Line.Say("", "$paid Ada nasi kotak dan sebotol air di meja samping ranjang. Kamu menghabiskannya."),
             if (helped) Line.Say("", "HP-mu bergetar. Ibu mengirim sebagian kiriman bulan depan lebih dulu, dengan pesan pendek: buat makan.") else null,
+            if (rice) Line.Say("", "HP-mu bergetar. Ibu mengirim sekarung kecil beras dari rumah ke kosmu. Nasi bisa kamu masak sendiri di kamar, tanpa uang.") else null,
             Line.Say("Perawat", advice),
         ))
     }

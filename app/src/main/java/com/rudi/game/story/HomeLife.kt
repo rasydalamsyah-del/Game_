@@ -30,6 +30,9 @@ object HomeLife {
         Activity("minum", "Minum air putih", "Minum +20", 5, listOf(n(Needs.MINUM, 20))),
         Activity("masak", "Masak di rumah", "Makan +45, Waras +3, Energi -4. Pakai 1 bahan masakan", 45,
             listOf(n(Needs.MAKAN, 45), n(Needs.WARAS, 3), n(Needs.ENERGI, -4)), needs = "bahan_masak"),
+        // Rice Ibu sent from home: a plain meal that costs nothing, so an empty wallet never means an empty stomach.
+        Activity("nasi", "Masak nasi dari beras Ibu", "Makan +25, Energi -2. Pakai 1 beras kiriman Ibu · gratis", 30,
+            listOf(n(Needs.MAKAN, 25), n(Needs.ENERGI, -2)), needs = "beras"),
         // The same packet as in the shops: same price, same food, same small cost to health.
         Activity("mi", "Masak mi instan", "Makan +20, Sehat -1 · Rp 4.000", 20, listOf(Effect.Money(-4_000, "Mi instan"), n(Needs.MAKAN, 20), n(Needs.SEHAT, -1)), price = 4_000),
         Activity("tidur_siang", "Tidur siang", "Energi +25, Waras +3 · antara 11.00 dan 16.00, sekali sehari", 90,

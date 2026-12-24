@@ -73,8 +73,8 @@ class Review23Test {
         poor.w.minutes = 12 * 60; poor.w.location = "taman"
         Needs.set(poor.w, Needs.SEHAT, 0)
         Pingsan.happen(poor)
-        assertEquals(-20_000L, poor.w.txns.filter { it.label.contains("IGD") }.sumOf { it.amount })
-        assertEquals(Pingsan.HELP, poor.w.money)
+        assertEquals("the hospital leaves the last Rp 20.000", 0L, poor.w.txns.filter { it.label.contains("IGD") }.sumOf { it.amount })
+        assertEquals(20_000 + Pingsan.HELP, poor.w.money)
         // The IGD can also be visited by choice.
         val igd = HomeLife.all.first { it.id == "igd" }
         assertEquals("rumah_sakit", igd.place)

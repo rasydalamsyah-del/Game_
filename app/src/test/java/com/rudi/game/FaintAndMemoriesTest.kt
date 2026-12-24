@@ -105,14 +105,15 @@ class FaintAndMemoriesTest {
         assertEquals(150_000L, Pingsan.bill(3_000_000))
         assertEquals(40_000L, Pingsan.bill(400_000))
         assertEquals(25_000L, Pingsan.bill(60_000))
-        assertEquals(10_000L, Pingsan.bill(10_000))
+        assertEquals("never the last Rp 20.000", 0L, Pingsan.bill(10_000))
+        assertEquals(15_000L, Pingsan.bill(35_000))
         val e = afterBab1()
         assertNotNull(com.rudi.game.story.Kos.nextTransfer(e.w))
         e.w.money = 10_000
         e.w.minutes = 12 * 60; e.w.location = "taman"
         Needs.set(e.w, Needs.SEHAT, 0)
         Pingsan.happen(e)
-        assertEquals("Ibu sends part of next month early", Pingsan.HELP, e.w.money)
+        assertEquals("Ibu sends part of next month early", 10_000 + Pingsan.HELP, e.w.money)
         assertEquals(Pingsan.HELP.toInt(), e.w.v(Pingsan.ADVANCED))
         // A second faint soon after brings no more.
         e.sleep()
@@ -120,7 +121,12 @@ class FaintAndMemoriesTest {
         e.w.minutes = 12 * 60; e.w.location = "taman"
         Needs.set(e.w, Needs.SEHAT, 0)
         Pingsan.happen(e)
-        assertEquals(0L, e.w.money)
+        assertEquals("no more money, but never nothing left", 10_000L, e.w.money)
+        // Rice from home instead, cooked in your room for nothing.
+        assertEquals(Pingsan.RICE, e.w.bag["beras"])
+        val nasi = com.rudi.game.story.HomeLife.all.first { it.id == "nasi" }
+        assertEquals(0L, nasi.price)
+        assertEquals("beras", nasi.needs)
         // The next monthly transfer is that much smaller.
         val due = com.rudi.game.story.Kos.nextTransfer(e.w)!!
         while (e.w.day < due) e.sleep()

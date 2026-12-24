@@ -50,3 +50,4 @@ Ditambahkan 24 Des 2026 (siang), disusun dengan kode (Python/PIL) dari latar dan
 - cg_19 dan cg_20 (dengan versi _f untuk pemain perempuan) dibuat ulang: kamu bertoga di tengah. Kepala dari create_male/create_female,
   toga, kerah dan selempang digambar dengan kode; foto keluarga dicetak miring di halaman album; Tujuh Toga malam hari di Bukit Senja.
 - portrait_nadia.webp: tulisan Inggris di buku catatan Nadia ditutup warna sampul.
+- cg_19/cg_20 (24 Des sore): Tujuh Toga dua baris supaya semua wajah terlihat, tepi jubah dihaluskan; foto keluarga tanpa noda di leher, tulisan bingkai lebih besar.

@@ -30,6 +30,8 @@ object Catalog {
         // Only the mall sells it (its shop lists every item); "Lamar" in a chat's Ajak uses it.
         Item("cincin", "Cincin perak", 300_000, "hadiah", "Cincin perak sederhana dalam kotak beludru. Untuk melamar orang yang kamu sayangi."),
         // Kebutuhan
+        // Not sold anywhere: Ibu sends it from home (Pingsan), to cook in your room for free.
+        Item("beras", "Beras kiriman Ibu", 0, "kebutuhan", "Sekantong kecil beras dari rumah, cukup untuk sekali masak nasi di kos.", emptyMap()),
         Item("bahan_masak", "Bahan masakan", 20_000, "kebutuhan", "Beras, telur, sayur dan bumbu untuk sekali masak di rumah. Lebih hemat dari beli jadi.", emptyMap()),
         Item("obat_flu", "Obat flu", 18_000, "kebutuhan", "Meredakan pilek dan pusing.", n(Needs.SEHAT to 25)),
         Item("vitamin", "Vitamin C", 30_000, "kebutuhan", "Satu tablet sehari, badan lebih segar.", n(Needs.SEHAT to 10, Needs.ENERGI to 5), gift = true),
