@@ -67,6 +67,10 @@ object HomeLife {
             emptyList(), cond = Cond(all = setOf(Engine.RAMADAN_NIGHTS, Engine.ALARM_SAHUR))),
         Activity("tidur_lagi", "Tidur lagi sampai pagi", "Energi +10 · setelah sahur, sampai sekitar pukul 07.00", 200,
             listOf(n(Needs.ENERGI, 10)), from = 3 * 60, until = 5 * 60 + 30, perDay = true, cond = Cond(all = setOf(Engine.RAMADAN))),
+        // Salsa's call in the morning (Kejadian "bukber_grup"): the evening happens here, not on the phone.
+        Activity("bukber_dadakan", "Bukber dadakan bersama Salsa dan Gilang", "Makan +30, Minum +25, Waras +8 · Rp 30.000 · 17.00 sampai 19.30", 90,
+            listOf(Effect.Money(-30_000, "Bukber di Warung Bu Sri"), n(Needs.MAKAN, 30), n(Needs.MINUM, 25), n(Needs.WARAS, 8), Effect.Var("salsa", 1), Effect.Var("gilang", 1)),
+            place = "warung", price = 30_000, from = 17 * 60, until = 19 * 60 + 30, perDay = true, cond = Cond(all = setOf(Kejadian.BUKBER))),
         Activity("takjil", "Beli takjil di pasar takjil", "Makan +15, Minum +20, Waras +3 · kolak, gorengan, es buah · Rp 15.000 · 15.30 sampai 18.30", 30,
             listOf(Effect.Money(-15_000, "Takjil di pasar takjil"), n(Needs.MAKAN, 15), n(Needs.MINUM, 20), n(Needs.WARAS, 3)), place = "masjid", price = 15_000,
             from = 15 * 60 + 30, until = 18 * 60 + 30, perDay = true, cond = Cond(all = setOf(Engine.RAMADAN))),
@@ -127,6 +131,7 @@ object HomeLife {
             "alarm_sahur_off" -> "Alarm sahur dimatikan."
             "tidur_lagi" -> "Kamu tidur lagi sampai matahari naik."
             "sahur" -> "Nasi, telur dan teh hangat sebelum imsak. Kos masih gelap, tapi dari jauh terdengar orang membangunkan sahur."
+            "bukber_dadakan" -> "Es teh, ayam bakar dan obrolan sampai azan isya. Gilang menghabiskan dua porsi, Salsa memotret semua piring."
             "takjil" -> "Kolak pisang, dua gorengan dan es buah. Lapak-lapak penuh orang yang menunggu azan."
             "buka_puasa" -> "Azan magrib. Kurma, teh manis dan nasi kotak dibagikan di serambi masjid, dan kamu duduk di antara tetangga yang belum kamu kenal namanya."
             "skripsi" -> "Satu bagian skripsimu selesai. Naskahnya makin tebal, dan kopimu makin dingin."

@@ -50,24 +50,23 @@ object Kejadian {
     val all: List<Event> = listOf(
         // --- kesehatan
         // --- Ramadan (Tanggal.ramadan): the month has its own small things.
-        Event("patroli_sahur", "Patroli sahur", "Pukul tiga pagi, anak-anak kampung lewat depan kos sambil memukul galon dan kentongan. \"Sahur! Sahur!\"", 6,
+        Event("patroli_sahur", "Patroli sahur", "Pagi ini Pak Darto mampir ke kos membawa kaleng biskuit bekas. Anak-anak kampung yang tiap dini hari patroli membangunkan sahur dengan kentongan sedang mengumpulkan uang untuk buka bersama di musala.", 6,
             cond = { Tanggal.ramadan(it.w.day) },
             picks = listOf(
-                Pick("Keluar dan beri mereka jajan (Rp 10.000)", "Mereka bersorak dan memukul galon lebih keras di depan kosmu. Kamu tertawa, sudah terlanjur bangun.", cost = 10_000L) {
-                    it.pay(-10_000, "Jajan patroli sahur"); Needs.add(it.w, Needs.WARAS, 6) },
-                Pick("Tutup jendela dan tarik selimut", "Suara kentongan menjauh ke gang sebelah. Kamu tidur lagi sebentar.") {
-                    Needs.add(it.w, Needs.ENERGI, 3) })),
-        Event("bukber_grup", "Ajakan bukber di grup kelas", "Salsa menulis di grup kelas: \"Bukber dadakan sore ini di warung lesehan dekat kampus. Yang mau ikut, angkat tangan.\"", 5,
-            cond = { Tanggal.ramadan(it.w.day) && knows(it, "salsa") },
+                Pick("Ikut menyumbang (Rp 10.000)", "Pak Darto mengangguk senang. \"Nanti dini hari mereka pukul kentongan paling keras di depan kosmu.\"", cost = 10_000L) {
+                    it.pay(-10_000, "Sumbangan patroli sahur"); Needs.add(it.w, Needs.WARAS, 6) },
+                Pick("Maaf, Pak, lain kali", "Pak Darto tersenyum dan lanjut mengetuk kamar sebelah.") {})),
+        // A call, not a chat: what Salsa says lives here, and the evening itself is at the warung (HomeLife "bukber_dadakan").
+        Event("bukber_grup", "Ajakan bukber dadakan", "Salsa meneleponmu sebentar: \"Nanti sore bukber dadakan di Warung Bu Sri, dekat kosmu. Gilang sudah pesan tempat. Ikut?\"", 5,
+            cond = { Tanggal.ramadan(it.w.day) && knows(it, "salsa") && !it.w.has("lulus") && !nearClassBukber(it.w.day) },
             picks = listOf(
-                Pick("Ikut bukber (Rp 30.000)", "Es teh, ayam bakar dan obrolan sampai tarawih. Gilang menghabiskan dua porsi.", until = 17 * 60, cost = 30_000L) {
-                    it.pay(-30_000, "Bukber kelas"); Needs.add(it.w, Needs.MAKAN, 30); Needs.add(it.w, Needs.MINUM, 25); Needs.add(it.w, Needs.WARAS, 8)
-                    it.apply(listOf(Effect.Var("salsa", 1), Effect.Var("gilang", 1))) },
-                Pick("Tidak ikut, buka di kos saja", "Kamu membalas dengan stiker tangan menangkup. Grup tetap ramai sampai magrib.") {
+                Pick("Ikut, nanti aku datang", "\"Jam setengah enam ya.\" Bukber menunggu di Warung Bu Sri antara 17.00 dan 19.30.") {
+                    it.w.flags += BUKBER },
+                Pick("Tidak ikut, buka di kos saja", "\"Oke, lain kali ya.\" Salsa menutup telepon.") {
                     Needs.add(it.w, Needs.WARAS, -1) })),
-        Event("takjil_tetangga", "Takjil dari tetangga", "Tetangga kamar sebelah mengetuk pintu membawa sebungkus kolak pisang. \"Kebanyakan, buat buka nanti.\"", 4,
+        Event("takjil_tetangga", "Takjil dari tetangga", "Tetangga kamar sebelah mengetuk pintu membawa sebungkus kolak pisang. \"Kebanyakan, buat buka nanti.\" Kolaknya kamu simpan di Tas.", 4,
             cond = { Tanggal.ramadan(it.w.day) },
-            now = { Needs.add(it.w, Needs.MAKAN, 10); Needs.add(it.w, Needs.MINUM, 10); Needs.add(it.w, Needs.WARAS, 3) }),
+            now = { it.apply(listOf(Effect.Item("kolak", 1))) }),
         Event("flu", "Demam dan flu", "Kepalamu berat dan badanmu panas. Sepertinya kamu kena flu.", 4,
             now = { Needs.hurt(it.w, "flu", 12); Needs.add(it.w, Needs.ENERGI, -15) },
             picks = listOf(
@@ -212,7 +211,7 @@ object Kejadian {
     fun recent(w: World, ev: Event): Boolean = (w.day - REST until w.day).any { w.has("kej_hari_" + ev.id + "@" + it) }
 
     /** Today's event that still waits for your choice, or null. */
-    fun pending(w: World): Event? = w.flags.firstOrNull { it.startsWith(TODAY) }?.let { f -> all.firstOrNull { TODAY + it.id == f } }
+    fun pending(w: World): Event? = w.flags.filter { it.startsWith(TODAY) }.firstNotNullOfOrNull { f -> all.firstOrNull { TODAY + it.id == f } }
 
     /** What happened today, for the Rumah app, or null. */
     fun today(w: World): Event? = if (w.vars[LAST] == w.day) all.getOrNull(w.v(WHICH)) else null
@@ -235,6 +234,10 @@ object Kejadian {
         roll(e, null)
     }
     const val DAWN = 5 * 60
+    /** Said yes to Salsa's call: tonight's bukber at the warung (cleared with the day's other event flags). */
+    const val BUKBER = TODAY + "bukber_dadakan"
+    /** The class's own bukber at Kafe Lentera (KotaHidup, Ramadan start + 10): no second bukber on the days around it. */
+    fun nearClassBukber(day: Int) = Tanggal.ramadans.any { kotlin.math.abs(day - (it.start + 10)) <= 2 }
     private const val WAITING = TODAY + "menunggu_pagi"
 
     /** Tests that count money to the rupiah switch the morning's chance off. */
