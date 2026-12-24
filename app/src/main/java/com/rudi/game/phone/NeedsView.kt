@@ -209,7 +209,7 @@ object NeedsCard {
             if (e.w.location == "rumah" && e.w.ending == null) {
                 body.addView(W.header(c, "Di rumah"))
                 for (a in Needs.HOME_ACTIONS) {
-                    val b = W.button(c, a.label + "  ·  " + a.desc, filled = false) {
+                    val b = W.button(c, a.label + "  ·  " + a.desc + if (com.rudi.game.story.Puasa.breaks(h.engine.w, a.effects)) com.rudi.game.story.Puasa.NOTE else "", filled = false) {
                         if (!Needs.canDo(h.engine.w, a)) return@button
                         h.engine.apply(a.effects)
                         h.sfx(Sfx.POP)

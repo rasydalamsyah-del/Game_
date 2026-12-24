@@ -402,6 +402,14 @@ object KotaHidup {
                 ), listOf(
                     Reply("Seru sekali. Tahun depan aku ikut.", listOf(friend("salsa", 1)), listOf(g("salsa", "Aku tagih"), g("nayla", "Selamat berbuka juga di masjid tadi"))),
                 )),
+                // Said "Aku datang" and never came: Salsa asks after you, and a promise to seven friends counts.
+                Beat("bukber_absen_${r.start}", "grup_kelas", Cond(dayFrom = bukber, dayTo = bukber, from = 20 * 60, all = LIFE + setOf("ikut_bukber_" + r.start), none = setOf("hadir_bukber_" + r.start)), listOf(
+                    g("salsa", "Kursimu kosong sampai akhir. Kamu baik-baik saja?"),
+                    g("nayla", "Aku sudah pesan tempat untuk tujuh orang, yang datang enam"),
+                ), listOf(
+                    Reply("Maaf, aku tidak jadi datang. Harusnya aku kabari.", listOf(Percaya.change("salsa", -3), friend("salsa", -1)), listOf(g("salsa", "Lain kali kabari ya. Kami sempat menunggu"), g("gilang", "Kolakmu aku yang habiskan, jadi tenang saja"))),
+                    Reply("Maaf, ada urusan mendadak. Aku traktir es teh minggu depan.", listOf(Percaya.change("salsa", -2), friend("nayla", -1)), listOf(g("salsa", "Aku catat. Es teh ukuran besar"), g("nayla", "Yang penting kamu baik-baik saja"))),
+                )),
                 Beat("ngabuburit_${r.start}", "aira", Cond(dayFrom = r.start + 5, dayTo = r.start + 5, from = 16 * 60 + 30, until = 18 * 60, all = LIFE, none = setOf("bab1_akhir_terlambat")), listOf(
                     t("Lagi ngabuburit di dermaga. Langitnya oranye sekali"),
                     t("Di sini ada yang jual es kelapa muda, antreannya sampai ujung"),
@@ -414,14 +422,28 @@ object KotaHidup {
         }
     }
     private val ramadanScenes: List<Scene> by lazy {
-        writtenRamadans.map { r ->
+        writtenRamadans.flatMap { r ->
             val bukber = r.start + 10
-            Scene("bukber_${r.start}", "Buka bersama", Cond(dayFrom = bukber, dayTo = bukber, from = 17 * 60, until = 20 * 60, at = "kafe", all = LIFE + setOf("ikut_bukber_" + r.start)), listOf(
-                Say("", "Kafe Lentera penuh meja panjang. Gelas-gelas es teh berembun menunggu azan, dan tidak ada yang berani menyentuhnya."),
-                Say("", "Azan magrib terdengar dari Masjid Al-Hikmah. Fikri membagikan kurma dari ibunya, satu untuk tiap orang, dua untuk Gilang."),
-                Say("Salsa", "Foto dulu sebelum kolaknya habis. Satu, dua...", Mood.SENYUM),
-                Say("", "Kalian makan, tertawa, lalu tinggal sampai lampu kafe dimatikan setengah."),
-            ), effects = listOf(friend("salsa", 1), friend("fikri", 1), friend("gilang", 1), Effect.Money(-35_000, "Bukber di Kafe Lentera"), Effect.Need(Needs.MAKAN, 35), Effect.Need(Needs.MINUM, 35), Effect.Need(Needs.WARAS, 10), Effect.Flag(Kejadian.BERBUKA), Effect.Time(90)))
+            val came = "hadir_bukber_" + r.start
+            val promised = LIFE + setOf("ikut_bukber_" + r.start)
+            // Already broke the fast tonight (mosque, warung): no second iftar at the kafe.
+            val notYet = setOf(Kejadian.BERBUKA, came)
+            val shared = listOf(friend("salsa", 1), friend("fikri", 1), friend("gilang", 1), Effect.Flag(Kejadian.BERBUKA), flag(came))
+            listOf(
+                Scene("bukber_${r.start}", "Buka bersama", Cond(dayFrom = bukber, dayTo = bukber, from = 17 * 60, until = Puasa.MAGRIB, at = "kafe", all = promised, none = notYet), listOf(
+                    Say("", "Kafe Lentera penuh meja panjang. Gelas-gelas es teh berembun menunggu azan, dan tidak ada yang berani menyentuhnya."),
+                    Say("", "Azan magrib terdengar dari Masjid Al-Hikmah. Fikri membagikan kurma dari ibunya, satu untuk tiap orang, dua untuk Gilang."),
+                    Say("Salsa", "Foto dulu sebelum kolaknya habis. Satu, dua...", Mood.SENYUM),
+                    Say("", "Kalian makan, tertawa, lalu tinggal sampai lampu kafe dimatikan setengah."),
+                ), effects = listOf(Effect.Time(90)) + shared + listOf(Effect.Money(-35_000, "Bukber di Kafe Lentera"), Effect.Need(Needs.MAKAN, 35), Effect.Need(Needs.MINUM, 35), Effect.Need(Needs.WARAS, 10))),
+                // Coming after magrib: the azan has gone, the chair hasn't.
+                Scene("bukber_telat_${r.start}", "Buka bersama", Cond(dayFrom = bukber, dayTo = bukber, from = Puasa.MAGRIB, until = 20 * 60, at = "kafe", all = promised, none = notYet), listOf(
+                    Say("", "Azan magrib sudah lewat waktu kamu sampai. Meja panjang di Kafe Lentera penuh piring setengah kosong."),
+                    Say("Salsa", "Akhirnya! Kursimu masih ada. Kolaknya tinggal sedikit, tapi Gilang belum sempat menghabiskan.", Mood.SENYUM),
+                    Say("Gilang", "Aku menjaganya dengan sepenuh hati. Hampir gagal."),
+                    Say("", "Kamu makan sambil mendengar cerita yang tadi kamu lewatkan, lalu tinggal sampai lampu kafe dimatikan setengah."),
+                ), effects = listOf(Effect.Time(60)) + shared + listOf(Effect.Money(-30_000, "Bukber di Kafe Lentera"), Effect.Need(Needs.MAKAN, 30), Effect.Need(Needs.MINUM, 30), Effect.Need(Needs.WARAS, 8))),
+            )
         }
     }
 

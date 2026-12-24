@@ -91,9 +91,6 @@ class WebApp(private val h: PhoneHost) {
     fun build(): View {
         val body = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
         val bar = W.row(c).apply { setPadding(c.dp(12), c.dp(10), c.dp(12), c.dp(6)) }
-        val back = c.ptext("‹", 26f, t.text, bold = true).apply { setPadding(c.dp(8), 0, c.dp(12), 0) }
-        W.tappable(back) { if (history.size > 1) { history.removeAt(history.lastIndex); load(history.removeAt(history.lastIndex)) } }
-        bar.addView(back)
         address = EditText(c).apply {
             isSingleLine = true; textSize = 14f; setTextColor(t.text)
             imeOptions = EditorInfo.IME_ACTION_GO
@@ -124,6 +121,8 @@ class WebApp(private val h: PhoneHost) {
             "beranda.sj" -> { home(); return }
             "berita.sj" -> { headlines(); return }
             "forum.sj" -> { forum(); return }
+            "kenanga.sj" -> { kenanga(); return }
+            "kerja.sj" -> { jobs(); return }
         }
         for (para in page.body.split("\n\n")) {
             val buy = Regex("\\[\\[beli:([^:]+):(\\d+):([^\\]]+)]]").find(para)
@@ -157,6 +156,60 @@ class WebApp(private val h: PhoneHost) {
         }
     }
 
+    /** Back inside Jelajah (the bar's arrow and Android's Back): the page before, while there is one. */
+    fun goBack(): Boolean {
+        if (history.size <= 1) return false
+        history.removeAt(history.lastIndex); load(history.removeAt(history.lastIndex)); return true
+    }
+
+    private fun buyButton(id: String, price: Long, label: String, item: String? = null) {
+        val owned = e.w.has("beli_$id")
+        val btn = W.button(c, if (owned) "Sudah dibeli" else "Beli $label · ${SaveStore.money(price)}", color = Apps.WEB.color) {
+            h.overlay.confirm("Beli $label seharga ${SaveStore.money(price)} dengan Pay?", "Beli") {
+                if (e.buy(id, price, label)) {
+                    item?.let { e.apply(listOf(com.rudi.game.story.Effect.Item(it, 1))) }
+                    h.sfx(Sfx.COIN); h.changed(); h.toast(if (item != null) "Pembelian berhasil, ada di Tas" else "Pembelian berhasil")
+                    history.removeAt(history.lastIndex); load("kenanga.sj")
+                } else { h.sfx(Sfx.ERROR); h.toast("Saldo Pay tidak cukup") }
+            }
+        }
+        W.disable(btn, owned)
+        content.addView(btn, W.lp().apply { bottomMargin = c.dp(12) })
+    }
+
+    /** Toko Buku Kenanga: the carved bookmark, and what the season brings (Lebaran cards, a new year's diary). */
+    private fun kenanga() {
+        val day = e.w.day
+        content.addView(c.ptext("Pembatas buku kayu ukir tangan. Rp 35.000.", 16f, t.text), W.lp().apply { bottomMargin = c.dp(8) })
+        buyButton("pembatas", 35_000, "Pembatas buku kayu")
+        com.rudi.game.story.Tanggal.ramadans.firstOrNull { day in (it.lebaran - 20)..(it.lebaran + 2) }?.let { r ->
+            content.addView(c.ptext("Musim Lebaran: kartu bergambar ketupat dan lentera. Rp 12.000.", 16f, t.text), W.lp().apply { bottomMargin = c.dp(8) })
+            buyButton("kartu_lebaran_${r.start}", 12_000, "Kartu Lebaran", "kartu_lebaran")
+        }
+        val date = com.rudi.game.story.Tanggal.datesOf(day).first()
+        if (date.second == 12 || (date.second == 1 && date.first <= 10)) {
+            val year = if (date.second == 12) date.third + 1 else date.third
+            content.addView(c.ptext("Agenda tahun baru bersampul kain. Rp 28.000.", 16f, t.text), W.lp().apply { bottomMargin = c.dp(8) })
+            buyButton("agenda_$year", 28_000, "Agenda tahun baru", "agenda")
+        }
+        content.addView(link("Kembali ke beranda", "beranda.sj"))
+    }
+
+    /** Lowongan Kerja: the openings the Kerja app takes applications for, so the site and the app agree. */
+    private fun jobs() {
+        val open = com.rudi.game.story.Lowongan.visible(e.w)
+        content.addView(c.ptext("Lowongan yang sedang dibuka di Kota Senja. Lamaran dikirim lewat aplikasi Kerja.", 14f, t.textDim), W.lp().apply { bottomMargin = c.dp(10) })
+        if (open.isEmpty()) content.addView(W.empty(c, "Belum ada lowongan baru minggu ini."))
+        for (o in open) {
+            val card = W.card(c)
+            card.addView(c.ptext(o.employer, 16f, t.text, bold = true))
+            card.addView(c.ptext(o.test, 13f, t.textDim), W.lp().apply { topMargin = c.dp(2) })
+            content.addView(card, W.lp().apply { bottomMargin = c.dp(10) })
+        }
+        content.addView(W.button(c, "Buka aplikasi Kerja", filled = false, color = Apps.WORK.color) { h.openApp("work") })
+        content.addView(link("Kembali ke beranda", "beranda.sj"))
+    }
+
     /** Beranda: a card for each site you can open, with a line on what it is. */
     private fun home() {
         content.addView(c.ptext("Situs yang sering dibuka warga Kota Senja.", 14f, t.textDim), W.lp().apply { bottomMargin = c.dp(10) })
@@ -164,7 +217,9 @@ class WebApp(private val h: PhoneHost) {
             Triple("berita.sj", "Berita Kota", "Kabar terbaru dari Kota Senja"),
             Triple("forum.sj", "Forum Warga", "Obrolan dan info dari tetangga"),
             Triple("kenanga.sj", "Toko Buku Kenanga", "Buku dan pernak-pernik kayu"),
+            Triple("kereta.sj", "Kereta Stasiun Senja", "Jadwal kereta dan loket tiket"),
             Triple("lowongan.sj", "Info Pertukaran Mahasiswa", "Program pertukaran dan beasiswa kampus"),
+            Triple("kerja.sj", "Lowongan Kerja Kota Senja", "Kerja paruh waktu dan lowongan untuk lulusan"),
         ).filter { e.page(it.first) != null }
         for ((url, title, desc) in sites) {
             val card = W.card(c)
@@ -229,14 +284,14 @@ class MusicApp(private val h: PhoneHost) {
         hero.addView(c.ptext(now?.mood ?: "Pilih lagu di bawah", 14f, t.textDim, gravity = Gravity.CENTER))
         val controls = W.row(c).apply { gravity = Gravity.CENTER; setPadding(0, c.dp(14), 0, 0) }
         val play = W.button(c, if (Audio.playing) "Jeda" else "Putar", color = Apps.MUSIC.color) {
-            if (Audio.playing) Audio.pause() else if (Audio.current != null) Audio.resume() else Content.tracks.first().id.let { Audio.chosen = it; Audio.play(it) }
+            if (Audio.playing) Audio.userPause() else if (Audio.current != null) Audio.userPlay() else Content.tracks.first().id.let { Audio.chosen = it; Audio.userPlay(); Audio.play(it) }
             refresh()
         }
         controls.addView(play)
         controls.addView(W.button(c, "Berikutnya", filled = false, color = Apps.MUSIC.color) {
             val open = Content.tracks.filter { e.trackUnlocked(it) }
             val i = open.indexOfFirst { it.id == Audio.current?.substringBefore('+') }
-            open[(i + 1) % open.size].id.let { Audio.chosen = it; Audio.play(it) }; refresh()
+            open[(i + 1) % open.size].id.let { Audio.chosen = it; Audio.userPlay(); Audio.play(it) }; refresh()
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = c.dp(10) })
         hero.addView(controls)
         body.addView(hero)
@@ -264,7 +319,7 @@ class MusicApp(private val h: PhoneHost) {
             mid.addView(c.ptext(tr.title, 16f, if (open) t.text else t.textDim, bold = playingThis))
             mid.addView(c.ptext(if (open) "${tr.mood} · ${tr.bpm} bpm" else hint(tr.unlock), 12f, t.textDim))
             row.addView(mid, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            if (open) W.tappable(row) { Audio.chosen = tr.id; Audio.play(tr.id); h.toast("Memutar ${tr.title}"); row.postDelayed({ refresh() }, 300) }
+            if (open) W.tappable(row) { Audio.chosen = tr.id; Audio.userPlay(); Audio.play(tr.id); h.toast("Memutar ${tr.title}"); row.postDelayed({ refresh() }, 300) }
             body.addView(row)
         }
         return h.nav.page(Apps.MUSIC.name, Apps.MUSIC.color, W.scroll(c, body))

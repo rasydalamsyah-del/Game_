@@ -72,7 +72,8 @@ class Engine(val w: World) {
     val tempNow: Int get() = sky.temp
 
     private fun syncWeatherFlags() {
-        if (weather.kind == "hujan") w.flags += "hujan" else w.flags -= "hujan"
+        // Rain only in the parts of the day it falls ("Hujan deras sore hari" leaves the morning dry, and the hill open).
+        if (Content.rainingAt(w.day, w.minutes)) w.flags += "hujan" else w.flags -= "hujan"
     }
 
     /** Move the clock forward, but never past midnight (sleep moves to the next day). */
@@ -102,6 +103,7 @@ class Engine(val w: World) {
         // Ramadan with the sahur alarm on (HomeLife): up at 03.30 to eat before dawn, a little more tired.
         if (w.has(ALARM_SAHUR) && Tanggal.ramadan(w.day)) { w.minutes = 3 * 60 + 30; Needs.add(w, Needs.ENERGI, -5) }
         w.location = "rumah"
+        Puasa.morning(w)
         w.markDayStart()
         Romance.nightly(this)   // closeness fades with someone you have ignored for days
         AiraJauh.nightly(this)  // Aira, far away, writes first after two quiet weeks
@@ -152,6 +154,7 @@ class Engine(val w: World) {
     /** Deliver new chat beats and record notices. Call after anything changes. */
     fun refresh() {
         Kejadian.later(this)   // the day's small event, held back while you were up for sahur
+        Puasa.check(this)      // magrib ends a fast held all day
         // Note any choice made since the last look, in order: the recap names the newest one.
         for (k in ChoiceMap.keysTaken(w)) if (k !in w.picks) w.picks += k
         syncWeatherFlags()

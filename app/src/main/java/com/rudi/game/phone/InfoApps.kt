@@ -95,6 +95,8 @@ class CalendarApp(private val h: PhoneHost) {
             if (events.isEmpty() && steps.isEmpty() && d != e.w.day) continue
             body.addView(W.header(c, (if (d == e.w.day) "Hari ini · " else "") + com.rudi.game.story.Campus.dayName(d) + ", " + com.rudi.game.story.Tanggal.span(d) +
                 (com.rudi.game.story.Tanggal.holidayOn(d)?.let { " · " + it.name } ?: "")))
+            // Ramadan days: the times of the fast, the same as the sahur and buka puasa windows.
+            com.rudi.game.story.Puasa.schedule(d)?.let { body.addView(c.ptext("Jadwal puasa: $it", 13.5f, W.ink(Apps.CALENDAR.color), bold = true).apply { setPadding(c.dp(4), 0, 0, c.dp(4)) }) }
             if (events.isEmpty() && steps.isEmpty()) body.addView(c.ptext("Tidak ada acara.", 14f, t.textDim).apply { setPadding(c.dp(4), 0, 0, c.dp(4)) })
             // Steps and appointments in one list by time: a step without an hour goes first, one with a part of
             // the day sits where that part begins.
@@ -333,20 +335,24 @@ class WeatherApp(private val h: PhoneHost) {
         hero.addView(c.ptext("Kota Senja · ${com.rudi.game.story.Tanggal.full(e.w.day)} · ${e.w.slot.label}", 13f, t.textDim, gravity = Gravity.CENTER), W.lp().apply { topMargin = c.dp(6) })
         body.addView(hero)
         if (sky.rain) body.addView(c.ptext("Jalan ke Bukit Senja ditutup karena licin.", 14f, W.ink(0xFFE5484D.toInt(), t.bg), gravity = Gravity.CENTER), W.lp().apply { topMargin = c.dp(10) })
+        else Slot.values().firstOrNull { it.ordinal > e.w.slot.ordinal && sky.kindAt(it) == "hujan" }?.let { s ->
+            body.addView(c.ptext("Hujan mulai ${s.label.lowercase()}. Jalan ke Bukit Senja akan ditutup saat hujan.", 14f, t.textDim, gravity = Gravity.CENTER), W.lp().apply { topMargin = c.dp(10) })
+        }
         // Today by part of the day, like a phone's hourly strip.
         body.addView(W.header(c, "Hari ini"))
         val strip = W.row(c).apply { setPadding(0, c.dp(4), 0, c.dp(4)) }
         for (s in Slot.values()) {
             val cell = W.col(c, padH = 0, padV = 6).apply { gravity = Gravity.CENTER_HORIZONTAL; if (s == e.w.slot) background = com.rudi.game.ui.roundRect(t.surface, c.dpf(14)) }
             cell.addView(c.ptext(s.label, 13f, if (s == e.w.slot) t.text else t.textDim, bold = s == e.w.slot, gravity = Gravity.CENTER))
-            cell.addView(WeatherIcon(c, sky.kind, night = s == Slot.MALAM), LinearLayout.LayoutParams(c.dp(30), c.dp(30)).apply { topMargin = c.dp(4); bottomMargin = c.dp(4) })
+            cell.addView(WeatherIcon(c, sky.kindAt(s), night = s == Slot.MALAM), LinearLayout.LayoutParams(c.dp(30), c.dp(30)).apply { topMargin = c.dp(4); bottomMargin = c.dp(4) })
             cell.addView(c.ptext("${sky.tempAt(s)}°", 15f, t.text, bold = true, gravity = Gravity.CENTER))
             strip.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(c.dp(2), 0, c.dp(2), 0) })
         }
         body.addView(strip)
         // The next five days, one line each.
         body.addView(W.header(c, "5 hari ke depan"))
-        for (wx in Content.weather.filter { it.day > e.w.day }.take(5)) {
+        // From Bab 1's own days or, after them, the season's (the same sky every save gets on that day).
+        for (wx in (e.w.day + 1..e.w.day + 5).map { Content.weatherOn(it) }) {
             val row = W.row(c).apply { setPadding(c.dp(4), c.dp(8), c.dp(4), c.dp(8)) }
             row.addView(c.ptext(com.rudi.game.story.Tanggal.text(wx.day), 15f, t.text), LinearLayout.LayoutParams(c.dp(90), ViewGroup.LayoutParams.WRAP_CONTENT))
             row.addView(WeatherIcon(c, wx.kind), LinearLayout.LayoutParams(c.dp(30), c.dp(30)))

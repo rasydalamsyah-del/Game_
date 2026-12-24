@@ -57,6 +57,8 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Android 16 (target 36) no longer calls onBackPressed: Back goes through this callback from Android 13 on.
+        if (android.os.Build.VERSION.SDK_INT >= 33) onBackInvokedDispatcher.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT) { handleBack() }
         com.rudi.game.ui.TextLook.load(this)
         root = FrameLayout(this)
         host = OverlayHost(root)
@@ -301,7 +303,10 @@ class MainActivity : Activity() {
 
     @SuppressLint("GestureBackNavigation")
     @Deprecated("Deprecated in Java")
-    override fun onBackPressed() {
+    override fun onBackPressed() { handleBack() }
+
+    /** Back, from the key or the gesture (onBackPressed before Android 13, the callback after). */
+    private fun handleBack() {
         when {
             host.pop() -> Unit
             state == State.SPLASH -> finish()

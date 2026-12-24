@@ -292,7 +292,9 @@ object Campus {
     private val statOf = mapOf("perpus" to (AKADEMIK to 3), "belajar" to (AKADEMIK to 2), "kantin" to (SOSIAL to 2))
 
     fun activityBlocked(e: Engine, a: HomeLife.Activity): String? =
-        if (e.w.day < FIRST_DAY && a.place == PLACE) "Kampus mulai ramai hari Senin." else HomeLife.blocked(e, a)
+        if (e.w.day < FIRST_DAY && a.place == PLACE) "Kampus mulai ramai hari Senin."
+        else if (a.id == "kantin" && Puasa.fasting(e.w)) "Kamu sedang puasa hari ini. Teman sekelasmu juga menunggu magrib."
+        else HomeLife.blocked(e, a)
 
     /** Do a study or campus activity; studying in the days before a quiz counts as preparing for it. */
     fun doActivity(e: Engine, a: HomeLife.Activity): String? {

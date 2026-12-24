@@ -103,3 +103,11 @@
 129-scene-sidang  phone:scene:sidang_1 --ei theme 0
 130-scene-wisuda  phone:scene:wisuda --ei theme 0
 131-scene-wisuda-p phone:scene:wisuda_aira_hadir --ei theme 0 --es player P
+# Ramadan after Bab 1 (review 24 Dec 17.37): sahur, the mosque's afternoon, the fast in Kalender, the class bukber.
+132-ramadan-sahur     phone:ramadan:3:0335:rumah:rumah --ei theme 0
+133-ramadan-masjid    phone:ramadan:3:1600:masjid:rumah --ei theme 0
+134-ramadan-kalender  phone:ramadan:3:0900:rumah:calendar --ei theme 0
+135-ramadan-bukber    phone:ramadan:10:1700:kafe:scene:bukber --ei theme 0
+# Cuaca well after Bab 1, so the five-day forecast shows (review 24 Dec 23.37); Jelajah after graduation's first years.
+136-cuaca-hari-60     phone:life:60:0900:rumah:weather --ei theme 0
+137-jelajah-hari-60   phone:life:60:1000:rumah:web --ei theme 0

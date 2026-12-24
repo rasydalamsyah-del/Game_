@@ -448,7 +448,7 @@ object Content {
 
     val news = listOf(
         News("n_warung", "Kota", "Warung Bu Sri kini buka sejak pukul enam", "Pelanggan pagi tidak perlu menunggu lagi. Nasi uduk dan teh manis sudah siap sebelum orang berangkat kerja dan kuliah.", Cond(dayTo = 3), 20),
-        News("n_kereta", "Kota", "Kereta sore ke Kota Pelabuhan ditambah", "Mulai minggu depan ada keberangkatan tambahan setiap sore dari Stasiun Senja. Tiket bisa dibeli di loket atau lewat Jelajah.", Cond(dayTo = 4), 21),
+        News("n_kereta", "Kota", "Kereta sore ke Kota Pelabuhan ditambah", "Mulai minggu depan ada keberangkatan tambahan setiap sore dari Stasiun Senja. Tiket dibeli di loket stasiun, dan jadwalnya bisa dilihat di kereta.sj lewat Jelajah.", Cond(dayTo = 4), 21),
         News("n_cerah", "Cuaca", "Senja paling cerah bulan ini", "Warga memadati Bukit Senja untuk menikmati matahari terbenam yang jingga keunguan.", Cond(dayTo = 2), 0),   // the hill at dusk, nobody in it
         News("n_festival", "Kota", "Festival Lentera digelar malam bulan purnama", "Panitia memastikan Festival Lentera tahun ini digelar di Bukit Senja pada malam bulan purnama, {tgl:14}, mulai pukul 19.00.", Cond(dayFrom = 2, dayTo = World.LAST_DAY), 6, place = "bukit", at = Slot.MALAM, festival = true),
         News("n_bioskop", "Hiburan", "Bioskop Lentera putar film kota pelabuhan", "Film tentang penjaga mercusuar di kota pelabuhan diputar setiap malam pukul 19.00 sepanjang minggu ini.", Cond(dayFrom = Days.SCHOOL, dayTo = Days.BEACH), 4, place = "bioskop", at = Slot.MALAM),
@@ -542,7 +542,7 @@ object Content {
     }
 
     private val texts = mapOf(
-        "hujan" to listOf("Hujan seharian", "Hujan deras sore hari", "Gerimis sejak pagi", "Hujan disertai angin", "Hujan ringan, jalanan basah"),
+        "hujan" to listOf("Hujan seharian", "Hujan deras sore hari", "Gerimis pagi sampai siang", "Hujan disertai angin", "Hujan ringan, jalanan basah"),
         "berawan" to listOf("Berawan", "Cerah berawan", "Mendung tipis", "Berawan, angin sejuk", "Langit kelabu, belum hujan"),
         "cerah" to listOf("Cerah", "Cerah dan hangat", "Cerah, senja jingga", "Cerah, malam berbintang", "Cerah berangin", "Cerah, cocok ke pantai"),
     )
@@ -551,6 +551,17 @@ object Content {
      * Bab 1 has its own fourteen days. After that each day draws its weather from the
      * season (see [seasonOn]) by a fixed roll per day, so a save always sees the same sky.
      */
+    /** The parts of a rainy day it actually rains, read from the day's words ("sore hari" is the afternoon and evening). */
+    fun rainSlots(w: Weather): Set<Slot> = when {
+        w.kind != "hujan" -> emptySet()
+        w.text.startsWith("Hujan deras sore hari") -> setOf(Slot.SORE, Slot.MALAM)
+        w.text.startsWith("Gerimis pagi sampai siang") -> setOf(Slot.PAGI, Slot.SIANG)
+        else -> Slot.values().toSet()
+    }
+
+    /** Rain at this time on [day]. */
+    fun rainingAt(day: Int, minutes: Int): Boolean = Slot.of(minutes) in rainSlots(weatherOn(day))
+
     fun weatherOn(day: Int): Weather {
         weather.firstOrNull { it.day == day }?.let { return it }
         val season = seasonOn(day)
@@ -614,7 +625,10 @@ object Content {
         WebPage("beranda.sj", "Beranda", "Selamat datang di Jelajah.\n\n[Berita Kota](berita.sj)\n[Toko Buku Kenanga](kenanga.sj)\n[Info Pertukaran Mahasiswa](lowongan.sj)\n[Forum Warga](forum.sj)"),
         WebPage("berita.sj", "Berita Kota", "Semua berita terbaru ada di aplikasi Berita.\n\n[Kembali ke beranda](beranda.sj)"),
         WebPage("kenanga.sj", "Toko Buku Kenanga", "Pembatas buku kayu ukir tangan. Rp 35.000.\n\n[[beli:pembatas:35000:Pembatas buku kayu]]\n\n[Kembali ke beranda](beranda.sj)", Cond(dayFrom = 2)),
-        WebPage("lowongan.sj", "Info Pertukaran Mahasiswa", "Universitas Pelabuhan membuka program pertukaran mahasiswa baru untuk satu semester. Pendaftaran lewat surel.\n\n[Kembali ke beranda](beranda.sj)", Cond(dayFrom = 3)),
+        // Only while the exchange is still news (Bab 1); afterwards the jobs site takes its place on Beranda.
+        WebPage("lowongan.sj", "Info Pertukaran Mahasiswa", "Universitas Pelabuhan membuka program pertukaran mahasiswa baru untuk satu semester. Pendaftaran lewat surel.\n\n[Kembali ke beranda](beranda.sj)", Cond(dayFrom = 3, dayTo = World.LAST_DAY)),
+        WebPage("kerja.sj", "Lowongan Kerja Kota Senja", "", Cond(dayFrom = World.LAST_DAY + 1)),
+        WebPage("kereta.sj", "Kereta Stasiun Senja", "Jadwal dari Stasiun Senja, kecil tapi tepat waktu.\n\nKe Kota Pelabuhan: pagi, siang dan sore. Ada keberangkatan tambahan setiap sore.\nKe Tanjung Lentera: pagi dan sore, lewat pesisir.\n\nTiket dijual di loket stasiun, buka pukul 05.30 sampai 21.00. Menjelang Lebaran tiket mudik cepat habis, jadi pesan di loket sejak dua minggu sebelumnya.\n\n[Kembali ke beranda](beranda.sj)"),
         WebPage("forum.sj", "Forum Warga", "Papan kabar warga Kota Senja.\n\n[Kembali ke beranda](beranda.sj)"),
     )
 

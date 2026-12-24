@@ -9,9 +9,14 @@ data class Sky(val day: Int, val minutes: Int, val weather: Weather, private val
     val slot: Slot get() = Slot.of(minutes)
     val night: Boolean get() = slot == Slot.MALAM
     /** Rain from the day's weather (or a scene that asks for it). */
-    val rain: Boolean get() = forcedRain || weather.kind == "hujan"
-    /** The icon kind: the weather, with rain when a scene asks for it on a dry day. */
-    val kind: String get() = if (forcedRain && weather.kind != "hujan") "hujan" else weather.kind
+    val rain: Boolean get() = forcedRain || slot in Content.rainSlots(weather)
+    /** The icon kind: rain while it rains (or a scene asks for it), clouds on a rainy day's dry hours, else the weather. */
+    val kind: String get() = kindAt(slot)
+    fun kindAt(s: Slot): String = when {
+        (forcedRain && s == slot) || s in Content.rainSlots(weather) -> "hujan"
+        weather.kind == "hujan" -> "berawan"
+        else -> weather.kind
+    }
     val temp: Int get() = tempAt(slot)
 
     /** The temperature at [s]: cool mornings, warm noons, cooler nights. */

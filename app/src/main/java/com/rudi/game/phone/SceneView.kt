@@ -237,6 +237,9 @@ class SceneView(
     private val settings = GameSettings(context)
     private val seen = context.getSharedPreferences("seen_lines", Context.MODE_PRIVATE)
     private val advance = Runnable { if (!waitingChoice && !finished) next() }
+    /** TalkBack is on: lines appear whole and TalkBack reads them; the game's own voice stays quiet so the two never overlap. */
+    private val talkBack: Boolean get() = (context.getSystemService(Context.ACCESSIBILITY_SERVICE) as? android.view.accessibility.AccessibilityManager)?.isTouchExplorationEnabled == true
+    private lateinit var panel: FrameLayout
     /** The character a narration line names first, among those with a contact ("Ayah memakai batik baru" is Ayah). */
     private fun named(text: String): String = Content.namedIn(text) ?: ""
 
@@ -250,7 +253,9 @@ class SceneView(
         // goes down behind the box, where its faded waist disappears.
         val hasArt = lines.any { it is Line.Say && it.who.isNotEmpty() && Content.contacts.firstOrNull { c -> c.name == it.who }?.let { c -> Persona.artId(c.id).let { a -> com.rudi.game.art.Art.has(context, "portrait_$a.webp") || com.rudi.game.art.Art.has(context, "portrait_$a.png") } } == true }
         val lift = if (hasArt) -context.dp(40) else (resources.displayMetrics.heightPixels * 0.11f).toInt()
-        addView(portraitHolder, LayoutParams(context.dp(320), context.dp(420), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = context.dp(150) + lift })
+        // On a tall screen (a tablet) the character grows with it, to about 45% of the height, instead of staying phone-sized.
+        val grow = (resources.displayMetrics.heightPixels * 0.45f / context.dp(420)).coerceIn(1f, 1.8f)
+        addView(portraitHolder, LayoutParams((context.dp(320) * grow).toInt(), (context.dp(420) * grow).toInt(), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = context.dp(150) + lift })
 
         val chip = context.label(title, 13f, Palette.TEXT, Fonts.medium).apply {
             background = roundRect(0x99140C28.toInt(), context.dpf(16)); setPadding(context.dp(14), context.dp(6), context.dp(14), context.dp(6))
@@ -258,9 +263,10 @@ class SceneView(
         addView(chip, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.START).apply { setMargins(context.dp(16), context.dp(90), 0, 0) })
         // Log, Auto and Skip, the usual visual-novel controls.
         val tools = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+        // 48 dp to touch, the pill drawn 36 dp high inside it.
         fun tool(text: String, onClick: () -> Unit): TextView = context.label(text, 13f, Palette.TEXT, Fonts.medium, Gravity.CENTER).apply {
-            background = roundRect(0x99140C28.toInt(), context.dpf(16), Palette.GOLD_SOFT, context.dp(1))
-            setPadding(context.dp(14), context.dp(8), context.dp(14), context.dp(8)); minHeight = context.dp(36)
+            background = toolBg(false)
+            setPadding(context.dp(14), context.dp(14), context.dp(14), context.dp(14)); minHeight = context.dp(48); minWidth = context.dp(48)
             isClickable = true; bounceOnPress(); setOnClickListener { haptic(); onClick() }
         }
         tools.addView(tool("Simpan") { onQuickSave?.invoke()?.let { showNote(it) } })
@@ -277,7 +283,7 @@ class SceneView(
             background = roundRect(Palette.GOLD, context.dpf(14)); setPadding(context.dp(16), context.dp(6), context.dp(16), context.dp(6)); elevation = 2f
         }
         box.addView(nameTag, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = context.dp(14); bottomMargin = -context.dp(10) })
-        val panel = FrameLayout(context).apply {
+        panel = FrameLayout(context).apply {
             // "Teks kontras tinggi": a solid box, whatever the box setting says.
             val opacity = if (com.rudi.game.ui.TextLook.contrast) 100 else settings.boxOpacity
             background = roundRect(((opacity * 255 / 100) shl 24) or 0x181030, context.dpf(20), Palette.GOLD_SOFT, context.dp(1.5f))
@@ -290,15 +296,32 @@ class SceneView(
             if (com.rudi.game.ui.TextLook.contrast) setShadowLayer(context.dpf(1.5f), 0f, 0f, 0xFF000000.toInt())
         }
         panel.addView(body)
-        arrow = context.label("▼", 18f, Palette.GOLD).apply { alpha = 0f; contentDescription = "Ketuk untuk lanjut, tekan lama untuk mendengar ulang" }
+        arrow = context.label("▼", 18f, Palette.GOLD).apply { alpha = 0f; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
+        // For TalkBack the text box is one button: it holds the line shown, "Lanjut" goes on, a long press hears it again.
+        body.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        panel.isClickable = true; panel.isFocusable = true
+        panel.setOnClickListener { tap() }
+        panel.setOnLongClickListener { hearAgain(); true }
+        panel.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        panel.accessibilityDelegate = object : View.AccessibilityDelegate() {
+            override fun onInitializeAccessibilityNodeInfo(host: View, info: android.view.accessibility.AccessibilityNodeInfo) {
+                super.onInitializeAccessibilityNodeInfo(host, info)
+                info.className = android.widget.Button::class.java.name
+                info.addAction(android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK, "Lanjut"))
+                info.addAction(android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_LONG_CLICK, "Dengar ulang"))
+            }
+        }
         panel.setPadding(context.dp(20), context.dp(24), context.dp(20), context.dp(30))
         panel.addView(arrow, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, context.dp(2), -context.dp(18)) })
         box.addView(panel, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         choices = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         box.addView(choices, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = context.dp(8) })
-        addView(box, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM).apply { setMargins(context.dp(12), 0, context.dp(12), context.dp(36)) })
+        // No wider than about 560 dp, so a line of story stays easy to read on a tablet.
+        val boxW = if (resources.displayMetrics.widthPixels - context.dp(24) > context.dp(560)) context.dp(560) else LayoutParams.MATCH_PARENT
+        addView(box, LayoutParams(boxW, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { setMargins(context.dp(12), 0, context.dp(12), context.dp(36)) })
 
         typer = Typewriter(body)
+        contentDescription = "Adegan $title"
         setOnClickListener { tap() }
         // Long press: hear the line on screen again (also with "Bacakan teks cerita" off).
         setOnLongClickListener { hearAgain(); true }
@@ -313,8 +336,10 @@ class SceneView(
         if (typer.isTyping) typer.finish() else next()
     }
 
+    private fun toolBg(on: Boolean) = android.graphics.drawable.InsetDrawable(roundRect(if (on) Palette.GOLD else 0x99140C28.toInt(), context.dpf(16), Palette.GOLD_SOFT, context.dp(1)), 0, context.dp(6), 0, context.dp(6))
+
     private fun mark(btn: TextView, on: Boolean) {
-        btn.background = roundRect(if (on) Palette.GOLD else 0x99140C28.toInt(), context.dpf(16), Palette.GOLD_SOFT, context.dp(1))
+        btn.background = toolBg(on)
         btn.setTextColor(if (on) 0xFF1E1230.toInt() else Palette.TEXT)
     }
 
@@ -410,11 +435,12 @@ class SceneView(
         // "Lewati teks yang sudah dibaca": skipping stops at a line the player has never read.
         if (skip && settings.skipRead && !wasSeen) setSkip(false)
         arrow.animate().cancel(); arrow.alpha = 0f
-        val cps = if (skip) Float.POSITIVE_INFINITY else GameSettings.charsPerSecond(settings.textSpeed)
+        val cps = if (skip || talkBack) Float.POSITIVE_INFINITY else GameSettings.charsPerSecond(settings.textSpeed)
+        panel.contentDescription = null
         typer.type(shownText, cps) { lineDone() }
         // "Bacakan teks cerita": the line read aloud, with who says it.
         current = l
-        if (settings.readAloud && !skip) {
+        if (settings.readAloud && !skip && !talkBack) {
             read(l, again = false)
             if (!seen.getBoolean("hint_hear_again", false)) {
                 seen.edit().putBoolean("hint_hear_again", true).apply()
@@ -424,6 +450,8 @@ class SceneView(
     }
 
     private fun lineDone() {
+        // Once the line is whole, TalkBack reads who says it and the line, once (the box is a polite live region).
+        current?.let { l -> val (w, t) = com.rudi.game.story.SceneText.say(l); panel.contentDescription = (if (w.isNotEmpty()) "$w: " else "") + t }
         arrow.alpha = 1f
         arrow.animate().alpha(0.2f).setDuration(600).withEndAction { if (!typer.isTyping && !finished) arrow.animate().alpha(1f).setDuration(600).start() }.start()
         removeCallbacks(advance)
@@ -467,6 +495,8 @@ class SceneView(
         val l = current ?: return
         if (finished || waitingChoice) return
         haptic()
+        // With TalkBack, TalkBack reads it again (the game's voice would talk over it).
+        if (talkBack) { val (w, t) = com.rudi.game.story.SceneText.say(l); @Suppress("DEPRECATION") panel.announceForAccessibility((if (w.isNotEmpty()) "$w: " else "") + t); return }
         if (com.rudi.game.audio.Narrator.hasIndonesian == false) {
             com.rudi.game.audio.Narrator.toldMissing = false; missingVoice(); return
         }

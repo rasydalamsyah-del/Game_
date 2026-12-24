@@ -61,6 +61,9 @@ object HomeLife {
         Activity("sahur", "Sahur", "Makan +30, Minum +20 · sebelum subuh, 03.00 sampai 04.45", 30,
             listOf(n(Needs.MAKAN, 30), n(Needs.MINUM, 20)), from = 3 * 60, until = 4 * 60 + 45, perDay = true,
             cond = Cond(all = setOf(Engine.RAMADAN))),
+        Activity("puasa", "Niat puasa hari ini", "Tahan makan dan minum dari subuh ${World.clockText(Puasa.SUBUH)} sampai magrib ${World.clockText(Puasa.MAGRIB)} · Waras +${Puasa.CALM} bila tuntas · boleh juga tidak puasa", 1,
+            listOf(Effect.Flag(Puasa.FLAG)), from = 3 * 60, until = 8 * 60, perDay = true,
+            cond = Cond(all = setOf(Engine.RAMADAN), none = setOf(Puasa.FLAG, Puasa.DONE, Puasa.BROKEN, Puasa.ATE))),
         Activity("alarm_sahur_on", "Pasang alarm sahur", "Selama Ramadan kamu bangun pukul 03.30 untuk sahur, lalu bisa tidur lagi", 1,
             listOf(Effect.Flag(Engine.ALARM_SAHUR)), cond = Cond(all = setOf(Engine.RAMADAN_NIGHTS), none = setOf(Engine.ALARM_SAHUR))),
         Activity("alarm_sahur_off", "Matikan alarm sahur", "Tidur sampai pukul 07.00 seperti biasa", 1,
@@ -71,8 +74,9 @@ object HomeLife {
         Activity("bukber_dadakan", "Bukber dadakan bersama teman sekelas", "Makan +30, Minum +25, Waras +8 · Rp 30.000 · 17.00 sampai 19.30", 90,
             listOf(Effect.Money(-30_000, "Bukber di Warung Bu Sri"), n(Needs.MAKAN, 30), n(Needs.MINUM, 25), n(Needs.WARAS, 8), Effect.Var("salsa", 1), Effect.Var("gilang", 1), Effect.Flag(Kejadian.BERBUKA)),
             place = "warung", price = 30_000, from = 17 * 60, until = 19 * 60 + 30, perDay = true, cond = Cond(all = setOf(Kejadian.BUKBER), none = setOf(Kejadian.BERBUKA))),
-        Activity("takjil", "Beli takjil di pasar takjil", "Makan +15, Minum +20, Waras +3 · kolak, gorengan, es buah · Rp 15.000 · 15.30 sampai 18.30", 30,
-            listOf(Effect.Money(-15_000, "Takjil di pasar takjil"), n(Needs.MAKAN, 15), n(Needs.MINUM, 20), n(Needs.WARAS, 3)), place = "masjid", price = 15_000,
+        // Bought before magrib, eaten at magrib: it goes into the bag (Catalog "takjil").
+        Activity("takjil", "Beli takjil di pasar takjil", "Kolak, gorengan dan es buah untuk berbuka, masuk Tas · Rp 15.000 · 15.30 sampai 18.30", 30,
+            listOf(Effect.Money(-15_000, "Takjil di pasar takjil"), Effect.Item("takjil", 1)), place = "masjid", price = 15_000,
             from = 15 * 60 + 30, until = 18 * 60 + 30, perDay = true, cond = Cond(all = setOf(Engine.RAMADAN))),
         Activity("buka_puasa", "Buka puasa bersama di masjid", "Makan +25, Minum +30, Waras +5 · gratis · saat azan magrib, 17.45 sampai 19.30", 45,
             listOf(n(Needs.MAKAN, 25), n(Needs.MINUM, 30), n(Needs.WARAS, 5), Effect.Flag(Kejadian.BERBUKA)), place = "masjid",
@@ -130,9 +134,10 @@ object HomeLife {
             "alarm_sahur_on" -> "Alarm sahur terpasang. Selama Ramadan kamu bangun pukul 03.30."
             "alarm_sahur_off" -> "Alarm sahur dimatikan."
             "tidur_lagi" -> "Kamu tidur lagi sampai matahari naik."
-            "sahur" -> "Nasi, telur dan teh hangat sebelum imsak. Kos masih gelap, tapi dari jauh terdengar orang membangunkan sahur."
+            "sahur" -> "Nasi, telur dan teh hangat sebelum imsak pukul ${World.clockText(Puasa.IMSAK)}. Kos masih gelap, tapi dari jauh terdengar orang membangunkan sahur."
             "bukber_dadakan" -> "Es teh, ayam bakar dan obrolan sampai azan isya. Gilang menghabiskan dua porsi, Salsa memotret semua piring."
-            "takjil" -> "Kolak pisang, dua gorengan dan es buah. Lapak-lapak penuh orang yang menunggu azan."
+            "takjil" -> "Kolak pisang, dua gorengan dan es buah dibungkus plastik, masuk Tas untuk berbuka. Lapak-lapak penuh orang yang menunggu azan."
+            "puasa" -> "Bismillah. Kamu berniat puasa hari ini, sampai azan magrib pukul ${World.clockText(Puasa.MAGRIB)}."
             "buka_puasa" -> "Azan magrib. Kurma, teh manis dan nasi kotak dibagikan di serambi masjid, dan kamu duduk di antara tetangga yang belum kamu kenal namanya."
             "skripsi" -> "Satu bagian skripsimu selesai. Naskahnya makin tebal, dan kopimu makin dingin."
             "igd" -> "Dokter jaga memeriksamu dan memberi vitamin. Kata dokter, kamu cuma perlu makan dan tidur yang cukup."

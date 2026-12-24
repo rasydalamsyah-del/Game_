@@ -30,7 +30,10 @@ object Needs {
     fun get(w: World, name: String): Int = w.needs[name] ?: START[name] ?: 50
     fun set(w: World, name: String, v: Int) { w.needs[name] = v.coerceIn(0, 100) }
     /** Change a bar by [d]. A sanity gain counts less near the top (see [soften]). */
-    fun add(w: World, name: String, d: Int) = set(w, name, get(w, name) + if (name == WARAS && d > 0) soften(get(w, WARAS), d) else d)
+    fun add(w: World, name: String, d: Int) {
+        if (d > 0 && (name == MAKAN || name == MINUM)) Puasa.ate(w)   // eating in the fasting hours of Ramadan
+        set(w, name, get(w, name) + if (name == WARAS && d > 0) soften(get(w, WARAS), d) else d)
+    }
     fun init(w: World) { for (n in ALL) if (n !in w.needs) w.needs[n] = START[n]!! }
     fun low(w: World, name: String): Boolean = get(w, name) < LOW
 
@@ -170,9 +173,9 @@ object Needs {
         if (get(w, ENERGI) < TIRED) out += "Energimu hampir habis. Kamu tak kuat bekerja atau pergi jauh."
         else if (get(w, ENERGI) < LOW) out += "Kamu mulai lelah."
         if (get(w, MAKAN) == 0) out += "Kamu kelaparan. Kesehatanmu turun pelan-pelan."
-        else if (get(w, MAKAN) < 20) out += "Perutmu keroncongan. Cari makan."
+        else if (get(w, MAKAN) < 20) out += Puasa.hungerLine(w) ?: "Perutmu keroncongan. Cari makan."
         if (get(w, MINUM) == 0) out += "Kamu kehausan. Kesehatanmu turun pelan-pelan."
-        else if (get(w, MINUM) < 20) out += "Kamu haus. Cari minum."
+        else if (get(w, MINUM) < 20) out += Puasa.thirstLine(w) ?: "Kamu haus. Cari minum."
         if (get(w, WARAS) < LOW) out += "Pikiranmu penat. Istirahat di rumah atau cari hiburan."
         return out
     }

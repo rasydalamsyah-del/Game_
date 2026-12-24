@@ -182,7 +182,7 @@ class KuliahApp(private val h: PhoneHost) {
             val top = W.row(c)
             val text = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
             text.addView(c.ptext(a.label, 15f, t.text, bold = true))
-            text.addView(c.ptext(a.desc, 12.5f, t.textDim), W.lp().apply { topMargin = c.dp(2) })
+            text.addView(c.ptext(a.desc + if (com.rudi.game.story.Puasa.breaks(w, a.effects)) com.rudi.game.story.Puasa.NOTE else "", 12.5f, t.textDim), W.lp().apply { topMargin = c.dp(2) })
             text.addView(W.pill(c, Reminders.duration(a.minutes) + " · " + Content.place(a.place).name, accent), ShopUi.wrap().apply { topMargin = c.dp(6) })
             top.addView(text, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             if (why == null) {

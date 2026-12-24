@@ -360,7 +360,8 @@ class ChatApp(private val h: PhoneHost) {
             }
             bubble.addView(c.ptext(m.time + if (m.fromMe) "  ✓✓" else "", 10.5f, (fg and 0x00FFFFFF) or 0x99000000.toInt(), gravity = Gravity.END),
                 W.lp().apply { topMargin = c.dp(2) })
-            val maxW = (c.resources.displayMetrics.widthPixels * 0.76f).toInt()
+            // 76% of a phone's width, and no more than 440 dp on a tablet, so a message reads as a message.
+            val maxW = minOf((c.resources.displayMetrics.widthPixels * 0.76f).toInt(), c.dp(440))
             bubble.measure(View.MeasureSpec.makeMeasureSpec(maxW, View.MeasureSpec.AT_MOST), View.MeasureSpec.UNSPECIFIED)
             wrap.addView(bubble, FrameLayout.LayoutParams(minOf(bubble.measuredWidth, maxW), ViewGroup.LayoutParams.WRAP_CONTENT,
                 if (m.fromMe) Gravity.END else Gravity.START))

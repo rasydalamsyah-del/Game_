@@ -44,7 +44,8 @@ object Kejadian {
 
     private fun need(n: String, v: Int): (Engine) -> Unit = { Needs.add(it.w, n, v) }
     private fun knows(e: Engine, id: String) = Unlocks.contactOpen(e.w, id)
-    private fun rain(e: Engine) = e.weather.kind == "hujan"
+    /** Rain in the morning, when the day's event happens (an afternoon storm leaves the morning dry). */
+    private fun rain(e: Engine) = Content.rainingAt(e.w.day, maxOf(e.w.minutes, 7 * 60))
     private fun rp(n: Long) = "Rp " + "%,d".format(n).replace(',', '.')
 
     val all: List<Event> = listOf(
@@ -273,7 +274,8 @@ object Kejadian {
         w.flags += "kej_hari_" + ev.id + "@" + w.day
         w.vars[LAST] = w.day
         w.vars[WHICH] = all.indexOf(ev)
-        w.flags.removeAll { it.startsWith(TODAY) }
+        // Only an earlier event's waiting choice goes; the evening's plans (BUKBER, BERBUKA) stay.
+        w.flags.removeAll { f -> all.any { TODAY + it.id == f } }
         ev.now(e)
         ev.memo?.let { e.addMemo(ev.title, it) }
         if (ev.picks.isNotEmpty()) w.flags += TODAY + ev.id

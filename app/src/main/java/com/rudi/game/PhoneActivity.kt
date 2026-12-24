@@ -112,6 +112,7 @@ class PhoneActivity : Activity(), PhoneHost {
     private val icons = ArrayList<AppIcon>()
     private var dockRow: LinearLayout? = null
     private var chatApp: ChatApp? = null
+    private var webApp: WebApp? = null
     private val bannerQueue = ArrayDeque<Note>()
     /** The banner on screen now, if any. */
     private var bannerCard: View? = null
@@ -125,6 +126,8 @@ class PhoneActivity : Activity(), PhoneHost {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Android 16 (target 36) no longer calls onBackPressed: Back goes through this callback from Android 13 on.
+        if (android.os.Build.VERSION.SDK_INT >= 33) onBackInvokedDispatcher.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT) { handleBack() }
         // A banner already up when the phone starts ringing goes away, so the caller's screen is clear.
         // It comes back once the call is over (the call's end refreshes the phone, which shows the next banner).
         CallFlow.onScreen = {
@@ -436,7 +439,7 @@ class PhoneActivity : Activity(), PhoneHost {
             "camera" -> CameraApp(this).build()
             "gallery" -> GalleryApp(this).build()
             "memo" -> MemoApp(this).build()
-            "web" -> WebApp(this).build()
+            "web" -> WebApp(this).also { webApp = it }.build()
             "bag" -> BagPage(this).build()
             "rumah" -> com.rudi.game.phone.HomeApp(this).build()
             com.rudi.game.story.Campus.APP -> com.rudi.game.phone.KuliahApp(this).build()
@@ -448,6 +451,8 @@ class PhoneActivity : Activity(), PhoneHost {
             else -> return
         }
         nav.openApp(view, px, py)
+        // Jelajah's Back goes to the page before, like a real browser, and closes only from the first page.
+        if (id == "web") webApp?.let { w -> nav.guardTop { w.goBack() } }
         if (id == "chat" && ref.isNotEmpty()) appLayer.postDelayed({ chatApp?.open(ref) }, 250)
         changed()
     }
@@ -1175,7 +1180,10 @@ class PhoneActivity : Activity(), PhoneHost {
 
     @SuppressLint("GestureBackNavigation")
     @Deprecated("Deprecated in Java")
-    override fun onBackPressed() {
+    override fun onBackPressed() { handleBack() }
+
+    /** Back, from the key or the gesture: Android 13 and later through [backCallback], older ones through onBackPressed. */
+    private fun handleBack() {
         when {
             shade != null -> closeShade()
             com.rudi.game.phone.CallFlow.hangUp?.invoke() == true -> Unit
@@ -1261,6 +1269,38 @@ class PhoneActivity : Activity(), PhoneHost {
                     e.takeNotices()
                     refreshHome()
                     parts.getOrNull(2)?.let { openApp(it, parts.getOrNull(3) ?: "") }
+                }
+                "life", "ramadan" -> {
+                    // life:<day>:<hhmm>:<place>:<what>[:<ref>] after Bab 1, or ramadan:<n>:... on the first Ramadan's
+                    // day n. <what> is an app, "home", or "scene" with <ref> a scene id that the Ramadan's start completes.
+                    GameStore.newGame(this)
+                    val e = engine
+                    com.rudi.game.story.AutoPlay.run(e, "janji")
+                    com.rudi.game.story.Life.goOn(e)
+                    val r = com.rudi.game.story.Tanggal.ramadans[0]
+                    val n = parts.getOrNull(1)?.toIntOrNull() ?: 0
+                    e.w.day = if (parts[0] == "ramadan") r.start + n else maxOf(n, World.LAST_DAY + 1)
+                    val hhmm = parts.getOrNull(2)?.toIntOrNull() ?: 900
+                    e.w.minutes = hhmm / 100 * 60 + hhmm % 100
+                    for (p in Content.places) e.w.unlocked += "place:" + p.id
+                    for (a in Apps.all) e.w.unlocked += "app:" + a.id
+                    e.w.location = parts.getOrNull(3) ?: "rumah"
+                    e.w.money = maxOf(e.w.money, 500_000)
+                    e.refresh()
+                    for (call in Content.calls.filter { it.incoming && it.cond.ok(e.w) }) e.w.doneEvents += call.id
+                    for (t in Content.threads) e.markRead(t.id)
+                    e.takeNotices()
+                    refreshHome()
+                    when (val what = parts.getOrNull(4) ?: "home") {
+                        "home" -> {}
+                        "scene" -> {
+                            val id = (parts.getOrNull(5) ?: "bukber") + "_" + r.start
+                            (Content.scenes + Content.moreScenes).firstOrNull { it.id == id }?.let { s ->
+                                playScene(s.title, Content.backdrop(s.id, e.w.location), s.lines) {}
+                            }
+                        }
+                        else -> openApp(what, parts.getOrNull(5) ?: "")
+                    }
                 }
                 "at" -> {
                     // Standing at a place at a given hour, with the camera open: shows its background.
