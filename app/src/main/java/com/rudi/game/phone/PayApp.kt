@@ -107,7 +107,8 @@ class PayApp(private val h: PhoneHost) {
                 val row = W.row(c).apply { setPadding(c.dp(4), c.dp(10), c.dp(4), c.dp(10)) }
                 val mid = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
                 mid.addView(c.ptext(tx.label, 15f, t.text))
-                mid.addView(c.ptext(World.clockText(tx.minutes), 12f, t.textDim))
+                // A monthly summary has no time of its own.
+                mid.addView(c.ptext(if (tx.label.startsWith(World.SUMMARY)) "Ringkasan bulanan" else World.clockText(tx.minutes), 12f, t.textDim))
                 row.addView(mid, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                 val plus = tx.amount > 0
                 row.addView(c.ptext((if (plus) "+" else "−") + SaveStore.money(kotlin.math.abs(tx.amount)), 15f,
