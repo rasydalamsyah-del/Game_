@@ -5,7 +5,7 @@ import com.rudi.game.story.World
 import java.text.NumberFormat
 import java.util.Locale
 
-data class SaveSlot(val index: Int, val data: String, val label: String, val time: Long, val day: Int)
+data class SaveSlot(val index: Int, val data: String, val label: String, val time: Long, val day: Int, val story: Int = 1)
 
 /**
  * Save slots. Slot 0 is the autosave; slots 1..[SLOT_COUNT] are the player's.
@@ -16,7 +16,7 @@ class SaveStore(context: Context) {
 
     fun get(index: Int): SaveSlot? {
         val data = p.getString("w${index}_data", null) ?: return null
-        return SaveSlot(index, data, p.getString("w${index}_label", "") ?: "", p.getLong("w${index}_time", 0L), p.getInt("w${index}_day", 1))
+        return SaveSlot(index, data, p.getString("w${index}_label", "") ?: "", p.getLong("w${index}_time", 0L), p.getInt("w${index}_day", 1), p.getInt("w${index}_story", 1))
     }
 
     fun put(index: Int, w: World) {
@@ -24,6 +24,7 @@ class SaveStore(context: Context) {
             .putString("w${index}_data", w.toJson())
             .putString("w${index}_label", describe(w))
             .putInt("w${index}_day", w.day)
+            .putInt("w${index}_story", storyOf(w))
             .putLong("w${index}_time", System.currentTimeMillis())
             .apply()
     }
@@ -39,15 +40,28 @@ class SaveStore(context: Context) {
     fun saveMorning(w: World): Int? {
         if (w.ending != null) return null
         val slot = daySlot(w.day)
-        val held = if (get(slot) != null) dayOf(slot) else -1
-        if (held == w.day) return null
-        if (held > w.day) return held
+        // Only a morning of this same story is protected; one from an older story (before Mulai Baru) gives way.
+        val heldStory = get(slot)?.story
+        if (heldStory == storyOf(w) && dayOf(slot) == w.day) return null
+        com.rudi.game.story.SaveRules.keepsLater(heldStory, dayOf(slot), storyOf(w), w.day)?.let { return it }
         put(slot, w)
         p.edit().putInt("w${slot}_morning", w.day).apply()
         return null
     }
 
     private fun dayOf(slot: Int): Int = p.getInt("w${slot}_morning", -1)
+
+    /** Empty a slot (Simpan and Muat: Hapus). */
+    fun delete(index: Int) {
+        p.edit().remove("w${index}_data").remove("w${index}_label").remove("w${index}_day").remove("w${index}_time")
+            .remove("w${index}_story").remove("w${index}_morning").apply()
+    }
+
+    /** Whether the game in play is already kept in one of the player's own slots (as it is now, or newer). */
+    fun keptInSlot(w: World): Boolean = (1..SLOT_COUNT).any { i -> get(i)?.let { it.story == storyOf(w) && it.day >= w.day } == true }
+
+    /** A number for each new game, so slots can say which story they belong to. */
+    fun nextStory(): Int = (p.getInt("cerita_terakhir", 1) + 1).also { p.edit().putInt("cerita_terakhir", it).apply() }
 
     fun isUnlocked(picture: Int): Boolean = p.getBoolean("cg_$picture", false)
 
@@ -82,6 +96,8 @@ class SaveStore(context: Context) {
         const val DAY_SLOTS = 3
 
         fun daySlot(day: Int): Int = SLOT_COUNT + 1 + (day % DAY_SLOTS)
+        const val STORY = com.rudi.game.story.SaveRules.STORY
+        fun storyOf(w: World): Int = com.rudi.game.story.SaveRules.storyOf(w)
         fun isDaySlot(index: Int): Boolean = index > SLOT_COUNT
 
         fun money(v: Long): String = "Rp " + NumberFormat.getIntegerInstance(Locale("id", "ID")).format(v)
@@ -92,7 +108,7 @@ class SaveStore(context: Context) {
             return if (m >= 60) "${m / 60} jam ${m % 60} menit" else "$m menit"
         }
         fun describe(w: World): String =
-            (if (w.playerName.isNotBlank()) w.playerName + " · " else "") +
+            "Cerita ke-${storyOf(w)} · " + (if (w.playerName.isNotBlank()) w.playerName + " · " else "") +
                 (if (w.ending != null) "Tamat" else "${com.rudi.game.story.Tanggal.now(w)} · ${w.slot.label} ${w.clock} · ${money(w.money)}") +
                     (if (w.playMs >= 60_000) " · main ${playTime(w.playMs)}" else "")
     }

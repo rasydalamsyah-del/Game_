@@ -114,6 +114,11 @@ class GameSettings(context: Context) {
         get() = p.getBoolean("tipsShown", false)
         set(v) = p.edit().putBoolean("tipsShown", v).apply()
 
+    /** The small first-time guides already shown (story/Panduan.kt). */
+    var guidesSeen: Set<String>
+        get() = p.getStringSet("guidesSeen", emptySet())?.toSet() ?: emptySet()
+        set(v) = p.edit().putStringSet("guidesSeen", v.toSet()).apply()
+
     fun reset() = p.edit().clear().apply()
 
     companion object {

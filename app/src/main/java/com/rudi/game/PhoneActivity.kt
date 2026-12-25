@@ -376,27 +376,8 @@ class PhoneActivity : Activity(), PhoneHost {
         status.invalidate()
     }
 
-    /** What a player could do next, most urgent first. */
-    private fun suggestion(): Pair<String, String?> {
-        val e = engine
-        val reply = Content.threads.firstOrNull { e.pendingReply(it.id) != null }
-        if (reply != null) return "Balas pesan dari ${reply.name}" to "chat"
-        e.callsWaiting().firstOrNull()?.let { return "Telepon ${Content.contact(it)?.name ?: it}. Dia menunggu kabarmu" to "phone" }
-        if (e.unreadMail() > 0) return "Ada surel baru yang belum dibaca" to "mail"
-        val here = e.sceneHere()
-        if (here != null) return "Sesuatu menunggumu di ${Content.place(e.w.location).name}" to "map"
-        val open = (Content.scenes + Content.moreScenes).filter { it.id !in e.w.doneEvents && it.cond.copy(at = null).ok(e.w) }
-            .mapNotNull { it.cond.at }.distinct().filter { e.placeOpen(Content.place(it)) && e.travelBlocked(it) == null }
-        // Two places at once is a real choice: say so, the player only has time for one.
-        if (open.size >= 2) return "Pilih: " + open.joinToString(" atau ") { Content.place(it).name } + ". Waktunya hanya cukup untuk satu" to "map"
-        if (open.size == 1) return "Pergi ke ${Content.place(open[0]).name} lewat Peta" to "map:" + open[0]
-        if (e.w.day == World.LAST_DAY && e.w.ending == null) return if (e.w.slot == Slot.MALAM) "Festival Lentera sudah mulai di Bukit Senja" to "map" else "Malam ini Festival Lentera. Tunggu sampai malam" to "calendar"
-        if (com.rudi.game.story.Needs.workReason(e.w) != null) return if (e.w.location == "rumah") "Kamu kelelahan. Istirahat dulu, atau tidur lewat Kalender" to "calendar" else "Kamu kelelahan. Pulang dan istirahat" to "map:rumah"
-        val job = e.jobsToday().firstOrNull { e.canWork(it) }
-        if (job != null) return "Ada pekerjaan: ${job.title}" to "work"
-        if (e.canSleep) return "Sudah malam. Tidur lewat Kalender" to "calendar"
-        return "Jelajahi kota lewat Peta, atau tunggu waktu berlalu di Kalender" to "map"
-    }
+    /** What a player could do next, most urgent first (story/Saran.kt). */
+    private fun suggestion(): Pair<String, String?> = com.rudi.game.story.Saran.of(engine)
 
     // ------------------------------------------------------------------- apps
 
@@ -588,6 +569,17 @@ class PhoneActivity : Activity(), PhoneHost {
         }
         showNextBanner()
         if (!busy) checkEvents()
+        firstGuide()
+    }
+
+    private var guideOpen = false
+
+    /** A small guide the first time something new happens, once the phone is calm (no scene, no banner). */
+    private fun firstGuide() {
+        if (guideOpen || busy || !GameSettings(this).tipsShown || !intent.getStringExtra(DebugShots.EXTRA).isNullOrEmpty()) return
+        val g = com.rudi.game.story.Panduan.due(engine.w, GameSettings(this).guidesSeen) ?: return
+        guideOpen = true
+        root.postDelayed({ if (busy) guideOpen = false else showTips(only = g) }, 700)
     }
 
     private fun checkEvents() {
@@ -982,14 +974,14 @@ class PhoneActivity : Activity(), PhoneHost {
 
     // ------------------------------------------------------------ intro & life
 
-    /** Three short tips shown the first time the phone opens (and from Pengaturan). */
-    fun showTips() {
+    /**
+     * The guide. With no argument: the three first cards (first time the phone opens). From Pengaturan
+     * ([all]): every card, the small first-time ones too. With [only]: one small first-time card.
+     */
+    fun showTips(all: Boolean = false, only: com.rudi.game.story.Panduan.Guide? = null) {
         val t = Themes.cur.t
-        val tips = listOf(
-            "HP ini adalah dunia game" to "Pesan, surel dan telepon datang sesuai cerita. Aplikasi, kontak dan tempat baru terbuka saat ada yang bercerita padamu di chat. Angka merah di status bar adalah notifikasi baru; ketuk status bar untuk melihat semuanya. Bulan kecil di sebelahnya makin penuh menuju malam purnama.",
-            "Waktu berjalan karena kamu" to "Bekerja di Kerja dan bepergian lewat Peta memakan waktu. Di Kalender kamu bisa menunggu 1 jam atau tidur ke hari berikutnya.",
-            "Pilihanmu diingat" to "Balasan chat dan pilihan di adegan diingat orang-orang di sekitarmu, dari Festival Lentera di pekan kedua sampai hari wisuda. Kartu Saran di layar utama memberi petunjuk langkah berikutnya.",
-        )
+        val tips = (if (only != null) listOf(only) else if (all) com.rudi.game.story.Panduan.all else com.rudi.game.story.Panduan.intro).map { it.title to it.body }
+        guideOpen = true
         var i = 0
         val wrap = FrameLayout(this).apply { setBackgroundColor(0xAA05030C.toInt()); isClickable = true; alpha = 0f }
         val card = LinearLayout(this).apply {
@@ -1006,11 +998,16 @@ class PhoneActivity : Activity(), PhoneHost {
         row.addView(skip, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(6) })
         row.addView(next, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(6) })
         card.addView(row)
-        fun close() { GameSettings(this).tipsShown = true; wrap.animate().alpha(0f).setDuration(200).withEndAction { root.removeView(wrap) }.start() }
+        fun close() {
+            if (only == null && !all) GameSettings(this).tipsShown = true
+            if (only != null) GameSettings(this).let { it.guidesSeen = it.guidesSeen + only.key }
+            wrap.animate().alpha(0f).setDuration(200).withEndAction { root.removeView(wrap); guideOpen = false }.start()
+        }
+        if (only != null) skip.visibility = View.GONE
         fun show() {
             val (a, b) = tips[i]
-            step.text = "PANDUAN ${i + 1} / ${tips.size}"; title.text = a; body.text = b
-            next.text = if (i == tips.lastIndex) "Mulai" else "Lanjut"
+            step.text = if (only != null) "PANDUAN BARU" else "PANDUAN ${i + 1} / ${tips.size}"; title.text = a; body.text = b
+            next.text = if (only != null) "Mengerti" else if (i == tips.lastIndex) (if (all) "Selesai" else "Mulai") else "Lanjut"
             card.alpha = 0f; card.translationY = dpf(16); card.animate().alpha(1f).translationY(0f).setDuration(250).start()
         }
         skip.setOnClickListener { close() }
@@ -1226,6 +1223,15 @@ class PhoneActivity : Activity(), PhoneHost {
                     openApp("route")
                 }
                 "tips" -> showTips()
+                "tema" -> {
+                    // Pengaturan > Tema HP: the preview of another theme before it is put on.
+                    openApp("settings")
+                    root.postDelayed({ SettingsApp(this, onLook = { relook() }, onQuit = {}).previewThemeById(parts.getOrNull(1)?.toIntOrNull() ?: 3) }, 400)
+                }
+                "panduan" -> {
+                    // A small first-time guide card on the home screen.
+                    com.rudi.game.story.Panduan.firsts.firstOrNull { it.key == parts.getOrNull(1) }?.let { g -> root.postDelayed({ showTips(only = g) }, 400) }
+                }
                 "play" -> {
                     // A whole week played by the engine on the device, then its ending screen.
                     GameStore.newGame(this)
@@ -1279,7 +1285,10 @@ class PhoneActivity : Activity(), PhoneHost {
                     com.rudi.game.story.Life.goOn(e)
                     val r = com.rudi.game.story.Tanggal.ramadans[0]
                     val n = parts.getOrNull(1)?.toIntOrNull() ?: 0
-                    e.w.day = if (parts[0] == "ramadan") r.start + n else maxOf(n, World.LAST_DAY + 1)
+                    e.w.day = if (parts[0] == "ramadan") r.start + n
+                        // life:kelas:...: the first class day after Bab 1, for the Saran card's lecture line.
+                        else if (parts.getOrNull(1) == "kelas") (World.LAST_DAY + 1..400).first { com.rudi.game.story.Campus.courseOn(it) != null }
+                        else maxOf(n, World.LAST_DAY + 1)
                     val hhmm = parts.getOrNull(2)?.toIntOrNull() ?: 900
                     e.w.minutes = hhmm / 100 * 60 + hhmm % 100
                     for (p in Content.places) e.w.unlocked += "place:" + p.id

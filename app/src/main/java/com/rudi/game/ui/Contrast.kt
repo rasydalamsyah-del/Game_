@@ -20,10 +20,15 @@ object Contrast {
         val target = if (luminance(bg) > 0.4) 0xFF000000.toInt() else 0xFFFFFFFF.toInt()
         var t = 0.05f
         while (t <= 1f) {
-            val c = MenuButton.blend(opaque, target, t)
+            val c = blend(opaque, target, t)
             if (ratio(c, bg) >= min) return c
             t += 0.05f
         }
         return target
+    }
+
+    private fun blend(a: Int, b: Int, t: Float): Int {
+        fun ch(shift: Int): Int { val x = (a ushr shift) and 0xFF; val y = (b ushr shift) and 0xFF; return (x + (y - x) * t).toInt().coerceIn(0, 255) }
+        return (ch(24) shl 24) or (ch(16) shl 16) or (ch(8) shl 8) or ch(0)
     }
 }

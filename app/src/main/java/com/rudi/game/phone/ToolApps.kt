@@ -357,6 +357,64 @@ class SettingsApp(private val h: PhoneHost, private val onLook: () -> Unit, priv
     private val c = h.ctx
     private val t get() = Themes.cur.t
 
+    /**
+     * A theme before it is put on: a small home screen in it (wallpaper, four icons in its shape, a chat
+     * bubble, the clock), "Pakai tema ini" and "Batal". The memory wallpaper and a chosen icon shape stay,
+     * unless the player unticks the wallpaper.
+     */
+    /** For the debug pictures: the preview of theme [id] by itself. */
+    fun previewThemeById(id: Int) { Themes.all.firstOrNull { it.id == id }?.let { previewTheme(it, GameSettings(c)) } }
+
+    private fun previewTheme(th: PhoneTheme, s: GameSettings) {
+        val look = Themes.Active(th, Themes.cur.iconDp, Themes.cur.textScale,
+            if (s.iconShape in IconShape.values().indices) IconShape.values()[s.iconShape] else th.shape)
+        val body = W.col(c)
+        val screen = android.widget.FrameLayout(c).apply { clipToOutline = true; background = roundRect(0xFF000000.toInt(), c.dpf(18)) }
+        val keepCg = s.wallCg >= 0 && com.rudi.game.data.SaveStore(c).isUnlocked(s.wallCg)
+        screen.addView(if (keepCg) com.rudi.game.ui.CgView(c, s.wallCg, false).apply { fill = true }
+            else Wallpapers.create(c, th.wallpaper).also { (it as? WallpaperView)?.motion = false; (it as? com.rudi.game.ui.SkyView)?.motion = false })
+        val front = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(c.dp(10), c.dp(14), c.dp(10), c.dp(10)) }
+        front.addView(android.widget.TextView(c).apply {
+            text = h.engine.w.clock; textSize = 30f; typeface = th.font; setTextColor(th.homeText); gravity = Gravity.CENTER
+            if (android.graphics.Color.alpha(th.homeShadow) > 0) setShadowLayer(c.dpf(3), 0f, c.dpf(1), th.homeShadow)
+        })
+        val icons = LinearLayout(c).apply { gravity = Gravity.CENTER }
+        for (a in Apps.all.take(4)) icons.addView(AppIcon(c, a, showLabel = true, sizeDp = 40, look = look), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        front.addView(icons, W.lp().apply { topMargin = c.dp(10) })
+        val bubble = android.widget.TextView(c).apply {
+            text = "Nanti sore ke Bukit Senja?"; textSize = 13f; typeface = th.font; setTextColor(th.bubbleThemText)
+            background = roundRect(th.bubbleThem, c.dpf(14)); setPadding(c.dp(12), c.dp(8), c.dp(12), c.dp(8))
+        }
+        val mine = android.widget.TextView(c).apply {
+            text = "Ayo!"; textSize = 13f; typeface = th.font; setTextColor(th.bubbleMeText)
+            background = roundRect(th.bubbleMe, c.dpf(14)); setPadding(c.dp(12), c.dp(8), c.dp(12), c.dp(8))
+        }
+        front.addView(bubble, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = c.dp(14); gravity = Gravity.START })
+        front.addView(mine, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = c.dp(6); gravity = Gravity.END })
+        screen.addView(front)
+        screen.contentDescription = "Pratinjau tema ${th.name}: layar utama, ikon dan gelembung chat"
+        body.addView(screen, W.lp(h = c.dp(260)))
+        body.addView(c.ptext(th.desc, 13f, t.textDim), W.lp().apply { topMargin = c.dp(8) })
+        var keep = keepCg
+        if (keepCg) body.addView(android.widget.CheckBox(c).apply {
+            text = "Tetap pakai wallpaper kenangan"; isChecked = true; setTextColor(t.text); textSize = 14f
+            setOnCheckedChangeListener { _, on -> keep = on }
+        }, W.lp().apply { topMargin = c.dp(6) })
+        body.addView(W.button(c, "Pakai tema ini", color = t.accent) {
+            val beforeTheme = s.theme; val beforeCg = s.wallCg
+            s.theme = th.id
+            if (!keep) s.wallCg = -1
+            h.overlay.pop()
+            onLook()
+            h.toast("Tema ${th.name} dipakai")
+            if (beforeCg >= 0 && !keep) h.overlay.confirm("Tema diganti. Wallpaper kenangan dilepas.", "Urungkan", "Oke", safeNo = true) {
+                s.theme = beforeTheme; s.wallCg = beforeCg; onLook()
+            }
+        }, W.lp().apply { topMargin = c.dp(10) })
+        body.addView(W.button(c, "Batal", filled = false, color = t.accent) { h.overlay.pop() }, W.lp().apply { topMargin = c.dp(6) })
+        h.overlay.push(h.overlay.panel("Tema ${th.name}", body), fullHeight = true)
+    }
+
     fun build(): View {
         val s = GameSettings(c)
         val body = W.col(c)
@@ -379,18 +437,23 @@ class SettingsApp(private val h: PhoneHost, private val onLook: () -> Unit, priv
                 val on = th.id == Themes.cur.t.id
                 background = roundRect(t.surface, c.dpf(16), if (on) t.accent else 0x00000000, c.dp(2.5f))
                 setPadding(c.dp(6), c.dp(6), c.dp(6), c.dp(10))
+                // Not by colour alone: a tick, and TalkBack hears which theme is on.
+                isSelected = on
+                contentDescription = "Tema ${th.name}" + if (on) ", sedang dipakai" else ", ketuk untuk melihat pratinjau"
             }
             val preview = android.widget.FrameLayout(c).apply { clipToOutline = true; background = roundRect(0xFF000000.toInt(), c.dpf(12)) }
             preview.addView(Wallpapers.create(c, th.wallpaper).also { (it as? WallpaperView)?.motion = false; (it as? com.rudi.game.ui.SkyView)?.motion = false })
             card.addView(preview, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, c.dp(110)))
-            card.addView(c.ptext(th.name, 13f, t.text, bold = true, gravity = Gravity.CENTER), W.lp().apply { topMargin = c.dp(6) })
-            W.tappable(card) { s.theme = th.id; s.iconShape = -1; s.wallCg = -1; onLook() }
+            card.addView(c.ptext((if (th.id == Themes.cur.t.id) "✓ " else "") + th.name, 13f, t.text, bold = true, gravity = Gravity.CENTER).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }, W.lp().apply { topMargin = c.dp(6) })
+            // The theme on now: nothing to change. Another: a preview first, with the memory wallpaper and icon shape kept.
+            W.tappable(card) { if (th.id == Themes.cur.t.id) h.toast("Tema ${th.name} sedang dipakai") else previewTheme(th, s) }
             themes.addView(card, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(c.dp(3), 0, c.dp(3), 0) })
         }
         body.addView(themes)
         body.addView(c.ptext(Themes.cur.t.desc, 13f, t.textDim), W.lp().apply { topMargin = c.dp(8) })
 
         fun chooser(title: String, options: List<String>, selected: Int, set: (Int) -> Unit) {
+            val onBg = com.rudi.game.ui.Contrast.ensure(t.accent, t.onAccent, 4.5)   // white on it reads at 4.5:1 or more
             body.addView(W.header(c, title))
             val row = W.row(c)
             options.forEachIndexed { i, o ->
@@ -399,7 +462,7 @@ class SettingsApp(private val h: PhoneHost, private val onLook: () -> Unit, priv
                 val many = options.size > 4
                 val chip = c.ptext(o, if (many) maxOf(11f, 12f / Themes.cur.textScale) else 13.5f, if (on) t.onAccent else t.text, bold = true, gravity = Gravity.CENTER).apply {
                     maxLines = 1
-                    background = roundRect(if (on) t.accent else t.surface, c.dpf(18))
+                    background = roundRect(if (on) onBg else t.surface, c.dpf(18))
                     if (many) setPadding(c.dp(3), c.dp(11), c.dp(3), c.dp(11)) else setPadding(c.dp(8), c.dp(10), c.dp(8), c.dp(10))
                 }
                 W.tappable(chip) { set(i); onLook() }
@@ -440,7 +503,7 @@ class SettingsApp(private val h: PhoneHost, private val onLook: () -> Unit, priv
         item("Peta Pilihan", if (store.anyEndingSeen()) "Semua keputusan sepanjang cerita, dan ulangi dari awal hari mana pun" else "Lihat keputusan minggu ini. Mengulang hari terbuka setelah satu akhir cerita") {
             (h as? com.rudi.game.PhoneActivity)?.openChoiceMap()
         }
-        item("Lihat panduan", "Tiga tips singkat cara bermain") { (h as? com.rudi.game.PhoneActivity)?.showTips() }
+        item("Lihat panduan", "Cara bermain, kebutuhan, kuliah, Tas, puasa dan simpanan pagi") { (h as? com.rudi.game.PhoneActivity)?.showTips(all = true) }
         item("Kredit", "Siapa saja yang membuat game ini") { CreditsPanel.open(h.overlay, c) }
         item("Kembali ke menu utama", "Progres disimpan otomatis") {
             h.overlay.confirm("Kembali ke menu utama?\nProgres disimpan otomatis.", "Kembali") { onQuit() }

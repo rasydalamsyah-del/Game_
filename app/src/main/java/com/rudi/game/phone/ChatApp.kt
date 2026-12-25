@@ -118,7 +118,8 @@ class ChatApp(private val h: PhoneHost) {
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         if (unread > 0) {
             right.addView(c.ptext(unread.toString(), 11f, t.onAccent, bold = true, gravity = Gravity.CENTER).apply {
-                background = roundRect(t.accent, c.dpf(11)); minWidth = c.dp(22); setPadding(c.dp(6), c.dp(2), c.dp(6), c.dp(2))
+                // The accent darkened until the white number reads at 4.5:1 (Senja's violet alone is 3.8:1).
+                background = roundRect(com.rudi.game.ui.Contrast.ensure(t.accent, t.onAccent, 4.5), c.dpf(11)); minWidth = c.dp(22); setPadding(c.dp(6), c.dp(2), c.dp(6), c.dp(2))
             }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, c.dp(22)).apply { topMargin = c.dp(6) })
         }
         row.addView(right, LinearLayout.LayoutParams(c.dp(64), ViewGroup.LayoutParams.WRAP_CONTENT))

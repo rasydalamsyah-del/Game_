@@ -57,13 +57,24 @@ object SaveLoadPanel {
                         else { row.haptic(); onLoad(slot) }
                     }
                 }
+                // Long press: Hapus, with whose save and when it is, so the right one goes.
+                if (slot != null) row.setOnLongClickListener {
+                    row.haptic()
+                    host.confirm("Hapus ${if (i == SaveStore.AUTOSAVE) "Simpan otomatis" else if (SaveStore.isDaySlot(i)) "Awal hari ${slot.day}" else "Slot $i"}?\n${slot.label}", "Hapus") {
+                        store.delete(i); refresh(); host.toast("Simpanan dihapus")
+                    }
+                    true
+                }
                 list.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, context.dp(86)).apply {
                     bottomMargin = context.dp(10)
                 })
             }
         }
         refresh()
-        host.push(host.panel(if (saving) "Simpan" else "Muat", list))
+        val box = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        box.addView(context.label("Tekan lama sebuah simpanan untuk menghapusnya.", 13f, Palette.TEXT_DIM), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = context.dp(8) })
+        box.addView(list)
+        host.push(host.panel(if (saving) "Simpan" else "Muat", box))
     }
 
     private fun slotRow(c: Context, index: Int, slot: SaveSlot?, saving: Boolean): LinearLayout {

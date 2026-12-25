@@ -42,6 +42,8 @@ object GameStore {
         val w = Engine.newWorld()
         w.playerGender = Persona.cleanGender(gender ?: old?.playerGender ?: Persona.MALE)
         w.playerName = Persona.cleanName(name ?: old?.playerName?.takeIf { gender == null } ?: "", w.playerGender)
+        // A new story number, unless this is the very first game (story 1).
+        w.vars[SaveStore.STORY] = if (old == null) 1 else SaveStore(c).nextStory()
         Persona.use(w)
         engine = Engine(w)
         clearDayStarts(c, 0)

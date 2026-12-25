@@ -20,10 +20,11 @@ import kotlin.math.sin
  * An app icon in the current theme's shape and style, with an optional label
  * and red badge. Size follows the player's icon-size setting.
  */
-class AppIcon(context: Context, val app: AppInfo, private val showLabel: Boolean = true, sizeDp: Int = 0) : View(context) {
+class AppIcon(context: Context, val app: AppInfo, private val showLabel: Boolean = true, sizeDp: Int = 0, look: Themes.Active? = null) : View(context) {
 
     private val sizeDp: Int = if (sizeDp > 0) sizeDp else Themes.cur.iconDp
-    private val theme = Themes.cur
+    /** The theme it is drawn in: the phone's own, or another one in a preview (Pengaturan > Tema HP). */
+    private val theme = look ?: Themes.cur
 
     var badge = 0
         set(v) { field = v; contentDescription = if (v > 0) "${app.name}, $v baru" else app.name; invalidate() }

@@ -247,7 +247,12 @@ class MainActivity : Activity() {
 
     private fun newGame() {
         if (GameStore.started(this)) {
-            host.confirm("Mulai cerita dari awal?\nSimpanan lama tetap ada di menu Muat.", "Mulai") { createCharacter() }
+            // Honest about what goes: the story in play (Lanjutkan, Simpan otomatis) is replaced. Slots stay.
+            val w = GameStore.engine(this).w
+            if (com.rudi.game.data.SaveStore(this).keptInSlot(w)) host.confirm("Mulai cerita dari awal?\nCerita yang sedang berjalan diganti. Simpananmu di slot tetap ada di menu Muat.", "Mulai") { createCharacter() }
+            else host.confirm("Mulai cerita dari awal?\nCerita yang sedang berjalan akan diganti dan belum tersimpan di slot. Simpan dulu ke slot agar bisa dilanjutkan lagi.", "Mulai saja", "Simpan dulu", safeNo = true, onNo = {
+                com.rudi.game.screens.SaveLoadPanel.open(host, this, saving = true)
+            }) { createCharacter() }
         } else createCharacter()
     }
 

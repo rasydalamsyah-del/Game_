@@ -116,3 +116,7 @@
 139-surel-hari-60     phone:life:60:1000:rumah:mail --ei theme 0
 # Official mail from the schedules (25 Dec): the second semester's grades, with the way into Kuliah.
 140-surel-nilai       phone:life:253:1000:rumah:mail:surel_nilai_2 --ei theme 0
+# Phone themes, saves and the Saran card (reviews 25 Dec 09.37 to 11.37): the theme preview, the class line, a first-time guide (the save list is 04).
+141-tema-pratinjau    phone:tema:3 --ei theme 0
+142-saran-kuliah      phone:life:kelas:0730:rumah:home --ei theme 0
+143-panduan-kuliah    phone:panduan:kuliah --ei theme 0
