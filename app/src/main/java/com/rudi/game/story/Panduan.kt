@@ -16,16 +16,16 @@ object Panduan {
     )
 
     val firsts = listOf(
-        Guide("butuh", "Kebutuhanmu", "Makan, Minum, Energi, Kewarasan dan Kesehatan turun seiring waktu. Ketuk baris kebutuhan di layar utama untuk melihat apa yang menaikkannya. Makan di Rumah atau di warung, dan tidur cukup. Kalau Kesehatan habis, kamu pingsan.") { w ->
+        Guide("butuh", "Kebutuhanmu", "${names()} turun seiring waktu. Ketuk baris kebutuhan di layar utama untuk melihat apa yang menaikkannya. Makan di Rumah atau di warung, dan tidur cukup. Kalau Kesehatan habis, kamu pingsan.") { w ->
             Needs.ALL.any { Needs.get(w, it) < 25 }
         },
         Guide("kuliah", "Hari kuliah", "Kelas dibuka 30 menit sebelum mulai di Kampus. Datang lewat Peta, lalu buka Kuliah. Terlambat lebih dari ${Campus.LATE} menit, dosen tidak mengizinkan masuk. Kehadiran dan kuis menentukan nilaimu di akhir semester.") { w ->
             w.ending == null && Campus.courseOn(w.day) != null
         },
-        Guide("tas", "Tas", "Barang yang kamu beli atau terima masuk ke Tas. Ketuk sebuah barang untuk memakainya: makanan dan minuman menaikkan kebutuhanmu. Hadiah dikirim dengan tombol Beri lewat kurir, jadi tidak perlu bertemu; balasannya datang di ChatApp.") { w ->
+        Guide("tas", "Tas", "Barang yang kamu beli atau terima masuk ke Tas. Ketuk sebuah barang untuk memakainya: makanan dan minuman menaikkan kebutuhanmu. Ketuk Beri untuk mengirim hadiah lewat kurir, tanpa perlu bertemu; balasannya muncul di ChatApp. Makanan punya tanggal basi, lihat di Tas, dan hadiah yang basi membuat kedekatan turun.") { w ->
             w.bag.values.any { it > 0 }
         },
-        Guide("puasa", "Puasa Ramadan", "Kamu sedang berpuasa. Makan dan minum ditahan sampai magrib, pukul ${World.clockText(Puasa.MAGRIB)}. Lapar dan haus siang hari itu wajar; Energi dan Kewarasan dijaga dengan istirahat. Sahur sebelum imsak membuat hari lebih ringan. Kalau Kesehatanmu hampir habis, kamu sakit dan boleh berbuka.") { w ->
+        Guide("puasa", "Puasa Ramadan", "Kamu sedang berpuasa. Makan dan minum ditahan sampai magrib, pukul ${World.clockText(Puasa.MAGRIB)}. Lapar dan haus siang hari itu wajar; ${Needs.LABEL[Needs.ENERGI]} dan ${Needs.LABEL[Needs.WARAS]} dijaga dengan istirahat. Sahur sebelum imsak membuat hari lebih ringan. Kalau Kesehatanmu hampir habis, kamu sakit dan boleh berbuka.") { w ->
             Puasa.fasting(w)
         },
         Guide("pagi", "Pagi tersimpan sendiri", "Setiap pagi disimpan otomatis di menu Muat sebagai Awal hari, untuk tiga pagi terakhir. Kalau ingin mengulang sebuah hari, muat dari sana. Untuk simpanan yang tetap, pakai tombol Simpan di menu.") { w ->
@@ -34,6 +34,9 @@ object Panduan {
     )
 
     val all get() = intro + firsts
+
+    /** The bars by the names the screen shows (Needs.LABEL), so a rename reaches the guide too. */
+    private fun names(): String = Needs.ALL.map { Needs.LABEL.getValue(it) }.let { it.dropLast(1).joinToString(", ") + " dan " + it.last() }
 
     /** The first small guide that is due now and not seen yet. */
     fun due(w: World, seen: Set<String>): Guide? = firsts.firstOrNull { it.key !in seen && it.due(w) }

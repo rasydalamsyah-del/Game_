@@ -40,8 +40,15 @@ object Puasa {
     fun ate(w: World) {
         if (!Tanggal.ramadan(w.day) || !fastingHours(w)) return
         w.flags += ATE
-        if (w.flags.remove(FLAG)) { w.flags += BROKEN; w.flags += TOLD_BROKEN }
+        if (w.flags.remove(FLAG)) {
+            w.flags += BROKEN
+            // Too ill to go on: the sick may break the fast and make the day up later. Said kindly, not as a failure.
+            if (Needs.get(w, Needs.SEHAT) <= SICK) { w.flags += TOLD_ILL; w.vars[MAKE_UP] = w.v(MAKE_UP) + 1 } else w.flags += TOLD_BROKEN
+        }
     }
+    private const val TOLD_ILL = "puasa_berbuka_sakit_kabar"
+    /** Fast days broken because of illness, to make up after Ramadan. */
+    const val MAKE_UP = "puasa_ganti"
     /** The break is told once, by [check]. */
     private const val TOLD_BROKEN = "puasa_batal_kabar"
 
@@ -68,6 +75,7 @@ object Puasa {
     /** After anything changes: magrib ends a held fast. */
     fun check(e: Engine) {
         val w = e.w
+        if (w.flags.remove(TOLD_ILL)) e.notify("rumah", "Kamu berbuka karena sakit", "Orang sakit boleh berbuka. Hari ini bisa diganti di hari lain setelah kamu sehat. Istirahatlah dulu.")
         if (w.flags.remove(TOLD_BROKEN)) e.notify("rumah", "Puasa hari ini batal", "Kamu makan atau minum sebelum magrib. Besok bisa niat puasa lagi saat sahur.")
         if (FLAG !in w.flags || w.minutes < MAGRIB) return
         w.flags -= FLAG; w.flags += DONE; w.flags += "$DAY_DONE${w.day}"
@@ -82,6 +90,6 @@ object Puasa {
     /** Too ill to keep fasting: the sick may break the fast, so the game says so instead of "hold on". */
     fun tooIll(w: World) = fasting(w) && Needs.get(w, Needs.SEHAT) <= SICK
     const val SICK = 10
-    fun hungerLine(w: World): String? = if (tooIll(w)) "Kamu lapar dan sedang sakit. Orang sakit boleh berbuka: makan dan minumlah." else if (fasting(w)) "Perutmu keroncongan. Tahan sampai magrib, ${World.clockText(MAGRIB)}." else null
+    fun hungerLine(w: World): String? = if (tooIll(w)) "Kamu lapar dan sedang sakit. Orang sakit boleh berbuka lalu menggantinya di hari lain: makan dan minumlah." else if (fasting(w)) "Perutmu keroncongan. Tahan sampai magrib, ${World.clockText(MAGRIB)}." else null
     fun thirstLine(w: World): String? = if (tooIll(w)) "Kamu haus dan sedang sakit. Orang sakit boleh berbuka: minumlah." else if (fasting(w)) "Kamu haus. Tahan sampai magrib, ${World.clockText(MAGRIB)}." else null
 }

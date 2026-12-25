@@ -102,7 +102,7 @@ class ThemeSaveSaranTest {
         e.w.flags += com.rudi.game.story.Puasa.FLAG
         Needs.set(e.w, Needs.MAKAN, 0); Needs.set(e.w, Needs.SEHAT, 5)
         val (text, app) = Saran.of(e)
-        assertTrue(text, text.contains("boleh berbuka") && !text.contains("Tahan"))
+        assertTrue(text, text.startsWith("Kesehatanmu hampir habis") && text.contains("berbuka karena sakit") && !text.contains("Tahan"))
         assertEquals("rumah", app)
         // Merely hungry while fasting: hold on to magrib.
         Needs.set(e.w, Needs.SEHAT, 80)
@@ -113,5 +113,20 @@ class ThemeSaveSaranTest {
         val text = Panduan.all.joinToString(" ") { it.body }
         assertTrue(!text.contains("Pikiran") && text.contains("Kewarasan"))
         assertTrue(Panduan.firsts.first { it.key == "tas" }.body.contains("kurir"))
+    }
+
+    @Test fun breakingTheFastWhenIllIsToldKindly() {
+        val r = com.rudi.game.story.Tanggal.ramadans[0]
+        val e = Engine(World()); e.w.flags += com.rudi.game.story.Life.DONE
+        e.w.day = r.start + 3; e.w.minutes = 13 * 60; e.w.location = "rumah"; full(e.w)
+        e.w.flags += com.rudi.game.story.Puasa.FLAG
+        Needs.set(e.w, Needs.SEHAT, 5); Needs.set(e.w, Needs.MAKAN, 0)
+        Needs.add(e.w, Needs.MAKAN, 30)
+        e.refresh()
+        val notes = e.takeNotices().map { it.title }
+        assertTrue(notes.toString(), notes.contains("Kamu berbuka karena sakit") && !notes.contains("Puasa hari ini batal"))
+        assertEquals(1, e.w.v(com.rudi.game.story.Puasa.MAKE_UP))
+        // Every bar name the guide uses is one the screen shows.
+        for (n in Needs.ALL) assertTrue(Panduan.firsts.first { it.key == "butuh" }.body.contains(Needs.LABEL.getValue(n)))
     }
 }
