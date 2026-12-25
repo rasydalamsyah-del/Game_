@@ -54,55 +54,41 @@ foto 89-tap-day-summary
 ketuk "Tidur|" di 757 1627
 foto 90-tap-day2
 ketuk ikon "Kalender" di 665 611
-ketuk "Tunggu 1 jam" di 540 1933
-ketuk "ChatApp, " di 254 2247
+GAGAL: tidak menemukan "Tunggu 1 jam"
+GAGAL: tidak menemukan "ChatApp, "
+ketuk ikon "ChatApp" di 254 2247
 foto 91-tap-chat-day2
-ketuk "Ibu" di 529 461
-lanjut obrolan Ibu
-ketuk "Makasih banyak, Bu. Nanti aku sarapan." di 540 2008
-foto 92-tap-ibu-reply
-ketuk "Belanja" di 665 1359
-foto 93-tap-belanja
-ketuk "SenjaMart" di 479 990
-foto 94-tap-senjamart
-ketuk Pesan di baris "Mi instan" di 899 1020
-ketuk "Tambah jumlah" di 922 997
-ketuk "Tambah jumlah" di 922 997
-foto 94b-tap-pesan-jumlah
-ketuk "Batal|" di 312 1632
+GAGAL: tidak menemukan "Ibu"
+GAGAL: tidak menemukan "Makasih banyak, Bu. Nanti aku sarapan."
+GAGAL: tidak menemukan "Belanja"
+GAGAL: tidak menemukan "SenjaMart"
+GAGAL: tidak menemukan Pesan di baris "Mi instan"
+GAGAL: tidak menemukan "Tambah jumlah"
+GAGAL: tidak menemukan "Tambah jumlah"
+GAGAL: tidak menemukan "Batal|"
 ketuk "Kondisi tubuh" di 118 170
 foto 95-tap-needs-open
-ketuk "Kondisi:" di 540 313
-foto 95b-tap-needs
-ketuk "Rute" di 413 1493
+GAGAL: tidak menemukan "Kondisi:"
+ketuk "Rute" di 917 1111
 foto 96-tap-route
-ketuk "Rumah|" di 162 1245
+ketuk "Rumah|" di 162 1111
 foto 97-tap-rumah
-ketuk Minum di baris "Minum air putih" di 898 990
-foto 98-tap-rumah-done
-ketuk "Peta|" di 917 745
-ketuk "Keterangan peta" di 990 574
-foto 99a-tap-peta-keterangan
-ketuk "Keterangan peta" di 717 669
-ketuk "Pin Warung Bu Sri" di 464 858
-foto 99-tap-peta-warung
-ketuk "Pergi ke sini" di 301 2223
+GAGAL: tidak menemukan Minum di baris "Minum air putih"
+ketuk "Peta|" di 917 611
+GAGAL: tidak menemukan "Keterangan peta"
+GAGAL: tidak menemukan "Keterangan peta"
+GAGAL: tidak menemukan "Pin Warung Bu Sri"
+GAGAL: tidak menemukan "Pergi ke sini"
 foto 100-tap-tiba-warung
-ketuk "Lihat toko" di 778 2223
-foto 101-tap-warung-toko
-ketuk Beli di baris "Keripik singkong" di 921 1676
-ketuk "Beli|" di 768 1374
-foto 102-tap-beli-keripik
-ketuk "Tas|" di 162 1741
-foto 103-tap-tas
-ketuk Beri di baris "Keripik singkong" di 776 752
-foto 104-tap-beri-ke
-ketuk "Aira|" di 497 968
-foto 104b-tap-hadiah-konfirmasi
-ketuk "Kirim|" di 768 1332
-foto 105-tap-hadiah-terkirim
-ketuk "ChatApp, " di 254 2247
-ketuk "Aira" di 529 461
-lanjut obrolan Aira
+GAGAL: tidak menemukan "Lihat toko"
+GAGAL: tidak menemukan Beli di baris "Keripik singkong"
+GAGAL: tidak menemukan "Beli|"
+GAGAL: tidak menemukan "Tas|"
+GAGAL: tidak menemukan Beri di baris "Keripik singkong"
+GAGAL: tidak menemukan "Aira|"
+GAGAL: tidak menemukan "Kirim|"
+GAGAL: tidak menemukan "ChatApp, "
+ketuk ikon "ChatApp" di 254 2247
+GAGAL: tidak menemukan "Aira"
 foto 106-tap-hadiah-chat
 selesai
