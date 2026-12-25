@@ -44,6 +44,9 @@ object Saran {
         val home = w.location == "rumah"
         val warungOpen = e.placeOpen(Content.place("warung"))
         fun eatAt(what: String): Pair<String, String?> = when {
+            // Too ill to go on: the sick may break the fast, so the card sends you to eat (fainting costs more).
+            Puasa.tooIll(w) -> "$what Kesehatanmu hampir habis, dan orang sakit boleh berbuka. " + (if (home) "Makan dan minum di Rumah" else if (warungOpen) "Beli di Warung Bu Sri" else "Pulang dan makan di Rumah") to
+                (if (home) "rumah" else if (warungOpen) "map:warung" else "map:rumah")
             Puasa.fasting(w) -> "$what Tahan sampai magrib, ${World.clockText(Puasa.MAGRIB)}" to "calendar"
             home -> "$what Makan di Rumah, atau beli di Warung Bu Sri" to "rumah"
             warungOpen -> "$what Beli di Warung Bu Sri, atau pulang dan makan di Rumah" to "map:warung"

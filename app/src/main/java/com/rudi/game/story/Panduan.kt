@@ -16,16 +16,16 @@ object Panduan {
     )
 
     val firsts = listOf(
-        Guide("butuh", "Kebutuhanmu", "Makan, Minum, Energi, Pikiran dan Kesehatan turun seiring waktu. Ketuk baris kebutuhan di layar utama untuk melihat apa yang menaikkannya. Makan di Rumah atau di warung, dan tidur cukup. Kalau Kesehatan habis, kamu pingsan.") { w ->
+        Guide("butuh", "Kebutuhanmu", "Makan, Minum, Energi, Kewarasan dan Kesehatan turun seiring waktu. Ketuk baris kebutuhan di layar utama untuk melihat apa yang menaikkannya. Makan di Rumah atau di warung, dan tidur cukup. Kalau Kesehatan habis, kamu pingsan.") { w ->
             Needs.ALL.any { Needs.get(w, it) < 25 }
         },
         Guide("kuliah", "Hari kuliah", "Kelas dibuka 30 menit sebelum mulai di Kampus. Datang lewat Peta, lalu buka Kuliah. Terlambat lebih dari ${Campus.LATE} menit, dosen tidak mengizinkan masuk. Kehadiran dan kuis menentukan nilaimu di akhir semester.") { w ->
             w.ending == null && Campus.courseOn(w.day) != null
         },
-        Guide("tas", "Tas", "Barang yang kamu beli atau terima masuk ke Tas. Ketuk sebuah barang untuk memakainya: makanan dan minuman menaikkan kebutuhanmu, hadiah bisa diberikan saat bertemu seseorang.") { w ->
+        Guide("tas", "Tas", "Barang yang kamu beli atau terima masuk ke Tas. Ketuk sebuah barang untuk memakainya: makanan dan minuman menaikkan kebutuhanmu. Hadiah dikirim dengan tombol Beri lewat kurir, jadi tidak perlu bertemu; balasannya datang di ChatApp.") { w ->
             w.bag.values.any { it > 0 }
         },
-        Guide("puasa", "Puasa Ramadan", "Kamu sedang berpuasa. Makan dan minum ditahan sampai magrib, pukul ${World.clockText(Puasa.MAGRIB)}. Lapar dan haus siang hari itu wajar; Energi dan Pikiran dijaga dengan istirahat. Sahur sebelum imsak membuat hari lebih ringan.") { w ->
+        Guide("puasa", "Puasa Ramadan", "Kamu sedang berpuasa. Makan dan minum ditahan sampai magrib, pukul ${World.clockText(Puasa.MAGRIB)}. Lapar dan haus siang hari itu wajar; Energi dan Kewarasan dijaga dengan istirahat. Sahur sebelum imsak membuat hari lebih ringan. Kalau Kesehatanmu hampir habis, kamu sakit dan boleh berbuka.") { w ->
             Puasa.fasting(w)
         },
         Guide("pagi", "Pagi tersimpan sendiri", "Setiap pagi disimpan otomatis di menu Muat sebagai Awal hari, untuk tiga pagi terakhir. Kalau ingin mengulang sebuah hari, muat dari sana. Untuk simpanan yang tetap, pakai tombol Simpan di menu.") { w ->

@@ -79,6 +79,9 @@ object Puasa {
     }
 
     /** The hunger warning on a fasting day. */
-    fun hungerLine(w: World): String? = if (fasting(w)) "Perutmu keroncongan. Tahan sampai magrib, ${World.clockText(MAGRIB)}." else null
-    fun thirstLine(w: World): String? = if (fasting(w)) "Kamu haus. Tahan sampai magrib, ${World.clockText(MAGRIB)}." else null
+    /** Too ill to keep fasting: the sick may break the fast, so the game says so instead of "hold on". */
+    fun tooIll(w: World) = fasting(w) && Needs.get(w, Needs.SEHAT) <= SICK
+    const val SICK = 10
+    fun hungerLine(w: World): String? = if (tooIll(w)) "Kamu lapar dan sedang sakit. Orang sakit boleh berbuka: makan dan minumlah." else if (fasting(w)) "Perutmu keroncongan. Tahan sampai magrib, ${World.clockText(MAGRIB)}." else null
+    fun thirstLine(w: World): String? = if (tooIll(w)) "Kamu haus dan sedang sakit. Orang sakit boleh berbuka: minumlah." else if (fasting(w)) "Kamu haus. Tahan sampai magrib, ${World.clockText(MAGRIB)}." else null
 }

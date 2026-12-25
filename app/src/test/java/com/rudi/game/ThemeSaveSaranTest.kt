@@ -94,4 +94,24 @@ class ThemeSaveSaranTest {
         assertEquals(Panduan.intro.size + Panduan.firsts.size, Panduan.all.size)
         assertNotNull(Panduan.firsts.firstOrNull { it.key == "puasa" })
     }
+
+    @Test fun tooIllWhileFastingMayBreakTheFast() {
+        val r = com.rudi.game.story.Tanggal.ramadans[0]
+        val e = Engine(World()); e.w.flags += com.rudi.game.story.Life.DONE
+        e.w.day = r.start + 3; e.w.minutes = 13 * 60; e.w.location = "rumah"; full(e.w)
+        e.w.flags += com.rudi.game.story.Puasa.FLAG
+        Needs.set(e.w, Needs.MAKAN, 0); Needs.set(e.w, Needs.SEHAT, 5)
+        val (text, app) = Saran.of(e)
+        assertTrue(text, text.contains("boleh berbuka") && !text.contains("Tahan"))
+        assertEquals("rumah", app)
+        // Merely hungry while fasting: hold on to magrib.
+        Needs.set(e.w, Needs.SEHAT, 80)
+        assertTrue(Saran.of(e).first.contains("Tahan sampai magrib"))
+    }
+
+    @Test fun guidesUseTheScreensWords() {
+        val text = Panduan.all.joinToString(" ") { it.body }
+        assertTrue(!text.contains("Pikiran") && text.contains("Kewarasan"))
+        assertTrue(Panduan.firsts.first { it.key == "tas" }.body.contains("kurir"))
+    }
 }
