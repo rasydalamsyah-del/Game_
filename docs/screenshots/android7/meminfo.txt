@@ -1,0 +1,4 @@
+menu: total 38226 kB, java 23559 kB
+layar-utama: total 25609 kB, java 10591 kB
+semua-tempat: total 25699 kB, java 10593 kB
+galeri: total 25703 kB, java 10593 kB
