@@ -71,9 +71,10 @@ object Art {
     fun trim(level: Int) {
         if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
             cache.evictAll()
-            synchronized(bigCache) { bigCache.clear() }
-            synchronized(smallCache) { smallCache.clear() }
-        } else if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) cache.trimToSize(cache.maxSize() / 2)
+            bigCache.evictAll(); smallCache.evictAll()
+        } else if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) {
+            cache.trimToSize(cache.maxSize() / 2); bigCache.trimToSize(bigCache.maxSize() / 2); smallCache.trimToSize(smallCache.maxSize() / 2)
+        }
     }
 
     /**
@@ -104,14 +105,13 @@ object Art {
     /** A finished look of [src]: "day", or a part of the day's painted table; [width] 0 = full size. */
     private data class Key(val src: Bitmap, val look: String, val width: Int)
 
-    /** Full-size results (several megabytes each): a few, the most recently used kept. */
-    private val bigCache = object : LinkedHashMap<Key, Bitmap>(4, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Key, Bitmap>?) = size > 3
-    }
-    /** Small results for thumbnails (Galeri, chat, Jendela): under a megabyte each, enough for a full grid. */
-    private val smallCache = object : LinkedHashMap<Key, Bitmap>(32, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Key, Bitmap>?) = size > 30
-    }
+    /**
+     * Finished looks, kept by size, not by count (a full painting is several megabytes): full-size ones
+     * within a sixteenth of the app's memory (at least two), thumbnails within another sixteenth.
+     */
+    private val budget = (Runtime.getRuntime().maxMemory() / 16).toInt().coerceAtLeast(6 shl 20)
+    private val bigCache = object : android.util.LruCache<Key, Bitmap>(budget) { override fun sizeOf(key: Key, value: Bitmap) = value.byteCount }
+    private val smallCache = object : android.util.LruCache<Key, Bitmap>(budget) { override fun sizeOf(key: Key, value: Bitmap) = value.byteCount }
     private val pending = HashSet<Key>()
 
     /** The width to work at for [view]: its own (rounded up to 120 px) when it is much smaller than [src]. */
@@ -125,7 +125,7 @@ object Art {
     private fun finished(src: Bitmap, look: String, view: View, make: (IntArray, Int, Int) -> Unit): Bitmap? {
         val key = Key(src, look, widthFor(src, view))
         val cache = if (key.width == 0) bigCache else smallCache
-        cache[key]?.let { return it }
+        cache.get(key)?.let { return it }
         if (pending.add(key)) worker.execute {
             val out = runCatching {
                 val from = if (key.width == 0) src else Bitmap.createScaledBitmap(src, key.width, (src.height.toLong() * key.width / src.width).toInt().coerceAtLeast(1), true)
@@ -135,7 +135,7 @@ object Art {
                 make(px, w, h)
                 Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888)
             }.getOrNull()
-            main.post { pending.remove(key); if (out != null) { cache[key] = out; view.invalidate() } }
+            main.post { pending.remove(key); if (out != null) { cache.put(key, out); view.invalidate() } }
         } else main.postDelayed({ view.invalidate() }, 120)
         return null
     }
