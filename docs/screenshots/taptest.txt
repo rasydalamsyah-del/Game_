@@ -83,7 +83,7 @@ foto 98-tap-rumah-done
 ketuk "Peta|" di 917 745
 ketuk "Keterangan peta" di 990 574
 foto 99a-tap-peta-keterangan
-ketuk "Keterangan peta" di 717 669
+ketuk "Keterangan peta" di 581 669
 ketuk "Pin Warung Bu Sri" di 464 858
 foto 99-tap-peta-warung
 ketuk "Pergi ke sini" di 301 2223
