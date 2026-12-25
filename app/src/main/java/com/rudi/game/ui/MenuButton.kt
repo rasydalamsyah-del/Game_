@@ -71,7 +71,12 @@ class MenuButton(context: Context, private val text: String) : View(context) {
         canvas.drawCircle(context.dpf(22), cy, context.dpf(4f + 1.5f * press), fill)
 
         textPaint.color = Palette.TEXT
-        val baseline = cy - (textPaint.descent() + textPaint.ascent()) / 2f
+        var baseline = cy - (textPaint.descent() + textPaint.ascent()) / 2f
+        // On a narrow phone the note ("Belum ada simpanan") would run into the label: it goes under it.
+        notePaint.textSize = textPaint.textSize * 0.62f
+        val noteBelow = !isEnabled && disabledNote.isNotEmpty() &&
+            width - context.dpf(44) - notePaint.measureText(disabledNote) < context.dpf(40) + textPaint.measureText(text) + context.dpf(12)
+        if (noteBelow) baseline -= textPaint.textSize * 0.32f
         canvas.drawText(text, context.dpf(40), baseline, textPaint)
 
         chevron.color = blend(0xB4FFE2B4.toInt(), Palette.GOLD, press)
@@ -81,8 +86,11 @@ class MenuButton(context: Context, private val text: String) : View(context) {
         canvas.drawLine(cx + s / 2, cy, cx - s / 2, cy + s, chevron)
         if (layer >= 0) canvas.restoreToCount(layer)
         if (!isEnabled && disabledNote.isNotEmpty()) {
-            notePaint.textSize = textPaint.textSize * 0.62f
-            canvas.drawText(disabledNote, width - context.dpf(44), baseline, notePaint)
+            if (noteBelow) {
+                notePaint.textAlign = Paint.Align.LEFT
+                canvas.drawText(disabledNote, context.dpf(40), baseline + textPaint.textSize * 0.78f, notePaint)
+                notePaint.textAlign = Paint.Align.RIGHT
+            } else canvas.drawText(disabledNote, width - context.dpf(44), baseline, notePaint)
         }
     }
 

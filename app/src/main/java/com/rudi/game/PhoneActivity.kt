@@ -1477,6 +1477,20 @@ class PhoneActivity : Activity(), PhoneHost {
                     e.advance(7 * 60)
                     showRecap()
                 }
+                "tour" -> {
+                    // For the old-phone test: every place at noon and at night in one run of the app (so pictures
+                    // pile up as in a long game), then Galeri with every memory.
+                    GameStore.newGame(this)
+                    val store = SaveStore(this)
+                    for (i in 0 until SaveStore.GALLERY_SIZE) store.unlock(i)
+                    val stops = Content.places.flatMap { p -> listOf(p.id to 12, p.id to 20) }
+                    stops.forEachIndexed { i, (place, hour) ->
+                        root.postDelayed({
+                            nav.home(); engine.w.location = place; engine.w.minutes = hour * 60; refreshHome(); openApp("camera", "")
+                        }, 600L + i * 1200L)
+                    }
+                    root.postDelayed({ nav.home(); openApp("gallery") }, 600L + stops.size * 1200L)
+                }
                 "cgs" -> {
                     val store = SaveStore(this)
                     for (i in 0 until SaveStore.GALLERY_SIZE) store.unlock(i)

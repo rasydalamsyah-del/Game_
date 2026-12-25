@@ -17,8 +17,9 @@ mem() {
 }
 shot() {
   local name="$1"; shift
+  adb shell am force-stop com.rudi.game </dev/null
   adb shell am start -W -n com.rudi.game/.MainActivity --es shot "$@" </dev/null >/dev/null
-  sleep "${WAIT:-7}"
+  sleep "${WAIT:-8}"
   adb exec-out screencap -p </dev/null > "$OUT/$name.png"
   echo "captured $name"
 }
@@ -26,22 +27,22 @@ shot a7-01-menu menu
 mem menu
 shot a7-02-home phone --ei theme 0
 mem layar-utama
-# Every place in the town, at noon and at night (the paintings are the biggest pictures in the game).
-# The app is not stopped between them, so pictures pile up as they would in a long game.
-for p in $(grep -o 'Place("[a-z_]*"' app/src/main/java/com/rudi/game/story/Content.kt | sed 's/Place("//; s/"//' | sort -u); do
-  WAIT=4 shot "a7-tempat-$p" phone:at:$p:12 >/dev/null
-  WAIT=4 shot "a7-tempat-$p-malam" phone:at:$p:20 >/dev/null
-done
-echo "visited every place"
-mem semua-tempat
-# Galeri with every memory, scrolled to the end and back.
-shot a7-03-galeri phone:cgs --ei theme 0
-for i in 1 2 3 4 5 6 7 8; do adb shell input swipe 540 1800 540 500 300 </dev/null; sleep 1; done
-adb exec-out screencap -p </dev/null > "$OUT/a7-04-galeri-bawah.png"
-for i in 1 2 3 4 5 6 7 8; do adb shell input swipe 540 500 540 1800 300 </dev/null; sleep 1; done
-mem galeri
-# Keep only a few place pictures in the commit: the rest were for memory, not for looking at.
-find "$OUT" -name 'a7-tempat-*' ! -name 'a7-tempat-bukit*' ! -name 'a7-tempat-rumah*' -delete
+# Every place in the town at noon and at night, then Galeri, all in one run of the app: pictures pile up
+# as they would in a long game (the paintings are the biggest pictures in the game).
+n=$(grep -o 'Place("[a-z_]*"' app/src/main/java/com/rudi/game/story/Content.kt | sort -u | wc -l)
+adb shell am force-stop com.rudi.game </dev/null
+adb shell am start -W -n com.rudi.game/.MainActivity --es shot phone:tour --ei theme 0 </dev/null >/dev/null
+half=$(( (n * 2 * 12 / 10 + 4) / 2 ))
+sleep "$half"; adb exec-out screencap -p </dev/null > "$OUT/a7-03-tempat.png"; mem separuh-tempat
+sleep "$half"; sleep 6
+adb exec-out screencap -p </dev/null > "$OUT/a7-04-galeri.png"; mem semua-tempat-lalu-galeri
+# The screen's own size (this small phone is not 1080 wide), for the swipes.
+size=$(adb shell wm size </dev/null | grep -o '[0-9]*x[0-9]*' | tail -1); sw=${size%x*}; sh=${size#*x}
+x=$((sw / 2)); lo=$((sh * 8 / 10)); hi=$((sh / 4))
+for i in 1 2 3 4 5 6 7 8; do adb shell input swipe $x $lo $x $hi 300 </dev/null; sleep 1; done
+adb exec-out screencap -p </dev/null > "$OUT/a7-05-galeri-bawah.png"
+for i in 1 2 3 4 5 6 7 8; do adb shell input swipe $x $hi $x $lo 300 </dev/null; sleep 1; done
+mem galeri-digulir
 adb logcat -d > "$OUT/logcat.txt"
 bash "$(dirname "$0")/app_crashes.sh" "$OUT/logcat.txt" "$OUT/crashes.txt"
 grep -i "OutOfMemoryError" "$OUT/logcat.txt" | grep -i "rudi" >> "$OUT/crashes.txt" || true
