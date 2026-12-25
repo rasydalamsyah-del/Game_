@@ -43,6 +43,11 @@ center_of() {
 }
 tap() {
   local xy; xy=$(center_of "$1")
+  # A small first-time guide (PANDUAN BARU) may lie over the screen, as it would for a player: close it with Mengerti.
+  if [ -z "$xy" ]; then
+    local g; g=$(center_of "Mengerti|")
+    if [ -n "$g" ]; then adb shell input tap $g </dev/null; echo "tutup panduan baru (Mengerti)" >> "$LOG"; sleep 2; xy=$(center_of "$1"); fi
+  fi
   if [ -z "$xy" ]; then echo "GAGAL: tidak menemukan \"$1\"" | tee -a "$LOG"; return 1; fi
   # shellcheck disable=SC2086
   adb shell input tap $xy </dev/null; echo "ketuk \"$1\" di $xy" >> "$LOG"; sleep "${2:-3}"
@@ -60,6 +65,8 @@ cont() {
 }
 # Taps button $2 in the row of item $1: the first $2 below $1's text (shop and bag cards).
 tap_row() {
+  local g; g=$(center_of "Mengerti|")
+  if [ -n "$g" ]; then adb shell input tap $g </dev/null; echo "tutup panduan baru (Mengerti)" >> "$LOG"; sleep 2; fi
   adb shell am broadcast -a com.rudi.game.DUMP </dev/null >/dev/null 2>&1
   sleep 1
   local xy
