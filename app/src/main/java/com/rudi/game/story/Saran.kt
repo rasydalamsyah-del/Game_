@@ -17,9 +17,15 @@ object Saran {
         if (reply != null) return "Balas pesan dari ${reply.name}" to "chat"
         e.callsWaiting().firstOrNull()?.let { return "Telepon ${Content.contact(it)?.name ?: it}. Dia menunggu kabarmu" to "phone" }
         if (e.unreadMail() > 0) return "Ada surel baru yang belum dibaca" to "mail"
+        // A mail read but not answered, whose reply closes soon.
+        if (Unlocks.appOpen(w, "mail")) e.inbox().firstOrNull { m -> e.replyBy(m)?.let { it - w.day in 0..2 } == true }?.let { m ->
+            return "Balas surel dari ${m.from} sampai ${Tanggal.text(e.replyBy(m)!!)}" to "mail:" + m.id
+        }
         val here = e.sceneHere()
         if (here != null) return "Sesuatu menunggumu di ${Content.place(w.location).name}" to "map"
         if (lecture != null) return lecture
+        // A makeup exam Pak Seno granted, today.
+        Susulan.today(w)?.let { q -> if (w.minutes < Susulan.UNTIL) return "Ujian susulan ${Campus.course(q.course, q.day).name} hari ini, ${World.clockText(Susulan.FROM)} sampai ${World.clockText(Susulan.UNTIL)} di Kampus" to (if (w.location == Campus.PLACE) Campus.APP else "map:" + Campus.PLACE) }
         val open = (Content.scenes + Content.moreScenes).filter { it.id !in w.doneEvents && it.cond.copy(at = null).ok(w) }
             .mapNotNull { it.cond.at }.distinct().filter { e.placeOpen(Content.place(it)) && e.travelBlocked(it) == null }
         // Two places at once is a real choice: say so, the player only has time for one.

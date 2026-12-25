@@ -37,16 +37,16 @@ object CreateCharacter {
             setText(Persona.defaultName(gender))
             hint = Persona.defaultName(gender)
             setTextColor(Palette.TEXT); setHintTextColor(Palette.TEXT_FAINT)
-            textSize = 20f
+            textSize = 20f * TextLook.scale
             typeface = Fonts.title
             gravity = Gravity.CENTER
             isSingleLine = true
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PERSON_NAME or InputType.TYPE_TEXT_FLAG_CAP_WORDS
             imeOptions = EditorInfo.IME_ACTION_DONE
-            // Letters and spaces only, at most Persona.MAX_NAME.
+            // Letters, spaces, ’ and - (Ma’ruf, Siti-Aisyah), at most Persona.MAX_NAME.
             filters = arrayOf(InputFilter { src, start, end, _, _, _ ->
                 val part = src.subSequence(start, end)
-                val keep = part.filter { it.isLetter() || it == ' ' }
+                val keep = part.filter(Persona::nameChar)
                 if (keep.length == part.length) null else keep
             }, InputFilter.LengthFilter(Persona.MAX_NAME))
             background = roundRect(0x33000000, c.dpf(16), Palette.GOLD_SOFT, c.dp(1.5f))
@@ -54,7 +54,7 @@ object CreateCharacter {
             contentDescription = "Nama tokoh"
         }
         body.addView(field, full)
-        body.addView(c.label("Huruf dan spasi, paling banyak ${Persona.MAX_NAME} huruf.", 12f, Palette.TEXT_FAINT, Fonts.body, Gravity.CENTER),
+        body.addView(c.label("Huruf, spasi, ’ dan -, paling banyak ${Persona.MAX_NAME} huruf.", 12f, Palette.TEXT_FAINT, Fonts.body, Gravity.CENTER),
             LinearLayout.LayoutParams(full).apply { topMargin = c.dp(6) })
 
         body.addView(section(c, "Kamu"))

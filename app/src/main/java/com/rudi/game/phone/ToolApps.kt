@@ -92,7 +92,7 @@ class WebApp(private val h: PhoneHost) {
         val body = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
         val bar = W.row(c).apply { setPadding(c.dp(12), c.dp(10), c.dp(12), c.dp(6)) }
         address = EditText(c).apply {
-            isSingleLine = true; textSize = 14f; setTextColor(t.text)
+            isSingleLine = true; textSize = 14f * com.rudi.game.phone.Themes.cur.textScale; setTextColor(t.text)
             imeOptions = EditorInfo.IME_ACTION_GO
             background = roundRect(t.surface, c.dpf(20)); setPadding(c.dp(14), c.dp(9), c.dp(14), c.dp(9))
             setOnEditorActionListener { _, _, _ -> load(text.toString()); true }
@@ -375,18 +375,18 @@ class SettingsApp(private val h: PhoneHost, private val onLook: () -> Unit, priv
             else Wallpapers.create(c, th.wallpaper).also { (it as? WallpaperView)?.motion = false; (it as? com.rudi.game.ui.SkyView)?.motion = false })
         val front = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(c.dp(10), c.dp(14), c.dp(10), c.dp(10)) }
         front.addView(android.widget.TextView(c).apply {
-            text = h.engine.w.clock; textSize = 30f; typeface = th.font; setTextColor(th.homeText); gravity = Gravity.CENTER
+            text = h.engine.w.clock; textSize = 30f * com.rudi.game.phone.Themes.cur.textScale; typeface = th.font; setTextColor(th.homeText); gravity = Gravity.CENTER
             if (android.graphics.Color.alpha(th.homeShadow) > 0) setShadowLayer(c.dpf(3), 0f, c.dpf(1), th.homeShadow)
         })
         val icons = LinearLayout(c).apply { gravity = Gravity.CENTER }
         for (a in Apps.all.take(4)) icons.addView(AppIcon(c, a, showLabel = true, sizeDp = 40, look = look), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         front.addView(icons, W.lp().apply { topMargin = c.dp(10) })
         val bubble = android.widget.TextView(c).apply {
-            text = "Nanti sore ke Bukit Senja?"; textSize = 13f; typeface = th.font; setTextColor(th.bubbleThemText)
+            text = "Nanti sore ke Bukit Senja?"; textSize = 13f * com.rudi.game.phone.Themes.cur.textScale; typeface = th.font; setTextColor(th.bubbleThemText)
             background = roundRect(th.bubbleThem, c.dpf(14)); setPadding(c.dp(12), c.dp(8), c.dp(12), c.dp(8))
         }
         val mine = android.widget.TextView(c).apply {
-            text = "Ayo!"; textSize = 13f; typeface = th.font; setTextColor(th.bubbleMeText)
+            text = "Ayo!"; textSize = 13f * com.rudi.game.phone.Themes.cur.textScale; typeface = th.font; setTextColor(th.bubbleMeText)
             background = roundRect(th.bubbleMe, c.dpf(14)); setPadding(c.dp(12), c.dp(8), c.dp(12), c.dp(8))
         }
         front.addView(bubble, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = c.dp(14); gravity = Gravity.START })
@@ -397,7 +397,7 @@ class SettingsApp(private val h: PhoneHost, private val onLook: () -> Unit, priv
         body.addView(c.ptext(th.desc, 13f, t.textDim), W.lp().apply { topMargin = c.dp(8) })
         var keep = keepCg
         if (keepCg) body.addView(android.widget.CheckBox(c).apply {
-            text = "Tetap pakai wallpaper kenangan"; isChecked = true; setTextColor(t.text); textSize = 14f
+            text = "Tetap pakai wallpaper kenangan"; isChecked = true; setTextColor(t.text); textSize = 14f * com.rudi.game.phone.Themes.cur.textScale
             setOnCheckedChangeListener { _, on -> keep = on }
         }, W.lp().apply { topMargin = c.dp(6) })
         body.addView(W.button(c, "Pakai tema ini", color = t.accent) {
@@ -507,10 +507,14 @@ class SettingsApp(private val h: PhoneHost, private val onLook: () -> Unit, priv
             (h as? com.rudi.game.PhoneActivity)?.openChoiceMap()
         }
         item("Lihat panduan", "Cara bermain, kebutuhan, kuliah, Tas, puasa dan simpanan pagi") { (h as? com.rudi.game.PhoneActivity)?.showTips(all = true) }
+        item("Ekspor simpanan", "Semua simpanan dalam satu file, untuk pindah HP atau berjaga-jaga") { (h as? com.rudi.game.PhoneActivity)?.exportSaves() }
+        item("Impor simpanan", "Lanjutkan dari file simpanan yang pernah diekspor") { (h as? com.rudi.game.PhoneActivity)?.importSaves() }
         item("Kredit", "Siapa saja yang membuat game ini") { CreditsPanel.open(h.overlay, c) }
         item("Kembali ke menu utama", "Progres disimpan otomatis") {
             h.overlay.confirm("Kembali ke menu utama?\nProgres disimpan otomatis.", "Kembali") { onQuit() }
         }
+        // Which APK this is, for a bug report.
+        body.addView(c.ptext(com.rudi.game.ui.versionText(), 12f, t.textDim, gravity = Gravity.CENTER), W.lp().apply { topMargin = c.dp(14); bottomMargin = c.dp(10) })
         return h.nav.page(Apps.SETTINGS.name, Apps.SETTINGS.color, W.scroll(c, body))
     }
 }

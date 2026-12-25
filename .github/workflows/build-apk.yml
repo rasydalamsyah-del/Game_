@@ -39,6 +39,38 @@ jobs:
           done
           exit 1
 
+      # One signing key for every build, so a new APK installs over the old one and keeps the saves.
+      # The key comes from the repository's secrets when Rudi has added them (SIGNING_KEYSTORE_BASE64,
+      # SIGNING_STORE_PASSWORD, SIGNING_KEY_ALIAS, SIGNING_KEY_PASSWORD); until then a key made once by
+      # this workflow is kept in the Actions cache. No key is ever stored in the repository.
+      - name: Keep the signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.game-signing
+          key: game-signing-key-v1
+
+      - name: Signing key
+        env:
+          KS_B64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          KS_KEY_PASS: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/game.jks"
+            { echo "SIGNING_KEYSTORE=$RUNNER_TEMP/game.jks"; echo "SIGNING_STORE_PASSWORD=$KS_PASS"; echo "SIGNING_KEY_ALIAS=$KS_ALIAS"; echo "SIGNING_KEY_PASSWORD=${KS_KEY_PASS:-$KS_PASS}"; } >> "$GITHUB_ENV"
+            echo "Signing with the key from the repository secrets."
+          else
+            mkdir -p ~/.game-signing
+            if [ ! -f ~/.game-signing/game.jks ]; then
+              keytool -genkeypair -v -keystore ~/.game-signing/game.jks -alias mylife -keyalg RSA -keysize 2048 -validity 10000 \
+                -storepass mylifeci -keypass mylifeci -dname "CN=mylife, O=Rudi" >/dev/null
+              echo "Made a new signing key (kept in the Actions cache from now on)."
+            fi
+            { echo "SIGNING_KEYSTORE=$HOME/.game-signing/game.jks"; echo "SIGNING_STORE_PASSWORD=mylifeci"; echo "SIGNING_KEY_ALIAS=mylife"; echo "SIGNING_KEY_PASSWORD=mylifeci"; } >> "$GITHUB_ENV"
+          fi
+          keytool -list -v -keystore "$(grep SIGNING_KEYSTORE= "$GITHUB_ENV" | tail -1 | cut -d= -f2)" -storepass "$(grep SIGNING_STORE_PASSWORD= "$GITHUB_ENV" | tail -1 | cut -d= -f2)" | grep -m1 "SHA256" || true
+
       - name: Build debug APK
         run: |
           for i in 1 2 3; do
@@ -135,6 +167,17 @@ jobs:
           name: game-debug-apk
           path: apk
 
+      # The APK of the last green build on this branch: installed first, then this one over it, as a
+      # player who updates would (smoke.sh checks the saves are still there).
+      - name: Download the previous APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p oldapk
+          run=$(gh api "repos/${{ github.repository }}/actions/runs?branch=${{ github.ref_name }}&status=success&per_page=10" --jq "[.workflow_runs[] | select(.id != ${{ github.run_id }})][0].id" || true)
+          art=$(gh api "repos/${{ github.repository }}/actions/runs/$run/artifacts" --jq '.artifacts[] | select(.name=="game-debug-apk") | .id' 2>/dev/null | head -1 || true)
+          if [ -n "$art" ]; then gh api "repos/${{ github.repository }}/actions/artifacts/$art/zip" > oldapk/old.zip && (cd oldapk && unzip -o -q old.zip) && echo "previous APK from run $run"; else echo "no previous APK"; fi
+
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -150,14 +193,57 @@ jobs:
           profile: pixel_6
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash tools/smoke.sh apk/app-debug.apk smoke || touch smoke/FAILED
+          script: OLD_APK=oldapk/app-debug.apk bash tools/smoke.sh apk/app-debug.apk smoke || touch smoke/FAILED
 
       - name: Commit pictures to the branch
         # Not on a cancelled run: its pictures stop partway.
         if: success() || failure()
-        run: bash tools/commit_pics.sh smoke docs/screenshots/android15 "Update Android 15 pictures [skip ci]" crashes.txt
+        run: bash tools/commit_pics.sh smoke docs/screenshots/android15 "Update Android 15 pictures [skip ci]" crashes.txt upgrade.txt
 
       - name: Fail if the app crashed
         run: |
           if [ -f smoke/FAILED ]; then cat smoke/crashes.txt || true; exit 1; fi
 
+  android7:
+    # The same APK on an old, small phone (Android 7, API 24, 1 GB): every place and Galeri, with the
+    # game's memory written to docs/screenshots/android7/meminfo.txt.
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    if: github.event_name != 'pull_request'
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download APK
+        uses: actions/download-artifact@v4
+        with:
+          name: game-debug-apk
+          path: apk
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run on Android 7
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 24
+          arch: x86
+          target: default
+          ram-size: 1024M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash tools/oldphone.sh apk/app-debug.apk oldphone || touch oldphone/FAILED
+
+      - name: Commit pictures to the branch
+        if: success() || failure()
+        run: bash tools/commit_pics.sh oldphone docs/screenshots/android7 "Update Android 7 pictures [skip ci]" crashes.txt meminfo.txt
+
+      - name: Fail if the app crashed
+        run: |
+          if [ -f oldphone/FAILED ]; then cat oldphone/crashes.txt || true; exit 1; fi

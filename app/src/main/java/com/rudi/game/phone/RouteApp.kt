@@ -66,7 +66,7 @@ class RouteApp(private val h: PhoneHost) {
             tabs.removeAllViews()
             for ((name, on) in listOf("Pohon cerita" to asTree, "Daftar" to !asTree)) {
                 tabs.addView(W.button(c, name, filled = on, color = Apps.ROUTE.color) { if (!on) show(!asTree) }.apply {
-                    textSize = 13f; setPadding(c.dp(14), c.dp(7), c.dp(14), c.dp(7)); contentDescription = name + if (on) ", dipilih" else ""
+                    textSize = 13f * com.rudi.game.phone.Themes.cur.textScale; setPadding(c.dp(14), c.dp(7), c.dp(14), c.dp(7)); contentDescription = name + if (on) ", dipilih" else ""
                 }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = c.dp(8) })
             }
             content.removeAllViews()
@@ -125,7 +125,7 @@ class RouteApp(private val h: PhoneHost) {
                 val go = { e.advance(wait); e.refresh(); h.changed(); h.nav.back(); h.openApp("route") }
                 if (com.rudi.game.story.Reminders.wouldSkip(e, wait) != null) h.unlessSkipping(wait, "menunggu $how sampai ${World.clockText(slot.start)}") { go() }
                 else h.overlay.confirm("Tunggu $how sampai pukul ${World.clockText(slot.start)}?", "Tunggu") { go() }
-            }.apply { textSize = 13f; setPadding(c.dp(14), c.dp(7), c.dp(14), c.dp(7)) }, W.lp(ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = c.dp(8) })
+            }.apply { textSize = 13f * com.rudi.game.phone.Themes.cur.textScale; setPadding(c.dp(14), c.dp(7), c.dp(14), c.dp(7)) }, W.lp(ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = c.dp(8) })
         }
         if (Route.lastChance(e.w, s)) card.addView(lastPill(s.step, col), W.lp().apply { topMargin = c.dp(6) })
         if (Route.hourGone(e.w, s.step)) card.addView(LinearLayout(c).apply { addView(W.pill(c, "Jamnya sudah lewat", WorkApp.CLASH)) }, W.lp().apply { topMargin = c.dp(6) })

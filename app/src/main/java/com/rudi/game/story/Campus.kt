@@ -158,7 +158,7 @@ object Campus {
         if (quiz != null) {
             val score = quizScore(w, quiz)
             w.vars[quizKey(quiz)] = score
-            line = "${quiz.title} ${c.name}: nilaimu $score." + if (prepared(w, quiz)) " Belajarmu kemarin terbayar." else ""
+            line = "${quiz.title} ${c.name}: nilaimu $score." + if (prepared(w, quiz)) " Belajarmu terbayar." else ""
         }
         val wait = (c.end - w.minutes).coerceAtLeast(30)
         e.advance(wait)
@@ -275,6 +275,12 @@ object Campus {
     fun prepared(w: World, q: Quiz): Boolean = w.has(prepKey(q))
     /** The next quiz you can still study for, if one is near (three days ahead or today). */
     fun nextQuiz(w: World): Quiz? = quizzes.firstOrNull { it.day >= w.day && it.day - w.day <= 3 && quizKey(it) !in w.vars }
+    /**
+     * What studying now prepares: the nearest quiz in the next three days not studied for yet, so a weekend
+     * before exam week readies Monday's and then Tuesday's, not Monday's twice. Then the nearest one.
+     */
+    fun quizToStudy(w: World): Quiz? = quizzes.filter { it.day >= w.day && it.day - w.day <= 3 && quizKey(it) !in w.vars }
+        .let { near -> near.firstOrNull { !prepared(w, it) } ?: near.firstOrNull() }
 
     // ------------------------------------------------------------ study and campus life
 
@@ -299,7 +305,7 @@ object Campus {
     /** Do a study or campus activity; studying in the days before a quiz counts as preparing for it. */
     fun doActivity(e: Engine, a: HomeLife.Activity): String? {
         if (activityBlocked(e, a) != null) return null
-        val quiz = nextQuiz(e.w)
+        val quiz = quizToStudy(e.w)
         val r = HomeLife.doIt(e, a) ?: return null
         val w = e.w
         statOf[a.id]?.let { (k, add) -> raise(w, k, add) }
@@ -431,7 +437,8 @@ object Campus {
         if (onBreak(w.day)) {
             val s = semester(w.day)
             val key = "rapor:$s"
-            if (key !in w.announced) ip(w, s)?.let {
+            // A makeup exam of this semester still to come: the report waits for it.
+            if (key !in w.announced && Susulan.pending(w).none { semester(it.day) == s }) ip(w, s)?.let {
                 w.vars["ips_$s"] = (it * 100).toInt()
                 once(key, "Rapor semester ${s + 1}", "IP semestermu ${ipText(it)}." + if (lecturesOver(w.day)) " Itu semester terakhirmu." else " Libur sampai ${Tanggal.text(nextSemesterStart(w.day) - 1)}.")
                 // Pak Seno's merit scholarship (Bab 4): IP 3,50 or more, for those who aimed for it.
@@ -443,8 +450,10 @@ object Campus {
             }
         }
         // A quiz or exam missed (not there, or later than the door): say so once, it counts as 0.
-        for (q in quizzes) if (q.day <= w.day && quizKey(q) !in w.vars && (q.day < w.day || w.minutes > course(q.course).start + LATE) && q.day >= w.day - 1)
-            once("lewat:" + q.id, q.title + " terlewat", course(q.course, q.day).name + ": kamu tidak ikut, jadi nilainya 0." + if (isExam(q)) " Tanyakan ujian susulan ke Pak Seno lewat chat." else "")
+        for (q in quizzes) if (q.day <= w.day && quizKey(q) !in w.vars && (q.day < w.day || w.minutes > course(q.course).start + LATE) && q.day >= w.day - 1) {
+            if ("lewat:" + q.id !in w.announced) Susulan.missed(w, q)
+            once("lewat:" + q.id, q.title + " terlewat", course(q.course, q.day).name + ": kamu tidak ikut, jadi nilainya 0." + if (isExam(q)) " Pak Seno akan menghubungimu besok pagi soal ujian susulan." else "")
+        }
         for (q in quizzes) if (w.day == q.day - 1)
             once("kuis:" + q.id, q.title + " besok", course(q.course, q.day).name + " pukul " + World.clockText(course(q.course).start) + ". Belajar dulu biar siap.")
     }

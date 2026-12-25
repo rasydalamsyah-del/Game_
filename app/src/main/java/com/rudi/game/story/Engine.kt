@@ -552,6 +552,16 @@ class Engine(val w: World) {
 
     /** Newest first, by the day each mail came. */
     fun inbox(): List<Mail> = Content.mails.filter { mailHere(it) && it.id !in w.deletedMail }.reversed().sortedByDescending { mailDay(it) }
+        // A mail whose reply closes within two days comes back to the top, so it isn't forgotten.
+        .sortedByDescending { m -> replyBy(m)?.let { it - w.day <= 2 } == true }
+    /** Deleted mails that arrived (Surel > Sampah), newest first; they can be put back. */
+    fun trash(): List<Mail> = Content.mails.filter { mailHere(it) && it.id in w.deletedMail }.sortedByDescending { mailDay(it) }
+    /** A mail by id, deleted or not: Kuliah's "Buka surel" still finds it. */
+    fun mailById(id: String): Mail? = Content.mails.firstOrNull { it.id == id && mailHere(it) }
+    /** A mail still waiting for your reply (some answer is still open). */
+    fun needsReply(m: Mail): Boolean = m.actions.isNotEmpty() && !mailDone(m) && m.actions.any { w.day <= it.dayTo }
+    /** The last day a reply can go, when there is a limit; null when none or no reply is waiting. */
+    fun replyBy(m: Mail): Int? = if (!needsReply(m)) null else m.actions.filter { w.day <= it.dayTo }.maxOf { it.dayTo }.takeIf { it != Int.MAX_VALUE }
     /** A mail stays in the inbox once it arrived; it arrives while its cond (and its [Mail.show] test) holds. */
     private fun mailHere(m: Mail): Boolean = (MAIL_DAY + m.id) in w.vars || (m.cond.ok(w) && (m.show?.invoke(w) ?: true))
     /** What a mail says, for this save. */

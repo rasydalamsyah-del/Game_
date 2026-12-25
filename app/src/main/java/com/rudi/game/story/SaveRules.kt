@@ -13,6 +13,12 @@ object SaveRules {
      * replaying day 4 after loading an old save does not wipe day 7. One from an older story gives way.
      * Returns the day that is kept, or null when the new morning may be saved.
      */
+    /**
+     * Loading a save of story [slotStory] at [slotDay] while story [nowStory] is in play (null: none):
+     * the mornings of Peta Pilihan up to that day stay when it is the same story; else none stay.
+     */
+    fun keepDays(nowStory: Int?, slotStory: Int, slotDay: Int): Int = if (nowStory == slotStory) slotDay else 0
+
     fun keepsLater(heldStory: Int?, heldDay: Int, story: Int, day: Int): Int? =
         if (heldStory == story && heldDay > day) heldDay else null
 }

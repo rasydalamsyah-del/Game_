@@ -43,6 +43,10 @@ class ThemeSaveSaranTest {
         // Same story: a later morning is kept when replaying an older day.
         assertEquals(8, SaveRules.keepsLater(heldStory = 2, heldDay = 8, story = 2, day = 2))
         assertNull(SaveRules.keepsLater(heldStory = null, heldDay = -1, story = 2, day = 2))
+        // Loading Awal hari 4 of the story in play keeps the mornings up to day 4; another story's keeps none.
+        assertEquals(4, SaveRules.keepDays(nowStory = 2, slotStory = 2, slotDay = 4))
+        assertEquals(0, SaveRules.keepDays(nowStory = 3, slotStory = 2, slotDay = 4))
+        assertEquals(0, SaveRules.keepDays(nowStory = null, slotStory = 1, slotDay = 4))
         val w = World(); assertEquals(1, SaveRules.storyOf(w)); w.vars[SaveRules.STORY] = 3; assertEquals(3, SaveRules.storyOf(w))
         assertEquals(3, SaveRules.storyOf(World.fromJson(w.toJson())))
     }

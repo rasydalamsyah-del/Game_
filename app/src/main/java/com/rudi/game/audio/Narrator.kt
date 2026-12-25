@@ -43,6 +43,7 @@ object Narrator {
     fun say(c: Context, who: String, text: String, pitch: Float = 1f) {
         // No Indonesian voice: nothing is queued, so Auto (whenDone) never waits on a line that won't be read.
         if (text.isBlank() || hasIndonesian == false) return
+        com.rudi.game.data.GameSettings(c).let { rate = it.voiceRate / 100f; volume = it.voiceVolume / 100f }
         val line = if (who.isNotEmpty() && who != lastWho) "$who. $text" else text
         lastWho = who
         if (tts == null) { pending = line to pitch; start(c) { }; return }
@@ -73,6 +74,7 @@ object Narrator {
         if (speaking || pending != null || waiting != null) cutOff = true
         waiting = null; pending = null; lastWho = null
         speaking = false
+        Audio.narrate(false)
         tts?.stop()
     }
 
@@ -110,17 +112,28 @@ object Narrator {
         }
     }
 
+    /** Kecepatan suara (0.5 to 2) and Volume suara pembaca (0 to 1), from Pengaturan game. */
+    var rate = 1f
+    var volume = 1f
+
     private fun speak(line: String, pitch: Float) {
         val t = tts ?: return
         speaking = true
         current++
         t.setPitch(pitch)
-        t.speak(line, TextToSpeech.QUEUE_FLUSH, null, "line$current")
+        t.setSpeechRate(rate)
+        Audio.narrate(true)
+        val params = android.os.Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, volume) }
+        t.speak(line, TextToSpeech.QUEUE_FLUSH, params, "line$current")
     }
+
+    /** Settings changed: read a short line so the player hears the new speed and volume. */
+    fun sample(c: Context) { lastWho = null; say(c, "", "Begini suaraku sekarang.") }
 
     private fun finished(id: String?) {
         if (id != "line$current") return
         speaking = false
+        main.post { if (!speaking) Audio.narrate(false) }
         main.post { if (!speaking) waiting?.let { w -> waiting = null; w() } }
     }
 }

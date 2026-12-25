@@ -20,7 +20,7 @@ import com.rudi.game.ui.label
  * The phone's screen stack. Apps open by zooming out of their icon, inner
  * pages (like a chat) slide in from the right, and Back reverses either.
  */
-class PhoneNav(private val layer: FrameLayout, private val onHomeShown: () -> Unit) {
+class PhoneNav(private val layer: FrameLayout, private val onCovered: () -> Unit = {}, private val onHomeShown: () -> Unit) {
     private class Entry(val view: View, val zoom: Boolean, val px: Float, val py: Float, val onReturn: () -> Unit) {
         /** Asked before the player leaves this screen with Back; return true to stay (it then calls back() itself). */
         var guard: (() -> Boolean)? = null
@@ -39,7 +39,17 @@ class PhoneNav(private val layer: FrameLayout, private val onHomeShown: () -> Un
     /** Open a page inside an app. [onReturn] runs when the user comes back to the page below. */
     fun openPage(view: View, onReturn: () -> Unit = {}) = push(Entry(view, false, 0f, 0f, onReturn))
 
+    /** A keyboard left open on a page that is going (Memo, Pay, Cari) would cover the next one. */
+    private fun hideKeyboard() {
+        layer.findFocus()?.clearFocus()
+        (layer.context.getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager)
+            ?.hideSoftInputFromWindow(layer.windowToken, 0)
+    }
+
     private fun push(e: Entry) {
+        hideKeyboard()
+        // The first app over the home screen: once its opening animation ends, home stops drawing.
+        if (stack.isEmpty()) layer.postDelayed({ if (stack.isNotEmpty()) onCovered() }, 360)
         layer.addView(e.view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         stack += e
         val v = e.view
@@ -66,6 +76,7 @@ class PhoneNav(private val layer: FrameLayout, private val onHomeShown: () -> Un
     /** Close the top screen. Returns false when already on the home screen. */
     fun back(): Boolean {
         val e = stack.removeLastOrNull() ?: return false
+        hideKeyboard()
         val v = e.view
         val end = Runnable { layer.removeView(v) }
         if (e.zoom) {

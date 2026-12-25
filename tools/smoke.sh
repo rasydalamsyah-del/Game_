@@ -4,6 +4,24 @@
 set -u
 APK="$1"; OUT="$2"
 mkdir -p "$OUT"
+# Updating, as a player would: the last green build first, a game started in it, then this APK over it.
+# Android refuses an update signed with another key; that is reported (once the key is fixed it must pass).
+: > "$OUT/upgrade.txt"
+if [ -n "${OLD_APK:-}" ] && [ -f "$OLD_APK" ]; then
+  old_cert=$(keytool -printcert -jarfile "$OLD_APK" 2>/dev/null | grep -m1 SHA256)
+  new_cert=$(keytool -printcert -jarfile "$APK" 2>/dev/null | grep -m1 SHA256)
+  if [ -n "$old_cert" ] && [ "$old_cert" = "$new_cert" ]; then
+    adb install "$OLD_APK" </dev/null
+    adb shell am start -W -n com.rudi.game/.MainActivity --es shot phone </dev/null >/dev/null; sleep 12
+    adb shell am force-stop com.rudi.game </dev/null; sleep 2
+    before=$(adb shell run-as com.rudi.game ls shared_prefs </dev/null 2>/dev/null | tr -d '\r' | sort | tr '\n' ' ')
+    if adb install -r "$APK" </dev/null | grep -q Success; then
+      after=$(adb shell run-as com.rudi.game ls shared_prefs </dev/null 2>/dev/null | tr -d '\r' | sort | tr '\n' ' ')
+      if [ -n "$before" ] && [ "$before" = "$after" ] && echo "$after" | grep -q "game"; then echo "pasang di atas versi lama: berhasil, simpanan tetap ($after)" | tee -a "$OUT/upgrade.txt"
+      else echo "GAGAL: simpanan hilang sesudah pasang di atas versi lama (sebelum: $before, sesudah: $after)" | tee -a "$OUT/upgrade.txt"; touch "$OUT/upgrade_failed"; fi
+    else echo "GAGAL: versi baru tidak bisa dipasang di atas versi lama" | tee -a "$OUT/upgrade.txt"; touch "$OUT/upgrade_failed"; fi
+  else echo "dilewati: versi lama ditandatangani kunci lain (sekali saja, sebelum kunci tetap)" | tee -a "$OUT/upgrade.txt"; fi
+else echo "dilewati: tidak ada APK lama" | tee -a "$OUT/upgrade.txt"; fi
 adb install -r "$APK"
 adb shell settings put system screen_off_timeout 1800000
 adb shell input keyevent KEYCODE_WAKEUP
@@ -134,5 +152,6 @@ adb exec-out screencap -p </dev/null > "$OUT/a15-44-kuliah-nilai.png"; echo "cap
 shot a15-45-kampus phone:at:kantor:10 --ei theme 0
 adb logcat -d > "$OUT/logcat.txt"
 bash "$(dirname "$0")/app_crashes.sh" "$OUT/logcat.txt" "$OUT/crashes.txt"
+if [ -f "$OUT/upgrade_failed" ]; then cat "$OUT/upgrade.txt" >> "$OUT/crashes.txt"; fi
 if [ -s "$OUT/crashes.txt" ]; then echo "App crashed on Android 15:"; cat "$OUT/crashes.txt"; exit 1; fi
 echo "No crashes on Android 15."

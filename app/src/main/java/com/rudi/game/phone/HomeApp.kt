@@ -233,6 +233,6 @@ class HomeApp(private val h: PhoneHost) {
     }
 
     private fun small(text: String, go: () -> Unit) = W.button(c, text, filled = false, color = Apps.HOME.color) { go() }.apply {
-        textSize = 13f; setPadding(c.dp(12), c.dp(6), c.dp(12), c.dp(6)); minHeight = c.dp(40)
+        textSize = 13f * com.rudi.game.phone.Themes.cur.textScale; setPadding(c.dp(12), c.dp(6), c.dp(12), c.dp(6)); minHeight = c.dp(40)
     }
 }

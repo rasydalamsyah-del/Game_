@@ -171,10 +171,25 @@ class KuliahApp(private val h: PhoneHost) {
 
     private fun study() {
         body.addView(W.header(c, "Belajar dan kampus"))
-        Campus.nextQuiz(w)?.let { q ->
+        Campus.quizToStudy(w)?.let { q ->
             val ready = Campus.prepared(w, q)
             val when_ = if (q.day == w.day) "hari ini" else if (q.day == w.day + 1) "besok" else "${com.rudi.game.story.Tanggal.text(q.day)}"
-            gap(c.ptext("${q.title} ${Campus.course(q.course, q.day).name} $when_. " + if (ready) "Kamu sudah belajar untuk ${q.title} ini." else "Belajar dulu supaya nilainya lebih baik.", 13f, t.textDim))
+            gap(c.ptext("Belajar sekarang menyiapkan ${q.title} ${Campus.course(q.course, q.day).name} $when_. " + if (ready) "Kamu sudah belajar untuk ujian ini." else "Belajar dulu supaya nilainya lebih baik.", 13f, t.textDim))
+        }
+        // A makeup exam Pak Seno granted: when, where, and the button on its day.
+        com.rudi.game.story.Susulan.pending(w).firstOrNull()?.let { q ->
+            val box = W.card(c)
+            box.addView(c.ptext("Ujian susulan ${Campus.course(q.course, q.day).name}", 15f, t.text, bold = true))
+            box.addView(c.ptext("${com.rudi.game.story.Tanggal.full(com.rudi.game.story.Susulan.day(q))}, pukul ${com.rudi.game.story.World.clockText(com.rudi.game.story.Susulan.FROM)} sampai ${com.rudi.game.story.World.clockText(com.rudi.game.story.Susulan.UNTIL)} di Kampus. Nilai paling tinggi ${com.rudi.game.story.Susulan.CAP}.", 12.5f, t.textDim), W.lp().apply { topMargin = c.dp(2) })
+            val why = com.rudi.game.story.Susulan.blocked(w, q)
+            if (why != null) reason(box, why, way(why, Campus.PLACE, com.rudi.game.story.Susulan.FROM))
+            else box.addView(W.button(c, "Ikut ujian susulan", color = accent) {
+                h.unlessSkipping(90, "ujian susulan (1 jam 30 menit)", dest = Campus.PLACE) {
+                    val r = com.rudi.game.story.Susulan.take(e, q) ?: return@unlessSkipping
+                    h.sfx(Sfx.SUCCESS); h.toast(r); h.changed(); fill()
+                }
+            }, W.lp().apply { topMargin = c.dp(10) })
+            gap(box, 12)
         }
         for (a in Campus.study) {
             val why = Campus.activityBlocked(e, a)
@@ -242,7 +257,7 @@ class KuliahApp(private val h: PhoneHost) {
             h.overlay.confirm("Keluar dari ${mine.name} dan pilih UKM lain?", "Pilih lagi", "Batal") {
                 Campus.leave(w); h.changed(); fill()
             }
-        }.apply { textSize = 13f }, W.lp().apply { topMargin = c.dp(8) })
+        }.apply { textSize = 13f * com.rudi.game.phone.Themes.cur.textScale }, W.lp().apply { topMargin = c.dp(8) })
         gap(box, 12)
     }
 
@@ -298,6 +313,6 @@ class KuliahApp(private val h: PhoneHost) {
     }
 
     private fun small(text: String, go: () -> Unit) = W.button(c, text, filled = false, color = accent) { go() }.apply {
-        textSize = 13f; setPadding(c.dp(12), c.dp(6), c.dp(12), c.dp(6)); minHeight = c.dp(40)
+        textSize = 13f * com.rudi.game.phone.Themes.cur.textScale; setPadding(c.dp(12), c.dp(6), c.dp(12), c.dp(6)); minHeight = c.dp(40)
     }
 }

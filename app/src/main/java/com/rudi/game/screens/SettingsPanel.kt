@@ -44,6 +44,16 @@ object SettingsPanel {
         val body = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
         val full = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
 
+        // "Musik dijeda" with Putar, when the music is on hold (Jeda in Musik, headphones out, another app).
+        val heldRow = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, c.dp(4), 0, c.dp(4)) }
+        heldRow.addView(c.label("Musik dijeda", 15f, Palette.TEXT, Fonts.body), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        fun paintHeld() { heldRow.visibility = if (com.rudi.game.audio.Audio.held) View.VISIBLE else View.GONE }
+        heldRow.addView(c.pillButton("Putar") { com.rudi.game.audio.Audio.userPlay(); paintHeld(); host.toast("Musik diputar lagi") })
+        paintHeld()
+        // A short line read with the new speed or volume, once the slider rests.
+        val sampleRun = Runnable { com.rudi.game.audio.Narrator.sample(c) }
+        fun voiceSample() { body.removeCallbacks(sampleRun); body.postDelayed(sampleRun, 450) }
+
         // A small story box that shows the text settings as they change: size, letters, contrast, box
         // opacity and speed. The screens behind are rebuilt with the new look only when this panel closes.
         val previewBox = LinearLayout(c).apply {
@@ -74,10 +84,20 @@ object SettingsPanel {
         val auto = SliderView(c, "Jeda dasar mode Auto", 1, 10, s.autoDelay, { "$it detik" }) { s.autoDelay = it }
         val skip = ToggleView(c, "Lewati hanya teks yang sudah dibaca", s.skipRead) { s.skipRead = it }
         val box = SliderView(c, "Kepekatan kotak teks", 50, 100, s.boxOpacity, { "$it%" }) { s.boxOpacity = it; paintPreview() }
-        val music = SliderView(c, "Volume musik", 0, 100, s.musicVolume, { "$it%" }) { s.musicVolume = it; com.rudi.game.audio.Audio.refreshVolume() }
+        // Turning the music up from silence, or while it is on hold, means "play".
+        val music = SliderView(c, "Volume musik", 0, 100, s.musicVolume, { "$it%" }) {
+            s.musicVolume = it; com.rudi.game.audio.Audio.refreshVolume()
+            if (it > 0 && com.rudi.game.audio.Audio.held) { com.rudi.game.audio.Audio.userPlay(); paintHeld() }
+        }
+        val rate = SliderView(c, "Kecepatan suara pembaca", 50, 200, s.voiceRate, { String.format(java.util.Locale("id", "ID"), "%.1f×", it / 100f) }) {
+            s.voiceRate = it; com.rudi.game.audio.Narrator.rate = it / 100f; if (s.readAloud) voiceSample()
+        }
+        val voiceVol = SliderView(c, "Volume suara pembaca", 10, 100, s.voiceVolume, { "$it%" }) {
+            s.voiceVolume = it; com.rudi.game.audio.Narrator.volume = it / 100f; if (s.readAloud) voiceSample()
+        }
         val sfx = SliderView(c, "Volume efek suara", 0, 100, s.sfxVolume, { "$it%" }) { s.sfxVolume = it; com.rudi.game.audio.Audio.sfx(com.rudi.game.phone.Sfx.TAP) }
         val vibrate = ToggleView(c, "Getar saat ketuk", s.vibrate) { s.vibrate = it }
-        val motion = ToggleView(c, "Gerakan latar", s.backgroundMotion) { s.backgroundMotion = it; onMotionChanged(it) }
+        val motion = ToggleView(c, "Gerakan latar" + if (s.motionFollowsPhone) " (mengikuti setelan HP)" else "", s.backgroundMotion) { s.backgroundMotion = it; onMotionChanged(it) }
         val reminders = ToggleView(c, "Pengingat acara", s.reminders) { s.reminders = it; com.rudi.game.story.Reminders.enabled = it }
         // Shown when the phone has no Indonesian voice: the switch turns itself off and says why.
         val voiceNote = c.label(com.rudi.game.audio.Narrator.MISSING, 12.5f, Palette.TEXT_DIM, Fonts.body).apply {
@@ -165,6 +185,7 @@ object SettingsPanel {
         body.addView(c.label("Tanpa hitungan waktu dan tanpa pengurangan karena salah ketuk. Nilainya selalu 80, jadi gaji 90%.", 12.5f, Palette.TEXT_DIM, Fonts.body),
             LinearLayout.LayoutParams(full).apply { bottomMargin = c.dp(6) })
         body.addView(section(c, "Suara"))
+        body.addView(heldRow, full)
         body.addView(music, full)
         body.addView(sfx, full)
         body.addView(section(c, "Lainnya"))
@@ -173,6 +194,8 @@ object SettingsPanel {
         body.addView(reminders, full)
         body.addView(readAloud, full)
         body.addView(voiceNote, LinearLayout.LayoutParams(full).apply { bottomMargin = c.dp(6) })
+        body.addView(rate, full)
+        body.addView(voiceVol, full)
         body.addView(c.label("Tekan lama kotak dialog untuk mendengar ulang satu baris. Tanpa suara, jeda Auto ditambah sesuai panjang baris.", 12.5f, Palette.TEXT_DIM, Fonts.body),
             LinearLayout.LayoutParams(full).apply { bottomMargin = c.dp(6) })
         body.addView(sadNotice, full)

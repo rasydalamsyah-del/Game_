@@ -15,6 +15,9 @@ object GameStore {
 
     private fun prefs(c: Context) = c.getSharedPreferences("game", Context.MODE_PRIVATE)
 
+    /** Drop the game held in memory, so the next use reads it again from storage (after Impor simpanan). */
+    fun forget() { engine = null }
+
     fun started(c: Context): Boolean = prefs(c).contains("world")
 
     /** How long ago the game was last saved, in real time (0 when unknown). */
@@ -48,6 +51,19 @@ object GameStore {
         engine = Engine(w)
         clearDayStarts(c, 0)
         commit(c)
+    }
+
+    /**
+     * Load [slot], keeping what a player could lose by it: the story in play goes to the hidden
+     * "Sebelum memuat" slot first, and the mornings of Peta Pilihan stay up to the slot's day when the
+     * slot is from the same story (another story's mornings are dropped).
+     */
+    fun load(c: Context, slot: SaveSlot) {
+        val store = SaveStore(c)
+        val now = if (engine != null || started(c)) engine(c).w else null
+        if (now != null && slot.index != SaveStore.BEFORE_LOAD) store.put(SaveStore.BEFORE_LOAD, now)
+        val keep = com.rudi.game.story.SaveRules.keepDays(now?.let { SaveStore.storyOf(it) }, slot.story, slot.day)
+        restore(c, slot.data, keep)
     }
 
     /** Load a saved game. Day-start points after [keepDaysUpTo] belong to another game and are dropped. */

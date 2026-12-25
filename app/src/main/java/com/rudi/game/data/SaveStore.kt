@@ -94,11 +94,13 @@ class SaveStore(context: Context) {
         val GALLERY_SIZE get() = com.rudi.game.story.Kenangan.titles.size
         /** Slots after the player's that hold the starts of the last days, by themselves. */
         const val DAY_SLOTS = 3
+        /** A hidden slot: the story in play just before a load, so a wrong tap can be undone. */
+        const val BEFORE_LOAD = SLOT_COUNT + DAY_SLOTS + 1
 
         fun daySlot(day: Int): Int = SLOT_COUNT + 1 + (day % DAY_SLOTS)
         const val STORY = com.rudi.game.story.SaveRules.STORY
         fun storyOf(w: World): Int = com.rudi.game.story.SaveRules.storyOf(w)
-        fun isDaySlot(index: Int): Boolean = index > SLOT_COUNT
+        fun isDaySlot(index: Int): Boolean = index in SLOT_COUNT + 1..SLOT_COUNT + DAY_SLOTS
 
         fun money(v: Long): String = "Rp " + NumberFormat.getIntegerInstance(Locale("id", "ID")).format(v)
 

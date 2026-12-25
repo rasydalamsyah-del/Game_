@@ -177,7 +177,7 @@ class ChatApp(private val h: PhoneHost) {
                 bar.setOnClickListener { h.sfx(Sfx.TAP); h.toast("Anggota: " + com.rudi.game.story.Persona.text(ct.status)) }
             } else {
                 bar.addView(W.button(c, "Telepon", filled = false, color = PhoneNav.barTextColor()) { CallFlow(h).outgoing(ct.id) }.apply {
-                    textSize = 12f; setPadding(c.dp(12), c.dp(6), c.dp(12), c.dp(6))
+                    textSize = 12f * com.rudi.game.phone.Themes.cur.textScale; setPadding(c.dp(12), c.dp(6), c.dp(12), c.dp(6))
                 })
                 // Tap the name or picture for the contact's profile, as in a messaging app.
                 bar.contentDescription = "Info kontak ${ct.name}"

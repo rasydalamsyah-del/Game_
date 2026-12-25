@@ -3,7 +3,7 @@ package com.rudi.game.data
 import android.content.Context
 
 /** Player preferences, kept on the phone between sessions. */
-class GameSettings(context: Context) {
+class GameSettings(private val context: Context) {
     private val p = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
     /** 0 = slowest, 100 = instant. */
@@ -51,9 +51,30 @@ class GameSettings(context: Context) {
         get() = p.getBoolean("vibrate", true)
         set(v) = p.edit().putBoolean("vibrate", v).apply()
 
+    /**
+     * Gerakan latar. Until the player sets it, it follows the phone: off when Android's animations are
+     * turned off (Hapus animasi, often for motion sickness) or Penghemat baterai is on.
+     */
     var backgroundMotion: Boolean
-        get() = p.getBoolean("bgMotion", true)
+        get() = if (p.contains("bgMotion")) p.getBoolean("bgMotion", true) else phoneAllowsMotion()
         set(v) = p.edit().putBoolean("bgMotion", v).apply()
+    /** Whether Gerakan latar is still left to the phone's own settings. */
+    val motionFollowsPhone: Boolean get() = !p.contains("bgMotion")
+    private fun phoneAllowsMotion(): Boolean {
+        val animators = if (android.os.Build.VERSION.SDK_INT >= 26) android.animation.ValueAnimator.areAnimatorsEnabled()
+            else runCatching { android.provider.Settings.Global.getFloat(context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f }.getOrDefault(true)
+        val saver = (context.getSystemService(Context.POWER_SERVICE) as? android.os.PowerManager)?.isPowerSaveMode == true
+        return animators && !saver
+    }
+
+    /** Kecepatan suara pembaca, in percent (50 = half speed, 200 = twice). */
+    var voiceRate: Int
+        get() = p.getInt("voiceRate", 100)
+        set(v) = p.edit().putInt("voiceRate", v).apply()
+    /** Volume suara pembaca, in percent of the phone's media volume. */
+    var voiceVolume: Int
+        get() = p.getInt("voiceVolume", 100)
+        set(v) = p.edit().putInt("voiceVolume", v).apply()
 
     /** "Bacakan teks cerita": story lines are read aloud by the phone's own voice (id-ID). */
     var readAloud: Boolean
@@ -109,6 +130,11 @@ class GameSettings(context: Context) {
     var iconShape: Int
         get() = p.getInt("iconShape", -1)
         set(v) = p.edit().putInt("iconShape", v).apply()
+
+    /** The title's "Ketuk layar untuk mulai" was tapped once; later the menu comes by itself. */
+    var splashSeen: Boolean
+        get() = p.getBoolean("splashSeen", false)
+        set(v) = p.edit().putBoolean("splashSeen", v).apply()
 
     var tipsShown: Boolean
         get() = p.getBoolean("tipsShown", false)

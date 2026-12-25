@@ -42,6 +42,9 @@ object Fonts {
  * The player's reading choices for the whole game (Pengaturan game > Teks): one text size for
  * every screen, the "Huruf mudah dibaca" typeface, and "Teks kontras tinggi".
  */
+/** "Versi 0.1.212 · build 212 · a1b2c3d": which APK this is, for bug reports (title screen, Pengaturan). */
+fun versionText(): String = "Versi ${com.rudi.game.BuildConfig.VERSION_NAME} · build ${com.rudi.game.BuildConfig.BUILD} · ${com.rudi.game.BuildConfig.COMMIT}"
+
 object TextLook {
     /** Kecil, Sedang, Besar. */
     val SCALES = floatArrayOf(0.9f, 1f, 1.2f)
@@ -168,7 +171,9 @@ fun Activity.keepClearOfSystemBars(root: View) {
         if (android.os.Build.VERSION.SDK_INT >= 30) {
             val t = android.view.WindowInsets.Type.navigationBars() or android.view.WindowInsets.Type.displayCutout()
             val i = ins.getInsets(t)
-            top = i.top; bottom = i.bottom; left = i.left; right = i.right
+            // The keyboard too: a form's button (Simpan in Memo, Kirim in Pay) stays above it.
+            val ime = ins.getInsets(android.view.WindowInsets.Type.ime())
+            top = i.top; bottom = maxOf(i.bottom, ime.bottom); left = i.left; right = i.right
         } else {
             @Suppress("DEPRECATION")
             val cut = if (android.os.Build.VERSION.SDK_INT >= 28) ins.displayCutout else null

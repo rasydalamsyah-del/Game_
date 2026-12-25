@@ -101,6 +101,8 @@ class LateLifeTest {
         // A diligent student: every task done well, every class attended.
         liveTo(e, 113)
         AutoPlay.passTo(e, 12 * 60)
+        // A makeup exam granted by Pak Seno (Susulan) is taken or lapses before the report.
+        com.rudi.game.story.Susulan.pending(e.w).maxOfOrNull { com.rudi.game.story.Susulan.day(it) }?.let { liveTo(e, it + 1); AutoPlay.passTo(e, 12 * 60) }
         assertTrue(e.w.vars.containsKey("ips_0"))
         assertTrue(com.rudi.game.story.Campus.onBreak(e.w.day))
         assertNull(com.rudi.game.story.Campus.courseOn(e.w.day))

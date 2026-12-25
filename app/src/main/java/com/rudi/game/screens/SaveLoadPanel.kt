@@ -36,7 +36,7 @@ object SaveLoadPanel {
             list.removeAllViews()
             // Loading: the autosave, then the starts of the last days (newest first), then the player's slots.
             val order = if (saving) (1..SaveStore.SLOT_COUNT).toList()
-            else listOf(SaveStore.AUTOSAVE) +
+            else listOfNotNull(SaveStore.BEFORE_LOAD.takeIf { store.get(it) != null }) + listOf(SaveStore.AUTOSAVE) +
                 (SaveStore.SLOT_COUNT + 1..SaveStore.SLOT_COUNT + SaveStore.DAY_SLOTS).filter { store.get(it) != null }.sortedByDescending { store.get(it)?.day ?: 0 } +
                 (1..SaveStore.SLOT_COUNT).toList()
             for (i in order) {
@@ -60,7 +60,7 @@ object SaveLoadPanel {
                 // Long press: Hapus, with whose save and when it is, so the right one goes.
                 if (slot != null) row.setOnLongClickListener {
                     row.haptic()
-                    host.confirm("Hapus ${if (i == SaveStore.AUTOSAVE) "Simpan otomatis" else if (SaveStore.isDaySlot(i)) "Awal hari ${slot.day}" else "Slot $i"}?\n${slot.label}", "Hapus") {
+                    host.confirm("Hapus ${slotName(i, slot).removeSuffix(" (otomatis)")}?\n${slot.label}", "Hapus") {
                         store.delete(i); refresh(); host.toast("Simpanan dihapus")
                     }
                     true
@@ -94,11 +94,7 @@ object SaveLoadPanel {
         val thumb = if (slot != null) slotThumb(c, slot) else EmptyThumb(c, saving)
         row.addView(thumb, LinearLayout.LayoutParams(c.dp(96), ViewGroup.LayoutParams.WRAP_CONTENT))
         val texts = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; setPadding(c.dp(14), 0, 0, 0) }
-        val name = when {
-            index == SaveStore.AUTOSAVE -> "Simpan otomatis"
-            SaveStore.isDaySlot(index) -> "Awal hari ${slot?.day ?: ""} (otomatis)"
-            else -> "Slot $index"
-        }
+        val name = slotName(index, slot)
         texts.addView(c.label(name, 16f, Palette.TEXT, Fonts.medium))
         if (slot != null) {
             texts.addView(c.label(slot.label, 14f, Palette.GOLD))
@@ -108,6 +104,13 @@ object SaveLoadPanel {
         }
         row.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         return row
+    }
+
+    private fun slotName(index: Int, slot: SaveSlot?): String = when {
+        index == SaveStore.AUTOSAVE -> "Simpan otomatis"
+        index == SaveStore.BEFORE_LOAD -> "Sebelum memuat (otomatis)"
+        SaveStore.isDaySlot(index) -> "Awal hari ${slot?.day ?: ""} (otomatis)"
+        else -> "Slot $index"
     }
 
     private fun slotThumb(c: Context, slot: SaveSlot): android.view.View {

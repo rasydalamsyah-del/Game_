@@ -62,10 +62,11 @@ object Audio {
 
     // ---------------------------------------------------------------- holds: the player's Jeda, audio focus, headphones
 
-    /** The player pressed Jeda: music stays off (also after the screen turns off or another app) until Putar. */
-    private var userHeld: Boolean
-        get() = app?.getSharedPreferences(PREFS, Context.MODE_PRIVATE)?.getBoolean("music_held", false) ?: false
-        set(v) { app?.getSharedPreferences(PREFS, Context.MODE_PRIVATE)?.edit()?.putBoolean("music_held", v)?.apply() }
+    /**
+     * The player pressed Jeda: music stays off (also after the screen turns off or another app) until Putar,
+     * or until the game is closed: tomorrow's game starts with music again, not in an unexplained silence.
+     */
+    private var userHeld = false
     /** Another app took the sound for good, or the headphones came out: off until the player presses Putar. */
     private var focusHeld = false
     /** A short loss (a call, a voice note): back when the focus returns. */
@@ -229,7 +230,11 @@ object Audio {
     fun duck(on: Boolean) { ducked = on; track?.let { applyVolume(it) } }
 
     @Suppress("DEPRECATION")
-    private fun applyVolume(t: AudioTrack) { val v = musicVol() * fadeGain * (if (ducked || focusDuck) 0.25f else 1f); runCatching { t.setStereoVolume(v, v) } }
+    private fun applyVolume(t: AudioTrack) { val v = musicVol() * fadeGain * (if (ducked || focusDuck) 0.25f else if (narrating) 0.3f else 1f); runCatching { t.setStereoVolume(v, v) } }
+
+    /** "Bacakan teks cerita" is reading a line: the music steps back to 30%, then comes up again. */
+    private var narrating = false
+    fun narrate(on: Boolean) { if (narrating == on) return; narrating = on; track?.let { applyVolume(it) } }
 
     private fun stopTrack() {
         val l = loop; val t = track

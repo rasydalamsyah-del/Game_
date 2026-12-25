@@ -233,13 +233,43 @@ class MailApp(private val h: PhoneHost) {
             mid.addView(c.ptext(m.subject, 14f, if (unread) t.text else t.textDim, bold = unread).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
             mid.addView(c.ptext(com.rudi.game.story.Persona.text(e.mailBody(m)).replace("\n", " "), 12.5f, t.textDim).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
             row.addView(mid, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            // Read but not answered yet: a pill says so, with the last day when there is one.
+            if (e.needsReply(m)) mid.addView(W.pill(c, "Perlu dibalas" + (e.replyBy(m)?.let { " · sampai " + com.rudi.game.story.Tanggal.text(it) } ?: ""), Apps.MAIL.color),
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = c.dp(4) })
             if (unread) row.addView(View(c).apply { background = roundRect(Apps.MAIL.color, c.dpf(5)) }, LinearLayout.LayoutParams(c.dp(10), c.dp(10)))
             list.addView(row)
             list.addView(W.divider(c), W.lp(h = c.dp(1)))
         }
+        // Deleted mail is kept: Sampah, at the foot of the inbox, puts it back.
+        val trash = e.trash()
+        if (trash.isNotEmpty()) {
+            val row = W.row(c).apply { setPadding(c.dp(16), c.dp(14), c.dp(16), c.dp(14)) }
+            row.addView(c.ptext("Sampah", 15f, t.text, bold = true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            row.addView(c.ptext("${trash.size} surel", 13f, t.textDim))
+            row.contentDescription = "Sampah, ${trash.size} surel yang dihapus"
+            W.tappable(row) { openTrash() }
+            list.addView(row)
+        }
     }
 
-    fun openById(id: String) { e.inbox().firstOrNull { it.id == id }?.let { open(it) } }
+    private fun openTrash() {
+        val body = W.col(c, padH = 14)
+        body.addView(c.ptext("Surel yang dihapus. Ketuk Kembalikan untuk menaruhnya lagi di kotak masuk.", 13.5f, t.textDim), W.lp().apply { bottomMargin = c.dp(10) })
+        for (m in e.trash()) {
+            val card = W.card(c).apply { setPadding(c.dp(14), c.dp(12), c.dp(14), c.dp(12)) }
+            card.addView(c.ptext(m.subject, 15f, t.text, bold = true))
+            card.addView(c.ptext(m.from + " · " + com.rudi.game.story.Tanggal.text(e.mailDay(m)), 12.5f, t.textDim))
+            card.addView(W.button(c, "Kembalikan", filled = false, color = Apps.MAIL.color) {
+                e.w.deletedMail -= m.id; h.changed(); h.toast("Surel dikembalikan"); h.nav.back(); openTrash()
+            }, W.lp().apply { topMargin = c.dp(8) })
+            body.addView(card, W.lp().apply { bottomMargin = c.dp(10) })
+        }
+        if (e.trash().isEmpty()) body.addView(W.empty(c, "Sampah kosong."))
+        h.nav.openPage(h.nav.page("Sampah", Apps.MAIL.color, W.scroll(c, body))) { refresh() }
+    }
+
+    /** Opens a mail by id; one that was deleted (a Kuliah button points to it) comes back to the inbox first. */
+    fun openById(id: String) { e.mailById(id)?.let { m -> if (m.id in e.w.deletedMail) { e.w.deletedMail -= m.id; h.changed() }; open(m) } }
 
     private fun open(m: Mail) {
         e.w.readMail += m.id
@@ -266,7 +296,15 @@ class MailApp(private val h: PhoneHost) {
             }
         }
         val del = W.button(c, "Hapus surel", filled = false, color = 0xFFE5484D.toInt()) {
-            h.overlay.confirm("Hapus surel ini?", "Hapus") { e.w.deletedMail += m.id; h.changed(); h.nav.back() }
+            val ask = if (e.needsReply(m)) "Surel ini masih menunggu balasanmu" + (e.replyBy(m)?.let { " sampai " + com.rudi.game.story.Tanggal.full(it) } ?: "") + ". Hapus juga?"
+                else "Hapus surel ini?"
+            h.overlay.confirm(ask, "Hapus", safeNo = e.needsReply(m)) {
+                e.w.deletedMail += m.id; h.changed(); h.nav.back()
+                // One tap brings it back; later it waits in Sampah.
+                h.overlay.confirm("Surel dihapus. Bisa dikembalikan dari Sampah di bawah kotak masuk.", "Urungkan", "Oke", safeNo = true) {
+                    e.w.deletedMail -= m.id; h.changed(); refresh()
+                }
+            }
         }
         body.addView(del, W.lp().apply { topMargin = c.dp(20) })
         h.nav.openPage(h.nav.page("Surel", Apps.MAIL.color, W.scroll(c, body))) { refresh() }

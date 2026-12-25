@@ -175,7 +175,7 @@ class PhoneApp(private val h: PhoneHost) {
             if (waiting) mid.addView(c.ptext("Menunggu teleponmu", 13f, 0xFF3DD68C.toInt(), bold = true))
             else mid.addView(c.ptext(ct.phone, 13f, t.textDim))
             row.addView(mid, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            row.addView(W.button(c, "Panggil", filled = waiting) { CallFlow(h).outgoing(ct.id) }.apply { textSize = 13f; setPadding(c.dp(14), c.dp(8), c.dp(14), c.dp(8)) })
+            row.addView(W.button(c, "Panggil", filled = waiting) { CallFlow(h).outgoing(ct.id) }.apply { textSize = 13f * com.rudi.game.phone.Themes.cur.textScale; setPadding(c.dp(14), c.dp(8), c.dp(14), c.dp(8)) })
             body.addView(row)
         }
         body.addView(W.header(c, "Riwayat panggilan"))

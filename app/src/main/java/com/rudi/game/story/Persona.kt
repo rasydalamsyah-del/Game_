@@ -33,8 +33,12 @@ object Persona {
     fun defaultName(gender: String) = if (gender == FEMALE) "Rani" else "Raka"
 
     /** A name as the player typed it, made safe: letters and spaces only, single spaces, at most [MAX_NAME]; empty gives the default. */
+    /** Letters, spaces, and ’ ' - inside a name (Ma’ruf, Nur'aini, Siti-Aisyah). */
+    fun nameChar(ch: Char) = ch.isLetter() || ch == ' ' || ch == '\'' || ch == '’' || ch == '-'
+
     fun cleanName(raw: String, gender: String): String {
-        val letters = raw.filter { it.isLetter() || it == ' ' }.trim().replace(Regex(" +"), " ").take(MAX_NAME).trim()
+        val letters = raw.filter(::nameChar).replace(Regex(" +"), " ").take(MAX_NAME)
+            .trim { it == ' ' || it == '\'' || it == '’' || it == '-' }
         return letters.ifEmpty { defaultName(gender) }
     }
 

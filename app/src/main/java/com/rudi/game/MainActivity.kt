@@ -165,18 +165,26 @@ class MainActivity : Activity() {
         continueButton = add("Lanjutkan") { startPhone(recap = GameStore.awayMillis(this) > 60 * 60 * 1000L) }
         add("Muat") {
             SaveLoadPanel.open(host, this, saving = false) { slot ->
-                host.pop(); GameStore.restore(this, slot.data); startPhone(recap = true)
+                host.pop(); GameStore.load(this, slot); startPhone(recap = true, undo = slot.index != com.rudi.game.data.SaveStore.BEFORE_LOAD)
             }
         }
         add("Pengaturan") { openSettings() }
         add("Keluar") { askExit() }
+        // The music is on hold (Jeda in Musik, headphones out, another app took the sound): say so, with Putar.
+        musicHeld = label("Musik dijeda · ketuk untuk memutar", 13f, Palette.GOLD_SOFT, Fonts.body, Gravity.CENTER).apply {
+            setPadding(dp(10), dp(8), dp(10), dp(4)); isClickable = true; visibility = View.GONE
+            contentDescription = "Musik dijeda. Ketuk untuk memutar"
+            setOnClickListener { Audio.userPlay(); visibility = View.GONE }
+        }
+        menu.addView(musicHeld, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         return menu
     }
+    private var musicHeld: View? = null
 
     private fun buildFooter(): FrameLayout {
         val f = FrameLayout(this).apply { alpha = 0f }
         f.addView(label("© 2026 Rudi", 12f, Palette.TEXT_DIM), FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.START or Gravity.CENTER_VERTICAL))
-        f.addView(label(getString(R.string.version_label), 12f, Palette.TEXT_DIM), FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.END or Gravity.CENTER_VERTICAL))
+        f.addView(label(com.rudi.game.ui.versionText(), 12f, Palette.TEXT_DIM), FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.END or Gravity.CENTER_VERTICAL))
         return f
     }
 
@@ -198,6 +206,9 @@ class MainActivity : Activity() {
         ornament.animate().scaleX(1f).setStartDelay(900).setDuration(700).setInterpolator(DecelerateInterpolator()).start()
         subtitle.alpha = 0f
         subtitle.animate().alpha(1f).setStartDelay(1200).setDuration(800).start()
+        // "Ketuk layar untuk mulai" only the first time: after that the menu comes by itself once the title
+        // is up (a tap anywhere still brings it sooner).
+        if (GameSettings(this).splashSeen) { root.postDelayed({ if (state == State.SPLASH) enterMenu() }, 1900); return }
         prompt.animate().alpha(1f).setStartDelay(1700).setDuration(600).withEndAction {
             if (state == State.SPLASH) {
                 promptPulse = ObjectAnimator.ofFloat(prompt, "alpha", 1f, 0.3f).apply {
@@ -214,6 +225,7 @@ class MainActivity : Activity() {
     /** Tap on the splash: title slides up, buttons slide in one after another. */
     private fun enterMenu() {
         state = State.MENU
+        GameSettings(this).splashSeen = true
         root.isClickable = false
         promptPulse?.cancel()
         prompt.animate().cancel()
@@ -264,9 +276,9 @@ class MainActivity : Activity() {
     }
 
     /** Mulai Baru, Lanjutkan and Muat all lead to the in-game phone. */
-    private fun startPhone(recap: Boolean = false) {
+    private fun startPhone(recap: Boolean = false, undo: Boolean = false) {
         fade.animate().alpha(1f).setStartDelay(0).setDuration(450).withEndAction {
-            startActivity(Intent(this, PhoneActivity::class.java).putExtra(PhoneActivity.EXTRA_RECAP, recap))
+            startActivity(Intent(this, PhoneActivity::class.java).putExtra(PhoneActivity.EXTRA_RECAP, recap).putExtra(PhoneActivity.EXTRA_UNDO, undo))
             @Suppress("DEPRECATION")
             overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
         }.start()
@@ -284,6 +296,7 @@ class MainActivity : Activity() {
         Audio.init(this)
         Audio.play("senja")
         Audio.resume()
+        musicHeld?.visibility = if (Audio.held) View.VISIBLE else View.GONE
         sky.running = true
         val motion = GameSettings(this).backgroundMotion
         sky.motion = motion
@@ -293,6 +306,9 @@ class MainActivity : Activity() {
         continueButton.disabledNote = "Belum ada simpanan"
         if (state == State.MENU) fade.animate().alpha(0f).setStartDelay(150).setDuration(500).start()
     }
+
+    /** Android wants memory back: let go of cached pictures (they load again when shown). */
+    override fun onTrimMemory(level: Int) { super.onTrimMemory(level); com.rudi.game.art.Art.trim(level) }
 
     override fun onPause() {
         DebugShots.stop(this, dumpReceiver); dumpReceiver = null

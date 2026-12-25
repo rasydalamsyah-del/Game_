@@ -84,6 +84,8 @@ class PhoneActivity : Activity(), PhoneHost {
     companion object {
         /** Intent extra: show "Sebelumnya di mylife" on opening (Lanjutkan, Muat). */
         const val EXTRA_RECAP = "recap"
+        /** Opened by a load: the Sebelumnya card offers to go back to the story from before it. */
+        const val EXTRA_UNDO = "undo_load"
         /** The note that a later morning save was kept is shown once per launch. */
         private var keptNoticeShown = false
     }
@@ -152,7 +154,7 @@ class PhoneActivity : Activity(), PhoneHost {
         root.addView(home, full())
         appLayer = FrameLayout(this)
         root.addView(appLayer, full())
-        nav = PhoneNav(appLayer) { refreshHome(); status.onLight = !t.dark }
+        nav = PhoneNav(appLayer, onCovered = { homeHidden(true) }) { homeHidden(false); refreshHome(); status.onLight = !t.dark }
         status = StatusBar(this) { Triple("${engine.w.clock}  ·  ${com.rudi.game.story.Tanggal.short(engine.w.day)}  ·  ${if (com.rudi.game.story.Life.bab1Done(engine.w)) com.rudi.game.story.Tanggal.stageShort(engine.w) else "Hari " + engine.w.day}", engine.w.notes.count { !it.seen }, engine.w.day) }
         status.onLight = !t.dark
         status.setOnClickListener { openShade() }
@@ -642,8 +644,9 @@ class PhoneActivity : Activity(), PhoneHost {
         if (!title.startsWith("Telepon")) {
             sfx(Sfx.SCENE)
             inScene = true
+            homeHidden(true)   // the scene covers the home screen
             Audio.play(Content.sceneTrack(place, e.sky.slot, e.sky.rain))
-            view.onEnd = { inScene = false; if (!endingShown) homeMusic() }
+            view.onEnd = { inScene = false; homeHidden(!nav.isHome); if (!endingShown) homeMusic() }
         }
     }
 
@@ -785,11 +788,28 @@ class PhoneActivity : Activity(), PhoneHost {
         card.swipeUpToDismiss { hide() }
         card.translationY = from; card.alpha = 0f
         card.animate().translationY(0f).alpha(1f).setDuration(380).setInterpolator(DecelerateInterpolator(2f)).start()
-        // Screen readers hear it as it arrives.
+        // Screen readers hear it once as it arrives (a live region; no second announcement on top).
         card.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-        card.announceForAccessibility(card.contentDescription ?: "")
-        // A finger resting on the banner keeps it up.
-        fun later() { card.postDelayed({ if (card.isPressed) later() else hide() }, ms) }
+        // TalkBack: "Tutup" in its actions menu (no swipe needed), and the banner stays while it has focus.
+        var focused = false
+        card.accessibilityDelegate = object : View.AccessibilityDelegate() {
+            override fun onInitializeAccessibilityNodeInfo(host: View, info: android.view.accessibility.AccessibilityNodeInfo) {
+                super.onInitializeAccessibilityNodeInfo(host, info)
+                info.addAction(android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_DISMISS, "Tutup"))
+                info.isDismissable = true
+            }
+            override fun performAccessibilityAction(host: View, action: Int, args: Bundle?): Boolean {
+                if (action == android.view.accessibility.AccessibilityNodeInfo.ACTION_DISMISS) { hide(); return true }
+                return super.performAccessibilityAction(host, action, args)
+            }
+            override fun sendAccessibilityEvent(host: View, eventType: Int) {
+                if (eventType == android.view.accessibility.AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED) focused = true
+                if (eventType == android.view.accessibility.AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUS_CLEARED) focused = false
+                super.sendAccessibilityEvent(host, eventType)
+            }
+        }
+        // A finger resting on the banner, or TalkBack's focus, keeps it up.
+        fun later() { card.postDelayed({ if (card.isPressed || focused) later() else hide() }, ms) }
         later()
     }
 
@@ -801,7 +821,7 @@ class PhoneActivity : Activity(), PhoneHost {
             "place" -> "map"
             "job" -> "work"
             else -> ""
-        }
+        }.let { if (it == "panduan") "settings" else it }   // a Panduan baru notice: the guide lives in Pengaturan
         return Apps.all.firstOrNull { it.id == id }
     }
 
@@ -887,15 +907,65 @@ class PhoneActivity : Activity(), PhoneHost {
         wrap.alpha = 0f; wrap.animate().alpha(1f).setDuration(200).start()
     }
 
-    /** Save to the autosave slot right now. */
-    /** Pengaturan > Muat permainan: the chosen save replaces the story in play, after a yes. */
+    /**
+     * Pengaturan > Muat permainan: the chosen save replaces the story in play, after a yes. The story in
+     * play is kept in "Sebelum memuat", and the phone opens again with the Sebelumnya card and Urungkan.
+     */
     fun loadSlot(slot: com.rudi.game.data.SaveSlot) {
-        overlay.confirm("Muat simpanan ini?\n${slot.label}\nCerita yang sedang berjalan diganti.", "Muat") {
-            GameStore.restore(this, slot.data)
+        overlay.confirm("Muat simpanan ini?\n${slot.label}\nCerita yang sedang berjalan disimpan di Sebelum memuat, jadi bisa diurungkan.", "Muat") {
+            GameStore.load(this, slot)
+            intent.putExtra(EXTRA_RECAP, true).putExtra(EXTRA_UNDO, slot.index != SaveStore.BEFORE_LOAD)
             recreate()
         }
     }
 
+    // ------------------------------------------------------------ export and import (Pengaturan)
+
+    private val EXPORT = 41
+    private val IMPORT = 42
+
+    /** Ekspor simpanan: Android's own file picker asks where to keep it (no storage permission needed). */
+    fun exportSaves() {
+        GameStore.commit(this)
+        val name = "mylife-simpanan-" + java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date()) + ".json"
+        val i = android.content.Intent(android.content.Intent.ACTION_CREATE_DOCUMENT).addCategory(android.content.Intent.CATEGORY_OPENABLE)
+            .setType("application/json").putExtra(android.content.Intent.EXTRA_TITLE, name)
+        runCatching { @Suppress("DEPRECATION") startActivityForResult(i, EXPORT) }.onFailure { toast("HP ini tidak punya pemilih file") }
+    }
+
+    /** Impor simpanan: pick a file made by Ekspor; it is shown before it replaces anything. */
+    fun importSaves() {
+        val i = android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT).addCategory(android.content.Intent.CATEGORY_OPENABLE)
+            .setType("*/*").putExtra(android.content.Intent.EXTRA_MIME_TYPES, arrayOf("application/json", "text/plain", "application/octet-stream"))
+        runCatching { @Suppress("DEPRECATION") startActivityForResult(i, IMPORT) }.onFailure { toast("HP ini tidak punya pemilih file") }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {
+        @Suppress("DEPRECATION") super.onActivityResult(requestCode, resultCode, data)
+        val uri = data?.data
+        if (resultCode != RESULT_OK || uri == null) return
+        when (requestCode) {
+            EXPORT -> {
+                val ok = runCatching { contentResolver.openOutputStream(uri)?.use { it.write(com.rudi.game.data.SaveTransfer.export(this).toByteArray()) } != null }.getOrDefault(false)
+                toast(if (ok) "Simpanan diekspor. Simpan file itu baik-baik." else "Simpanan gagal diekspor")
+            }
+            IMPORT -> {
+                val text = runCatching { contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) } }.getOrNull()
+                val about = text?.let { com.rudi.game.data.SaveTransfer.summary(it) }
+                if (text == null || about == null) { toast("File ini bukan simpanan mylife"); return }
+                overlay.confirm("Impor simpanan ini?\n$about\nSemua simpanan di HP ini diganti. Cerita yang sedang berjalan disimpan di Sebelum memuat.", "Timpa", safeNo = true) {
+                    if (com.rudi.game.data.SaveTransfer.import(this, text)) {
+                        com.rudi.game.ui.TextLook.load(this); Themes.load(this)
+                        intent.putExtra(EXTRA_RECAP, true).putExtra(EXTRA_UNDO, false)
+                        recreate()
+                    } else toast("Simpanan gagal diimpor")
+                }
+            }
+        }
+    }
+
+    /** Save to the autosave slot right now. */
     private fun quickSave() {
         SaveStore(this).put(SaveStore.AUTOSAVE, engine.w)
         GameStore.commit(this)
@@ -1066,7 +1136,7 @@ class PhoneActivity : Activity(), PhoneHost {
             box.addView(ptext(wn.text, 14f, t.text))
             box.addView(W.button(this, wn.action, filled = false, color = 0xFFD98A00.toInt()) {
                 close { if (wn.open == "needs") com.rudi.game.phone.NeedsCard.open(this) else openApp(wn.open.substringBefore(":"), wn.open.substringAfter(":", "")) }
-            }.apply { textSize = 13f; setPadding(dp(14), dp(6), dp(14), dp(6)); minHeight = dp(40) }, W.lp(ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(6) })
+            }.apply { textSize = 13f * com.rudi.game.phone.Themes.cur.textScale; setPadding(dp(14), dp(6), dp(14), dp(6)); minHeight = dp(40) }, W.lp(ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(6) })
             card.addView(box, W.lp().apply { topMargin = dp(12) })
         }
         val row = W.row(this).apply { setPadding(0, dp(18), 0, 0) }
@@ -1100,6 +1170,18 @@ class PhoneActivity : Activity(), PhoneHost {
             card.addView(line, W.lp().apply { topMargin = dp(if (i == 0) 8 else 10) })
         }
         card.addView(W.button(this, "Lanjutkan cerita") { close() }, W.lp().apply { topMargin = dp(18) })
+        // Just loaded: one tap takes the player back to the story they were in (kept in Sebelum memuat).
+        val before = SaveStore(this).get(SaveStore.BEFORE_LOAD)
+        if (intent.getBooleanExtra(EXTRA_UNDO, false) && before != null) {
+            card.addView(W.button(this, "Urungkan muat", filled = false) {
+                close {
+                    GameStore.load(this, before)
+                    intent.putExtra(EXTRA_RECAP, false).putExtra(EXTRA_UNDO, false)
+                    recreate()
+                }
+            }, W.lp().apply { topMargin = dp(8) })
+            card.addView(ptext("Kembali ke cerita sebelum memuat: ${before.label}", 12.5f, t.textDim, gravity = Gravity.CENTER), W.lp().apply { topMargin = dp(6) })
+        }
         wrap.addView(card, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER).apply { setMargins(dp(24), 0, dp(24), 0) })
         wrap.setOnClickListener { close() }
         root.addView(wrap, root.indexOfChild(fade), full())
@@ -1139,17 +1221,29 @@ class PhoneActivity : Activity(), PhoneHost {
 
     private var dumpReceiver: android.content.BroadcastReceiver? = null
 
+    /**
+     * The home screen under an open app is not seen: stop drawing its wallpaper, rain and clock every frame
+     * (the phone stays cool and the app in front stays smooth); start again when home shows.
+     */
+    private fun homeHidden(hidden: Boolean) {
+        val on = !hidden && hasWindowFocusOrResumed()
+        (wallpaper as? SkyView)?.running = on
+        (wallpaper as? WallpaperView)?.running = on
+        rain?.running = on
+        clock.animating = on && GameSettings(this).backgroundMotion; clock.invalidate()
+    }
+    private var resumed = false
+    private fun hasWindowFocusOrResumed() = resumed
+
     override fun onResume() {
         super.onResume()
+        resumed = true
         resumedAt = android.os.SystemClock.elapsedRealtime()
         dumpReceiver = DebugShots.listen(this)
-        (wallpaper as? SkyView)?.running = true
-        (wallpaper as? WallpaperView)?.running = true
-        rain?.running = true
         val motion = GameSettings(this).backgroundMotion
         (wallpaper as? SkyView)?.motion = motion
         (wallpaper as? WallpaperView)?.motion = motion
-        clock.animating = motion; clock.invalidate()
+        homeHidden(!nav.isHome || inScene)
         Audio.foreground = true
         if (Audio.current == null || !inScene) homeMusic() else Audio.resume()
         if (!Audio.playing) Audio.resume()
@@ -1162,7 +1256,11 @@ class PhoneActivity : Activity(), PhoneHost {
         super.onDestroy()
     }
 
+    /** Android wants memory back: let go of cached pictures (they load again when shown). */
+    override fun onTrimMemory(level: Int) { super.onTrimMemory(level); com.rudi.game.art.Art.trim(level) }
+
     override fun onPause() {
+        resumed = false
         DebugShots.stop(this, dumpReceiver); dumpReceiver = null
         (wallpaper as? SkyView)?.running = false
         (wallpaper as? WallpaperView)?.running = false

@@ -18,7 +18,15 @@ import java.util.concurrent.Executors
  * Each may be .png, .webp or .jpg; callers ask with .png and the first that exists is used.
  */
 object Art {
-    private val cache = HashMap<String, Bitmap?>()
+    /**
+     * Pictures in use, by file, kept to an eighth of the app's memory (a 1200 x 800 photo is about 3.7 MB):
+     * the least recently used go first, and all go when Android asks for memory back ([trim]).
+     */
+    private val cache = object : android.util.LruCache<String, Bitmap>((Runtime.getRuntime().maxMemory() / 8).toInt().coerceAtLeast(8 shl 20)) {
+        override fun sizeOf(key: String, value: Bitmap) = value.byteCount
+    }
+    /** Files that would not open, so they are not tried again. */
+    private val broken = HashSet<String>()
     private var names: Set<String>? = null
 
     fun has(c: Context, name: String): Boolean {
@@ -29,9 +37,43 @@ object Art {
     fun bitmap(c: Context, name: String): Bitmap? {
         val base = name.substringBeforeLast('.')
         val file = listOf("$base.png", "$base.webp", "$base.jpg").firstOrNull { has(c, it) } ?: return null
-        return cache.getOrPut(file) {
-            runCatching { c.assets.open("art/$file").use { BitmapFactory.decodeStream(it) } }.getOrNull()
+        cache.get(file)?.let { return it }
+        if (file in broken) return null
+        val b = runCatching { c.assets.open("art/$file").use { BitmapFactory.decodeStream(it) } }.getOrNull()
+        if (b == null) broken += file else cache.put(file, b)
+        return b
+    }
+
+    /**
+     * [name] at about [maxWidth] pixels or wider, decoded smaller (a power of two) when the file is much
+     * bigger: a Galeri tile gets a 300 px picture, not the 1200 px photo. Falls back to [bitmap].
+     */
+    fun bitmap(c: Context, name: String, maxWidth: Int): Bitmap? {
+        if (maxWidth <= 0) return bitmap(c, name)
+        val base = name.substringBeforeLast('.')
+        val file = listOf("$base.png", "$base.webp", "$base.jpg").firstOrNull { has(c, it) } ?: return null
+        val full = widths.getOrPut(file) {
+            runCatching { c.assets.open("art/$file").use { BitmapFactory.Options().apply { inJustDecodeBounds = true }.also { o -> BitmapFactory.decodeStream(it, null, o) }.outWidth } }.getOrDefault(0)
         }
+        var sample = 1
+        while (full / (sample * 2) >= maxWidth) sample *= 2
+        if (sample == 1) return bitmap(c, name)
+        val key = "$file@$sample"
+        cache.get(key)?.let { return it }
+        val b = runCatching { c.assets.open("art/$file").use { BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample }) } }.getOrNull()
+            ?: return bitmap(c, name)
+        cache.put(key, b)
+        return b
+    }
+    private val widths = HashMap<String, Int>()
+
+    /** Android asks for memory back (the game went to the background, or the phone is short): let go of pictures. */
+    fun trim(level: Int) {
+        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
+            cache.evictAll()
+            synchronized(bigCache) { bigCache.clear() }
+            synchronized(smallCache) { smallCache.clear() }
+        } else if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) cache.trimToSize(cache.maxSize() / 2)
     }
 
     /**

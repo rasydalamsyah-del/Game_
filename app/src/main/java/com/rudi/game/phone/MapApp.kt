@@ -100,6 +100,20 @@ class MapApp(private val h: PhoneHost, private val focus: String = "") {
         root.addView(legendBtn, FrameLayout.LayoutParams(c.dp(44), c.dp(44), Gravity.TOP or Gravity.END).apply {
             setMargins(0, c.dp(112), c.dp(12), 0)
         })
+        // "Daftar tempat": every place as a plain list, for TalkBack (the map itself is drawn) and for
+        // anyone who would rather pick by name or see what is open now.
+        val listBtn = c.ptext("☰", 19f, W.ink(Apps.MAP.color), bold = true, gravity = Gravity.CENTER).apply {
+            background = roundRect(t.surface, c.dpf(22), if (t.dark) 0x30FFFFFF else 0x22000000, c.dp(1))
+            contentDescription = "Daftar tempat"
+            elevation = c.dpf(4)
+            isClickable = true
+            bounceOnPress()
+            setOnClickListener { haptic(); h.sfx(Sfx.TAP); legend.visibility = View.GONE; openPlaceList() }
+        }
+        root.addView(listBtn, FrameLayout.LayoutParams(c.dp(44), c.dp(44), Gravity.TOP or Gravity.END).apply {
+            setMargins(0, c.dp(164), c.dp(12), 0)
+        })
+        map.contentDescription = "Peta kota. Untuk memilih tempat dengan pembaca layar, pakai tombol Daftar tempat."
         legend = android.widget.ScrollView(c).apply {
             isVerticalScrollBarEnabled = false
             overScrollMode = View.OVER_SCROLL_NEVER
@@ -110,7 +124,7 @@ class MapApp(private val h: PhoneHost, private val focus: String = "") {
             addView(buildLegend())
         }
         root.addView(legend, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).apply {
-            setMargins(c.dp(12), c.dp(148), c.dp(12), c.dp(24))
+            setMargins(c.dp(12), c.dp(148), c.dp(64), c.dp(24))
         })
 
         sheet = W.card(c, 22f).apply { elevation = c.dpf(8) }
@@ -123,6 +137,29 @@ class MapApp(private val h: PhoneHost, private val focus: String = "") {
         map.follow(selected!!)
         showSheet()
         return h.nav.page(Apps.MAP.name, Apps.MAP.color, root)
+    }
+
+    /** The places you know (in the chosen filter), open ones first, each with its kind, hours and the trip. */
+    private fun openPlaceList() {
+        val list = W.col(c)
+        val places = Content.places.filter { known(it) && (filter == "semua" || it.kind == filter) }
+            .sortedWith(compareBy<Place>({ !e.placeOpen(it) }, { it.name }))
+        for (p in places) {
+            val here = p.id == e.w.location
+            val open = e.placeOpen(p)
+            val row = W.col(c).apply {
+                background = roundRect(t.surface, c.dpf(14)); setPadding(c.dp(14), c.dp(10), c.dp(14), c.dp(10))
+            }
+            row.addView(c.ptext(p.name, 15.5f, t.text, bold = true))
+            val info = listOfNotNull(KIND_LABELS[p.kind], if (here) "Kamu di sini" else if (open) "Buka" else "Tutup",
+                if (!here) "${e.travelCost(p)} menit perjalanan" else null).joinToString(" · ")
+            row.addView(c.ptext(info, 13f, if (open || here) t.textDim else W.ink(0xFFC0563A.toInt(), t.surface)))
+            row.contentDescription = p.name + ". " + info
+            W.tappable(row) { h.overlay.pop(); pick(p); map.centerOn(p, animate = true) }
+            list.addView(row, W.lp().apply { bottomMargin = c.dp(8) })
+        }
+        if (places.isEmpty()) list.addView(c.ptext("Belum ada tempat di pilihan ini.", 14f, t.textDim))
+        h.overlay.push(h.overlay.panel("Daftar tempat", list), fullHeight = true)
     }
 
     private fun pick(p: Place) {
