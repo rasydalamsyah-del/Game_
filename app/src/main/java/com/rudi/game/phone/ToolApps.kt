@@ -500,6 +500,9 @@ class SettingsApp(private val h: PhoneHost, private val onLook: () -> Unit, priv
             SettingsPanel.open(h.overlay, c, onTextLook = { onLook() }) { _ -> onLook() }
         }
         item("Simpan permainan", "Simpan progres ke salah satu dari 5 slot") { SaveLoadPanel.open(h.overlay, c, saving = true) }
+        item("Muat permainan", "Lanjutkan dari slot, simpan otomatis atau awal hari") {
+            SaveLoadPanel.open(h.overlay, c, saving = false) { slot -> (h as? com.rudi.game.PhoneActivity)?.loadSlot(slot) }
+        }
         item("Peta Pilihan", if (store.anyEndingSeen()) "Semua keputusan sepanjang cerita, dan ulangi dari awal hari mana pun" else "Lihat keputusan minggu ini. Mengulang hari terbuka setelah satu akhir cerita") {
             (h as? com.rudi.game.PhoneActivity)?.openChoiceMap()
         }

@@ -90,7 +90,8 @@ class ThemeSaveSaranTest {
         assertEquals("kuliah", Panduan.due(w, setOf("butuh"))?.key)
         // Card 3 of the first guide speaks of the four years and the Simpan button, not only the festival.
         val three = Panduan.intro[2].body
-        assertTrue(three.contains("empat tahun") && three.contains("Simpan"))
+        assertTrue(three.contains("empat tahun") && three.contains("Pengaturan > Simpan permainan"))
+        assertTrue(Panduan.firsts.first { it.key == "pagi" }.body.contains("Pengaturan > Muat permainan"))
         assertEquals(Panduan.intro.size + Panduan.firsts.size, Panduan.all.size)
         assertNotNull(Panduan.firsts.firstOrNull { it.key == "puasa" })
     }

@@ -12,7 +12,7 @@ object Panduan {
     val intro = listOf(
         Guide("hp", "HP ini adalah dunia game", "Pesan, surel dan telepon datang sesuai cerita. Aplikasi, kontak dan tempat baru terbuka saat ada yang bercerita padamu di chat. Angka merah di status bar adalah notifikasi baru; ketuk status bar untuk melihat semuanya. Bulan kecil di sebelahnya makin penuh menuju malam purnama."),
         Guide("waktu", "Waktu berjalan karena kamu", "Bekerja di Kerja dan bepergian lewat Peta memakan waktu. Di Kalender kamu bisa menunggu 1 jam atau tidur ke hari berikutnya."),
-        Guide("pilihan", "Pilihanmu diingat", "Balasan chat dan pilihan di adegan diingat orang-orang di sekitarmu, selama empat tahun kuliah sampai hari wisuda. Kartu Saran di layar utama memberi petunjuk langkah berikutnya. Simpan ceritamu kapan saja lewat tombol Simpan di menu."),
+        Guide("pilihan", "Pilihanmu diingat", "Balasan chat dan pilihan di adegan diingat orang-orang di sekitarmu, selama empat tahun kuliah sampai hari wisuda. Kartu Saran di layar utama memberi petunjuk langkah berikutnya. Simpan ceritamu kapan saja di Pengaturan > Simpan permainan, atau Simpan cepat di panel notifikasi (ketuk status bar)."),
     )
 
     val firsts = listOf(
@@ -28,7 +28,7 @@ object Panduan {
         Guide("puasa", "Puasa Ramadan", "Kamu sedang berpuasa. Makan dan minum ditahan sampai magrib, pukul ${World.clockText(Puasa.MAGRIB)}. Lapar dan haus siang hari itu wajar; ${Needs.LABEL[Needs.ENERGI]} dan ${Needs.LABEL[Needs.WARAS]} dijaga dengan istirahat. Sahur sebelum imsak membuat hari lebih ringan. Kalau Kesehatanmu hampir habis, kamu sakit dan boleh berbuka.") { w ->
             Puasa.fasting(w)
         },
-        Guide("pagi", "Pagi tersimpan sendiri", "Setiap pagi disimpan otomatis di menu Muat sebagai Awal hari, untuk tiga pagi terakhir. Kalau ingin mengulang sebuah hari, muat dari sana. Untuk simpanan yang tetap, pakai tombol Simpan di menu.") { w ->
+        Guide("pagi", "Pagi tersimpan sendiri", "Setiap pagi disimpan otomatis sebagai Awal hari, untuk tiga pagi terakhir. Kalau ingin mengulang sebuah hari, buka Pengaturan > Muat permainan. Untuk simpanan yang tetap, pakai Pengaturan > Simpan permainan.") { w ->
             w.ending == null && w.day >= 2
         },
     )

@@ -383,6 +383,8 @@ class PhoneActivity : Activity(), PhoneHost {
 
     override fun openApp(id: String, ref: String) {
         if (busy) return
+        // A "Panduan baru" banner opens its small guide card.
+        if (id == "panduan") { com.rudi.game.story.Panduan.firsts.firstOrNull { it.key == ref }?.let { showTips(only = it) }; return }
         // A "Terbuka" notice opens what it announced.
         if (id == "unlock") {
             val what = ref.substringAfter(":")
@@ -578,8 +580,12 @@ class PhoneActivity : Activity(), PhoneHost {
     private fun firstGuide() {
         if (guideOpen || busy || !GameSettings(this).tipsShown || !intent.getStringExtra(DebugShots.EXTRA).isNullOrEmpty()) return
         val g = com.rudi.game.story.Panduan.due(engine.w, GameSettings(this).guidesSeen) ?: return
-        guideOpen = true
-        root.postDelayed({ if (busy) guideOpen = false else showTips(only = g) }, 700)
+        // A banner like any notice, not a card over the screen, so a tap the player is making is never lost.
+        // Tapping it opens the guide; it also stays in the shade and in Pengaturan > Lihat panduan.
+        GameSettings(this).let { it.guidesSeen = it.guidesSeen + g.key }
+        engine.notify("panduan", "Panduan baru", g.title + ". Ketuk untuk membaca.", g.key)
+        for (n in engine.takeNotices()) bannerQueue += n
+        showNextBanner()
     }
 
     private fun checkEvents() {
@@ -882,11 +888,19 @@ class PhoneActivity : Activity(), PhoneHost {
     }
 
     /** Save to the autosave slot right now. */
+    /** Pengaturan > Muat permainan: the chosen save replaces the story in play, after a yes. */
+    fun loadSlot(slot: com.rudi.game.data.SaveSlot) {
+        overlay.confirm("Muat simpanan ini?\n${slot.label}\nCerita yang sedang berjalan diganti.", "Muat") {
+            GameStore.restore(this, slot.data)
+            recreate()
+        }
+    }
+
     private fun quickSave() {
         SaveStore(this).put(SaveStore.AUTOSAVE, engine.w)
         GameStore.commit(this)
         sfx(Sfx.SUCCESS)
-        toast("Tersimpan. Bisa dimuat lewat menu Muat > Simpan otomatis.")
+        toast("Tersimpan. Bisa dimuat lewat Pengaturan > Muat permainan > Simpan otomatis.")
     }
 
     /** Before a choice that changes how someone feels, keep a copy so the player can go back. */
