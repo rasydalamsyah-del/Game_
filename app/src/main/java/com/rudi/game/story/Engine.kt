@@ -47,7 +47,11 @@ class Engine(val w: World) {
             is Effect.Note -> { addMemo(e.title, e.text); notify("memo", "Catatan baru", e.title, "") }
             is Effect.Unlock -> unlock(e.key)
             is Effect.Need -> Needs.add(w, e.name, e.add)
-            is Effect.Overnight -> { val here = w.location; sleep(); w.minutes = e.wakeAt; w.location = here }
+            is Effect.Overnight -> {
+                val here = w.location; sleep(); w.minutes = e.wakeAt; w.location = here
+                // A night away that wakes on Idul Fitri is Lebaran at home (Surel: Ibu writes when you're back).
+                Tanggal.ramadans.firstOrNull { it.lebaran == w.day }?.let { w.flags += Surel.homeFlag(it) }
+            }
             is Effect.Item -> { val n = (w.bag[e.id] ?: 0) + e.count; if (n > 0) w.bag[e.id] = n else w.bag.remove(e.id); Basi.changed(this, e.id, e.count) }
         }
     }

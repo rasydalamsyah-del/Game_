@@ -44,7 +44,8 @@ object Surel {
                 val ip = Campus.ip(w, s)
                 if (ip == null) "Nilai semester $n sudah keluar. Rinciannya ada di aplikasi Kuliah."
                 else "Nilai semester $n sudah keluar. IP semestermu ${Campus.ipText(ip)}." +
-                    (if (ip >= Campus.SCHOLARSHIP_IP) " Selamat, kamu masuk daftar penerima beasiswa prestasi." else "") +
+                    // Only when the scholarship was actually paid (you signed up with Pak Seno, Campus.tick).
+                    (if (w.has("beasiswa_prestasi_$s")) " Selamat, beasiswa prestasi ${Kos.rp(Campus.SCHOLARSHIP)} sudah masuk ke Pay." else "") +
                     " Rincian nilai per mata kuliah ada di aplikasi Kuliah."
             })
         out
@@ -53,7 +54,7 @@ object Surel {
     /** The invitation to the ceremony that is yours (Skripsi.ceremony): the first after you passed. */
     private fun wisudaMails(): List<Mail> = Skripsi.WISUDA_DAYS.map { c ->
         Mail("surel_wisuda_$c", AKADEMIK, AKADEMIK_MAIL, "Undangan wisuda Universitas Senja",
-            "Selamat, kamu dinyatakan lulus. Wisuda berlangsung {tgl:$c} pukul 07.00 di aula Universitas Senja. Toga diambil di Tata Usaha paling lambat {tg:${c - 2}}, dan setiap wisudawan boleh membawa dua tamu.",
+            "Selamat, kamu dinyatakan lulus. Wisuda berlangsung {tgl:$c} pukul 07.00 di aula Universitas Senja. Toga dibagikan di pintu aula pagi itu, dan keluarga boleh ikut masuk ke aula.",
             Cond(dayFrom = c - 14, dayTo = c, all = LIFE + setOf("lulus")), open = "calendar",
             show = { w -> Skripsi.ceremony(w) == c })
     }
@@ -80,6 +81,8 @@ object Surel {
     /** Days of this Ramadan held to magrib (Puasa.check counts them). */
     fun fastVar(r: Tanggal.Ramadan) = "puasa_ramadan_${r.start}"
     fun fastedFlag(r: Tanggal.Ramadan) = "puasa_pernah_${r.start}"
+    /** Woke at home in Tanjung Lentera on the day of Idul Fitri (Engine sets it when a night away lands on it). */
+    fun homeFlag(r: Tanggal.Ramadan) = "lebaran_di_rumah_${r.start}"
 
     private fun t(text: String) = Msg(false, text)
 
@@ -89,20 +92,40 @@ object Surel {
      */
     val beats: List<Beat> by lazy {
         Tanggal.ramadans.filter { it.lebaran <= Life.LIVED_DAYS }.flatMap { r ->
-            val at = Cond(dayFrom = r.lebaran, dayTo = r.lebaran, from = 20 * 60 + 30, all = LIFE + setOf(fastedFlag(r)))
+            // In the city: the evening of Idul Fitri (or the next, if the day was spent elsewhere).
+            val at = Cond(dayFrom = r.lebaran, dayTo = r.lebaran + 1, from = 20 * 60 + 30, all = LIFE + setOf(fastedFlag(r)), none = setOf(homeFlag(r)))
+            // Home for Lebaran: the mudik scene skips to the day after; Ibu writes once you're back in your room.
+            val back = Cond(dayFrom = r.lebaran, dayTo = r.lebaran + 3, from = 20 * 60 + 30, all = LIFE + setOf(homeFlag(r), fastedFlag(r)))
             listOf(
+                Beat("ibu_idulfitri_pulang_puasa_${r.start}", "ibu", back, listOf(
+                    t("Nak, sudah sampai kos? Terima kasih sudah pulang Lebaran ini."),
+                    t("Tadi di rumah Ibu lupa bilang: puasamu tuntas {var:${fastVar(r)}} hari bulan ini. Di kota sendirian, sambil kuliah dan kerja. Ibu bangga sekali."),
+                    t("Ayah dari tadi bilang rumah jadi sepi lagi."),
+                ), listOf(
+                    Reply("Sudah, Bu. Opor Ibu masih terasa sampai sekarang.", listOf(Effect.Var("ibu", 1)), listOf(t("Nanti Ibu kirim resepnya. Masak sendiri di kos, ya"), t("Ketupatnya juga masih ada, Nadia simpan buat kamu"))),
+                    Reply("Masih ada yang bolong, Bu. Tahun depan aku coba lagi.", listOf(Effect.Var("ibu", 1)), listOf(t("Yang penting niatmu, Nak. Ibu tetap bangga"), t("Istirahat ya. Besok sudah kerja lagi"))),
+                )),
+                Beat("ibu_idulfitri_pulang_${r.start}", "ibu", back.copy(all = LIFE + setOf(homeFlag(r)), none = setOf(fastedFlag(r))), listOf(
+                    t("Nak, sudah sampai kos? Terima kasih sudah pulang Lebaran ini."),
+                    t("Ibu bangga kamu jaga diri di kota. Makan yang cukup, tidur yang cukup, ya."),
+                    t("Ayah dari tadi bilang rumah jadi sepi lagi."),
+                ), listOf(
+                    Reply("Sudah, Bu. Kangen rumah lagi.", listOf(Effect.Var("ibu", 1)), listOf(t("Rumah selalu menunggumu, Nak"), t("Ketupatnya masih ada, Nadia simpan buat kamu"))),
+                )),
                 Beat("ibu_idulfitri_puasa_${r.start}", "ibu", at, listOf(
                     t("Nak, tadi Ibu lupa bilang. Selamat Idul Fitri, mohon maaf lahir dan batin."),
                     t("Ibu dengar puasamu tuntas {var:${fastVar(r)}} hari bulan ini. Di kota sendirian, sambil kuliah dan kerja. Ibu bangga sekali."),
+                    t("Di sini opornya habis sebelum zuhur. Nadia nambah tiga kali."),
                 ), listOf(
-                    Reply("Mohon maaf lahir dan batin juga, Bu. Kangen masakan Ibu.", listOf(Effect.Var("ibu", 1)), listOf(t("Ibu juga kangen. Nanti Ibu bungkuskan rendang kalau kamu pulang"))),
-                    Reply("Masih ada yang bolong, Bu. Tahun depan aku coba lagi.", listOf(Effect.Var("ibu", 1)), listOf(t("Yang penting niatmu, Nak. Ibu tetap bangga"))),
+                    Reply("Mohon maaf lahir dan batin juga, Bu. Kangen masakan Ibu.", listOf(Effect.Var("ibu", 1)), listOf(t("Ibu juga kangen. Nanti Ibu bungkuskan rendang kalau kamu pulang"), t("Jaga kesehatan, ya"))),
+                    Reply("Masih ada yang bolong, Bu. Tahun depan aku coba lagi.", listOf(Effect.Var("ibu", 1)), listOf(t("Yang penting niatmu, Nak. Ibu tetap bangga"), t("Istirahat ya. Besok sudah kerja lagi"))),
                 )),
-                Beat("ibu_idulfitri_${r.start}", "ibu", at.copy(all = LIFE, none = setOf(fastedFlag(r))), listOf(
+                Beat("ibu_idulfitri_${r.start}", "ibu", at.copy(all = LIFE, none = setOf(fastedFlag(r), homeFlag(r))), listOf(
                     t("Nak, tadi Ibu lupa bilang. Selamat Idul Fitri, mohon maaf lahir dan batin."),
                     t("Ibu bangga kamu jaga diri di kota. Makan yang cukup, tidur yang cukup, ya."),
+                    t("Di sini opornya habis sebelum zuhur. Nadia nambah tiga kali."),
                 ), listOf(
-                    Reply("Mohon maaf lahir dan batin juga, Bu. Kangen Ibu.", listOf(Effect.Var("ibu", 1)), listOf(t("Ibu juga kangen. Telepon Ibu kapan-kapan, ya"))),
+                    Reply("Mohon maaf lahir dan batin juga, Bu. Kangen Ibu.", listOf(Effect.Var("ibu", 1)), listOf(t("Ibu juga kangen. Telepon Ibu kapan-kapan, ya"), t("Ayah titip salam"))),
                 )),
             )
         }

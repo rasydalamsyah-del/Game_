@@ -109,4 +109,25 @@ class SurelTest {
         assertTrue(plain.cond.ok(other.w)); assertFalse(held.cond.ok(other.w))
         assertFalse(plain.msgs.any { it.text.contains("puasa") })
     }
+
+    /** Review 25 Dec: no scholarship congratulations without the scholarship, Ibu reaches those home for Lebaran, and the invitation fits the story. */
+    @Test fun theMailsTellOnlyWhatHappened() {
+        val base = Campus.SEMESTER
+        val e = afterBab1(base + Campus.LECTURE_END + 1)
+        val grades = Content.mails.first { it.id == "surel_nilai_2" }
+        assertFalse(e.mailBody(grades).contains("beasiswa"))
+        e.w.flags += "beasiswa_prestasi_1"
+        assertTrue(e.mailBody(grades).contains("beasiswa prestasi Rp 1.500.000 sudah masuk"))
+        val invite = Content.mails.first { it.id == "surel_wisuda_${Skripsi.WISUDA}" }
+        assertFalse(invite.body.contains("Tata Usaha")); assertFalse(invite.body.contains("dua tamu"))
+        // Home for Lebaran: the night away wakes on Idul Fitri, and Ibu writes once you're back.
+        val r = Tanggal.ramadans[0]
+        val home = afterBab1(r.lebaran - 1)
+        home.apply(listOf(com.rudi.game.story.Effect.Overnight(6 * 60)))
+        assertTrue(home.w.has(Surel.homeFlag(r)))
+        home.w.day = r.lebaran + 1; home.w.minutes = 21 * 60
+        val back = Content.beats.first { it.id == "ibu_idulfitri_pulang_${r.start}" }
+        assertTrue(back.cond.ok(home.w))
+        assertFalse(Content.beats.first { it.id == "ibu_idulfitri_${r.start}" }.cond.ok(home.w))
+    }
 }
