@@ -99,11 +99,11 @@ object Surel {
             listOf(
                 Beat("ibu_idulfitri_pulang_puasa_${r.start}", "ibu", back, listOf(
                     t("Nak, sudah sampai kos? Terima kasih sudah pulang Lebaran ini."),
-                    t("Tadi di rumah Ibu lupa bilang: puasamu tuntas {var:${fastVar(r)}} hari bulan ini. Di kota sendirian, sambil kuliah dan kerja. Ibu bangga sekali."),
+                    t("Tadi di rumah Ibu lupa bilang: puasamu tuntas {var:${fastVar(r)}} hari bulan ini. Ibu bangga sekali."),
                     t("Ayah dari tadi bilang rumah jadi sepi lagi."),
                 ), listOf(
                     Reply("Sudah, Bu. Opor Ibu masih terasa sampai sekarang.", listOf(Effect.Var("ibu", 1)), listOf(t("Nanti Ibu kirim resepnya. Masak sendiri di kos, ya"), t("Ketupatnya juga masih ada, Nadia simpan buat kamu"))),
-                    Reply("Masih ada yang bolong, Bu. Tahun depan aku coba lagi.", listOf(Effect.Var("ibu", 1)), listOf(t("Yang penting niatmu, Nak. Ibu tetap bangga"), t("Istirahat ya. Besok sudah kerja lagi"))),
+                    Reply("Terima kasih, Bu. Doakan tahun depan lancar lagi.", listOf(Effect.Var("ibu", 1)), listOf(t("Ibu selalu doakan, Nak"), t("Istirahat ya. Besok sudah kerja lagi"))),
                 )),
                 Beat("ibu_idulfitri_pulang_${r.start}", "ibu", back.copy(all = LIFE + setOf(homeFlag(r)), none = setOf(fastedFlag(r))), listOf(
                     t("Nak, sudah sampai kos? Terima kasih sudah pulang Lebaran ini."),
@@ -114,11 +114,11 @@ object Surel {
                 )),
                 Beat("ibu_idulfitri_puasa_${r.start}", "ibu", at, listOf(
                     t("Nak, tadi Ibu lupa bilang. Selamat Idul Fitri, mohon maaf lahir dan batin."),
-                    t("Ibu dengar puasamu tuntas {var:${fastVar(r)}} hari bulan ini. Di kota sendirian, sambil kuliah dan kerja. Ibu bangga sekali."),
+                    t("Ibu dengar puasamu tuntas {var:${fastVar(r)}} hari bulan ini. Ibu bangga sekali."),
                     t("Di sini opornya habis sebelum zuhur. Nadia nambah tiga kali."),
                 ), listOf(
                     Reply("Mohon maaf lahir dan batin juga, Bu. Kangen masakan Ibu.", listOf(Effect.Var("ibu", 1)), listOf(t("Ibu juga kangen. Nanti Ibu bungkuskan rendang kalau kamu pulang"), t("Jaga kesehatan, ya"))),
-                    Reply("Masih ada yang bolong, Bu. Tahun depan aku coba lagi.", listOf(Effect.Var("ibu", 1)), listOf(t("Yang penting niatmu, Nak. Ibu tetap bangga"), t("Istirahat ya. Besok sudah kerja lagi"))),
+                    Reply("Terima kasih, Bu. Doakan tahun depan lancar lagi.", listOf(Effect.Var("ibu", 1)), listOf(t("Ibu selalu doakan, Nak"), t("Istirahat ya. Besok sudah kerja lagi"))),
                 )),
                 Beat("ibu_idulfitri_${r.start}", "ibu", at.copy(all = LIFE, none = setOf(fastedFlag(r), homeFlag(r))), listOf(
                     t("Nak, tadi Ibu lupa bilang. Selamat Idul Fitri, mohon maaf lahir dan batin."),
