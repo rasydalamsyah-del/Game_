@@ -84,7 +84,7 @@ object Content {
      * Every chat, in story order (docs/CERITA.md): the one-to-one chats of each week and the two
      * group chats. The engine delivers them one conversation at a time (see Engine.deliverBeats).
      */
-    val beats: List<Beat> = ChatWeek1.beats + ChatWeek2.beats + GroupChats.beats + ChatBab2.beats + ChatBab3.beats + ChatBab4.beats + ChatBab5.beats + ChatBab6.beats + ChatBab7.beats + ChatSem2a.beats + ChatSem2b.beats + ChatSem3.beats + ChatSem4.beats + KotaHidup.beats + AiraJauh.beats + ChatTahun3.beats + ChatTahun4.beats + KotaLanjut.beats
+    val beats: List<Beat> = ChatWeek1.beats + ChatWeek2.beats + GroupChats.beats + ChatBab2.beats + ChatBab3.beats + ChatBab4.beats + ChatBab5.beats + ChatBab6.beats + ChatBab7.beats + ChatSem2a.beats + ChatSem2b.beats + ChatSem3.beats + ChatSem4.beats + KotaHidup.beats + AiraJauh.beats + ChatTahun3.beats + ChatTahun4.beats + KotaLanjut.beats + Surel.beats
 
     // ------------------------------------------------------------------ places
 
@@ -414,7 +414,7 @@ object Content {
     // -------------------------------------------------------------------- mail
 
     /** Newest last: the inbox shows them newest first, so later chapters' mail is added at the end. */
-    val mails: List<Mail> by lazy { baseMails + ChatBab2.mails }
+    val mails: List<Mail> by lazy { baseMails + ChatBab2.mails + Surel.mails }
     private val baseMails = listOf(
         Mail("m_selamat", "Toko HP Senja Seluler", "layanan@senjaseluler.sj", "Selamat datang di HP barumu",
             "Terima kasih sudah membeli HP di Senja Seluler. Beberapa tips agar HP barumu terasa akrab:\n\n" +

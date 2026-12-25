@@ -104,6 +104,12 @@ data class MailAction(val label: String, val reply: String, val effects: List<Ef
 data class Mail(
     val id: String, val from: String, val address: String, val subject: String, val body: String,
     val cond: Cond, val actions: List<MailAction> = emptyList(),
+    /** An app the mail points to ("Buka di Kuliah"), opened by a button under it. */
+    val open: String? = null,
+    /** A body worked out from the save (grades, a payslip), in place of [body]. */
+    val live: ((World) -> String)? = null,
+    /** Arrives only when this holds as well as [cond]; once arrived it stays. */
+    val show: ((World) -> Boolean)? = null,
 )
 
 /**

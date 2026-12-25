@@ -71,6 +71,8 @@ object Puasa {
         if (w.flags.remove(TOLD_BROKEN)) e.notify("rumah", "Puasa hari ini batal", "Kamu makan atau minum sebelum magrib. Besok bisa niat puasa lagi saat sahur.")
         if (FLAG !in w.flags || w.minutes < MAGRIB) return
         w.flags -= FLAG; w.flags += DONE; w.flags += "$DAY_DONE${w.day}"
+        // For Ibu's word on Idul Fitri (Surel.beats): the days held in this Ramadan.
+        Tanggal.ramadans.firstOrNull { w.day in it.start until it.lebaran }?.let { r -> w.vars[Surel.fastVar(r)] = w.v(Surel.fastVar(r)) + 1; w.flags += Surel.fastedFlag(r) }
         Needs.add(w, Needs.WARAS, CALM)
         w.vars[COUNT] = w.v(COUNT) + 1
         e.notify("rumah", "Puasa hari ini tuntas", "Azan magrib terdengar dari Masjid Al-Hikmah. Waras +$CALM. Selamat berbuka.")

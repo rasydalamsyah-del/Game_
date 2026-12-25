@@ -114,3 +114,5 @@
 # Surel the day after the festival and two months on (review 25 Dec 00.37): dates, and the closed sign-up.
 138-surel-hari-15     phone:life:15:1000:rumah:mail --ei theme 0
 139-surel-hari-60     phone:life:60:1000:rumah:mail --ei theme 0
+# Official mail from the schedules (25 Dec): the second semester's grades, with the way into Kuliah.
+140-surel-nilai       phone:life:253:1000:rumah:mail:surel_nilai_2 --ei theme 0

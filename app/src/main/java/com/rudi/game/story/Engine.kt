@@ -167,7 +167,7 @@ class Engine(val w: World) {
         // A beat can open a contact whose own beats come earlier in the list, so look again.
         var opened = -1
         while (opened != w.unlocked.size) { opened = w.unlocked.size; deliverBeats() }
-        for (m in Content.mails) announce("mail:" + m.id, m.cond.ok(w) && Unlocks.appOpen(w, "mail")) { notify("mail", m.from, m.subject, m.id); w.vars[MAIL_DAY + m.id] = w.day }
+        for (m in Content.mails) announce("mail:" + m.id, mailHere(m) && Unlocks.appOpen(w, "mail")) { notify("mail", m.from, m.subject, m.id); w.vars[MAIL_DAY + m.id] = w.day }
         for (n in Content.news) announce("news:" + n.id, n.cond.ok(w) && Unlocks.appOpen(w, "news")) { notify("news", "Berita · " + n.category, n.title, n.id) }
         for (j in Content.jobs) announce("job:" + j.id + "@" + w.day, j.cond.copy(slots = emptySet()).ok(w) && j.onShift(w.day) && Unlocks.jobOpen(w, j.id)) {
             notify("work", "Pekerjaan hari ini", j.title + " · " + j.place, j.id)
@@ -547,7 +547,11 @@ class Engine(val w: World) {
     // ------------------------------------------------------------- mail, news
 
     /** Newest first, by the day each mail came. */
-    fun inbox(): List<Mail> = Content.mails.filter { it.cond.ok(w) && it.id !in w.deletedMail }.reversed().sortedByDescending { mailDay(it) }
+    fun inbox(): List<Mail> = Content.mails.filter { mailHere(it) && it.id !in w.deletedMail }.reversed().sortedByDescending { mailDay(it) }
+    /** A mail is in the inbox once it arrived; one with a [Mail.show] test arrives only when that holds. */
+    private fun mailHere(m: Mail): Boolean = if (m.show == null) m.cond.ok(w) else (MAIL_DAY + m.id) in w.vars || (m.cond.ok(w) && m.show.invoke(w))
+    /** What a mail says, for this save. */
+    fun mailBody(m: Mail): String = m.live?.invoke(w) ?: m.body
     fun unreadMail(): Int = if (!Unlocks.appOpen(w, "mail")) 0 else inbox().count { it.id !in w.readMail }
     fun mailDone(m: Mail): Boolean = "mail:" + m.id in w.doneEvents
     /** The day a mail arrived (older saves: its first possible day). */
@@ -611,6 +615,7 @@ class Engine(val w: World) {
         w.vars.remove("shift_lewat_" + j.id)
         val earned = jobPay(j, s)
         pay(earned, "Gaji: " + j.title)
+        Surel.countWage(w, earned)   // the month's payslip in Surel
         apply(j.effects)
         w.location = j.at
         Needs.work(w, j.minutes)

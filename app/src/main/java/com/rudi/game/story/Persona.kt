@@ -41,7 +41,10 @@ object Persona {
     fun cleanGender(g: String) = if (g == FEMALE) FEMALE else MALE
 
     /** Follow the player of [w]. Call when a game starts or loads. */
-    fun use(w: World) = set(w.playerName, w.playerGender)
+    fun use(w: World) { set(w.playerName, w.playerGender); vars = w.vars }
+    /** The save's numbers, for `{var:name}` (a count Ibu names on Idul Fitri). */
+    var vars: Map<String, Int> = emptyMap()
+    private val VAR = Regex("\\{var:([a-z0-9_]+)\\}")
 
     fun set(name: String, gender: String) {
         this.gender = cleanGender(gender)
@@ -91,6 +94,7 @@ object Persona {
             // Dates as people say them: {tgl:579} "Rabu, 24 Maret", {tg:579} "24 Maret" (Tanggal.kt).
             if ("{tg" in out) out = DATE.replace(out) { m -> m.groupValues[2].toInt().let { d -> if (m.groupValues[1] == "tgl") Tanggal.full(d) else Tanggal.text(d) } }
             out = out.replace("{nama}", name)
+            if ("{var:" in out) out = VAR.replace(out) { m -> (vars[m.groupValues[1]] ?: 0).toString() }
         }
         return out
     }

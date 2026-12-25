@@ -231,7 +231,7 @@ class MailApp(private val h: PhoneHost) {
             top.addView(c.ptext(com.rudi.game.story.Tanggal.text(e.mailDay(m)), 12f, t.textDim))
             mid.addView(top)
             mid.addView(c.ptext(m.subject, 14f, if (unread) t.text else t.textDim, bold = unread).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
-            mid.addView(c.ptext(m.body.replace("\n", " "), 12.5f, t.textDim).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
+            mid.addView(c.ptext(com.rudi.game.story.Persona.text(e.mailBody(m)).replace("\n", " "), 12.5f, t.textDim).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
             row.addView(mid, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             if (unread) row.addView(View(c).apply { background = roundRect(Apps.MAIL.color, c.dpf(5)) }, LinearLayout.LayoutParams(c.dp(10), c.dp(10)))
             list.addView(row)
@@ -247,7 +247,11 @@ class MailApp(private val h: PhoneHost) {
         val body = W.col(c)
         body.addView(c.ptext(m.subject, 21f, t.text, bold = true))
         body.addView(c.ptext("${m.from} <${m.address}>\n${com.rudi.game.story.Tanggal.full(e.mailDay(m))}", 13f, t.textDim), W.lp().apply { topMargin = c.dp(4); bottomMargin = c.dp(14) })
-        body.addView(c.ptext(m.body, 15.5f, t.text).apply { setLineSpacing(0f, 1.3f) })
+        body.addView(c.ptext(com.rudi.game.story.Persona.text(e.mailBody(m)), 15.5f, t.text).apply { setLineSpacing(0f, 1.3f) })
+        // Official mail points to where the thing lives: Kuliah, Pay or Kalender.
+        m.open?.let { app -> Apps.all.firstOrNull { it.id == app }?.let { info ->
+            body.addView(W.button(c, "Buka di ${info.name}", filled = false, color = Apps.MAIL.color) { h.nav.back(); h.openApp(app) }, W.lp().apply { topMargin = c.dp(14) })
+        } }
         if (m.actions.isNotEmpty()) {
             body.addView(W.header(c, "Balas"))
             if (e.mailDone(m)) body.addView(c.ptext("Kamu sudah membalas surel ini.", 14f, W.ink(Apps.MAIL.color, t.bg), bold = true))
