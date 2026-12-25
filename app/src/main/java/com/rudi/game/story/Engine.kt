@@ -548,8 +548,8 @@ class Engine(val w: World) {
 
     /** Newest first, by the day each mail came. */
     fun inbox(): List<Mail> = Content.mails.filter { mailHere(it) && it.id !in w.deletedMail }.reversed().sortedByDescending { mailDay(it) }
-    /** A mail is in the inbox once it arrived; one with a [Mail.show] test arrives only when that holds. */
-    private fun mailHere(m: Mail): Boolean = if (m.show == null) m.cond.ok(w) else (MAIL_DAY + m.id) in w.vars || (m.cond.ok(w) && m.show.invoke(w))
+    /** A mail stays in the inbox once it arrived; it arrives while its cond (and its [Mail.show] test) holds. */
+    private fun mailHere(m: Mail): Boolean = (MAIL_DAY + m.id) in w.vars || (m.cond.ok(w) && (m.show?.invoke(w) ?: true))
     /** What a mail says, for this save. */
     fun mailBody(m: Mail): String = m.live?.invoke(w) ?: m.body
     fun unreadMail(): Int = if (!Unlocks.appOpen(w, "mail")) 0 else inbox().count { it.id !in w.readMail }

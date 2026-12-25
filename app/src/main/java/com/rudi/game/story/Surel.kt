@@ -5,7 +5,8 @@ package com.rudi.game.story
  * schedules (Campus, Skripsi, Pay), not written one by one. A semester sends KRS, the UTS and UAS
  * timetables and the grades; a graduate gets the wedding-style invitation to the ceremony; a month with
  * wages gets its payslip from Pay. Each is two or three sentences with a way into Kuliah or Pay, and they
- * fall at most twice in a week. Also here: Ibu's word on the morning of Idul Fitri about the fast.
+ * fall at most twice in a week. Each arrives only while it is still news (a timetable before its exams are
+ * over) and, once arrived, stays in the inbox. Also here: Ibu's word on the morning of Idul Fitri about the fast.
  */
 object Surel {
     private const val AKADEMIK = "Bagian Akademik"
@@ -30,15 +31,15 @@ object Surel {
         // KRS from the second semester on (the first one starts with the story itself).
         if (s > 0) out += Mail("surel_krs_$n", AKADEMIK, AKADEMIK_MAIL, "KRS semester $n sudah dibuka",
             "Kartu Rencana Studi semester $n sudah terisi sesuai paket mata kuliahmu. Jadwal, tugas dan kuis ada di aplikasi Kuliah. Kuliah mulai {tgl:${base + Campus.FIRST_DAY}}.",
-            Cond(dayFrom = base + 1, all = LIFE, none = STUDENT), open = Campus.APP)
+            Cond(dayFrom = base + 1, dayTo = base + Campus.FIRST_DAY + 7, all = LIFE, none = STUDENT), open = Campus.APP)
         out += Mail("surel_uts_$n", AKADEMIK, AKADEMIK_MAIL, "Jadwal UTS semester $n",
             "UTS semester $n berlangsung {tg:${base + Campus.UTS_WEEK}} sampai {tg:${base + Campus.UTS_WEEK + 6}}. Setiap mata kuliah diujikan di hari kuliahnya. Belajar di perpustakaan sehari sebelumnya membantu nilaimu.",
-            Cond(dayFrom = base + Campus.UTS_WEEK - 6, all = LIFE, none = STUDENT), open = Campus.APP)
+            Cond(dayFrom = base + Campus.UTS_WEEK - 6, dayTo = base + Campus.UTS_WEEK + 6, all = LIFE, none = STUDENT), open = Campus.APP)
         out += Mail("surel_uas_$n", AKADEMIK, AKADEMIK_MAIL, "Jadwal UAS semester $n",
             "UAS semester $n berlangsung {tg:${base + Campus.UAS_WEEK}} sampai {tg:${base + Campus.UAS_WEEK + 6}}. Ujian yang terlewat bisa ditanyakan ke Pak Seno untuk ujian susulan.",
-            Cond(dayFrom = base + Campus.UAS_WEEK - 6, all = LIFE, none = STUDENT), open = Campus.APP)
+            Cond(dayFrom = base + Campus.UAS_WEEK - 6, dayTo = base + Campus.UAS_WEEK + 6, all = LIFE, none = STUDENT), open = Campus.APP)
         out += Mail("surel_nilai_$n", AKADEMIK, AKADEMIK_MAIL, "Nilai semester $n sudah keluar",
-            "", Cond(dayFrom = base + Campus.LECTURE_END + 1, all = LIFE, none = STUDENT), open = Campus.APP,
+            "", Cond(dayFrom = base + Campus.LECTURE_END + 1, dayTo = base + Campus.SEMESTER, all = LIFE, none = STUDENT), open = Campus.APP,
             live = { w ->
                 val ip = Campus.ip(w, s)
                 if (ip == null) "Nilai semester $n sudah keluar. Rinciannya ada di aplikasi Kuliah."
@@ -64,7 +65,7 @@ object Surel {
         val key = monthKey(first) - 1
         val month = Tanggal.MONTHS[key.mod(12)]
         Mail("surel_slip_$key", "Pay", "laporan@pay.sj", "Slip gaji $month",
-            "", Cond(dayFrom = d, all = LIFE), open = "pay",
+            "", Cond(dayFrom = d, dayTo = d + 20, all = LIFE), open = "pay",
             live = { w -> "Ringkasan gaji $month: ${w.v(shiftVar(key))} kali kerja, total ${Kos.rp(w.v(wageVar(key)) * 1000L)}. Rincian setiap pembayaran dan ringkasan bulan lalu ada di aplikasi Pay." },
             show = { w -> w.v(wageVar(key)) > 0 })
     }

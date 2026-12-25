@@ -47,6 +47,10 @@ class SurelTest {
         assertTrue(e.mailBody(grades).startsWith("Nilai semester 2 sudah keluar"))
         // Newest first.
         assertEquals("surel_nilai_2", e.inbox().first().id)
+        // A timetable whose exams are over never arrives late, but one that came stays.
+        val late = afterBab1(base + Campus.UTS_WEEK + 20); late.refresh()
+        assertFalse(late.inbox().any { it.id == "surel_uts_2" })
+        assertTrue(e.inbox().any { it.id == "surel_uts_2" })
         // A graduate gets no more timetables.
         e.w.flags += "lulus"; e.w.day = 4 * Campus.SEMESTER + Campus.UTS_WEEK; e.refresh()
         assertFalse(e.inbox().any { it.id == "surel_uts_5" })
