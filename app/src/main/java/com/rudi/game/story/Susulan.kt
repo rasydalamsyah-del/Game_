@@ -15,8 +15,16 @@ object Susulan {
     fun grantedFlag(q: Campus.Quiz) = "susulan_" + q.id
     fun doneFlag(q: Campus.Quiz) = "susulan_selesai_" + q.id
 
-    /** The makeup day: three days on, moved to Monday when that is a weekend. */
-    fun day(q: Campus.Quiz): Int { var d = q.day + 3; while (Campus.weekday(d) < 0) d++; return d }
+    /**
+     * The makeup day: three days on, but after the last exam of that exam week, on a weekday with
+     * classes (not a weekend or a holiday such as Natal).
+     */
+    fun day(q: Campus.Quiz): Int {
+        val weekEnd = Campus.quizzes.filter { Campus.isExam(it) && it.title == q.title && it.day in q.day..q.day + 6 }.maxOf { it.day }
+        var d = maxOf(q.day + 3, weekEnd + 1)
+        while (Campus.weekday(d) < 0 || Tanggal.noClass(d)) d++
+        return d
+    }
     const val FROM = 9 * 60
     const val UNTIL = 15 * 60
 
@@ -29,6 +37,21 @@ object Susulan {
 
     /** A makeup that is granted, not yet taken, and whose day has not passed. */
     fun pending(w: World): List<Campus.Quiz> = Campus.quizzes.filter { Campus.isExam(it) && w.has(grantedFlag(it)) && !w.has(doneFlag(it)) && w.day <= day(it) }
+        .sortedBy { day(it) }
+
+    /** The pending makeup that studying prepares for (within three days), for Campus.quizToStudy. */
+    fun toStudy(w: World): Campus.Quiz? = pending(w).firstOrNull { day(it) - w.day in 0..3 }
+
+    /** Each granted makeup in Kalender, at 09.00 on its day; it opens the Kuliah app. */
+    val calendar: List<CalEvent> by lazy {
+        Campus.quizzes.filter { Campus.isExam(it) }.map { q ->
+            CalEvent(day(q), World.clockText(FROM), "Ujian susulan ${Campus.course(q.course, q.day).name} di Kampus (sampai ${World.clockText(UNTIL)})",
+                Cond(all = setOf(grantedFlag(q)), none = setOf(doneFlag(q))), open = Campus.APP)
+        }
+    }
+
+    /** Whether the Kalender line for a makeup belongs to one already taken. */
+    fun isMakeup(ev: CalEvent) = ev.open == Campus.APP && ev.title.startsWith("Ujian susulan")
 
     /** The makeup you can sit right now (at Kampus, on its day, 09.00 to 15.00), or why not. */
     fun today(w: World): Campus.Quiz? = pending(w).firstOrNull { day(it) == w.day }
@@ -38,6 +61,13 @@ object Susulan {
         w.minutes < FROM -> "Ruang ujian dibuka pukul ${World.clockText(FROM)}."
         w.minutes >= UNTIL -> "Ujian susulan sudah ditutup pukul ${World.clockText(UNTIL)}."
         else -> null
+    }
+
+    /** The morning before a makeup: a notice with when and where (Engine.sleep). */
+    fun morning(e: Engine) {
+        for (q in pending(e.w).filter { day(it) == e.w.day + 1 }) e.announce("susulan_besok:" + q.id, true) {
+            e.notify(Campus.APP, "Besok ujian susulan", "${Campus.course(q.course, q.day).name}, ${Tanggal.full(day(q))} pukul ${World.clockText(FROM)} sampai ${World.clockText(UNTIL)} di Kampus. Belajar hari ini menyiapkannya.")
+        }
     }
 
     /** Sit the makeup: scored like the exam, at most [CAP]. */
@@ -57,14 +87,16 @@ object Susulan {
     val beats: List<Beat> by lazy {
         Campus.quizzes.filter { Campus.isExam(it) }.flatMap { q ->
             val name = Campus.course(q.course, q.day).name
-            val morning = Cond(dayFrom = q.day + 1, dayTo = q.day + 2, from = 7 * 60, all = setOf(missedFlag(q)))
+            // Pak Seno writes from the next morning until the day before the makeup would be.
+            val morning = Cond(dayFrom = q.day + 1, dayTo = maxOf(q.day + 2, day(q) - 1), from = 7 * 60, all = setOf(missedFlag(q)))
+            val missedOn = "${Tanggal.full(q.day)} kamu tidak ikut ${q.title} $name."
             listOf(
                 Beat("seno_susulan_sakit_" + q.id, "seno", morning.copy(all = setOf(missedFlag(q), illFlag(q))), listOf(
-                    t("Selamat pagi. Kemarin kamu tidak ikut ${q.title} $name."),
+                    t("Selamat pagi. $missedOn"),
                     t("Saya dengar kamu sedang kurang sehat. Bagaimana keadaanmu sekarang?"),
                     t("Kalau memang sakit, kamu boleh ikut ujian susulan."),
                 ), listOf(
-                    Reply("Iya, Pak. Saya sakit kemarin. Boleh ikut susulan?", listOf(Effect.Flag(grantedFlag(q))), listOf(
+                    Reply("Iya, Pak. Saya sakit waktu itu. Boleh ikut susulan?", listOf(Effect.Flag(grantedFlag(q))), listOf(
                         t("Boleh. Semoga cepat pulih."),
                         t("Ujian susulan $name ${Tanggal.full(day(q))}, pukul ${World.clockText(FROM)} sampai ${World.clockText(UNTIL)} di Kampus. Datang lewat Kuliah."),
                         t("Nilai susulan paling tinggi $CAP, ya. Jaga kesehatan."),
@@ -75,9 +107,9 @@ object Susulan {
                     )),
                 )),
                 Beat("seno_susulan_" + q.id, "seno", morning.copy(none = setOf(illFlag(q))), listOf(
-                    t("Selamat pagi. Kemarin kamu tidak ikut ${q.title} $name."),
-                    t("Ujian susulan hanya untuk yang sakit atau ada halangan yang tidak bisa dihindari."),
-                    t("Ada apa kemarin?"),
+                    t("Selamat pagi. $missedOn"),
+                    t("Ujian susulan hanya untuk yang sakit."),
+                    t("Ada apa waktu itu?"),
                 ), listOf(
                     Reply("Maaf, Pak. Saya lupa jadwalnya.", emptyList(), listOf(
                         t("Kali ini nilainya 0. Pasang pengingat di Kalender, ya."),

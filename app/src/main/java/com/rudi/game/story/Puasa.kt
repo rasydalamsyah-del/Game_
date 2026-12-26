@@ -38,14 +38,18 @@ object Puasa {
 
     /** Needs.add calls this for food and drink: in the fasting hours of Ramadan it counts as eating. */
     fun ate(w: World) {
-        if (!Tanggal.ramadan(w.day) || !fastingHours(w)) return
+        if (!fastingHours(w)) return
+        if (!Tanggal.ramadan(w.day) && w.v(MAKE_UP) <= 0 && FLAG !in w.flags) return
         w.flags += ATE
         if (w.flags.remove(FLAG)) {
             w.flags += BROKEN
             // Too ill to go on: the sick may break the fast and make the day up later. Said kindly, not as a failure.
-            if (Needs.get(w, Needs.SEHAT) <= SICK) { w.flags += TOLD_ILL; w.vars[MAKE_UP] = w.v(MAKE_UP) + 1 } else w.flags += TOLD_BROKEN
+            // A make-up day broken adds no new debt: the day is still owed.
+            if (Needs.get(w, Needs.SEHAT) <= SICK) { w.flags += TOLD_ILL; if (!w.has(GANTI)) w.vars[MAKE_UP] = w.v(MAKE_UP) + 1 } else w.flags += TOLD_BROKEN
         }
     }
+    /** Set with [FLAG] on a day of puasa ganti, outside Ramadan. */
+    const val GANTI = "puasa_ganti_hari_ini"
     private const val TOLD_ILL = "puasa_berbuka_sakit_kabar"
     /** Fast days broken because of illness, to make up after Ramadan. */
     const val MAKE_UP = "puasa_ganti"
@@ -54,7 +58,11 @@ object Puasa {
 
     /** For Kalender and the needs card: where today's fast stands, or null outside Ramadan. */
     fun status(w: World): String? = when {
-        !Tanggal.ramadan(w.day) -> null
+        !Tanggal.ramadan(w.day) -> when {
+            fasting(w) -> "Puasa ganti · magrib ${World.clockText(MAGRIB)}"
+            w.v(MAKE_UP) > 0 -> "Utang puasa: ${w.v(MAKE_UP)} hari"
+            else -> null
+        }
         fasting(w) -> "Puasa · magrib ${World.clockText(MAGRIB)}"
         w.has(DONE) -> "Puasa hari ini tuntas"
         w.has(BROKEN) -> "Puasa hari ini batal"
@@ -70,7 +78,7 @@ object Puasa {
     private const val DAY_DONE = "puasa_tuntas@"
 
     /** A new day: yesterday's fast is over. */
-    fun morning(w: World) { w.flags -= FLAG; w.flags -= DONE; w.flags -= BROKEN; w.flags -= ATE; w.flags -= TOLD_BROKEN }
+    fun morning(w: World) { w.flags -= FLAG; w.flags -= DONE; w.flags -= BROKEN; w.flags -= ATE; w.flags -= TOLD_BROKEN; w.flags -= GANTI }
 
     /** After anything changes: magrib ends a held fast. */
     fun check(e: Engine) {
@@ -78,7 +86,14 @@ object Puasa {
         if (w.flags.remove(TOLD_ILL)) e.notify("rumah", "Kamu berbuka karena sakit", "Orang sakit boleh berbuka. Hari ini bisa diganti di hari lain setelah kamu sehat. Istirahatlah dulu.")
         if (w.flags.remove(TOLD_BROKEN)) e.notify("rumah", "Puasa hari ini batal", "Kamu makan atau minum sebelum magrib. Besok bisa niat puasa lagi saat sahur.")
         if (FLAG !in w.flags || w.minutes < MAGRIB) return
-        w.flags -= FLAG; w.flags += DONE; w.flags += "$DAY_DONE${w.day}"
+        w.flags -= FLAG; w.flags += DONE
+        if (w.flags.remove(GANTI)) {
+            w.vars[MAKE_UP] = (w.v(MAKE_UP) - 1).coerceAtLeast(0)
+            Needs.add(w, Needs.WARAS, CALM)
+            e.notify("rumah", "Puasa ganti tuntas", "Satu hari utang puasa terbayar. " + if (w.v(MAKE_UP) > 0) "Tinggal ${w.v(MAKE_UP)} hari lagi." else "Utang puasamu lunas.")
+            return
+        }
+        w.flags += "$DAY_DONE${w.day}"
         // For Ibu's word on Idul Fitri (Surel.beats): the days held in this Ramadan.
         Tanggal.ramadans.firstOrNull { w.day in it.start until it.lebaran }?.let { r -> w.vars[Surel.fastVar(r)] = w.v(Surel.fastVar(r)) + 1; w.flags += Surel.fastedFlag(r) }
         Needs.add(w, Needs.WARAS, CALM)

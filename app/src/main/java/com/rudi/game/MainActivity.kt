@@ -303,6 +303,11 @@ class MainActivity : Activity() {
         ornament.animating = motion
         ornament.invalidate()
         continueButton.isEnabled = GameStore.started(this)
+        // Where Lanjutkan goes: the day and the place of the story in play.
+        continueButton.note = if (continueButton.isEnabled) runCatching {
+            val w = GameStore.engine(this).w
+            if (w.ending != null) "Tamat" else "${com.rudi.game.story.Tanggal.text(w.day)} · ${com.rudi.game.story.Content.place(w.location).name}"
+        }.getOrDefault("") else ""
         continueButton.disabledNote = "Belum ada simpanan"
         if (state == State.MENU) fade.animate().alpha(0f).setStartDelay(150).setDuration(500).start()
     }

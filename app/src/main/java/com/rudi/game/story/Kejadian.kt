@@ -131,7 +131,7 @@ object Kejadian {
             now = { Needs.add(it.w, Needs.WARAS, -4) }),
         Event("jam_malam", "Ditegur Bu Hartini", "Bu Hartini mengingatkan semua penghuni: pintu dikunci pukul 22.00, tidak ada tawar-menawar.", 2,
             cond = { Kos.current(it.w)?.id == "melati" }, once = true,
-            memo = "Kos Melati: pintu dikunci pukul 22.00."),
+            memo = "Kos Cempaka: pintu dikunci pukul 22.00."),
         Event("galon", "Galon kos habis", "Galon di dapur kos habis, dan Mas Bram minta tolong angkat galon baru ke lantai dua.", 3,
             cond = { Kos.current(it.w)?.id == "residence" },
             picks = listOf(

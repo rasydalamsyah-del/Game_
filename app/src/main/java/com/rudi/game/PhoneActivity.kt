@@ -851,7 +851,12 @@ class PhoneActivity : Activity(), PhoneHost {
         W.tappable(clear) { engine.w.notes.clear(); changed(); closeShade() }
         head.addView(clear)
         panel.addView(head)
-        panel.addView(ptext("${com.rudi.game.story.Tanggal.now(engine.w)} · ${engine.w.slot.label} ${engine.w.clock} · ${SaveStore.money(engine.w.money)}", 13f, t.textDim), W.lp().apply { bottomMargin = dp(10) })
+        panel.addView(ptext("${com.rudi.game.story.Tanggal.now(engine.w)} · ${engine.w.slot.label} ${engine.w.clock} · ${SaveStore.money(engine.w.money)}", 13f, t.textDim), W.lp().apply { bottomMargin = dp(4) })
+        // After Bab 1, a countdown to the next full moon (the night Aira's calls go through, once agreed).
+        if (com.rudi.game.story.Life.bab1Done(engine.w)) com.rudi.game.story.Life.daysToFull(engine.w.day)?.let { n ->
+            panel.addView(ptext(if (n == 0) "Purnama malam ini" else "Purnama $n hari lagi", 13f, t.textDim))
+        }
+        panel.addView(android.view.View(this), W.lp().apply { height = dp(6) })
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val notes = engine.w.notes
         if (notes.isEmpty()) list.addView(W.empty(this, "Tidak ada notifikasi."))
@@ -952,16 +957,47 @@ class PhoneActivity : Activity(), PhoneHost {
             }
             IMPORT -> {
                 val text = runCatching { contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) } }.getOrNull()
-                val about = text?.let { com.rudi.game.data.SaveTransfer.summary(it) }
+                val about = text?.let { com.rudi.game.data.SaveTransfer.summary(this, it) }
                 if (text == null || about == null) { toast("File ini bukan simpanan mylife"); return }
-                overlay.confirm("Impor simpanan ini?\n$about\nSemua simpanan di HP ini diganti. Cerita yang sedang berjalan disimpan di Sebelum memuat.", "Timpa", safeNo = true) {
-                    if (com.rudi.game.data.SaveTransfer.import(this, text)) {
-                        com.rudi.game.ui.TextLook.load(this); Themes.load(this)
-                        intent.putExtra(EXTRA_RECAP, true).putExtra(EXTRA_UNDO, false)
-                        recreate()
-                    } else toast("Simpanan gagal diimpor")
-                }
+                askImport(text, about)
             }
+        }
+    }
+
+    /**
+     * The question before an Impor: what the file holds next to what this phone holds, whether to bring the
+     * file's settings too (off: this phone keeps its own text size, contrast and sound), Timpa or Batal.
+     */
+    private fun askImport(text: String, about: String) {
+        val t = Themes.cur.t
+        val body = W.col(this)
+        body.addView(ptext(about, 14.5f, t.text).apply { setLineSpacing(0f, 1.25f) })
+        body.addView(ptext("Semua simpanan di HP ini diganti. Keadaan HP ini disimpan dulu, jadi bisa dikembalikan lewat Pengaturan > Kembalikan simpanan sebelum impor.", 13f, t.textDim), W.lp().apply { topMargin = dp(10) })
+        var withSettings = false
+        body.addView(android.widget.CheckBox(this).apply {
+            this.text = "Bawa juga pengaturan dari file (ukuran teks, suara, getar)"; isChecked = false; setTextColor(t.text); textSize = 14f * Themes.cur.textScale
+            setOnCheckedChangeListener { _, on -> withSettings = on }
+        }, W.lp().apply { topMargin = dp(8) })
+        body.addView(W.button(this, "Timpa dengan file ini") {
+            overlay.pop()
+            if (com.rudi.game.data.SaveTransfer.import(this, text, withSettings)) {
+                com.rudi.game.ui.TextLook.load(this); Themes.load(this)
+                intent.putExtra(EXTRA_RECAP, true).putExtra(EXTRA_UNDO, false)
+                recreate()
+            } else toast("Simpanan gagal diimpor")
+        }, W.lp().apply { topMargin = dp(12) })
+        body.addView(W.button(this, "Batal", filled = false) { overlay.pop() }, W.lp().apply { topMargin = dp(6) })
+        overlay.push(overlay.panel("Impor simpanan", body), fullHeight = false)
+    }
+
+    /** Pengaturan > Kembalikan simpanan sebelum impor. */
+    fun undoImport() {
+        overlay.confirm("Kembalikan simpanan dan pengaturan seperti sebelum impor terakhir?", "Kembalikan") {
+            if (com.rudi.game.data.SaveTransfer.restoreBackup(this)) {
+                com.rudi.game.ui.TextLook.load(this); Themes.load(this)
+                intent.putExtra(EXTRA_RECAP, true).putExtra(EXTRA_UNDO, false)
+                recreate()
+            } else toast("Cadangan sebelum impor tidak ada")
         }
     }
 
@@ -1261,6 +1297,8 @@ class PhoneActivity : Activity(), PhoneHost {
 
     override fun onPause() {
         resumed = false
+        // A ringing call's vibration stops with the game in the background (its ring is quiet there too).
+        runCatching { (getSystemService(VIBRATOR_SERVICE) as? android.os.Vibrator)?.cancel() }
         DebugShots.stop(this, dumpReceiver); dumpReceiver = null
         (wallpaper as? SkyView)?.running = false
         (wallpaper as? WallpaperView)?.running = false

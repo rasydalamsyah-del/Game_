@@ -16,6 +16,7 @@ import com.rudi.game.ui.spf
  * signal and battery on the right. [onLight] switches to dark ink for light screens.
  */
 class StatusBar(context: Context, private val info: () -> Triple<String, Int, Int>) : View(context) {
+    companion object { const val SEP = "  ·  " }
     var onLight = false
         set(v) { field = v; invalidate() }
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -27,16 +28,35 @@ class StatusBar(context: Context, private val info: () -> Triple<String, Int, In
         setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), context.dp(34))
     }
 
+    /** The moon as TalkBack says it: "Bulan separuh, purnama 4 hari lagi". */
+    private fun moonWords(day: Int): String {
+        val frac = com.rudi.game.story.Life.moon(day)
+        val phase = when { frac >= 0.99f -> "Bulan purnama"; frac >= 0.75f -> "Bulan hampir purnama"; frac >= 0.4f -> "Bulan separuh"; else -> "Bulan sabit" }
+        val left = com.rudi.game.story.Life.daysToFull(day) ?: return phase
+        return if (left == 0) "Purnama malam ini" else "$phase, purnama $left hari lagi"
+    }
+
     override fun onDraw(canvas: Canvas) {
         val col = if (onLight) 0xE62A2433.toInt() else 0xF0FFFFFF.toInt()
         p.color = col; s.color = col; t.color = col
         val cy = height / 2f + context.dpf(2)
         val pad = context.dpf(20)
-        val (time, notes, day) = info()
-        // Read out by TalkBack: the clock, the day, and what a tap opens.
-        val say = "$time. " + (if (notes > 0) "$notes notifikasi baru. " else "") + "Ketuk untuk membuka notifikasi"
+        val (full, notes, day) = info()
+        // Read out by TalkBack: the clock, the day, the moon, and what a tap opens.
+        val say = "$full. ${moonWords(day)}. " + (if (notes > 0) "$notes notifikasi baru. " else "") + "Ketuk untuk membuka notifikasi"
         if (contentDescription != say) contentDescription = say
+        // What the left side may use: the network, signal and battery take the right.
+        t.textSize = context.spf(11)
+        val right = pad + context.dpf(20 + 8 + 4 * 4.6f + 4 + 8) + t.measureText("4G")
+        val moonAndBadge = context.dpf(12 + 12 + 10) + if (notes > 0) context.dpf(26) else 0f
         t.textSize = context.spf(14)
+        // Too narrow (a small phone, large system text): drop the stage, then the date; the clock stays.
+        val parts = full.split(SEP)
+        var time = full
+        for (n in parts.size downTo 1) {
+            time = parts.take(n).joinToString(SEP)
+            if (pad + t.measureText(time) + moonAndBadge <= width - right) break
+        }
         canvas.drawText(time, pad, cy - (t.descent() + t.ascent()) / 2, t)
         var lx = pad + t.measureText(time) + context.dpf(12)
         // Moon phase: a thin crescent on day 1, full on the night of the festival.

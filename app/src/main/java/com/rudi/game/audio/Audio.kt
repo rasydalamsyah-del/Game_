@@ -79,6 +79,8 @@ object Audio {
 
     /** Music is off on purpose (Jeda, lost focus, headphones out). */
     val held get() = userHeld || focusHeld
+    /** Paused by the player's own Jeda only (not by headphones coming out or another app). */
+    val pausedByPlayer get() = userHeld && !focusHeld
 
     private val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
         main.post {

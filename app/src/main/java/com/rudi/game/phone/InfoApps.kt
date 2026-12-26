@@ -63,9 +63,10 @@ class CalendarApp(private val h: PhoneHost) {
                 }
                 cell.addView(c.ptext(label, if (label.length > 3) 12.5f else 17f, fg, bold = true, gravity = Gravity.CENTER).apply { maxLines = 1 })
                 cell.addView(WeatherIcon(c, sky.kind, night = today && sky.night).apply { layoutParams = LinearLayout.LayoutParams(c.dp(20), c.dp(20)) })
-                // A dot under days that have something planned; the last day says Purnama.
-                val mark = if (d == World.LAST_DAY && !life) "Purnama" else if (e.calendarFor(d).isNotEmpty()) "•" else " "
-                cell.addView(c.ptext(mark, if (d == World.LAST_DAY) 8.5f else 12f, fg, bold = d != World.LAST_DAY, gravity = Gravity.CENTER).apply { maxLines = 1; layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, c.dp(16)) })
+                // A dot under days that have something planned; full-moon nights say Purnama (the festival, then each month).
+                val full = com.rudi.game.story.Life.fullOn(d) && (life || d == World.LAST_DAY)
+                val mark = if (full) "Purnama" else if (e.calendarFor(d).isNotEmpty()) "•" else " "
+                cell.addView(c.ptext(mark, if (full) 8.5f else 12f, fg, bold = !full, gravity = Gravity.CENTER).apply { maxLines = 1; layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, c.dp(16)) })
                 // A thin band in each route's color on the days one of its open steps can be taken.
                 val bands = com.rudi.game.story.Route.openOn(e.w, d).map { routeColor(it.first) }.distinct()
                 cell.addView(RouteBands(c, bands), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, c.dp(4)).apply { setMargins(c.dp(5), c.dp(2), c.dp(5), 0) })

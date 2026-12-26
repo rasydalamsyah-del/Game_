@@ -47,11 +47,11 @@ object HomeLife {
         Activity("latihan", "Latihan di gym", "Fisik +3, Energi -12, Sehat +6, Waras +6 · sekali sehari", 60,
             listOf(n(Needs.ENERGI, -12), n(Needs.SEHAT, 6), n(Needs.WARAS, 6)), place = "gym", perDay = true),
         // Semester four (Lomba.kt): afternoons that count toward the election and the essay.
-        Activity("kampanye", "Kampanye himpunan", "Sosial +2, Energi -8 · menyapa mahasiswa bersama Fikri · 13.00 sampai 18.00, sekali sehari", 90,
-            listOf(Effect.Var(Campus.SOSIAL, 2), n(Needs.ENERGI, -8)), place = "kantor", from = 13 * 60, until = 18 * 60, perDay = true,
+        Activity("kampanye", "Kampanye himpunan", "Sosial +2, Energi -8 · menyapa mahasiswa bersama Fikri · mulai 13.00 sampai 17.30 (kampus tutup 19.00), sekali sehari", 90,
+            listOf(Effect.Var(Campus.SOSIAL, 2), n(Needs.ENERGI, -8)), place = "kantor", from = 13 * 60, until = 17 * 60 + 30, perDay = true,
             cond = Cond(dayFrom = 424, dayTo = 433, all = setOf("calon_ketua")), counts = Lomba.KAMPANYE),
-        Activity("naskah", "Menulis naskah lomba di perpustakaan", "Akademik +1, Energi -10 · bersama Putri dan Nayla · 13.00 sampai 20.00, sekali sehari", 120,
-            listOf(Effect.Var(Campus.AKADEMIK, 1), n(Needs.ENERGI, -10)), place = "kantor", from = 13 * 60, until = 20 * 60, perDay = true,
+        Activity("naskah", "Menulis naskah lomba di perpustakaan", "Akademik +1, Energi -10 · bersama Putri dan Nayla · mulai 13.00 sampai 17.00 (kampus tutup 19.00), sekali sehari", 120,
+            listOf(Effect.Var(Campus.AKADEMIK, 1), n(Needs.ENERGI, -10)), place = "kantor", from = 13 * 60, until = 17 * 60, perDay = true,
             cond = Cond(dayFrom = 437, dayTo = 448, all = setOf("lomba_karya_tulis"), none = setOf(Lomba.SENT)), counts = Lomba.NASKAH),
         // Year four (Skripsi.kt): afternoons of thesis writing; eight make a whole draft. Open until the defence, however late.
         Activity("skripsi", "Menulis skripsi di perpustakaan", "Akademik +1, Energi -10, Waras -2 · satu bagian naskah · 13.00 sampai 20.00, sekali sehari", 150,
@@ -64,6 +64,10 @@ object HomeLife {
         Activity("puasa", "Niat puasa hari ini", "Tahan makan dan minum dari subuh ${World.clockText(Puasa.SUBUH)} sampai magrib ${World.clockText(Puasa.MAGRIB)} · Waras +${Puasa.CALM} bila tuntas · boleh juga tidak puasa", 1,
             listOf(Effect.Flag(Puasa.FLAG)), from = 3 * 60, until = 8 * 60, perDay = true,
             cond = Cond(all = setOf(Engine.RAMADAN), none = setOf(Puasa.FLAG, Puasa.DONE, Puasa.BROKEN, Puasa.ATE))),
+        // Outside Ramadan, days broken because of illness are made up one at a time (Puasa.MAKE_UP).
+        Activity("puasa_ganti", "Niat puasa ganti hari ini", "Mengganti satu hari puasa yang batal karena sakit · subuh ${World.clockText(Puasa.SUBUH)} sampai magrib ${World.clockText(Puasa.MAGRIB)} · boleh kapan saja di luar Ramadan", 1,
+            listOf(Effect.Flag(Puasa.FLAG), Effect.Flag(Puasa.GANTI)), from = 3 * 60, until = 8 * 60, perDay = true,
+            cond = Cond(minVar = Puasa.MAKE_UP to 1, none = setOf(Engine.RAMADAN, Puasa.FLAG, Puasa.DONE, Puasa.BROKEN, Puasa.ATE))),
         Activity("alarm_sahur_on", "Pasang alarm sahur", "Selama Ramadan kamu bangun pukul 03.30 untuk sahur, lalu bisa tidur lagi", 1,
             listOf(Effect.Flag(Engine.ALARM_SAHUR)), cond = Cond(all = setOf(Engine.RAMADAN_NIGHTS), none = setOf(Engine.ALARM_SAHUR))),
         Activity("alarm_sahur_off", "Matikan alarm sahur", "Tidur sampai pukul 07.00 seperti biasa", 1,
@@ -129,14 +133,15 @@ object HomeLife {
             "masak" -> "Masakanmu sederhana tapi enak, dan lebih hemat."
             "bersih" -> "Kamarmu rapi lagi. Rasanya lega."
             "latihan" -> "Badan pegal, tapi pikiran segar."
-            "kampanye" -> "Kalian menempel poster dan menyapa kelas-kelas. Fikri mencatat siapa yang tertarik."
-            "naskah" -> "Dua jam di perpustakaan. Naskahnya bertambah beberapa halaman."
+            "kampanye" -> "Kalian menempel poster dan menyapa kelas-kelas. Fikri mencatat siapa yang tertarik. Sudah ${w.v(Lomba.KAMPANYE)} sore berkampanye."
+            "naskah" -> "Dua jam di perpustakaan. Naskahnya bertambah beberapa halaman. Sudah ${w.v(Lomba.NASKAH)} sore menulis."
             "alarm_sahur_on" -> "Alarm sahur terpasang. Selama Ramadan kamu bangun pukul 03.30."
             "alarm_sahur_off" -> "Alarm sahur dimatikan."
             "tidur_lagi" -> "Kamu tidur lagi sampai matahari naik."
             "sahur" -> "Nasi, telur dan teh hangat sebelum imsak pukul ${World.clockText(Puasa.IMSAK)}. Kos masih gelap, tapi dari jauh terdengar orang membangunkan sahur."
             "bukber_dadakan" -> "Es teh, ayam bakar dan obrolan sampai azan isya. Gilang menghabiskan dua porsi, Salsa memotret semua piring."
             "takjil" -> "Kolak pisang, dua gorengan dan es buah dibungkus plastik, masuk Tas untuk berbuka. Lapak-lapak penuh orang yang menunggu azan."
+            "puasa_ganti" -> "Bismillah. Kamu berniat puasa ganti hari ini, sampai azan magrib pukul ${World.clockText(Puasa.MAGRIB)}. Utangmu ${w.v(Puasa.MAKE_UP)} hari."
             "puasa" -> "Bismillah. Kamu berniat puasa hari ini, sampai azan magrib pukul ${World.clockText(Puasa.MAGRIB)}."
             "buka_puasa" -> "Azan magrib. Kurma, teh manis dan nasi kotak dibagikan di serambi masjid, dan kamu duduk di antara tetangga yang belum kamu kenal namanya."
             "skripsi" -> "Satu bagian skripsimu selesai. Naskahnya makin tebal, dan kopimu makin dingin."

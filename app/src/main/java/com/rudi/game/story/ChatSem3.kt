@@ -193,6 +193,14 @@ object ChatSem3 {
             Reply("Maaf, Bu. Aku ketiduran dan ketinggalan kereta.", listOf(friend("ibu", 1), Percaya.honest("ibu")), listOf(t("Ya Allah. Pasang alarm dua kali, Nak"), t("Pak Seno baik sekali. Ayahmu senang ngobrol sama beliau"))),
             Reply("Ada urusan kampus mendadak, Bu.", Percaya.lie("ibu", "penelitian"), listOf(t("Oh, ya sudah"), t("Pak Seno baik sekali. Ayahmu senang ngobrol sama beliau"))),
         )),
+        // Day 352: Ayah spoke with Pak Seno, and the "urusan kampus" comes out (Percaya).
+        Beat("ibu_s3d", "ibu", d(352, 20, all = setOf("bohong_penelitian")), listOf(
+            t("Nak, kemarin Ayah telepon Pak Seno untuk berterima kasih soal ikan bakar"),
+            t("Kata Pak Seno kamu ketinggalan kereta hari itu. Kok bilangnya urusan kampus?"),
+        ), listOf(
+            Reply("Maaf, Bu. Aku malu ketiduran.", listOf(friend("ibu", 1), Percaya.change("ibu", 5)), listOf(t("Ketiduran itu manusiawi, Nak"), t("Yang bikin Ibu sedih itu kamu nggak cerita"))),
+            Reply("Itu nggak penting, Bu.", emptyList(), listOf(t("Buat Ibu penting, Nak"))),
+        ), effects = Percaya.found("ibu", "penelitian")),
         Beat("wulan_s3b", "wulan", d(413, 19, all = setOf("mangga_tunggu"), none = setOf("mangga_berbuah")), listOf(
             t("Mangganya masih aku jaga dari anak-anak SD, hahaha"),
             t("Besok {tgl:414}. Kamu sudah balik ke kota?"),

@@ -90,7 +90,10 @@ object AutoPlay {
             again = false
             for (c in Content.threads) {
                 val b = e.pendingReply(c.id) ?: continue
-                e.reply(b, choose(b.replies.map { it.text }, st)); again = true
+                // A reply that costs more than you have can't be picked: take the first one you can afford.
+                val i = choose(b.replies.map { it.text }, st).let { k -> if (e.canAfford(b.replies[k])) k else b.replies.indexOfFirst { e.canAfford(it) } }
+                if (i < 0) continue
+                e.reply(b, i); again = true
             }
             if (again) calls(e, st)
         }

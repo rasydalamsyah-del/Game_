@@ -51,6 +51,18 @@ class SaveStore(context: Context) {
 
     private fun dayOf(slot: Int): Int = p.getInt("w${slot}_morning", -1)
 
+    /** Everything a slot holds, to put back with [restore] (Hapus, then Urungkan). */
+    fun take(index: Int): Map<String, Any?> = p.all.filterKeys { it.startsWith("w${index}_") }
+    @Suppress("UNCHECKED_CAST")
+    fun restore(entries: Map<String, Any?>) {
+        val ed = p.edit()
+        for ((k, v) in entries) when (v) {
+            is String -> ed.putString(k, v); is Int -> ed.putInt(k, v); is Long -> ed.putLong(k, v)
+            is Boolean -> ed.putBoolean(k, v); is Float -> ed.putFloat(k, v)
+        }
+        ed.apply()
+    }
+
     /** Empty a slot (Simpan and Muat: Hapus). */
     fun delete(index: Int) {
         p.edit().remove("w${index}_data").remove("w${index}_label").remove("w${index}_day").remove("w${index}_time")

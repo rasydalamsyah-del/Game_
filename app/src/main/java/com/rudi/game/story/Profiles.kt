@@ -259,7 +259,7 @@ object Profiles {
         "wulan" to Profile("Teman masa kecil", "Duduk di depanmu di kelas 3 SD. Ia yang mengantarmu sampai gerbang sekolah waktu kamu pindah ke desa. Sekarang mahasiswi Pendidikan Biologi.", listOf(
             f(T, "Ingat hal-hal kecil dari masa SD yang kamu sendiri sudah lupa.", ALWAYS),
             f(T, "Selalu membawa botol minum berstiker daun.", near(1)),
-            likes("bunga", "Bunga apa saja, asal masih hidup di pot.", near(1)),
+            likes("tanaman_pot", "Bunga apa saja, asal masih hidup di pot.", near(1)),
             likes("buku", "Buku tentang tumbuhan, makin tebal makin senang.", near(2)),
             likesPlace("sekolah", "SD Tunas Senja, tempat janji kecil kalian.", story("janji_mangga") or near(2)),
             f(H, "Merawat bibit di jendela kosnya.", talk(1)),
@@ -413,7 +413,7 @@ object Profiles {
         "ibu" to Profile("Ibu", "Tinggal di Desa Tanjung Lentera, berjualan gorengan di depan rumah. Selalu menanyakan apakah kamu sudah makan.", listOf(
             f(T, "Masih menyimpan rapor SD-mu di lemari.", near(2)),
             f(T, "Senang kalau kamu mengabari dan tidak lupa makan.", pleased(1)),
-            likes("bunga", "Melati, untuk pot-pot di teras.", talk(1) or near(1)),
+            likes("pot_melati", "Melati, untuk pot-pot di teras.", talk(1) or near(1)),
             likes("kue", "Kue yang manis, buat teman teh sore.", near(1)),
             likes("vitamin", "Katanya biar kuat ke pasar setiap pagi.", near(2)),
             likesPlace("toko_bunga", "Toko Bunga Melati, selalu mampir tiap kali ke kota.", near(2)),

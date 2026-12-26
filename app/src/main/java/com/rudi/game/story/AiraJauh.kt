@@ -12,6 +12,7 @@ import com.rudi.game.story.Line.Say
 object AiraJauh {
     private val LIFE = setOf(Life.DONE)
     private val NOT_LATE = setOf("bab1_akhir_terlambat")
+    private val PISAH = setOf("bab1_akhir_pisah")
     const val QUIET_DAYS = 14
 
     private fun d(day: Int, h: Int, m: Int = 0, all: Set<String> = emptySet(), none: Set<String> = emptySet()) =
@@ -20,6 +21,14 @@ object AiraJauh {
     private fun t(text: String) = Msg(false, text)
 
     val beats: List<Beat> = listOf(
+        // The "Menyusul" ending: the exchange answer came (Surel, day 120); Aira hears it the next evening.
+        Beat("aira_susul_hasil", "aira", Cond(dayFrom = 121, from = 19 * 60, all = LIFE + setOf("bab1_akhir_susul"), none = NOT_LATE), listOf(
+            t("{nama}, Kak Dita bilang surel pertukaranmu sudah datang"),
+            t("Kamu nggak harus cerita sekarang kalau belum mau. Aku di sini"),
+        ), listOf(
+            Reply("Belum lolos, Ra. Tempatnya cuma dua.", listOf(love(2), Percaya.honest("aira")), listOf(t("Aku sedih. Tapi aku bangga kamu sudah mencoba"), t("Kota Pelabuhan nggak ke mana-mana. Liburan nanti, aku yang pulang ke Bukit Senja"))),
+            Reply("Nggak apa-apa. Kita tetap telepon.", listOf(love(1)), listOf(t("Iya. Tetap telepon"), t("Aku simpan kursi di dermaga buat kamu, suatu hari"))),
+        )),
         Beat("aira_s2b", "aira", d(190, 20), listOf(
             t("UTS di sini selesai! Aku hampir menangis di ujian Kimia Dasar"),
             t("Tapi temanku traktir es kelapa di pelabuhan. Hidup kembali"),
@@ -36,12 +45,13 @@ object AiraJauh {
             Reply("Kirim fotonya, Ra. Aku mau lihat.", listOf(love(1)), listOf(t("Nanti sore ya. Cahayanya lagi bagus"), t("Kamu harus lihat langsung suatu hari"))),
             Reply("Bukit Senja tetap nomor satu.", listOf(love(1)), listOf(t("Iya, iya. Nomor satu"), t("Mercusuarnya nomor dua"))),
         )),
-        Beat("aira_s2d", "aira", d(270, 20), listOf(
+        // Day 294 is 5 September a year on: a year to the day since she moved (day 14).
+        Beat("aira_s2d", "aira", d(294, 20), listOf(
             t("Hari ini tepat setahun sejak aku pindah"),
             t("Aku buka lagi foto lentera kita. Masih yang paling aku suka"),
             t("Setahun ternyata cepat ya"),
         ), listOf(
-            Reply("Cepat. Tapi aku ingat semua harinya.", listOf(love(2)), listOf(t("Aku juga"), t("Purnama depan, kita lihat bulan bareng lagi lewat telepon ya"))),
+            Reply("Cepat. Tapi aku ingat semua harinya.", listOf(love(2), flag(MOON_CALLS)), listOf(t("Aku juga"), t("Mulai purnama depan, kita lihat bulan bareng lewat telepon ya"), t("Malamnya kamu yang telepon, jam tujuh sampai sebelas"))),
             Reply("Setahun lagi juga pasti cepat.", listOf(love(1)), listOf(t("Semoga"), t("Jaga dirimu di sana"))),
         )),
         Beat("aira_s3a", "aira", d(300, 20), listOf(
@@ -92,15 +102,15 @@ object AiraJauh {
         )),
         Beat("aira_s4d", "aira", d(546, 21, 30), listOf(
             t("Malam ini bulannya bagus"),
-            t("Aku lihat bulan dari sini juga. Dua tahun, {nama}"),
+            t("Aku lihat bulan dari sini juga. Hampir dua tahun, {nama}"),
         ), listOf(
-            Reply("Dari Bukit Senja juga kelihatan. Dua tahun, Ra.", listOf(love(2)), listOf(t("Kita lihat bulan yang sama"), t("Masih"), t("Selamat malam"))),
+            Reply("Dari Bukit Senja juga kelihatan. Hampir dua tahun, Ra.", listOf(love(2)), listOf(t("Kita lihat bulan yang sama"), t("Masih"), t("Selamat malam"))),
         )),
         Beat("aira_s4e", "aira", d(560, 21), listOf(
             t("Semester empat selesai. Separuh jalan, katanya"),
             t("Separuh jalan berikutnya, semoga kita lebih sering ketemu"),
         ), listOf(
-            Reply("Semoga. Aku akan usahakan.", listOf(love(1)), listOf(t("Aku juga"), t("Purnama berikutnya kita telepon ya"), t("Janji"))),
+            Reply("Semoga. Aku akan usahakan.", listOf(love(1), flag(MOON_CALLS)), listOf(t("Aku juga"), t("Tiap purnama kita telepon ya, kamu yang telepon"), t("Janji"))),
         )),
     ) + (1..6).map { k ->
         val lines = listOf(
@@ -111,13 +121,55 @@ object AiraJauh {
             listOf("Aku kangen suaramu", "Nggak harus telepon. Satu pesan juga cukup"),
             listOf("Masih ingat aku kan? Hehe", "Bercanda. Semoga harimu baik"),
         )[k - 1]
-        Beat("aira_rindu_$k", "aira", Cond(all = LIFE + setOf("aira_rindu_$k"), none = NOT_LATE, from = 19 * 60), lines.map { t(it) }, listOf(
+        Beat("aira_rindu_$k", "aira", Cond(all = LIFE + setOf("aira_rindu_$k"), none = NOT_LATE + PISAH, from = 19 * 60), lines.map { t(it) }, listOf(
             Reply("Maaf, Ra. Aku baik. Kamu gimana?", listOf(love(1)), listOf(t("Aku baik juga"), t("Senang dengar kabarmu"))),
-            Reply("Lagi banyak tugas. Nanti aku telepon.", emptyList(), listOf(t("Oke, aku tunggu"), t("Jangan lupa makan"))),
+            Reply("Lagi banyak tugas. Nanti aku telepon.", listOf(flag("aira_janji_tel_$k")), listOf(t("Oke, aku tunggu"), t("Malam ini jam tujuh sampai sepuluh aku di kamar"), t("Jangan lupa makan"))),
+        ))
+    } + (1..6).map { k ->
+        // After "Perpisahan" (you kept your distance at the festival): polite, a little awkward, no "kangen".
+        val lines = listOf(
+            listOf("Hai. Sudah lama ya", "Aku cuma mau tanya kabar. Nggak usah dibalas kalau sibuk"),
+            listOf("Tadi aku lewat toko roti yang mirip di dekat stasiun Senja", "Ya sudah, itu saja. Semoga kuliahmu lancar"),
+            listOf("Hai. Aku nggak tahu harus mulai dari mana", "Semoga kamu baik-baik saja di sana"),
+            listOf("Aku lihat senja dari mercusuar tadi", "Entah kenapa aku jadi ingat Bukit Senja. Maaf, random"),
+            listOf("Hai. Ibuku titip salam buat ibumu", "Itu saja. Hehe"),
+            listOf("Sudah lama ya kita nggak ngobrol", "Nggak apa-apa. Aku cuma memastikan kamu baik"),
+        )[k - 1]
+        Beat("aira_rindu_pisah_$k", "aira", Cond(all = LIFE + PISAH + setOf("aira_rindu_$k"), none = NOT_LATE, from = 19 * 60), lines.map { t(it) }, listOf(
+            Reply("Aku baik, Ra. Makasih sudah tanya.", listOf(love(1)), listOf(t("Syukurlah"), t("Jaga dirimu"))),
+            Reply("Iya. Kamu juga ya.", emptyList(), listOf(t("Iya"))),
         ))
     }
 
-    val calls: List<Call> = listOf(
+    /** Set when Aira and you agree to call on full-moon nights: from then the call goes through on each (19.00 to 23.00). */
+    const val MOON_CALLS = "aira_telepon_purnama"
+    /** Full-moon nights after Bab 1 for Aira's calls (not the night of her own purnama call, day 341). */
+    val moonDays: List<Int> by lazy { (World.LAST_DAY + 1..Life.WRITTEN_DAYS).filter { Life.fullOn(it) && it !in 340..342 } }
+
+    private val moonTalk = listOf(
+        listOf("Purnama, {nama}. Aku sudah di jendela dari tadi", "Kamu lihat juga? Bulannya bulat sekali malam ini"),
+        listOf("Hai. Di sini anginnya kencang, tapi bulannya jelas", "Tiap purnama aku jadi ingat lentera kita"),
+        listOf("Akhirnya kamu telepon. Aku sengaja belum tidur", "Ceritain harimu, sambil kita lihat bulan yang sama"),
+    )
+
+    val calls: List<Call> = (1..6).map { k ->
+        // "Nanti aku telepon" in a rindu message: she waits that evening, and later evenings too, until you call.
+        Call("aira_janji_tel_$k", "aira", false, Cond(from = 19 * 60, until = 22 * 60, all = LIFE + setOf("aira_janji_tel_$k"), none = NOT_LATE), listOf(
+            Say("Aira", "Halo? Kamu beneran telepon. Aku kira lupa.", Mood.SENYUM),
+            Say("Aira", "Nggak usah lama. Aku cuma mau dengar suaramu, lalu kamu lanjut tugas."),
+            Choose(listOf(
+                Option("\"Maaf baru sempat, Ra.\"", listOf(love(1)), listOf(Say("Aira", "Nggak apa-apa. Yang penting kamu telepon."))),
+                Option("\"Ceritakan harimu dulu.\"", listOf(love(1)), listOf(Say("Aira", "Oke. Pendek saja, janji. Tadi pagi..."))),
+            )),
+        ))
+    } + moonDays.mapIndexed { i, day ->
+        val talk = moonTalk[i % moonTalk.size]
+        Call("aira_purnama_$day", "aira", false, Cond(dayFrom = day, dayTo = day, from = 19 * 60, until = 23 * 60, all = LIFE + setOf(MOON_CALLS), none = NOT_LATE), listOf(
+            Say("Aira", talk[0], Mood.SENYUM),
+            Say("Aira", talk[1]),
+            Say("", "Kalian bicara pelan sambil memandang bulan yang sama dari dua kota."),
+        ), effects = listOf(love(1), Effect.Need(Needs.WARAS, 5)))
+    } + listOf(
         Call("aira_call_s2", "aira", true, Cond(dayFrom = 213, dayTo = 213, from = 21 * 60, all = LIFE, none = NOT_LATE), listOf(
             Say("Aira", "Halo? Akhirnya diangkat. Aku cuma mau dengar suaramu."),
             Say("Aira", "Di sini baru hujan. Kamarku bau tanah basah, kayak Kota Senja."),
@@ -167,7 +219,7 @@ object AiraJauh {
         ), effects = listOf(love(2), flag("aira_kunjung_selesai"), Effect.Need(Needs.WARAS, 15))),
     )
 
-    val calendar = listOf(
+    private val calendarFixed = listOf(
         CalEvent(396, "12.00", "Bertemu {lead} di Bukit Senja (sampai {tgl:399})", Cond(all = LIFE + setOf("aira_kunjung_s3")), open = "map:bukit"),
     )
 
@@ -186,6 +238,11 @@ object AiraJauh {
         w.flags += "aira_rindu_${sent + 1}"
         w.vars["aira_rindu_hari"] = w.day
     }
+
+    /** Full-moon calls in Kalender, once the two of you agreed on them. */
+    val calendar: List<CalEvent> by lazy { moonDays.map { day ->
+        CalEvent(day, "19.00", "Purnama: telepon {lead} (sampai 23.00)", Cond(all = LIFE + setOf(MOON_CALLS), none = NOT_LATE), open = "phone")
+    } + calendarFixed }
 
     /** Days since you last wrote to or heard from Aira, for the end-of-day card. */
     fun quietDays(w: World): Int = w.day - Romance.lastTouchDay(w, "aira")

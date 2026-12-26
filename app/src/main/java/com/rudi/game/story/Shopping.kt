@@ -231,12 +231,22 @@ private const val GIFT_END = " buat kamu"
 
 fun Engine.giftGiven(itemId: String, contactId: String): Boolean = w.has("hadiah_${itemId}_$contactId")
 
+/**
+ * What the courier charges to take a gift to [contactId]: Rp 10.000 in town, Rp 25.000 out of town
+ * (the family in Desa Tanjung Lentera, Aira in Kota Pelabuhan after she moves).
+ */
+fun Engine.courierFee(contactId: String): Long =
+    if (contactId in setOf("ibu", "ayah", "nadia") || (contactId == "aira" && w.day > World.LAST_DAY)) 25_000 else 10_000
+
 /** Give one item to a contact. A gift that suits them brings you closer, once per item per person. */
 fun Engine.giveItem(itemId: String, contactId: String): ShopResult {
     val item = Catalog.item(itemId) ?: return fail("Barang tidak dikenal.")
     val c = Content.contact(contactId) ?: return fail("Kontak tidak dikenal.")
     if ((w.bag[itemId] ?: 0) <= 0) return fail("${item.name} tidak ada di tas.")
     if (!item.gift) return fail("${item.name} kurang pas jadi hadiah.")
+    val fee = courierFee(contactId)
+    if (w.money < fee) return fail("Uangmu kurang untuk ongkos kurir ${Kos.rp(fee)}.")
+    pay(-fee, "Ongkos kurir ke ${c.name}")
     if (Basi.stale(w, itemId)) {
         apply(listOf(Effect.Item(itemId, -1), Effect.Var(contactId, -1)))
         return ShopResult(true, "${c.name} membuka ${item.name.lowercase()} darimu, lalu diam. Sudah basi. Kedekatan berkurang.")

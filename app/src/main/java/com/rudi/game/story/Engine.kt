@@ -39,7 +39,13 @@ class Engine(val w: World) {
     fun apply(effects: List<Effect>) {
         for (e in effects) when (e) {
             is Effect.Flag -> w.flags += e.name
-            is Effect.Var -> { w.vars[e.name] = w.v(e.name) + e.add; Needs.upset(w, e.name, e.add) }
+            is Effect.Var -> {
+                w.vars[e.name] = w.v(e.name) + e.add; Needs.upset(w, e.name, e.add)
+                // Trust moving is told, like closeness on a gift: a lie found out, or an honest answer.
+                if (e.name.startsWith("percaya_") && e.add != 0) Content.contact(e.name.removePrefix("percaya_"))?.let { c ->
+                    notify("chat", "Kepercayaan", if (e.add < 0) "${c.name} mulai ragu padamu. Kepercayaan turun." else "${c.name} menghargai kejujuranmu. Kepercayaan naik.", "")
+                }
+            }
             is Effect.Money -> pay(e.amount, e.label)
             is Effect.Cg -> newCgs += e.index
             is Effect.Track -> w.flags += "track_" + e.id
@@ -106,6 +112,7 @@ class Engine(val w: World) {
         w.minutes = 7 * 60
         // Ramadan with the sahur alarm on (HomeLife): up at 03.30 to eat before dawn, a little more tired.
         if (w.has(ALARM_SAHUR) && Tanggal.ramadan(w.day)) { w.minutes = 3 * 60 + 30; Needs.add(w, Needs.ENERGI, -5) }
+        earlyAlarm()
         w.location = "rumah"
         Puasa.morning(w)
         w.markDayStart()
@@ -121,6 +128,7 @@ class Engine(val w: World) {
         Lowongan.morning(this)  // answers to job applications
         Basi.morning(this)      // food that went off overnight
         Mimpi.morning(this)     // a dream of the path not taken, now and then
+        Susulan.morning(this)   // a makeup exam tomorrow
         Kejadian.morning(this)  // after Bab 1, maybe one small event (Kejadian.kt)
         refresh()
     }
@@ -138,6 +146,14 @@ class Engine(val w: World) {
             // A shift missed because you fainted is not skipping work: the employer covers it.
             if (w.has("pingsan@${w.day}")) {
                 announce("sakit_shift:${j.id}@${w.day}", true) { notify("work", boss0, "Semoga cepat sembuh. Shift ${j.title.lowercase()} hari ini kami ganti dulu, tidak dihitung bolos.") }
+                continue
+            }
+            // Lebaran: city jobs close from the eve of Idul Fitri (the mudik trains) to the day after, so no shift is skipped.
+            val r = Tanggal.ramadans.firstOrNull { w.day in (it.lebaran - 1)..(it.lebaran + 1) }
+            if (r != null) {
+                announce("lebaran_shift:${j.id}@${r.lebaran}", true) {
+                    notify("work", boss0, "Selamat Idul Fitri, mohon maaf lahir dan batin. Shift ${j.title.lowercase()} libur sampai ${Tanggal.text(r.lebaran + 1)}, tidak dihitung bolos.")
+                }
                 continue
             }
             val n = w.v("shift_lewat_" + j.id) + 1
@@ -252,7 +268,7 @@ class Engine(val w: World) {
         }
     }
 
-    private inline fun announce(key: String, ready: Boolean, raise: () -> Unit) {
+    internal inline fun announce(key: String, ready: Boolean, raise: () -> Unit) {
         if (ready && key !in w.announced) { w.announced += key; raise() }
     }
 
@@ -274,7 +290,11 @@ class Engine(val w: World) {
         fun sentAfter(k: Int) {
             for (s in w.sent) if (s.thread == thread && s.after == k) {
                 out += if (s.photo >= 0) Msg(true, "", s.time, snap = s.photo, day = s.day) else Msg(true, s.note, s.time, day = s.day, gift = giftName.find(s.note)?.groupValues?.get(1) ?: "")
-                out += s.reply.map { Msg(false, it, s.time, day = s.day) }
+                // In a group a line may name who says it: "@sekar:Cantik banget".
+                out += s.reply.map { line ->
+                    val who = if (line.startsWith("@") && ':' in line) line.substring(1, line.indexOf(':')) else null
+                    Msg(false, if (who != null) line.substringAfter(':') else line, s.time, day = s.day, from = who ?: "")
+                }
             }
         }
         sentAfter(0)
@@ -375,8 +395,14 @@ class Engine(val w: World) {
 
     fun markRead(thread: String) { beats(thread).forEach { w.readBeats += it.id }; w.seen[thread] = messages(thread).size }
 
+    /** Money a reply would send or spend (positive), 0 if none. */
+    fun replyCost(r: Reply): Long = -r.effects.filterIsInstance<Effect.Money>().sumOf { it.amount }.coerceAtMost(0)
+    /** Whether you have the money a reply would spend ("Kakak kirim" with an empty wallet can't be picked). */
+    fun canAfford(r: Reply): Boolean = replyCost(r) <= maxOf(0L, w.money)
+
     fun reply(beat: Beat, index: Int) {
         if (beat.id in w.choices || index !in beat.replies.indices) return
+        if (!canAfford(beat.replies[index])) return
         w.choices[beat.id] = index
         Romance.touch(w, beat.thread)
         apply(beat.replies[index].effects)
@@ -399,8 +425,21 @@ class Engine(val w: World) {
 
     // ---------------------------------------------------------------- places
 
-    fun placeOpen(p: Place): Boolean = w.slot in p.open && p.closedWhen.none { w.has(it) } &&
-        (p.hours == null || w.minutes in p.hours) && isUnlocked("place:" + p.id, p.locked)
+    fun placeOpen(p: Place): Boolean = p.closedWhen.none { w.has(it) } && isUnlocked("place:" + p.id, p.locked) &&
+        ((w.slot in p.open && (p.hours == null || w.minutes in p.hours)) || sceneWaitsAt(p.id))
+
+    /**
+     * A scene the story set at [placeId] can be played now, so the place lets you in outside its
+     * usual hours (meeting Aira at Bukit Senja at noon, though the hill is for sunsets).
+     */
+    fun sceneWaitsAt(placeId: String): Boolean {
+        val old = w.location
+        w.location = placeId
+        // Only a scene with its own hours on a set day (a meeting), not one that plays whenever you happen to come.
+        val ok = (Content.scenes + Content.moreScenes).any { it.cond.at == placeId && it.cond.dayTo != Int.MAX_VALUE && it.cond.from > 0 && it.id !in w.doneEvents && it.cond.ok(w) }
+        w.location = old
+        return ok
+    }
 
     // ---------------------------------------------------------------- unlocks
 
@@ -644,8 +683,20 @@ class Engine(val w: World) {
         if (amount <= 0 || amount > w.money) return false
         val name = Content.contact(to)?.name ?: to
         pay(-amount, "Kirim ke $name" + if (note.isNotBlank()) " ($note)" else "")
+        // The person answers in their chat, once a day each; Ibu and Ayah send it back when you are short.
+        if (Content.threads.any { it.id == to }) {
+            val key = "kiriman_${to}@${w.day}"
+            val lines = if (key in w.flags) emptyList() else Kiriman.reply(to, amount, w.money, w)
+            w.flags += key
+            w.sent += SentPhoto(to, -1, beats(to).size, w.clock, lines, w.day, note = "Mengirim ${Kos.rp(amount)} lewat Pay" + if (note.isNotBlank()) ": $note" else "")
+            if (lines.isNotEmpty()) {
+                notify("chat", name, lines.first(), to)
+                if (Kiriman.returns(to, w.money)) pay(amount, "Dikembalikan $name")
+            }
+        }
         if (to == "aira" && amount >= 15_000) {
             if (!w.has("traktir")) w.flags += "traktir"
+            w.flags += "traktir_dibalas"
         }
         refresh()
         return true
@@ -703,6 +754,19 @@ class Engine(val w: World) {
     /** Pass the time until [ev] can be joined: ten minutes early, or on the hour when its scene starts then. */
     fun waitFor(ev: CalEvent) { if (ev.arrive > w.minutes) advance(ev.arrive - w.minutes) }
 
+    /**
+     * A plan before 07.00 (Salsa's dawn photos at 05.00, an early train): the phone wakes you half an
+     * hour before, plus the trip there, like the sahur alarm. Never before 03.00.
+     */
+    private fun earlyAlarm() {
+        val ev = calendarFor(w.day).firstOrNull { it.minutes < 7 * 60 } ?: return
+        val trip = ev.place?.let { id -> Content.places.firstOrNull { it.id == id }?.travel } ?: 0
+        val at = (ev.minutes - 30 - trip).coerceAtLeast(3 * 60)
+        if (at >= w.minutes) return
+        w.minutes = at
+        notify("calendar", "Alarm pagi", "Bangun %02d.%02d untuk ${Persona.text(ev.title)} pukul ${ev.time}.".format(at / 60, at % 60))
+    }
+
     /** The scene that would play at [placeId] right now, without going there. */
     fun sceneAt(placeId: String): Scene? {
         val old = w.location
@@ -737,7 +801,7 @@ class Engine(val w: World) {
             val e = Engine(w)
             Needs.init(w)
             w.markDayStart()
-            e.addMemo("Cari kos", "Survei kos lewat aplikasi Rumah: Bu Ratmi (murah, dekat rel), Melati (dekat kampus), Senja Residence (mahal). Kalau sampai hari 3 belum pilih, Ibu yang pesankan.")
+            e.addMemo("Cari kos", "Survei kos lewat aplikasi Rumah: Bu Ratmi (murah, dekat rel), Kos Cempaka milik Bu Hartini (dekat kampus), Senja Residence (mahal). Kalau sampai hari 3 belum pilih, Ibu yang pesankan.")
             e.addMemo("Janji hari 1, jam 7 malam", "Ketemu Aira di Bukit Senja. Jangan telat lagi!")
             e.addMemo("Belanja", "Roti, susu, kopi bubuk, baterai senter.")
             e.refresh()

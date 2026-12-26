@@ -46,6 +46,9 @@ class MenuButton(context: Context, private val text: String) : View(context) {
     /** A short line shown on the right while the button is disabled, e.g. "Belum ada simpanan". */
     var disabledNote: String = ""
         set(v) { field = v; invalidate() }
+    /** A small line under the label while the button works (Lanjutkan: "Hari 23 · Kafe"). */
+    var note: String = ""
+        set(v) { field = v; contentDescription = if (v.isEmpty()) null else "$text, $v"; invalidate() }
     private val notePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.RIGHT; color = 0xCCFFECDC.toInt() }
 
     override fun setEnabled(enabled: Boolean) {
@@ -74,8 +77,9 @@ class MenuButton(context: Context, private val text: String) : View(context) {
         var baseline = cy - (textPaint.descent() + textPaint.ascent()) / 2f
         // On a narrow phone the note ("Belum ada simpanan") would run into the label: it goes under it.
         notePaint.textSize = textPaint.textSize * 0.62f
-        val noteBelow = !isEnabled && disabledNote.isNotEmpty() &&
-            width - context.dpf(44) - notePaint.measureText(disabledNote) < context.dpf(40) + textPaint.measureText(text) + context.dpf(12)
+        val shownNote = if (isEnabled) note else disabledNote
+        val noteBelow = shownNote.isNotEmpty() && (isEnabled ||
+            width - context.dpf(44) - notePaint.measureText(disabledNote) < context.dpf(40) + textPaint.measureText(text) + context.dpf(12))
         if (noteBelow) baseline -= textPaint.textSize * 0.32f
         canvas.drawText(text, context.dpf(40), baseline, textPaint)
 
@@ -85,10 +89,10 @@ class MenuButton(context: Context, private val text: String) : View(context) {
         canvas.drawLine(cx - s / 2, cy - s, cx + s / 2, cy, chevron)
         canvas.drawLine(cx + s / 2, cy, cx - s / 2, cy + s, chevron)
         if (layer >= 0) canvas.restoreToCount(layer)
-        if (!isEnabled && disabledNote.isNotEmpty()) {
+        if (shownNote.isNotEmpty()) {
             if (noteBelow) {
                 notePaint.textAlign = Paint.Align.LEFT
-                canvas.drawText(disabledNote, context.dpf(40), baseline + textPaint.textSize * 0.78f, notePaint)
+                canvas.drawText(shownNote, context.dpf(40), baseline + textPaint.textSize * 0.78f, notePaint)
                 notePaint.textAlign = Paint.Align.RIGHT
             } else canvas.drawText(disabledNote, width - context.dpf(44), baseline, notePaint)
         }

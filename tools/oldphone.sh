@@ -27,6 +27,11 @@ shot a7-01-menu menu
 mem menu
 shot a7-02-home phone --ei theme 0
 mem layar-utama
+# Large system text (1,3x) on this small screen, late in the story where the status bar's left side is longest:
+# the stage, then the date, give way before the clock runs into the signal and battery.
+adb shell settings put system font_scale 1.3 </dev/null
+shot a7-06-huruf-besar phone:life:1090:1230:rumah:home --ei theme 0
+adb shell settings put system font_scale 1.0 </dev/null
 # Every place in the town at noon and at night, then Galeri, all in one run of the app: pictures pile up
 # as they would in a long game (the paintings are the biggest pictures in the game).
 n=$(grep -o 'Place("[a-z_]*"' app/src/main/java/com/rudi/game/story/Content.kt | sort -u | wc -l)

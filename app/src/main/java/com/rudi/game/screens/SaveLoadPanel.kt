@@ -32,6 +32,7 @@ object SaveLoadPanel {
         val list = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         val store = SaveStore(context)
 
+        val hint = context.label("Tekan lama sebuah simpanan, atau ketuk ⋯, untuk menghapusnya.", 13f, Palette.TEXT_DIM)
         fun refresh() {
             list.removeAllViews()
             // Loading: the autosave, then the starts of the last days (newest first), then the player's slots.
@@ -39,9 +40,17 @@ object SaveLoadPanel {
             else listOfNotNull(SaveStore.BEFORE_LOAD.takeIf { store.get(it) != null }) + listOf(SaveStore.AUTOSAVE) +
                 (SaveStore.SLOT_COUNT + 1..SaveStore.SLOT_COUNT + SaveStore.DAY_SLOTS).filter { store.get(it) != null }.sortedByDescending { store.get(it)?.day ?: 0 } +
                 (1..SaveStore.SLOT_COUNT).toList()
+            // The newest save gets a "Terbaru" mark, so an old one is not loaded by mistake.
+            val newest = order.mapNotNull { store.get(it) }.maxByOrNull { it.time }?.index
+            val filled = order.count { store.get(it) != null }
+            hint.visibility = if (filled > 0) android.view.View.VISIBLE else android.view.View.GONE
+            if (!saving && filled == 0) {
+                list.addView(context.label("Belum ada simpanan. Cerita yang kamu mainkan tersimpan otomatis di sini.", 15f, Palette.TEXT_DIM, Fonts.body, Gravity.CENTER).apply { setPadding(context.dp(10), context.dp(30), context.dp(10), context.dp(30)) })
+                return
+            }
             for (i in order) {
                 val slot = store.get(i)
-                val row = slotRow(context, i, slot, saving)
+                val row = slotRow(context, i, slot, saving, newest = i == newest)
                 row.setOnClickListener {
                     if (saving) {
                         if (slot == null) {
@@ -57,13 +66,23 @@ object SaveLoadPanel {
                         else { row.haptic(); onLoad(slot) }
                     }
                 }
-                // Long press: Hapus, with whose save and when it is, so the right one goes.
-                if (slot != null) row.setOnLongClickListener {
-                    row.haptic()
-                    host.confirm("Hapus ${slotName(i, slot).removeSuffix(" (otomatis)")}?\n${slot.label}", "Hapus") {
-                        store.delete(i); refresh(); host.toast("Simpanan dihapus")
+                // Hapus: by long press or by the ⋯ button on the row, with whose save and when it is, so the
+                // right one goes; then a few seconds to take it back (Urungkan).
+                if (slot != null) {
+                    val del = {
+                        row.haptic()
+                        host.confirm("Hapus ${slotName(i, slot).removeSuffix(" (otomatis)")}?\n${slot.label}", "Hapus") {
+                            val kept = store.take(i)
+                            store.delete(i); refresh()
+                            host.confirm("Simpanan dihapus.", "Urungkan", "Oke", safeNo = true) { store.restore(kept); refresh(); host.toast("Simpanan dikembalikan") }
+                        }
                     }
-                    true
+                    row.setOnLongClickListener { del(); true }
+                    row.addView(context.label("⋯", 22f, Palette.GOLD_SOFT, Fonts.medium, Gravity.CENTER).apply {
+                        setPadding(context.dp(10), 0, context.dp(4), 0); isClickable = true
+                        contentDescription = "Hapus ${slotName(i, slot).removeSuffix(" (otomatis)")}"
+                        setOnClickListener { del() }
+                    }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT))
                 }
                 list.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, context.dp(86)).apply {
                     bottomMargin = context.dp(10)
@@ -72,12 +91,12 @@ object SaveLoadPanel {
         }
         refresh()
         val box = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-        box.addView(context.label("Tekan lama sebuah simpanan untuk menghapusnya.", 13f, Palette.TEXT_DIM), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = context.dp(8) })
+        box.addView(hint, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = context.dp(8) })
         box.addView(list)
         host.push(host.panel(if (saving) "Simpan" else "Muat", box))
     }
 
-    private fun slotRow(c: Context, index: Int, slot: SaveSlot?, saving: Boolean): LinearLayout {
+    private fun slotRow(c: Context, index: Int, slot: SaveSlot?, saving: Boolean, newest: Boolean = false): LinearLayout {
         val row = LinearLayout(c).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -95,7 +114,7 @@ object SaveLoadPanel {
         row.addView(thumb, LinearLayout.LayoutParams(c.dp(96), ViewGroup.LayoutParams.WRAP_CONTENT))
         val texts = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; setPadding(c.dp(14), 0, 0, 0) }
         val name = slotName(index, slot)
-        texts.addView(c.label(name, 16f, Palette.TEXT, Fonts.medium))
+        texts.addView(c.label(name + if (newest) "  ·  Terbaru" else "", 16f, Palette.TEXT, Fonts.medium))
         if (slot != null) {
             texts.addView(c.label(slot.label, 14f, Palette.GOLD))
             texts.addView(c.label(dateFormat.format(Date(slot.time)), 12f, Palette.TEXT_DIM))

@@ -28,6 +28,7 @@ import com.rudi.game.ui.bounceOnPress
 import com.rudi.game.ui.dp
 import com.rudi.game.ui.dpf
 import com.rudi.game.ui.haptic
+import com.rudi.game.ui.hapticChoice
 import com.rudi.game.ui.label
 import com.rudi.game.ui.roundRect
 
@@ -563,7 +564,7 @@ class SceneView(
                 isClickable = true
                 bounceOnPress()
                 setOnClickListener {
-                    haptic()
+                    hapticChoice()
                     choices.removeAllViews()
                     waitingChoice = false
                     onPick?.invoke(o.text)

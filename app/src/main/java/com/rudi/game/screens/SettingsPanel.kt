@@ -84,10 +84,13 @@ object SettingsPanel {
         val auto = SliderView(c, "Jeda dasar mode Auto", 1, 10, s.autoDelay, { "$it detik" }) { s.autoDelay = it }
         val skip = ToggleView(c, "Lewati hanya teks yang sudah dibaca", s.skipRead) { s.skipRead = it }
         val box = SliderView(c, "Kepekatan kotak teks", 50, 100, s.boxOpacity, { "$it%" }) { s.boxOpacity = it; paintPreview() }
-        // Turning the music up from silence, or while it is on hold, means "play".
+        // Turning the music up from silence after the player's own Jeda means "play". Not after headphones came
+        // out or another app took the sound: then only Putar plays, so music never starts from the speaker by surprise.
+        var lastMusic = s.musicVolume
         val music = SliderView(c, "Volume musik", 0, 100, s.musicVolume, { "$it%" }) {
             s.musicVolume = it; com.rudi.game.audio.Audio.refreshVolume()
-            if (it > 0 && com.rudi.game.audio.Audio.held) { com.rudi.game.audio.Audio.userPlay(); paintHeld() }
+            if (lastMusic == 0 && it > 0 && com.rudi.game.audio.Audio.pausedByPlayer) { com.rudi.game.audio.Audio.userPlay(); paintHeld() }
+            lastMusic = it
         }
         val rate = SliderView(c, "Kecepatan suara pembaca", 50, 200, s.voiceRate, { String.format(java.util.Locale("id", "ID"), "%.1f×", it / 100f) }) {
             s.voiceRate = it; com.rudi.game.audio.Narrator.rate = it / 100f; if (s.readAloud) voiceSample()
@@ -97,6 +100,7 @@ object SettingsPanel {
         }
         val sfx = SliderView(c, "Volume efek suara", 0, 100, s.sfxVolume, { "$it%" }) { s.sfxVolume = it; com.rudi.game.audio.Audio.sfx(com.rudi.game.phone.Sfx.TAP) }
         val vibrate = ToggleView(c, "Getar saat ketuk", s.vibrate) { s.vibrate = it }
+        val vibrateRing = ToggleView(c, "Getar saat telepon masuk", s.vibrateRing) { s.vibrateRing = it }
         val motion = ToggleView(c, "Gerakan latar" + if (s.motionFollowsPhone) " (mengikuti setelan HP)" else "", s.backgroundMotion) { s.backgroundMotion = it; onMotionChanged(it) }
         val reminders = ToggleView(c, "Pengingat acara", s.reminders) { s.reminders = it; com.rudi.game.story.Reminders.enabled = it }
         // Shown when the phone has no Indonesian voice: the switch turns itself off and says why.
@@ -104,12 +108,14 @@ object SettingsPanel {
             visibility = if (com.rudi.game.audio.Narrator.hasIndonesian == false) View.VISIBLE else View.GONE
         }
         lateinit var readAloud: ToggleView
+        var paintVoice: (Boolean) -> Unit = {}
         readAloud = ToggleView(c, "Bacakan teks cerita", s.readAloud) { on ->
             s.readAloud = on
+            paintVoice(on)
             if (!on) com.rudi.game.audio.Narrator.stop()
             else com.rudi.game.audio.Narrator.check(c) { ok ->
                 voiceNote.visibility = if (ok) View.GONE else View.VISIBLE
-                if (!ok) { s.readAloud = false; readAloud.set(false); voiceNote.announceForAccessibility(com.rudi.game.audio.Narrator.MISSING) }
+                if (!ok) { s.readAloud = false; readAloud.set(false); paintVoice(false); voiceNote.announceForAccessibility(com.rudi.game.audio.Narrator.MISSING) }
             }
         }
         val sadNotice = ToggleView(c, "Beri tahu sebelum adegan sedih", s.sadNotice) { s.sadNotice = it }
@@ -190,12 +196,16 @@ object SettingsPanel {
         body.addView(sfx, full)
         body.addView(section(c, "Lainnya"))
         body.addView(vibrate, full)
+        body.addView(vibrateRing, full)
         body.addView(motion, full)
         body.addView(reminders, full)
         body.addView(readAloud, full)
         body.addView(voiceNote, LinearLayout.LayoutParams(full).apply { bottomMargin = c.dp(6) })
         body.addView(rate, full)
         body.addView(voiceVol, full)
+        // The two voice sliders only matter while lines are read aloud: dimmed and off otherwise.
+        paintVoice = { on -> for (v in listOf(rate, voiceVol)) { v.isEnabled = on; v.alpha = if (on) 1f else 0.4f } }
+        paintVoice(s.readAloud && com.rudi.game.audio.Narrator.hasIndonesian != false)
         body.addView(c.label("Tekan lama kotak dialog untuk mendengar ulang satu baris. Tanpa suara, jeda Auto ditambah sesuai panjang baris.", 12.5f, Palette.TEXT_DIM, Fonts.body),
             LinearLayout.LayoutParams(full).apply { bottomMargin = c.dp(6) })
         body.addView(sadNotice, full)
@@ -208,7 +218,7 @@ object SettingsPanel {
                 paintModes()
                 textSpeed.setValue(s.textSpeed); auto.setValue(s.autoDelay); skip.set(s.skipRead); box.setValue(s.boxOpacity)
                 music.setValue(s.musicVolume); sfx.setValue(s.sfxVolume)
-                vibrate.set(s.vibrate); motion.set(s.backgroundMotion)
+                vibrate.set(s.vibrate); vibrateRing.set(s.vibrateRing); motion.set(s.backgroundMotion)
                 reminders.set(s.reminders); com.rudi.game.story.Reminders.enabled = s.reminders
                 readAloud.set(s.readAloud); sadNotice.set(s.sadNotice)
                 relaxed.set(s.relaxedGames)

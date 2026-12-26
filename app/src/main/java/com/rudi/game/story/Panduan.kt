@@ -28,6 +28,9 @@ object Panduan {
         Guide("puasa", "Puasa Ramadan", "Kamu sedang berpuasa. Makan dan minum ditahan sampai magrib, pukul ${World.clockText(Puasa.MAGRIB)}. Lapar dan haus siang hari itu wajar; ${Needs.LABEL[Needs.ENERGI]} dan ${Needs.LABEL[Needs.WARAS]} dijaga dengan istirahat. Sahur sebelum imsak membuat hari lebih ringan. Kalau Kesehatanmu hampir habis, kamu sakit dan boleh berbuka.") { w ->
             Puasa.fasting(w)
         },
+        Guide("percaya", "Kepercayaan", "Selain kedekatan, tiap orang punya kepercayaan padamu, mulai dari 50. Jawaban jujur menaikkannya sedikit. Kebohongan dicatat, dan kalau suatu hari terbongkar, kepercayaan turun banyak. Lihat angkanya di Info kontak. Orang yang tidak percaya padamu menolak saat kamu menyatakan perasaan.") { w ->
+            w.vars.keys.any { it.startsWith("percaya_") }
+        },
         Guide("pagi", "Pagi tersimpan sendiri", "Setiap pagi disimpan otomatis sebagai Awal hari, untuk tiga pagi terakhir. Kalau ingin mengulang sebuah hari, buka Pengaturan > Muat permainan. Untuk simpanan yang tetap, pakai Pengaturan > Simpan permainan.") { w ->
             w.ending == null && w.day >= 2
         },

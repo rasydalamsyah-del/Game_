@@ -77,6 +77,30 @@ object Lowongan {
     fun asked(w: World, o: Opening): Int = o.needs - if (helped(w, o)) 10 else 0
     fun passes(w: World, o: Opening): Boolean = Campus.stat(w, o.stat) >= asked(w, o)
 
+    /** The test's pass mark: the mini game's score, plus 15 for a word from inside and 2 for each point over what is asked. */
+    const val PASS = 60
+    const val INSIDE_BONUS = 15
+    fun testTotal(w: World, o: Opening, score: Int): Int =
+        score + (if (helped(w, o)) INSIDE_BONUS else 0) + 2 * (Campus.stat(w, o.stat) - asked(w, o)).coerceAtLeast(0)
+
+    /**
+     * The city job you hold that [o]'s shifts would run into: the same part of the day, a shared day,
+     * and both together longer than that part of the day. "Bantu di bengkel: Rabu, Sabtu" or null.
+     */
+    fun clash(w: World, o: Opening): String? {
+        val job = Content.jobs.firstOrNull { it.id == o.job } ?: return null
+        for (other in Content.jobs) {
+            if (other.id == job.id || !hired(w, other.id) || other.id !in ids) continue
+            val slot = job.cond.slots.intersect(other.cond.slots).firstOrNull() ?: continue
+            val length = (Slot.values().getOrNull(slot.ordinal + 1)?.start ?: 24 * 60) - slot.start
+            val days = job.shifts.intersect(other.shifts)
+            if (days.isEmpty() || job.minutes + other.minutes <= length) continue
+            val names = listOf(2, 3, 4, 5, 6, 0, 1).filter { it in days }.joinToString(", ") { Campus.DAY_NAMES[it] }
+            return "${other.title}: $names ${slot.label.lowercase()}"
+        }
+        return null
+    }
+
     fun whyNot(e: Engine, o: Opening): String? {
         val w = e.w
         val last = appliedDay(w, o.job)
@@ -93,14 +117,15 @@ object Lowongan {
     }
 
     /** Hand in your papers. Returns a line for the toast, or null. */
-    fun apply(e: Engine, o: Opening): String? {
+    fun apply(e: Engine, o: Opening, score: Int = 80): String? {
         if (whyNot(e, o) != null) return null
         val w = e.w
         e.pay(-FEE, papers(w))
         w.vars["lamar_${o.job}"] = w.day
+        w.vars["tes_lamar_${o.job}"] = score
         w.flags += "lamar_tunggu_${o.job}"
         e.advance(MINUTES)
-        return "Lamaran ke ${o.employer} sudah diserahkan. Jawabannya besok pagi."
+        return "Lamaran ke ${o.employer} sudah diserahkan, dengan nilai tes $score. Jawabannya besok pagi."
     }
 
     /** Every morning: the answers to yesterday's applications. */
@@ -111,13 +136,15 @@ object Lowongan {
             w.flags -= "lamar_tunggu_${o.job}"
             val job = Content.jobs.first { it.id == o.job }
             val inside = if (helped(w, o)) " ${Content.contact(o.insider!!)?.name} sudah menitipkan namamu." else ""
-            if (passes(w, o)) {
+            val score = w.vars.remove("tes_lamar_${o.job}") ?: 80
+            if (passes(w, o) && testTotal(w, o, score) >= PASS) {
                 e.unlock("job:${o.job}")
                 w.vars["kerja_mulai_${o.job}"] = w.day
                 val days = if (job.shifts.isEmpty()) "" else " Shift tiap ${job.shiftText}."
                 e.notify("work", "Lamaran diterima", "${o.employer}: kamu mulai bekerja. ${job.title}, ${Kos.rp(job.pay)} per shift.$days$inside")
             } else {
-                e.notify("work", "Lamaran belum diterima", "${o.employer} mencari yang ${Campus.statName(o.stat)}-nya minimal ${asked(w, o)}. Coba lagi setelah seminggu.$inside")
+                val why = if (!passes(w, o)) "mencari yang ${Campus.statName(o.stat)}-nya minimal ${asked(w, o)}" else "menilai tesmu belum cukup (nilai tes $score)"
+                e.notify("work", "Lamaran belum diterima", "${o.employer} $why. Coba lagi setelah seminggu.$inside")
             }
         }
     }

@@ -2,7 +2,7 @@ package com.rudi.game.story
 
 /** The two group chats: Tim Administrasi (Pak Harun, Dita, Yoga) and Anak Tunas Senja (Aira, Bima, Sekar). */
 object GroupChats {
-    val beats: List<Beat> = listOf(
+    val beats: List<Beat> by lazy { listOf(
 
         // Day 2, Sunday: Bima makes the old classmates' group
         Beat("gs_d2a", "grup_sd", Cond(dayFrom = 2, dayTo = 2, from = 21 * 60), listOf(
@@ -312,11 +312,79 @@ object GroupChats {
             Msg(false, "Dari sini aku juga bisa lihat bulannya. Bulan yang sama, hihi", from = "sekar"),
             Msg(false, "Siap. Aku kirim seratus foto, sembilan puluhnya burem wkwk", from = "bima"),
         ), listOf(
-            Reply("Nanti aku kirim foto lentera paling tinggi buat kamu, Sekar.", emptyList(), listOf(
+            Reply("Nanti aku kirim foto lentera paling tinggi buat kamu, Sekar.", listOf(Effect.Note("Janji: foto lentera untuk Sekar", "Kirim foto lentera dari Bukit Senja ke grup Anak Tunas Senja, lewat tombol Foto di chat grup.")), listOf(
                 Msg(false, "Makasih! Aku tunggu ya", from = "sekar"),
                 Msg(false, "jangan lupa fotoin langitnya juga, hehe", from = "aira"))),
             Reply("Sampai ketemu, semua.", emptyList(), listOf(
                 Msg(false, "sampai nanti, {nama}", from = "aira"))),
         )),
-    )
+    ) + later }
+
+    private fun g(who: String, text: String) = Msg(false, text, from = who)
+    private val LIFE = setOf(Life.DONE)
+
+    /**
+     * After Bab 1 the two groups live slowly: Aira's first photo on the harbour platform with Sekar,
+     * each Idul Fitri, the start of each year at the office, and your graduation.
+     */
+    private val later: List<Beat> by lazy {
+        val r = Tanggal.ramadans.filter { it.lebaran in (World.LAST_DAY + 1)..Life.WRITTEN_DAYS }
+        listOf(
+            Beat("gs_peron", "grup_sd", Cond(dayFrom = World.LAST_DAY + 1, dayTo = World.LAST_DAY + 3, from = 18 * 60, all = LIFE), listOf(
+                g("sekar", "Foto pertama di peron, sesuai janji!"),
+                g("sekar", "Aku dan Aira di Stasiun Pelabuhan. Dia bawa ransel segede kulkas"),
+                g("aira", "jangan dibesar-besarkan, hehe. makasih sudah jemput, sekar"),
+                g("bima", "Sekar, titip Aira ya. Kalau dia lupa makan, laporin ke grup"),
+            ), listOf(
+                Reply("Titip Aira, Sekar. Makasih.", listOf(friend("sekar", 1)), listOf(g("sekar", "Siap. Kamarnya cuma dua gang dari rumahku"))),
+                Reply("Akhirnya kalian satu kota.", emptyList(), listOf(g("aira", "tinggal kamu dan bima yang jauh, hehe"))),
+            )),
+            // Sekar, the friend in Kota Pelabuhan: a word about Aira when she is busy.
+            Beat("gs_sekar_kabar", "grup_sd", Cond(dayFrom = 300, dayTo = 300, from = 19 * 60, all = LIFE), listOf(
+                g("sekar", "Laporan cuaca dari Kota Pelabuhan: Aira lagi dikejar laporan praktikum"),
+                g("sekar", "Tadi aku antar martabak ke kosnya. Dia titip salam, katanya nanti chat"),
+            ), listOf(
+                Reply("Makasih, Sekar. Salam balik buat dia.", listOf(friend("sekar", 1)), listOf(g("sekar", "Siap, aku sampaikan"))),
+            )),
+            Beat("gs_wisuda", "grup_sd", Cond(from = 19 * 60, all = LIFE + setOf("wisuda_selesai")), listOf(
+                g("bima", "SARJANA! Anak Tunas Senja ada yang sarjana!"),
+                g("sekar", "Selamat ya! Bu Ratna pasti bangga"),
+                g("aira", "selamat, {nama}. aku lihat fotomu pakai toga, cocok"),
+            ), listOf(
+                Reply("Makasih semua. Ini juga berkat kalian.", listOf(friend("bima", 1), friend("sekar", 1)), listOf(g("bima", "Traktirannya kapan?"))),
+            )),
+            Beat("gk_wisuda", "grup_kantor", Cond(from = 16 * 60, all = LIFE + setOf("wisuda_selesai")), listOf(
+                g("dita", "Selamat wisuda! Dulu mahasiswa baru yang bingung cari ruang TU, sekarang sarjana"),
+                g("harun", "Selamat. Kerja kerasmu di kantor ini tidak saya lupakan."),
+                g("yoga", "Selamat! Map biru yang dulu kamu pinjam masih di rakku, hehe"),
+            ), listOf(
+                Reply("Terima kasih, Pak Harun, Kak Dita, Yoga.", listOf(friend("harun", 1), friend("dita", 1)), listOf(g("dita", "Sukses terus ya"))),
+            )),
+        ) + r.flatMap { x ->
+            listOf(
+                Beat("gs_lebaran_${x.lebaran}", "grup_sd", Cond(dayFrom = x.lebaran, dayTo = x.lebaran, from = 8 * 60, all = LIFE), listOf(
+                    g("bima", "Mohon maaf lahir dan batin, Anak Tunas Senja!"),
+                    g("sekar", "Minal aidin wal faizin. Ketupat di rumahku sudah habis duluan"),
+                    g("aira", "maaf lahir batin semua. kangen kumpul lengkap"),
+                ), listOf(
+                    Reply("Mohon maaf lahir dan batin juga, semua.", listOf(friend("sekar", 1)), listOf(g("bima", "Lebaran depan reuni beneran ya"))),
+                )),
+                Beat("gk_lebaran_${x.lebaran}", "grup_kantor", Cond(dayFrom = x.lebaran, dayTo = x.lebaran, from = 9 * 60, all = LIFE), listOf(
+                    g("harun", "Selamat Hari Raya Idul Fitri. Mohon maaf lahir dan batin."),
+                    g("dita", "Maaf lahir batin, tim! Kantor buka lagi sesudah cuti bersama"),
+                ), listOf(
+                    Reply("Mohon maaf lahir dan batin, Pak, Kak.", listOf(friend("harun", 1)), listOf(g("yoga", "Sama-sama!"))),
+                )),
+            )
+        } + (1..3).map { y ->
+            // The first Monday of a new academic year: the office gets ready for the new students.
+            Beat("gk_tahun_$y", "grup_kantor", Cond(dayFrom = y * World.YEAR_DAYS + 1, dayTo = y * World.YEAR_DAYS + 3, from = 8 * 60, all = LIFE), listOf(
+                g("dita", "Tahun ajaran baru! Mahasiswa baru mulai daftar ulang minggu ini"),
+                g("harun", "Berkas daftar ulang ada di rak kedua. Kita kerjakan seperti biasa."),
+                g("yoga", "Aku siap jadi penunjuk jalan ruang TU lagi"),
+            ), listOf(
+                Reply("Semangat, tim. Aku ingat dulu juga bingung.", listOf(friend("dita", 1)), listOf(g("dita", "Hehe. Kamu dulu tanya jalan ke Yoga dua kali"))),
+            ))
+        }
+    }
 }

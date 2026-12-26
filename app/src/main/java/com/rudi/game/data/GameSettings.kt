@@ -51,6 +51,11 @@ class GameSettings(private val context: Context) {
         get() = p.getBoolean("vibrate", true)
         set(v) = p.edit().putBoolean("vibrate", v).apply()
 
+    /** Getar saat telepon masuk: the phone in the game vibrates while it rings (on from the start). */
+    var vibrateRing: Boolean
+        get() = p.getBoolean("vibrateRing", true)
+        set(v) = p.edit().putBoolean("vibrateRing", v).apply()
+
     /**
      * Gerakan latar. Until the player sets it, it follows the phone: off when Android's animations are
      * turned off (Hapus animasi, often for motion sickness) or Penghemat baterai is on.

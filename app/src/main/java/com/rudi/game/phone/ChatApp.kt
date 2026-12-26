@@ -32,6 +32,7 @@ import com.rudi.game.ui.bounceOnPress
 import com.rudi.game.ui.dp
 import com.rudi.game.ui.dpf
 import com.rudi.game.ui.haptic
+import com.rudi.game.ui.hapticChoice
 import com.rudi.game.ui.roundRect
 import com.rudi.game.ui.shake
 import kotlin.math.sin
@@ -415,12 +416,14 @@ class ChatApp(private val h: PhoneHost) {
             val beat = e.pendingReply(ct.id)
             if (beat != null) {
                 beat.replies.forEachIndexed { i, r ->
-                    val b = c.ptext(r.text, 15f, t.text, bold = true, gravity = Gravity.CENTER).apply {
-                        background = roundRect((t.accent and 0x00FFFFFF) or 0x22000000, c.dpf(24), t.accent, c.dp(1.5f))
+                    val afford = e.canAfford(r)
+                    val label = if (afford) r.text else "${r.text}\nUangmu kurang (${com.rudi.game.data.SaveStore.money(e.replyCost(r))})"
+                    val b = c.ptext(label, 15f, if (afford) t.text else t.textDim, bold = true, gravity = Gravity.CENTER).apply {
+                        background = roundRect((t.accent and 0x00FFFFFF) or 0x22000000, c.dpf(24), if (afford) t.accent else t.textDim, c.dp(1.5f))
                         setPadding(c.dp(16), c.dp(12), c.dp(16), c.dp(12))
                         isClickable = true
                         bounceOnPress()
-                        setOnClickListener { haptic(); pick(beat, i) }
+                        setOnClickListener { if (afford) { hapticChoice(); pick(beat, i) } else shake() }
                     }
                     box.addView(b, W.lp().apply { bottomMargin = c.dp(8) })
                     b.alpha = 0f; b.translationY = c.dpf(20)

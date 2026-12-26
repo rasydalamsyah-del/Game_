@@ -122,8 +122,16 @@ fun View.haptic() {
     }
 }
 
-/** Side-to-side wiggle, used for "not available" taps. */
+/** A firmer one when a choice that shapes the story is made (a reply, a scene choice). */
+fun View.hapticChoice() {
+    if (GameSettings(context).vibrate) {
+        performHapticFeedback(if (android.os.Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.LONG_PRESS)
+    }
+}
+
+/** Side-to-side wiggle, used for "not available" taps; also felt, as a refusal. */
 fun View.shake() {
+    if (GameSettings(context).vibrate && android.os.Build.VERSION.SDK_INT >= 30) performHapticFeedback(HapticFeedbackConstants.REJECT)
     val d = context.dpf(10)
     ObjectAnimator.ofFloat(this, "translationX", 0f, -d, d, -d * 0.7f, d * 0.7f, -d * 0.3f, d * 0.3f, 0f)
         .setDuration(380)

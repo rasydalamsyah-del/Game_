@@ -24,7 +24,11 @@ object Catalog {
         Item("buku", "Novel", 55_000, "hiburan", "Novel tentang kota pelabuhan. Bisa dibaca tiap malam.", n(Needs.WARAS to 12), gift = true),
         Item("tiket_bioskop", "Tiket bioskop", 50_000, "hiburan", "Satu tiket film malam ini.", n(Needs.WARAS to 20), gift = true),
         // Hadiah
-        Item("bunga", "Buket bunga", 45_000, "hadiah", "Mawar dan melati dibungkus kertas cokelat.", gift = true),
+        Item("bunga", "Buket bunga", 45_000, "hadiah", "Mawar dan melati dibungkus kertas cokelat. Kata Bu Melati: untuk yang ingin kamu buat tersenyum hari ini.", gift = true),
+        // Toko Bunga Melati's own: plants that keep growing, each with what Bu Melati says it means.
+        Item("pot_melati", "Melati dalam pot", 40_000, "hadiah", "Melati putih di pot tanah liat. Kata Bu Melati: untuk rumah dan ketulusan, wanginya keluar tiap malam.", gift = true),
+        Item("tanaman_pot", "Tanaman pot kecil", 30_000, "hadiah", "Sirih gading di pot kecil, gampang dirawat. Kata Bu Melati: untuk yang mau merawat sesuatu bersama.", gift = true),
+        Item("bunga_matahari", "Bunga matahari", 35_000, "hadiah", "Tiga tangkai bunga matahari. Kata Bu Melati: untuk semangat, cocok sebelum ujian.", gift = true),
         Item("cokelat", "Cokelat batangan", 25_000, "hadiah", "Cokelat susu dengan pita kecil.", n(Needs.MAKAN to 5, Needs.WARAS to 5), gift = true),
         Item("pembatas", "Pembatas buku kayu", 35_000, "hadiah", "Ukiran tangan. Disimpan untuk Aira di malam festival.", gift = true),
         // Only the mall sells it (its shop lists every item); "Lamar" in a chat's Ajak uses it.
@@ -34,6 +38,7 @@ object Catalog {
         Item("kartu_lebaran", "Kartu Lebaran", 12_000, "hadiah", "Kartu bergambar ketupat dan lentera dari Toko Buku Kenanga.", gift = true),
         Item("agenda", "Agenda tahun baru", 28_000, "hadiah", "Agenda bersampul kain dari Toko Buku Kenanga, untuk tahun yang baru.", gift = true),
         Item("nasi_bungkus", "Nasi bungkus Bu Sri", 0, "makanan", "Nasi, sayur dan tempe dalam daun pisang, dari Warung Bu Sri.", n(Needs.MAKAN to 30)),
+        Item("nasi_kotak", "Nasi kotak Rumah Sakit Harapan", 0, "makanan", "Nasi, sayur bening dan telur rebus dari IGD, disimpan untuk berbuka.", n(Needs.MAKAN to 30, Needs.MINUM to 5)),
         Item("takjil", "Takjil dari pasar takjil", 0, "makanan", "Kolak pisang, dua gorengan dan es buah dalam plastik, untuk berbuka.", n(Needs.MAKAN to 15, Needs.MINUM to 20, Needs.WARAS to 3)),
         Item("kolak", "Kolak pisang dari tetangga", 0, "makanan", "Sebungkus kolak pisang hangat dari kamar sebelah, untuk berbuka.", n(Needs.MAKAN to 10, Needs.MINUM to 10, Needs.WARAS to 3)),
         Item("beras", "Beras kiriman Ibu", 0, "kebutuhan", "Sekantong kecil beras dari rumah, cukup untuk sekali masak nasi di kos.", emptyMap()),
@@ -102,7 +107,7 @@ object Catalog {
         Shop("warung", "Warung Bu Sri", "warung", listOf("nasi_goreng", "mi_instan", "teh", "air_mineral", "keripik", "roti", "bahan_masak")),
         Shop("minimarket", "Minimarket 24 Jam", "minimarket", listOf("roti", "mi_instan", "keripik", "air_mineral", "teh", "susu", "jus", "cokelat", "obat_flu", "vitamin", "baterai", "bahan_masak")),
         Shop("mall", "Mal Pelabuhan Senja", "mall", items.map { it.id }),
-        Shop("toko_bunga", "Toko Bunga Melati", "toko_bunga", listOf("bunga", "cokelat")),
+        Shop("toko_bunga", "Toko Bunga Melati", "toko_bunga", listOf("bunga", "pot_melati", "tanaman_pot", "bunga_matahari", "cokelat")),
         Shop("kafe", "Kafe Lentera", "kafe", listOf("kopi", "teh", "jus", "kue")),
         Shop("pasar", "Lapak Pasar Malam", "pasar", listOf("sate", "keripik", "teh", "air_mineral")),
         // Online: the Belanja app.
@@ -122,6 +127,7 @@ object Catalog {
         "senjamart" to "Belanja harian diantar ke rumah",
         "kirimcepat" to "Makanan hangat dari dapur kota",
         "gadgetku" to "Konsol, buku, dan tiket. Tiba besok",
+        "toko_bunga" to "Bu Melati menyapa dari balik ember bunga: \"Mau untuk siapa? Tiap bunga punya artinya, ketuk saja untuk tahu.\"",
     )
 
     /** A clue shown on a locked online shop. */

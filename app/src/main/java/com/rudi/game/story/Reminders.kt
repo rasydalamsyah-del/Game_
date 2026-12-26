@@ -26,6 +26,7 @@ object Reminders {
                 s.cond.at == place && ev.day in s.cond.dayFrom..s.cond.dayTo && s.id in w.doneEvents
             }
         }
+        if (Susulan.isMakeup(ev)) return false     // its line leaves Kalender once taken (Cond none = done)
         if (ev.open == "work") {
             // "Susun presentasi bersama Dita (Kerja)" is the job "Presentasi bersama Dita".
             val title = ev.title.lowercase()

@@ -177,7 +177,7 @@ class KuliahApp(private val h: PhoneHost) {
             gap(c.ptext("Belajar sekarang menyiapkan ${q.title} ${Campus.course(q.course, q.day).name} $when_. " + if (ready) "Kamu sudah belajar untuk ujian ini." else "Belajar dulu supaya nilainya lebih baik.", 13f, t.textDim))
         }
         // A makeup exam Pak Seno granted: when, where, and the button on its day.
-        com.rudi.game.story.Susulan.pending(w).firstOrNull()?.let { q ->
+        for (q in com.rudi.game.story.Susulan.pending(w)) {
             val box = W.card(c)
             box.addView(c.ptext("Ujian susulan ${Campus.course(q.course, q.day).name}", 15f, t.text, bold = true))
             box.addView(c.ptext("${com.rudi.game.story.Tanggal.full(com.rudi.game.story.Susulan.day(q))}, pukul ${com.rudi.game.story.World.clockText(com.rudi.game.story.Susulan.FROM)} sampai ${com.rudi.game.story.World.clockText(com.rudi.game.story.Susulan.UNTIL)} di Kampus. Nilai paling tinggi ${com.rudi.game.story.Susulan.CAP}.", 12.5f, t.textDim), W.lp().apply { topMargin = c.dp(2) })

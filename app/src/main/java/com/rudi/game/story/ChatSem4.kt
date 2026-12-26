@@ -102,19 +102,19 @@ object ChatSem4 {
             Reply("Terima kasih infonya, Pak.", emptyList(), listOf(t("Sama-sama."), t("Semoga lain kali."))),
         )),
         // Day 446, Wednesday: Pak Seno reads the draft (Lomba.essayChance).
-        Beat("seno_s4e", "seno", d(446, 19, all = setOf("peluang_lomba_kuat")), listOf(
+        Beat("seno_s4e", "seno", d(446, 12, all = setOf("peluang_lomba_kuat")), listOf(
             t("Saya sudah membaca draf kalian. Menurut saya peluangnya kuat."),
-            t("Rapikan daftar pustakanya. Kirim paling lambat {tgl:448} dari perpustakaan kampus."),
+            t("Rapikan daftar pustakanya. Naskahnya kalian kirim {tgl:448} dari perpustakaan kampus, sesudah sore terakhir menulis."),
         ), listOf(Reply("Baik, Pak. Terima kasih.", listOf(friend("seno", 1)), listOf(t("Sama-sama."), t("Saya bangga pada tim ini."))))),
-        Beat("seno_s4f", "seno", d(446, 19, all = setOf("peluang_lomba_imbang")), listOf(
+        Beat("seno_s4f", "seno", d(446, 12, all = setOf("peluang_lomba_imbang")), listOf(
             t("Saya sudah membaca draf kalian. Peluangnya imbang."),
             t("Bagian datanya masih tipis. Satu atau dua sore lagi di perpustakaan akan sangat membantu."),
-            t("Kirim paling lambat {tgl:448}."),
+            t("Naskahnya kalian kirim {tgl:448} dari perpustakaan kampus, jadi masih ada sore ini dan besok."),
         ), listOf(Reply("Kami tambah datanya, Pak.", listOf(friend("seno", 1)), listOf(t("Bagus."), t("Jujur pada data, itu saja."))))),
-        Beat("seno_s4g", "seno", d(446, 19, all = setOf("peluang_lomba_tipis")), listOf(
+        Beat("seno_s4g", "seno", d(446, 12, all = setOf("peluang_lomba_tipis")), listOf(
             t("Saya sudah membaca draf kalian. Terus terang, peluangnya masih tipis."),
             t("Naskahnya baru kerangka. Kalau bisa, luangkan sore-sore terakhir di perpustakaan."),
-            t("Kirim paling lambat {tgl:448}. Apa pun hasilnya, menulis itu sendiri pelajaran."),
+            t("Naskahnya kalian kirim {tgl:448}. Apa pun hasilnya, menulis itu sendiri pelajaran."),
         ), listOf(Reply("Saya usahakan, Pak.", listOf(friend("seno", 1)), listOf(t("Baik."), t("Saya tunggu."))))),
         Beat("nayla_s4d", "nayla", d(449, 9, all = setOf("naskah_tak_terkirim")), listOf(
             t("Kemarin batas kirimnya lewat"),
@@ -125,7 +125,18 @@ object ChatSem4 {
             t("Putri yang menekan tombol kirim kemarin malam, jam 22.58"),
             t("Kamu nggak sempat datang ke perpustakaan, jadi kami rapikan berdua"),
             t("Bagianmu tetap ada. Namamu juga"),
-        ), listOf(Reply("Maaf aku nggak datang. Makasih, Nay.", listOf(friend("nayla", 1), friend("putri", 1)), listOf(t("Nggak apa-apa"), t("Pengumumannya {tgl:456}"))))),
+        ), listOf(
+            Reply("Maaf aku nggak datang. Makasih, Nay.", listOf(friend("nayla", 1), friend("putri", 1), Percaya.honest("nayla")), listOf(t("Nggak apa-apa"), t("Pengumumannya {tgl:456}"))),
+            // A small lie: easier now, noted (Percaya). Putri sees the laptop in class two days later.
+            Reply("Laptopku rusak kemarin, Nay. Maaf.", Percaya.lie("nayla", "laptop") + friend("putri", 1), listOf(t("Yah. Semoga cepat bisa dipakai lagi"), t("Pengumumannya {tgl:456}"))),
+        )),
+        Beat("nayla_s4_laptop", "nayla", d(451, 19, all = setOf("bohong_laptop")), listOf(
+            t("Tadi Putri lihat kamu pakai laptop di kelas pagi. Katanya nyala dan baik-baik saja"),
+            t("Aku nggak marah soal naskahnya. Tapi kenapa nggak bilang saja nggak sempat?"),
+        ), listOf(
+            Reply("Maaf, Nay. Aku malu, jadi cari alasan.", listOf(Percaya.change("nayla", 5)), listOf(t("Makasih sudah jujur sekarang"), t("Lain kali bilang saja. Aku lebih suka tahu"))),
+            Reply("Laptopnya memang sempat rusak kok.", emptyList(), listOf(t("Oke"))),
+        ), effects = Percaya.found("nayla", "laptop")),
         Beat("nayla_s4a", "nayla", d(456, 19, all = setOf("juara_karya_tulis", "ke_desa_penelitian")), listOf(
             t("Pengumuman lomba sudah keluar"),
             t("Kita juara 2 tingkat provinsi! Dapat uang pembinaan Rp 1.500.000 dibagi tiga"),
@@ -291,7 +302,7 @@ object ChatSem4 {
             Say("", "Kotak suara ditutup pukul tiga. Panitia menghitung di ruang himpunan."),
             Say("Fikri", "Hasilnya diumumkan malam ini. Apa pun hasilnya, kamu sudah berdiri di sana.", Mood.SENYUM),
         ), effects = listOf(Effect.Need(Needs.WARAS, -4), Effect.Time(60))),
-        Scene("kirim_naskah", "Mengirim naskah lomba", Cond(dayFrom = 446, dayTo = 448, from = 13 * 60, until = 22 * 60, at = "kantor", all = LIFE + setOf("lomba_karya_tulis"), none = setOf(Lomba.SENT), minVar = Lomba.NASKAH to 1), listOf(
+        Scene("kirim_naskah", "Mengirim naskah lomba", Cond(dayFrom = 448, dayTo = 448, from = 13 * 60, until = 22 * 60, at = "kantor", all = LIFE + setOf("lomba_karya_tulis"), none = setOf(Lomba.SENT), minVar = Lomba.NASKAH to 1), listOf(
             Say("", "Perpustakaan kampus hampir kosong. Putri membaca naskah dari layar laptop dengan suara pelan, Nayla mencocokkan angka di tabel."),
             Say("Putri", "Halaman tujuh sudah. Daftar pustaka sudah. Tinggal kamu yang tekan tombolnya.", Mood.SENYUM),
             Choose(listOf(

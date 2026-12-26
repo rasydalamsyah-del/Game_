@@ -382,7 +382,13 @@ object Content {
         }
         val pick = (w.day + m / 90) % 2
         return when (contact) {
-            "aira" -> when (w.slot) {
+            // After the festival Aira lives in Kota Pelabuhan: lectures, the harbour library, the night bus home.
+            "aira" -> if (w.day > World.LAST_DAY) when (w.slot) {
+                Slot.PAGI -> if (pick == 0) "Aira tidak mengangkat. Pagi begini dia ada kuliah di kampusnya di Kota Pelabuhan." else "Aira tidak mengangkat. Mungkin dia sedang di angkot ke kampus."
+                Slot.SIANG -> if (pick == 0) "Aira tidak mengangkat. Dia sedang praktikum, HP-nya di loker." else "Aira tidak mengangkat. Mungkin dia sedang makan siang bersama teman sekelasnya."
+                Slot.SORE -> if (pick == 0) "Aira tidak mengangkat. Sore begini dia biasa membaca di perpustakaan dekat pelabuhan." else "Aira tidak mengangkat. Mungkin dia sedang jalan di dermaga, katanya sinyal di sana lemah."
+                Slot.MALAM -> "Aira tidak mengangkat. Mungkin dia sedang mengerjakan tugas. Nanti dia chat."
+            } else when (w.slot) {
                 Slot.PAGI -> if (pick == 0) "Aira tidak mengangkat. Pagi begini dia sedang mengepak kardus di rumah." else "Aira tidak mengangkat. Mungkin dia sedang di jalan ke kantor pos."
                 Slot.SIANG -> if (pick == 0) "Aira tidak mengangkat. Dia sedang mengurus surat pindah, nanti dia chat." else "Aira tidak mengangkat. Mungkin sedang membantu ibunya memilah barang."
                 Slot.SORE -> "Aira tidak mengangkat. Sore begini dia suka jalan sendiri tanpa melihat HP."
@@ -638,7 +644,7 @@ object Content {
 
     // ---------------------------------------------------------------- calendar
 
-    val calendar = ChatBab2.calendar + ChatBab3.calendar + ChatBab4.calendar + ChatBab5.calendar + ChatBab6.calendar + ChatBab7.calendar + ChatSem2a.calendar + ChatSem2b.calendar + ChatSem3.calendar + ChatSem4.calendar + KotaHidup.calendar + AiraJauh.calendar + ChatTahun3.calendar + ChatTahun4.calendar + listOf(
+    val calendar = ChatBab2.calendar + ChatBab3.calendar + ChatBab4.calendar + ChatBab5.calendar + ChatBab6.calendar + ChatBab7.calendar + ChatSem2a.calendar + ChatSem2b.calendar + ChatSem3.calendar + ChatSem4.calendar + KotaHidup.calendar + AiraJauh.calendar + Susulan.calendar + ChatTahun3.calendar + ChatTahun4.calendar + listOf(
         CalEvent(1, "19.00", "Ketemu Aira di Bukit Senja", open = "map:bukit"),
         CalEvent(2, "16.00", "Futsal di Taman Kota", Cond(all = setOf("futsal_ya")), open = "map:taman"),
         CalEvent(Days.TICKET, "16.00", "Temani Aira beli tiket di Stasiun", Cond(all = setOf("temani")), open = "map:stasiun"),
@@ -678,6 +684,9 @@ object Content {
         "aira" to setOf("bukit", "stasiun", "taman", "kafe", "pasar", "kantor", "sekolah", "pantai", "rumah"),
         "bima" to setOf("taman", "lapangan", "gym"),
         "dita" to setOf("kafe", "bioskop", "kantor"),
+        // Anak Tunas Senja: the lanterns Sekar asked for on day 14, and the places they grew up around.
+        "grup_sd" to setOf("bukit", "sekolah", "taman"),
+        "sekar" to setOf("bukit", "sekolah"),
     )
 
     /** Whether [who] would answer a photo of [place] with something of their own. */
@@ -709,6 +718,16 @@ object Content {
                 "bioskop" -> listOf("Filmnya masih diputar? Bagus kan") to emptyList()
                 "kantor" -> listOf("Di kampus jam segini? Kamu ambil shift tambahan ya") to emptyList()
                 else -> listOf("Bagus! Kamu ada bakat motret") to emptyList()
+            }
+            "grup_sd" -> when (ph.location) {
+                "bukit" -> (if (festival) listOf("@sekar:Lenteranya!! Makasih, kamu ingat", "@sekar:Aku jadikan wallpaper", "@bima:Fotoku sembilan puluhnya burem, punyamu yang paling bagus") else listOf("@sekar:Bukit Senja! Kangen", "@bima:Kapan kita kumpul lagi di sana")) to listOf(friend("sekar", 1))
+                "sekolah" -> listOf("@sekar:SD kita! Pohon ketapangnya masih ada", "@bima:Dulu aku jatuh dari situ, ingat?") to listOf(friend("sekar", 1))
+                "taman" -> listOf("@bima:Taman kota, lapangan kita", "@sekar:Dulu kita main petak umpet di sana") to emptyList()
+                else -> listOf("@sekar:Bagus!") to emptyList()
+            }
+            "sekar" -> when (ph.location) {
+                "bukit" -> (if (festival) listOf("Lentera paling tinggi! Makasih, kamu menepati janji", "Aku simpan ya") else listOf("Bukit Senja, kangen")) to listOf(friend("sekar", 1))
+                else -> listOf("SD kita! Kangen jajan cilok di depan gerbang") to listOf(friend("sekar", 1))
             }
             "harun" -> listOf("Terima kasih. Tolong tetap fokus pada kuliah dan pekerjaan.") to emptyList()
             "ibu" -> listOf("Fotonya bagus, Nak.", "Jaga kesehatan ya.") to listOf(friend("ibu", 1))

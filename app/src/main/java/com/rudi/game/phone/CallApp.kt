@@ -81,7 +81,7 @@ class CallFlow(private val h: PhoneHost) {
         val row = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
         var ringing = true
         showing = true
-        fun close(after: () -> Unit) { ringing = false; com.rudi.game.audio.Audio.duck(false); h.sfx(Sfx.TAP); root.animate().alpha(0f).setDuration(250).withEndAction { container.removeView(root); showing = false; after() }.start() }
+        fun close(after: () -> Unit) { ringing = false; ringBuzz(false); com.rudi.game.audio.Audio.duck(false); h.sfx(Sfx.TAP); root.animate().alpha(0f).setDuration(250).withEndAction { container.removeView(root); showing = false; after() }.start() }
         row.addView(roundButton("Tolak", 0xFFE5484D.toInt(), "✕") {
             close { h.engine.answerCall(call, false); h.changed() }
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
@@ -103,7 +103,7 @@ class CallFlow(private val h: PhoneHost) {
         var rings = 1
         val ring = object : Runnable {
             override fun run() {
-                if (!ringing || root.parent == null) { com.rudi.game.audio.Audio.duck(false); return }
+                if (!ringing || root.parent == null) { ringBuzz(false); com.rudi.game.audio.Audio.duck(false); return }
                 if (com.rudi.game.audio.Audio.foreground) {
                     if (rings >= RINGS) {
                         // One notice is enough: the notification says it was missed and can be returned.
@@ -117,7 +117,23 @@ class CallFlow(private val h: PhoneHost) {
             }
         }
         h.sfx(Sfx.RING)
+        ringBuzz(true)
         root.postDelayed(ring, 2000)
+    }
+
+    /**
+     * The ring is felt too (Getar saat telepon masuk), so a call is not missed with the sound off: a
+     * repeating pattern while it rings, stopped when it is answered, turned down or missed.
+     */
+    private fun ringBuzz(on: Boolean) {
+        val v = c.getSystemService(android.content.Context.VIBRATOR_SERVICE) as? android.os.Vibrator ?: return
+        if (!on) { runCatching { v.cancel() }; return }
+        if (!com.rudi.game.data.GameSettings(c).vibrateRing || !com.rudi.game.audio.Audio.foreground || !v.hasVibrator()) return
+        val pattern = longArrayOf(0, 400, 800)
+        runCatching {
+            if (android.os.Build.VERSION.SDK_INT >= 26) v.vibrate(android.os.VibrationEffect.createWaveform(pattern, 0))
+            else @Suppress("DEPRECATION") v.vibrate(pattern, 0)
+        }
     }
 
     /** The player calls someone: a short "calling" screen, then their answer. */

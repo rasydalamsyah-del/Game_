@@ -103,15 +103,26 @@ object Pingsan {
         if (rice) {
             e.apply(listOf(Effect.Item("beras", RICE)))
             e.notify("chat", "Ibu", "Nak, Ibu kirim beras dari rumah lewat travel, sudah sampai di kos. Masak nasi sendiri ya, jangan sampai tidak makan.")
+        } else if (!first && w2.has("bohong_pingsan") && !w2.has("terbongkar_pingsan")) {
+            // The second time, the nurse tells Ibu it was hunger both times: "cuma pusing sedikit" comes out.
+            e.apply(Percaya.found("ibu", "pingsan"))
+            e.notify("chat", "Ibu", "Nak, perawatnya bilang ini kedua kalinya, dan dua-duanya karena kurang makan. Dulu kamu bilang cuma pusing sedikit. Lain kali jujur sama Ibu, ya. Ibu bukan marah, Ibu takut.")
         } else if (!helped && !first) e.notify("chat", "Ibu", "Nak, Ibu dengar kamu ke rumah sakit lagi. Makan yang teratur ya, jangan begadang. Ibu doakan dari sini.")
         e.refresh()
         val paid = if (bill > 0) "Perawat menyerahkan nota ${Kos.rp(bill)} yang sudah dibayar lewat Pay." else "Perawat bilang biayanya diberi keringanan kali ini."
-        val (said, advice) = nurse(why, atHome)
+        val (said, plain) = nurse(why, atHome)
+        // In Ramadan the nurse speaks of sahur and berbuka, and the box is kept for magrib (the drip has fed you).
+        val ramadan = Tanggal.ramadan(w2.day)
+        val advice = if (!ramadan) plain else when (why) {
+            "lapar" -> "Kalau puasa, jangan lewatkan sahur, dan berbuka dengan air dulu. Orang sakit boleh tidak puasa dan menggantinya nanti."
+            else -> "$plain Kalau puasa, sahur yang cukup dan berbuka tepat waktu. Kalau badan belum kuat, boleh tidak puasa dulu dan menggantinya nanti."
+        }
+        if (ramadan) e.apply(listOf(Effect.Item("nasi_kotak", 1)))
         return Scene("pingsan", "Bangun di IGD", Cond(), listOfNotNull(
             Line.Say("", if (onWaking) "Pagi itu kamu mencoba bangun dari kasur, tapi pandanganmu berkunang-kunang. Lalu semuanya gelap." else "Terakhir yang kamu ingat, pandanganmu berkunang-kunang di $where. Lalu semuanya gelap."),
             Line.Say("", if (onWaking) "Kamu sadar di ranjang IGD Rumah Sakit Harapan. Tetanggamu yang menemukanmu dan memanggil ambulans. Jam dinding menunjuk pukul delapan." else "Kamu bangun di ranjang IGD Rumah Sakit Harapan. Ada selang infus di tanganmu, dan jam dinding menunjuk pukul delapan pagi."),
             Line.Say("Perawat", said + " Infusnya sudah habis, kamu boleh pulang."),
-            Line.Say("", "$paid Ada nasi kotak dan sebotol air di meja samping ranjang. Kamu menghabiskannya."),
+            Line.Say("", if (ramadan) "$paid Ada nasi kotak di meja samping ranjang. Kata perawat, infusnya sudah cukup untuk pagi ini, jadi nasinya boleh kamu bawa pulang untuk berbuka. Nasi itu masuk Tas." else "$paid Ada nasi kotak dan sebotol air di meja samping ranjang. Kamu menghabiskannya."),
             if (helped) Line.Say("", "HP-mu bergetar. Ibu mengirim sebagian kiriman bulan depan lebih dulu, dengan pesan pendek: buat makan.") else null,
             if (rice) Line.Say("", "HP-mu bergetar. Ibu mengirim sekarung kecil beras dari rumah ke kosmu. Nasi bisa kamu masak sendiri di kamar, tanpa uang.") else null,
             Line.Say("Perawat", advice),

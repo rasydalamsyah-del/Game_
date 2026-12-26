@@ -159,15 +159,19 @@ class PayApp(private val h: PhoneHost) {
 
     private fun sendPage() {
         val body = W.col(c)
-        val people0 = com.rudi.game.story.Unlocks.contacts(e.w)
+        val people0 = com.rudi.game.story.Unlocks.contacts(e.w).filter { com.rudi.game.story.Kiriman.canSendTo(it) }
+        if (people0.isEmpty()) { h.toast("Belum ada kontak untuk dikirimi uang"); return }
         var to = people0.first().id
         body.addView(W.header(c, "Kirim ke"))
         val people = W.row(c)
         val chips = ArrayList<android.widget.TextView>()
         fun paint() = chips.forEachIndexed { i, chip ->
             val on = people0[i].id == to
-            chip.background = roundRect(if (on) Apps.PAY.color else t.surface, c.dpf(18))
+            chip.background = roundRect(if (on) W.darkenFor(Apps.PAY.color) else t.surface, c.dpf(18))
             chip.setTextColor(if (on) 0xFFFFFFFF.toInt() else t.text)
+            // TalkBack hears who is chosen, not only a colour.
+            chip.isSelected = on
+            chip.contentDescription = "Kirim ke ${people0[i].name}" + if (on) ", terpilih" else ""
         }
         val scrollRow = android.widget.HorizontalScrollView(c).apply { isHorizontalScrollBarEnabled = false; addView(people) }
         for (ct in people0) {
@@ -187,7 +191,19 @@ class PayApp(private val h: PhoneHost) {
             setTextColor(t.text); setHintTextColor(t.textDim); textSize = 22f * Themes.cur.textScale
             background = roundRect(t.surface, c.dpf(14)); setPadding(c.dp(16), c.dp(12), c.dp(16), c.dp(12))
         }
+        amount.filters = arrayOf(android.text.InputFilter.LengthFilter(9))
         body.addView(amount, W.lp())
+        // The amount read back with thousands dots as it is typed, so 150000 and 1500000 are told apart.
+        val readBack = c.ptext("", 14f, t.textDim)
+        amount.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, n: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, n: Int) {}
+            override fun afterTextChanged(s: android.text.Editable?) {
+                val v = s?.toString()?.toLongOrNull()
+                readBack.text = if (v == null || v <= 0) "" else "= " + SaveStore.money(v)
+            }
+        })
+        body.addView(readBack, W.lp().apply { topMargin = c.dp(4) })
         val quick = W.row(c).apply { setPadding(0, c.dp(8), 0, 0) }
         for (v in listOf(15_000L, 25_000L, 50_000L)) {
             quick.addView(W.pill(c, SaveStore.money(v), Apps.PAY.color).apply { setOnClickListener { amount.setText(v.toString()) } },

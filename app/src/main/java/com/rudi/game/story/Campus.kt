@@ -279,7 +279,7 @@ object Campus {
      * What studying now prepares: the nearest quiz in the next three days not studied for yet, so a weekend
      * before exam week readies Monday's and then Tuesday's, not Monday's twice. Then the nearest one.
      */
-    fun quizToStudy(w: World): Quiz? = quizzes.filter { it.day >= w.day && it.day - w.day <= 3 && quizKey(it) !in w.vars }
+    fun quizToStudy(w: World): Quiz? = Susulan.toStudy(w)?.takeIf { !prepared(w, it) } ?: quizzes.filter { it.day >= w.day && it.day - w.day <= 3 && quizKey(it) !in w.vars }
         .let { near -> near.firstOrNull { !prepared(w, it) } ?: near.firstOrNull() }
 
     // ------------------------------------------------------------ study and campus life

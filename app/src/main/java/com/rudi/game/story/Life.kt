@@ -100,6 +100,20 @@ object Life {
     private val FULL_AT get() = Tanggal.calendarIndex(World.LAST_DAY)
     /** Where the moon is in its cycle on [day]: 0 new, 0.5 full (the festival, day 14), back to 1. */
     fun moonPhase(day: Int): Double = ((Tanggal.calendarIndex(day) - FULL_AT) / LUNATION + 0.5).mod(1.0)
+    /**
+     * Whether a full moon falls on [day]'s dates: the night of the festival, then once a lunar month
+     * (a day of a break, which spans two or three dates, can hold it too).
+     */
+    fun fullOn(day: Int): Boolean {
+        if (day < 1) return false
+        val from = Tanggal.calendarIndex(day) - 0.5
+        val to = Tanggal.calendarIndex(day + 1) - 0.5
+        val k = kotlin.math.ceil((from - FULL_AT) / LUNATION)
+        return FULL_AT + k * LUNATION < to
+    }
+    /** Days from [day] to the next full moon (0 on the night itself), or null past [WRITTEN_DAYS]. */
+    fun daysToFull(day: Int): Int? = (0..40).firstOrNull { fullOn(day + it) }?.takeIf { day + it <= WRITTEN_DAYS + 30 }
+
     /** The calendar index (fraction) of the [k]th new moon after the story's start. */
     fun newMoon(k: Int): Double = FULL_AT - LUNATION / 2 + LUNATION * k
     /** The new moon that begins the first Ramadan: April of the first year (then about eleven dates earlier each year). */

@@ -509,6 +509,8 @@ class SettingsApp(private val h: PhoneHost, private val onLook: () -> Unit, priv
         item("Lihat panduan", "Cara bermain, kebutuhan, kuliah, Tas, puasa dan simpanan pagi") { (h as? com.rudi.game.PhoneActivity)?.showTips(all = true) }
         item("Ekspor simpanan", "Semua simpanan dalam satu file, untuk pindah HP atau berjaga-jaga") { (h as? com.rudi.game.PhoneActivity)?.exportSaves() }
         item("Impor simpanan", "Lanjutkan dari file simpanan yang pernah diekspor") { (h as? com.rudi.game.PhoneActivity)?.importSaves() }
+        if (com.rudi.game.data.SaveTransfer.backup(c).exists())
+            item("Kembalikan simpanan sebelum impor", "Simpanan dan pengaturan HP ini seperti sebelum impor terakhir") { (h as? com.rudi.game.PhoneActivity)?.undoImport() }
         item("Kredit", "Siapa saja yang membuat game ini") { CreditsPanel.open(h.overlay, c) }
         item("Kembali ke menu utama", "Progres disimpan otomatis") {
             h.overlay.confirm("Kembali ke menu utama?\nProgres disimpan otomatis.", "Kembali") { onQuit() }

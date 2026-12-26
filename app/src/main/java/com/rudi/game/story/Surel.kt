@@ -73,8 +73,16 @@ object Surel {
 
     val mails: List<Mail> by lazy {
         val campus = semesterMails() + wisudaMails()
-        campus + slipMails(campus.map { it.cond.dayFrom })
+        campus + slipMails(campus.map { it.cond.dayFrom }) + exchangeMail
     }
+
+    /**
+     * The "Menyusul" ending (bab1_akhir_susul): the exchange papers Kak Dita sent come back in the first
+     * break. Two places went to final-year students; the answer is honest and closes the promise (AiraJauh).
+     */
+    private val exchangeMail = listOf(Mail("surel_pertukaran", "Kantor Kerja Sama", "kerjasama@unsenja.sj", "Hasil seleksi pertukaran mahasiswa ke Kota Pelabuhan",
+        "Terima kasih sudah mendaftar program pertukaran satu semester ke Universitas Pelabuhan. Tahun ini hanya ada dua tempat, dan keduanya diberikan kepada mahasiswa tingkat akhir yang sedang meneliti di sana. Berkasmu lengkap dan dinilai baik, tetapi belum bisa kami terima. Program ini hanya dibuka sekali setahun dan tidak dibuka lagi untuk angkatanmu. Kami doakan kuliahmu lancar di Kota Senja.",
+        Cond(dayFrom = 120, from = 9 * 60, all = setOf(Life.DONE, "bab1_akhir_susul"))))
 
     // ------------------------------------------------------------- Idul Fitri
 

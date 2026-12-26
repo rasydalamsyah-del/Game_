@@ -96,12 +96,11 @@ class WorkApp(private val h: PhoneHost) {
                 val r = Lowongan.ask(e, o) ?: return@button
                 h.toast(r); h.changed(); h.nav.back(); h.openApp("work")
             }, W.lp().apply { topMargin = c.dp(8) })
+            // Shifts that would run into a job you already hold, before you apply.
+            if (!Lowongan.hired(e.w, o.job)) Lowongan.clash(e.w, o)?.let { card.addView(c.ptext("Bentrok dengan $it", 13f, W.ink(CLASH), bold = true), W.lp().apply { topMargin = c.dp(4) }) }
             val why = Lowongan.whyNot(e, o)
             if (why != null) card.addView(c.ptext(why, 13f, t.textDim), W.lp().apply { topMargin = c.dp(6) })
-            else card.addView(W.button(c, "Lamar", color = Apps.WORK.color) {
-                val r = Lowongan.apply(e, o) ?: return@button
-                h.toast(r); h.changed(); h.nav.back(); h.openApp("work")
-            }, W.lp().apply { topMargin = c.dp(8) })
+            else card.addView(W.button(c, "Lamar dan ikut tes", color = Apps.WORK.color) { applyTest(o, job) }, W.lp().apply { topMargin = c.dp(8) })
             body.addView(card, W.lp().apply { bottomMargin = c.dp(8) })
         }
     }
@@ -196,6 +195,37 @@ class WorkApp(private val h: PhoneHost) {
             h.overlay.confirm("Berhenti di tengah pekerjaan?\nKalau mulai lagi nanti, nilai tertinggi turun jadi ${nextCap(j)}.", "Berhenti", "Lanjut kerja", safeNo = true) { h.nav.back() }
             true
         }
+    }
+
+    /**
+     * Applying: a short round of the job's own mini game as the test. Its score, a word from inside
+     * and how far you are past what is asked decide the answer the next morning (Lowongan.testTotal).
+     */
+    private fun applyTest(o: Lowongan.Opening, j: Job) {
+        val relaxed = com.rudi.game.data.GameSettings(c).relaxedGames
+        val game: MiniGame = when (j.game) { JobGame.SORT -> SortGame(1, relaxed); JobGame.MATCH -> MatchGame(1, relaxed) }
+        val body = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; setPadding(c.dp(16), c.dp(14), c.dp(16), c.dp(24)) }
+        val status = c.ptext(game.hint, 15f, t.text, bold = true, gravity = Gravity.CENTER)
+        body.addView(status, W.lp().apply { bottomMargin = c.dp(12) })
+        val area = FrameLayout(c)
+        val intro = W.card(c)
+        intro.addView(c.ptext("Tes lamaran: ${o.employer}", 16f, t.text, bold = true))
+        intro.addView(c.ptext(o.test, 14f, t.text), W.lp().apply { topMargin = c.dp(4) })
+        intro.addView(c.ptext(game.rules, 13.5f, t.text), W.lp().apply { topMargin = c.dp(6) })
+        intro.addView(c.ptext("Lulus bila nilai tes${if (Lowongan.helped(e.w, o)) " + ${Lowongan.INSIDE_BONUS} dari orang dalam" else ""} dan kelebihan syaratmu mencapai ${Lowongan.PASS}. " + if (relaxed) "Mini game santai menyala: nilainya tetap 80." else "", 13f, t.textDim), W.lp().apply { topMargin = c.dp(6) })
+        intro.addView(c.ptext("Melamar memakan 1 jam dan Rp 5.000. Jawabannya besok pagi.", 13f, t.textDim), W.lp().apply { topMargin = c.dp(6) })
+        intro.addView(W.button(c, "Mulai tes", color = Apps.WORK.color) {
+            body.removeView(intro)
+            game.build(area, status) { score ->
+                val r = Lowongan.apply(e, o, score) ?: return@build
+                h.sfx(Sfx.SUCCESS); h.changed()
+                h.overlay.confirm(r, "Oke", "") {}
+                h.nav.back(); h.nav.back(); h.openApp("work")
+            }
+        }, W.lp().apply { topMargin = c.dp(12) })
+        body.addView(intro, W.lp())
+        body.addView(area, W.lp())
+        h.nav.openPage(h.nav.page("Tes lamaran", Apps.WORK.color, body))
     }
 
     /** "12.05": when [j] would end if started now. */

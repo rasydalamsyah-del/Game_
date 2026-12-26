@@ -13,6 +13,7 @@ import com.rudi.game.story.giftContacts
 import com.rudi.game.story.giftFits
 import com.rudi.game.story.giftGiven
 import com.rudi.game.story.giveItem
+import com.rudi.game.story.courierFee
 import com.rudi.game.story.isShopOpen
 import com.rudi.game.story.ownedStoryItem
 import com.rudi.game.story.shopHoursText
@@ -103,7 +104,7 @@ class BagPage(private val h: PhoneHost) {
     private fun pickContact(i: Item) {
         val box = ShopUi.sheet(c)
         box.addView(c.ptext("Beri ${i.name} ke siapa?", 18f, t.text, bold = true))
-        box.addView(c.ptext("Dikirim lewat kurir, jadi tidak perlu bertemu. Balasannya muncul di ChatApp.", 13f, t.textDim), W.lp().apply { topMargin = c.dp(2); bottomMargin = c.dp(8) })
+        box.addView(c.ptext("Dikirim lewat kurir (Rp 10.000 di kota, Rp 25.000 ke luar kota), jadi tidak perlu bertemu. Balasannya muncul di ChatApp.", 13f, t.textDim), W.lp().apply { topMargin = c.dp(2); bottomMargin = c.dp(8) })
         for (ct in e.giftContacts()) {
             val row = W.row(c).apply { setPadding(c.dp(4), c.dp(8), c.dp(4), c.dp(8)) }
             row.addView(Avatar(c, ct.name, ct.color), LinearLayout.LayoutParams(c.dp(40), c.dp(40)))
@@ -117,7 +118,8 @@ class BagPage(private val h: PhoneHost) {
             when {
                 given -> row.addView(W.pill(c, "sudah pernah", t.textDim), ShopUi.wrap())
                 fact?.section == com.rudi.game.story.Profiles.Section.TIDAK_SUKA -> row.addView(W.pill(c, "kurang suka", 0xFFE5A93D.toInt()), ShopUi.wrap())
-                e.giftFits(i.id, ct.id) -> row.addView(W.pill(c, "♥ cocok", 0xFFEC628C.toInt()), ShopUi.wrap())
+                // Only once their profile tells you (the profile's "Dekati lagi" keeps its meaning).
+                e.giftFits(i.id, ct.id) && fact?.section == com.rudi.game.story.Profiles.Section.SUKA -> row.addView(W.pill(c, "♥ cocok", 0xFFEC628C.toInt()), ShopUi.wrap())
             }
             W.tappable(row) {
                 // Ask first: a gift can't be taken back.
@@ -127,7 +129,7 @@ class BagPage(private val h: PhoneHost) {
                     else -> ""
                 }
                 h.overlay.pop()
-                h.overlay.confirm("Kirim ${i.name} ke ${ct.name} lewat kurir?$note", "Kirim") {
+                h.overlay.confirm("Kirim ${i.name} ke ${ct.name} lewat kurir?\nOngkos kirim ${com.rudi.game.data.SaveStore.money(e.courierFee(ct.id))}.$note", "Kirim") {
                     val r = e.giveItem(i.id, ct.id)
                     h.sfx(if (r.ok) Sfx.SUCCESS else Sfx.ERROR)
                     h.toast(r.message)

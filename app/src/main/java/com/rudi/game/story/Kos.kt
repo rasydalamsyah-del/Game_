@@ -25,7 +25,7 @@ object Kos {
         Option("ratmi", "Kos Bu Ratmi, Gang Rel", "Bu Ratmi", 400_000, 0,
             "Kamar 2x3 meter, kipas angin, kamar mandi bersama. Bu Ratmi cerewet tapi selalu menawarkan teh.",
             "Dinding bergetar tiap kereta lewat: Energi -10 tiap tidur.", -10, -1, 35),
-        Option("melati", "Kos Melati, dekat kampus", "Bu Hartini", 650_000, 0,
+        Option("melati", "Kos Cempaka, dekat kampus", "Bu Hartini", 650_000, 0,
             "Bersih dan tenang, sepuluh menit jalan kaki ke kampus. Ada sarapan roti tiap pagi, dan jam malam pukul 22.00.",
             "Tidur tenang: Kewarasan +2 tiap tidur.", 0, 2, 10),
         Option("residence", "Senja Residence", "Mas Bram", 1_300_000, 1_300_000,
@@ -57,7 +57,7 @@ object Kos {
     private const val DUE = "kos_bayar"
     /** Rent that is owed and not yet paid (in thousands of rupiah, since vars are Int). */
     private const val OWED = "kos_utang_rb"
-    /** Kos Melati locks its door at 22.00 (after the first fortnight, when Bu Hartini still lets it go). */
+    /** Kos Cempaka locks its door at 22.00 (after the first fortnight, when Bu Hartini still lets it go). */
     const val CURFEW = 22 * 60
     const val LOCKED_OUT = "kos_terkunci"
     private const val LATE = "kos_tunggak"
@@ -140,12 +140,12 @@ object Kos {
             e.pay(MONTHLY - early, if (early > 0) "Kiriman bulanan dari Ibu (dipotong ${rp(early)} yang sudah dikirim lebih dulu)" else "Kiriman bulanan dari Ibu")
             w.vars[NEXT_TRANSFER] = Tanggal.plusDates(it, PERIOD)
         } }
-        // Still no room by Monday: Ibu books Kos Melati and pays the first month herself.
+        // Still no room by Monday: Ibu books Kos Cempaka and pays the first month herself.
         if (current(w) == null && !w.has("kos_pernah") && !w.has(EVICTED) && w.day >= FALLBACK_DAY) {
             w.flags += "kos_pernah"; w.flags += "kos_melati"
             w.vars[DUE] = Tanggal.plusDates(w.day, PERIOD)
             if (NEXT_TRANSFER !in w.vars) w.vars[NEXT_TRANSFER] = Tanggal.plusDates(w.day, PERIOD)
-            e.notify("rumah", "Ibu memesankan kos", "Kos Melati dekat kampus, bulan pertama sudah Ibu bayar. Bisa pindah kapan saja.")
+            e.notify("rumah", "Ibu memesankan kos", "Kos Cempaka dekat kampus, bulan pertama sudah Ibu bayar. Bisa pindah kapan saja.")
         }
         val o = current(w) ?: return
         val due = w.vars[DUE] ?: return
@@ -191,7 +191,7 @@ object Kos {
         return "Tunggakan sewa ${rp(n)} lunas."
     }
 
-    /** Coming home to Kos Melati after the door is locked (only after Bab 1). */
+    /** Coming home to Kos Cempaka after the door is locked (only after Bab 1). */
     fun arriveHome(w: World) {
         if (current(w)?.id == "melati" && Life.bab1Done(w) && w.minutes >= CURFEW) w.flags += LOCKED_OUT
     }
