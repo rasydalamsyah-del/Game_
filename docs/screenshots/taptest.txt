@@ -97,9 +97,9 @@ ketuk "Tas|" di 162 1741
 foto 103-tap-tas
 ketuk Beri di baris "Keripik singkong" di 776 752
 foto 104-tap-beri-ke
-ketuk "Aira|" di 497 905
+ketuk "Aira|" di 497 925
 foto 104b-tap-hadiah-konfirmasi
-ketuk "Kirim|" di 768 1269
+ketuk "Kirim|" di 768 1303
 foto 105-tap-hadiah-terkirim
 ketuk "ChatApp, " di 254 2157
 ketuk "Aira" di 529 461
