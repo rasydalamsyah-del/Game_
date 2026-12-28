@@ -226,7 +226,7 @@ tap "Lihat toko" 3 && snap 101-tap-warung-toko
 tap_row "Keripik singkong" "Beli" 2
 tap 'Beli|' 3 && snap 102-tap-beli-keripik
 home; sleep 1
-tap 'Tas|' 3 && snap 103-tap-tas
+icon "Tas" 3 && snap 103-tap-tas   # "Tas, aplikasi baru" until it is first opened
 tap_row "Keripik singkong" "Beri" 2 && snap 104-tap-beri-ke
 tap 'Aira|' 2 && snap 104b-tap-hadiah-konfirmasi
 tap 'Kirim|' 4 && snap 105-tap-hadiah-terkirim
