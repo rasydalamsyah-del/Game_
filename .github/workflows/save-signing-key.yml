@@ -1,0 +1,94 @@
+name: Save signing key as secrets
+
+# One-off: copies the APK signing key that build-apk.yml keeps in the Actions cache into four
+# repository secrets, so it no longer depends on the cache (which GitHub empties after 7 days
+# without a build). The key itself never appears in a log, an artifact or the repository.
+#
+# It needs a short-lived token that may write this repository's secrets, saved by Rudi as the
+# secret SECRETS_WRITE_TOKEN (the workflow's own token cannot write secrets). Without it the run
+# only says so and stops. After a successful run, delete that token and that secret again.
+#
+# It runs on the branch whose builds players install, because the cached key belongs to that
+# branch: once when this file arrives there, and again whenever that run is re-run.
+on:
+  push:
+    branches: [claude/project-thread-swyla4]
+    paths: [.github/workflows/save-signing-key.yml]
+  workflow_dispatch:
+
+concurrency:
+  group: save-signing-key
+  cancel-in-progress: false
+
+jobs:
+  save:
+    if: github.ref == 'refs/heads/claude/project-thread-swyla4'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check what is already there
+        id: check
+        env:
+          TOKEN: ${{ secrets.SECRETS_WRITE_TOKEN }}
+          HAVE_KEY: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$HAVE_KEY" ]; then
+            echo "::notice::The signing key is already saved as a secret. Nothing to do."
+            echo "go=no" >> "$GITHUB_OUTPUT"
+          elif [ -z "$TOKEN" ]; then
+            echo "::warning::Add the secret SECRETS_WRITE_TOKEN first, then re-run this run."
+            echo "go=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=yes" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up JDK 17
+        if: steps.check.outputs.go == 'yes'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Read the signing key from the cache
+        if: steps.check.outputs.go == 'yes'
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.game-signing
+          key: game-signing-key-v1
+
+      - name: Save it as secrets
+        if: steps.check.outputs.go == 'yes'
+        env:
+          GH_TOKEN: ${{ secrets.SECRETS_WRITE_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [ ! -f ~/.game-signing/game.jks ]; then
+            echo "::error::The signing key is no longer in the cache, so it cannot be saved. A new key is needed (players reinstall once)."
+            exit 1
+          fi
+          work="$RUNNER_TEMP/key"; mkdir -p "$work"; chmod 700 "$work"
+          cp ~/.game-signing/game.jks "$work/game.jks"
+          fp() { local out; out=$(keytool -list -v -keystore "$work/game.jks" -storepass "$1" 2>/dev/null) || return 0; grep -m1 "SHA256" <<<"$out" || true; }
+          before=$(fp mylifeci)
+
+          # The old password is written in build-apk.yml for everyone to read, so the saved copy gets a
+          # new random one. Changing the password keeps the same key, so updates still install.
+          pass=$(openssl rand -base64 33 | tr -d '/+=\n')
+          echo "::add-mask::$pass"
+          keytool -storepasswd -keystore "$work/game.jks" -storepass mylifeci -new "$pass" >/dev/null 2>&1
+
+          after=$(fp "$pass")
+          [ -n "$before" ] && [ "$before" = "$after" ] || { echo "::error::The key changed while setting the password. Nothing was saved."; exit 1; }
+          # Sign a small test file with the new password, as the build will.
+          echo test > "$work/t.txt"; (cd "$work" && jar cf t.jar t.txt)
+          jarsigner -keystore "$work/game.jks" -storepass "$pass" -keypass "$pass" "$work/t.jar" mylife >/dev/null 2>&1 \
+            || { echo "::error::Signing with the new password failed. Nothing was saved."; exit 1; }
+
+          base64 -w0 "$work/game.jks" | gh secret set SIGNING_KEYSTORE_BASE64 --repo "$REPO"
+          printf '%s' "$pass" | gh secret set SIGNING_STORE_PASSWORD --repo "$REPO"
+          printf '%s' "$pass" | gh secret set SIGNING_KEY_PASSWORD --repo "$REPO"
+          printf '%s' "mylife" | gh secret set SIGNING_KEY_ALIAS --repo "$REPO"
+          rm -rf "$work"
+          echo "::notice::Saved the signing key as four secrets. Key fingerprint (not secret): $after"
+          echo "The next build should print the same fingerprint in its 'Signing key' step."

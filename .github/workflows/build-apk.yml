@@ -40,36 +40,52 @@ jobs:
           exit 1
 
       # One signing key for every build, so a new APK installs over the old one and keeps the saves.
-      # The key comes from the repository's secrets when Rudi has added them (SIGNING_KEYSTORE_BASE64,
-      # SIGNING_STORE_PASSWORD, SIGNING_KEY_ALIAS, SIGNING_KEY_PASSWORD); until then a key made once by
-      # this workflow is kept in the Actions cache. No key is ever stored in the repository.
-      - name: Keep the signing key
-        uses: actions/cache@v4
+      # The key comes from the repository's secrets (SIGNING_KEYSTORE_BASE64, SIGNING_STORE_PASSWORD,
+      # SIGNING_KEY_ALIAS, SIGNING_KEY_PASSWORD). Until Rudi has saved them (save-signing-key.yml does
+      # that), the key made earlier by this workflow is read from the Actions cache. No new key is ever
+      # made here: a new key would make every player uninstall the game, so the build stops instead.
+      # A pull request from a fork gets no secrets and no key: it is signed with the usual debug key.
+      - name: Where the signing key comes from
+        id: keysource
+        env:
+          KS_B64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then echo "from=secrets" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event_name }}" = "pull_request" ]; then echo "from=none" >> "$GITHUB_OUTPUT"
+          else echo "from=cache" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Read the signing key from the cache
+        if: steps.keysource.outputs.from == 'cache'
+        uses: actions/cache/restore@v4
         with:
           path: ~/.game-signing
           key: game-signing-key-v1
 
       - name: Signing key
+        if: steps.keysource.outputs.from != 'none'
         env:
+          FROM: ${{ steps.keysource.outputs.from }}
           KS_B64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
           KS_PASS: ${{ secrets.SIGNING_STORE_PASSWORD }}
           KS_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
           KS_KEY_PASS: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: |
-          if [ -n "$KS_B64" ]; then
+          if [ "$FROM" = "secrets" ]; then
             echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/game.jks"
             { echo "SIGNING_KEYSTORE=$RUNNER_TEMP/game.jks"; echo "SIGNING_STORE_PASSWORD=$KS_PASS"; echo "SIGNING_KEY_ALIAS=$KS_ALIAS"; echo "SIGNING_KEY_PASSWORD=${KS_KEY_PASS:-$KS_PASS}"; } >> "$GITHUB_ENV"
             echo "Signing with the key from the repository secrets."
+            KS_FILE="$RUNNER_TEMP/game.jks"; KS_OPEN="$KS_PASS"
           else
-            mkdir -p ~/.game-signing
             if [ ! -f ~/.game-signing/game.jks ]; then
-              keytool -genkeypair -v -keystore ~/.game-signing/game.jks -alias mylife -keyalg RSA -keysize 2048 -validity 10000 \
-                -storepass mylifeci -keypass mylifeci -dname "CN=mylife, O=Rudi" >/dev/null
-              echo "Made a new signing key (kept in the Actions cache from now on)."
+              echo "::error::The signing key is not in the secrets and no longer in the cache. Not making a new one, because players would have to uninstall the game. See save-signing-key.yml."
+              exit 1
             fi
             { echo "SIGNING_KEYSTORE=$HOME/.game-signing/game.jks"; echo "SIGNING_STORE_PASSWORD=mylifeci"; echo "SIGNING_KEY_ALIAS=mylife"; echo "SIGNING_KEY_PASSWORD=mylifeci"; } >> "$GITHUB_ENV"
+            echo "::warning::Signing with the key from the Actions cache. Save it as repository secrets (save-signing-key.yml) before the cache expires."
+            KS_FILE="$HOME/.game-signing/game.jks"; KS_OPEN="mylifeci"
           fi
-          keytool -list -v -keystore "$(grep SIGNING_KEYSTORE= "$GITHUB_ENV" | tail -1 | cut -d= -f2)" -storepass "$(grep SIGNING_STORE_PASSWORD= "$GITHUB_ENV" | tail -1 | cut -d= -f2)" | grep -m1 "SHA256" || true
+          echo "Key fingerprint:"
+          keytool -list -v -keystore "$KS_FILE" -storepass "$KS_OPEN" | grep -m1 "SHA256" || true
 
       - name: Build debug APK
         run: |
