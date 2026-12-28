@@ -181,7 +181,8 @@ else echo "GAGAL: telepon Ibu tidak berdering jam 21.30" >> "$LOG"; fi
 home; sleep 1
 icon "Kalender" 3
 adb shell input swipe 540 1900 540 500 400 </dev/null; sleep 1
-tap "Tidur sampai besok pagi" 3 && snap 89-tap-day-summary
+# At home the button reads "Tidur sampai besok pagi"; away (after the hill) "Pulang lalu tidur (N menit)".
+if [ -n "$(center_of "Tidur sampai besok pagi")" ]; then tap "Tidur sampai besok pagi" 3; else tap "Pulang lalu tidur" 3; fi && snap 89-tap-day-summary
 tap 'Tidur|' 6 && snap 90-tap-day2
 # Day 2, 07.15: Ibu sends pocket money (it opens Pay and Belanja). Wait for it, then answer her.
 icon "Kalender" 3
