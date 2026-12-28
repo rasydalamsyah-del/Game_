@@ -31,6 +31,7 @@ import com.rudi.game.ui.haptic
 import com.rudi.game.ui.hapticChoice
 import com.rudi.game.ui.label
 import com.rudi.game.ui.roundRect
+import com.rudi.game.ui.shake
 
 /** What a choice changes, as one line for the player (see Content.consequence). */
 fun remembers(effects: List<Effect>): String? = Content.consequence(effects)
@@ -203,6 +204,10 @@ class SceneView(
 
     /** Told the text of each option the player picks. */
     var onPick: ((String) -> Unit)? = null
+    /** Whether the player has the money a choice spends; one that costs more shows dimmed, "Uangmu kurang". */
+    var canAfford: (Long) -> Boolean = { true }
+    /** Whether Tas holds an item; an option that gives one is only offered while it does. */
+    var hasItem: (String) -> Boolean = { false }
 
     /** Set to offer "Simpan cepat" in the scene's menu; returns the toast to show. */
     var onQuickSave: (() -> String)? = null
@@ -247,6 +252,7 @@ class SceneView(
     init {
         isClickable = true
         setBackgroundColor(0xFF000000.toInt())
+        post { keepOn() }
         addView(PlaceView(context).also { it.place = place; it.slot = slot; it.rain = rain; it.festival = festival; it.lift = 0.2f },
             LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         portraitHolder = FrameLayout(context)
@@ -344,9 +350,24 @@ class SceneView(
         btn.setTextColor(if (on) 0xFF1E1230.toInt() else Palette.TEXT)
     }
 
+    /** The screen stays on while Auto or Bacakan teks plays the scene by itself (not while a choice waits). */
+    private fun keepOn() { keepScreenOn = (auto || settings.readAloud) && !waitingChoice && !finished }
+    private var autoHeld = false
+
+    /** In the background (or with the screen off) Auto waits, and goes on from the line on screen once back. */
+    override fun onWindowVisibilityChanged(visibility: Int) {
+        super.onWindowVisibilityChanged(visibility)
+        if (visibility != View.VISIBLE) { if (auto) { removeCallbacks(advance); autoToken++; autoHeld = true }; return }
+        if (autoHeld) {
+            autoHeld = false
+            if (auto && !finished && !waitingChoice && !typer.isTyping && !logOpen) lineDone()
+        }
+    }
+
     private fun setAuto(on: Boolean) {
         auto = on; if (on) skip = false
         mark(autoBtn, auto); mark(skipBtn, skip)
+        keepOn()
         if (auto && !typer.isTyping && !waitingChoice) postDelayed(advance, settings.autoDelay * 1000L)
     }
 
@@ -555,18 +576,24 @@ class SceneView(
 
     private fun choose(l: Line.Choose) {
         waitingChoice = true
+        keepOn()
         if (skip) setSkip(false)
         arrow.alpha = 0f
-        l.options.forEachIndexed { i, o ->
-            val b = context.label(com.rudi.game.story.SceneText.option(o), 15f, Palette.TEXT, Fonts.medium, Gravity.CENTER).apply {
-                background = roundRect(0xE6281A40.toInt(), context.dpf(22), Palette.GOLD, context.dp(1.5f))
+        l.options.filter { it.needs == null || hasItem(it.needs) }.forEachIndexed { i, o ->
+            val cost = com.rudi.game.story.Engine.costOf(o.effects)
+            val afford = canAfford(cost)
+            val label = com.rudi.game.story.SceneText.option(o) + if (afford) "" else "\nUangmu kurang (${com.rudi.game.data.SaveStore.money(cost)})"
+            val b = context.label(label, 15f, if (afford) Palette.TEXT else Palette.TEXT_DIM, Fonts.medium, Gravity.CENTER).apply {
+                background = roundRect(0xE6281A40.toInt(), context.dpf(22), if (afford) Palette.GOLD else Palette.GOLD_SOFT, context.dp(1.5f))
                 setPadding(context.dp(16), context.dp(12), context.dp(16), context.dp(12))
                 isClickable = true
                 bounceOnPress()
                 setOnClickListener {
+                    if (!afford) { shake(); return@setOnClickListener }
                     hapticChoice()
                     choices.removeAllViews()
                     waitingChoice = false
+                    keepOn()
                     onPick?.invoke(o.text)
                     com.rudi.game.story.SceneText.option(o).let { log += "Kamu" to it; onSaid?.invoke("Kamu", it) }
                     onEffects(o.effects)
@@ -593,6 +620,7 @@ class SceneView(
         removeCallbacks(advance)
         if (finished) return
         finished = true
+        keepScreenOn = false
         com.rudi.game.audio.Narrator.stop()
         typer.stop()
         onEnd?.invoke()

@@ -124,7 +124,9 @@ class ReminderTest {
         val w = Engine.newWorld()
         val e = Engine(w)
         // The game starts at 18.10, 50 minutes before 19.00: the reminder is already there.
-        assertTrue(w.notes.any { it.title == "Pengingat" && it.text.startsWith("Ketemu Aira di Bukit Senja pukul 19.00") })
+        // One notice, the Kalender's, with how long is left (not a second "Pengingat" beside it).
+        assertTrue(w.notes.any { it.title == "Hari ini 19.00 (50 menit lagi)" && it.text.startsWith("Ketemu Aira di Bukit Senja") })
+        assertTrue(w.notes.none { it.title == "Pengingat" })
         assertNotNull("a long wait at home misses Aira", Reminders.wouldSkip(e, 60))
         assertNull("going to the hill is fine", Reminders.wouldSkip(e, e.travelCost(com.rudi.game.story.Content.place("bukit")), dest = "bukit"))
     }

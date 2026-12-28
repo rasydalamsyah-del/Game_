@@ -132,6 +132,22 @@ class GalleryApp(private val h: PhoneHost) {
         return h.nav.page(Apps.GALLERY.name, Apps.GALLERY.color, W.scroll(c, body))
     }
 
+    /** A memory full screen: a wide painting turned on its side so it fills the tall phone. Any tap closes it. */
+    private fun zoom(i: Int, wide: Boolean) {
+        val frame = android.widget.FrameLayout(c).apply { setBackgroundColor(0xFF000000.toInt()) }
+        val dm = c.resources.displayMetrics
+        val pic = CgView(c, i, false).apply { ratio = if (wide) 1.5f else 0.62f }
+        if (wide) {
+            // Laid out at the screen's height as width, then turned a quarter round to fill it.
+            val w = dm.heightPixels - c.dp(80); val hgt = (w / 1.5f).toInt()
+            frame.addView(pic, android.widget.FrameLayout.LayoutParams(w, hgt, Gravity.CENTER))
+            pic.rotation = 90f
+        } else frame.addView(pic, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+        frame.contentDescription = "${CgView.titles[i]}, ketuk untuk menutup"
+        W.tappable(frame) { h.overlay.pop() }
+        h.overlay.push(frame, fullHeight = true)
+    }
+
     private fun grid(body: LinearLayout, views: List<View>) {
         views.chunked(3).forEach { chunk ->
             val row = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL }
@@ -160,7 +176,29 @@ class GalleryApp(private val h: PhoneHost) {
 
     private fun openCg(i: Int) {
         val body = W.col(c)
-        body.addView(CgView(c, i, false).apply { ratio = if (CgView.painting(c, i) != null) 1.5f else 0.62f })
+        val wide = CgView.painting(c, i) != null
+        val pic = CgView(c, i, false).apply { ratio = if (wide) 1.5f else 0.62f; contentDescription = "${CgView.titles[i]}, ketuk untuk memperbesar" }
+        body.addView(pic)
+        // Tap: the painting on its side across the whole screen, as large as the phone allows.
+        W.tappable(pic) { zoom(i, wide) }
+        // Swipe left or right, or the buttons below, for the next unlocked memory.
+        val open = SaveStore(c).let { st -> (0 until SaveStore.GALLERY_SIZE).filter { st.isUnlocked(it) } }
+        val pos = open.indexOf(i)
+        fun go(d: Int) { open.getOrNull(pos + d)?.let { h.nav.back(); openCg(it) } }
+        var downX = 0f
+        pic.setOnTouchListener { v, ev ->
+            when (ev.actionMasked) {
+                android.view.MotionEvent.ACTION_DOWN -> downX = ev.x
+                android.view.MotionEvent.ACTION_UP -> { val dx = ev.x - downX; if (kotlin.math.abs(dx) > c.dp(60)) { go(if (dx < 0) 1 else -1); return@setOnTouchListener true } else v.performClick() }
+            }
+            true
+        }
+        if (open.size > 1) {
+            val nav = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+            nav.addView(W.button(c, "‹ Sebelumnya", filled = false) { go(-1) }.also { W.disable(it, pos <= 0) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = c.dp(6) })
+            nav.addView(W.button(c, "Berikutnya ›", filled = false) { go(1) }.also { W.disable(it, pos >= open.lastIndex) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = c.dp(6) })
+            body.addView(nav, W.lp().apply { topMargin = c.dp(10) })
+        }
         body.addView(c.ptext(CgView.titles[i], 18f, t.text, bold = true, gravity = Gravity.CENTER), W.lp().apply { topMargin = c.dp(12) })
         // One handwritten-style line from the moment itself.
         CgView.notes.getOrNull(i)?.let { note ->

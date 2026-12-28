@@ -84,7 +84,7 @@ object Content {
      * Every chat, in story order (docs/CERITA.md): the one-to-one chats of each week and the two
      * group chats. The engine delivers them one conversation at a time (see Engine.deliverBeats).
      */
-    val beats: List<Beat> = ChatWeek1.beats + ChatWeek2.beats + GroupChats.beats + ChatBab2.beats + ChatBab3.beats + ChatBab4.beats + ChatBab5.beats + ChatBab6.beats + ChatBab7.beats + ChatSem2a.beats + ChatSem2b.beats + ChatSem3.beats + ChatSem4.beats + KotaHidup.beats + AiraJauh.beats + ChatTahun3.beats + ChatTahun4.beats + KotaLanjut.beats + Surel.beats + Susulan.beats
+    val beats: List<Beat> = ChatWeek1.beats + ChatWeek2.beats + GroupChats.beats + ChatBab2.beats + ChatBab3.beats + ChatBab4.beats + ChatBab5.beats + ChatBab6.beats + ChatBab7.beats + ChatSem2a.beats + ChatSem2b.beats + ChatSem3.beats + ChatSem4.beats + KotaHidup.beats + AiraJauh.beats + ChatTahun3.beats + ChatTahun4.beats + KotaLanjut.beats + Surel.beats + Susulan.beats + BelajarBareng.beats
 
     // ------------------------------------------------------------------ places
 
@@ -102,7 +102,8 @@ object Content {
         Place("bukit", "Bukit Senja", "Tempat terbaik melihat matahari terbenam dan bulan.", 0.80f, 0.10f, 40, setOf(Slot.SORE, Slot.MALAM),
             closedWhen = setOf("hujan"), closedText = "Jalan ke bukit licin karena hujan.", kind = "alam"),
         Place("stasiun", "Stasiun", "Stasiun kecil di ujung kota.", 0.82f, 0.70f, 30, Slot.values().toSet(), kind = "umum"),
-        Place("pasar", "Pasar Malam", "Lapak-lapak berlampu di lapangan dekat stasiun. Hanya buka malam.", 0.56f, 0.70f, 25, setOf(Slot.MALAM), kind = "belanja"),
+        Place("pasar", "Pasar Malam", "Lapak-lapak berlampu di lapangan dekat stasiun. Hanya buka malam.", 0.56f, 0.70f, 25, setOf(Slot.MALAM), kind = "belanja",
+            closedWhen = setOf("hujan"), closedText = "Lapak-lapak tutup karena hujan deras."),
         Place("warung", "Warung Bu Sri", "Warung makan di depan gang. Nasi rames, teh manis, dan kabar terbaru tetangga.", 0.30f, 0.50f, 10, Slot.values().toSet(),
             hours = 6 * 60 until 22 * 60, kind = "belanja"),
         Place("minimarket", "Minimarket Sinar", "Minimarket kecil di ujung jalan. Lampunya tak pernah padam.", 0.32f, 0.63f, 10, Slot.values().toSet(), kind = "belanja"),
@@ -218,7 +219,7 @@ object Content {
     )
 
     // Added after the main list so ids stay stable.
-    val moreScenes = ChatBab2.scenes + ChatBab3.scenes + ChatBab4.scenes + ChatBab5.scenes + ChatBab6.scenes + ChatBab7.scenes + ChatSem2a.scenes + ChatSem2b.scenes + ChatSem3.scenes + ChatSem4.scenes + KotaHidup.scenes + AiraJauh.scenes + ChatTahun3.scenes + ChatTahun4.scenes + KotaLanjut.scenes + listOf(
+    val moreScenes = ChatBab2.scenes + ChatBab3.scenes + ChatBab4.scenes + ChatBab5.scenes + ChatBab6.scenes + ChatBab7.scenes + ChatSem2a.scenes + ChatSem2b.scenes + ChatSem3.scenes + ChatSem4.scenes + KotaHidup.scenes + AiraJauh.scenes + ChatTahun3.scenes + ChatTahun4.scenes + KotaLanjut.scenes + BelajarBareng.scenes + listOf(
         Scene("bima_4", "Taman Kota", Cond(dayFrom = Days.TICKET, dayTo = Days.TICKET, slots = setOf(Slot.SORE, Slot.MALAM), none = setOf("stasiun_4"), at = "taman", minVar = "bima" to 2), listOf(
             Say("", "Lampu taman baru menyala. Bima menendang bola ke dinding, sendirian."),
             Say("Bima", "Eh, datang juga. Aku kepikiran omonganmu soal Aira."),
@@ -323,6 +324,13 @@ object Content {
                 Option("Ceritakan kisah lucu kalian waktu kecil", listOf(love(1), friend("bima", 1)), listOf(
                     Say("", "Kamu bercerita soal Aira yang pernah tersangkut di pohon mangga sekolah. Satu kafe tertawa."),
                     Say("Aira", "Itu rahasia! Kamu jahat!", Mood.SENYUM))),
+                // What Ibu asked you to bring, when it's in Tas.
+                Option("Berikan buket bunga untuk Aira", listOf(Effect.Item("bunga", -1), love(2), flag("pamit_bawa_bunga")), listOf(
+                    Say("", "Kamu menyerahkan buket mawar dan melati. Aira menciumnya lama sekali."),
+                    Say("Aira", "Melati... kayak pagar rumah nenek. Kamu ingat ya.", Mood.SENYUM)), needs = "bunga"),
+                Option("Berikan kue cokelat untuk Aira", listOf(Effect.Item("kue", -1), love(2), flag("pamit_bawa_kue")), listOf(
+                    Say("", "Kamu menaruh sepotong kue cokelat di depan Aira. Bima langsung mengambil garpu."),
+                    Say("Aira", "Bima! Ini punyaku. Makasih ya, {nama}.", Mood.SENYUM)), needs = "kue"),
             )),
             Say("Aira", "Sampai ketemu di festival ya. Jangan ada yang telat."),
         ), listOf(flag("pamit_11"), Effect.Money(-40_000, "Patungan pamitan Aira"), Effect.Time(90))),
@@ -366,7 +374,7 @@ object Content {
     // ------------------------------------------------------------------- calls
 
     /** Every phone call of the story (StoryCalls); outside these nobody picks up (see busyReason). */
-    val calls: List<Call> get() = StoryCalls.calls + AiraJauh.calls
+    val calls: List<Call> by lazy { StoryCalls.calls + AiraJauh.calls + Surel.lebaranCalls }
 
     /**
      * Why [contact] does not pick up a call the story has not asked for. It fits the person and the
@@ -433,7 +441,7 @@ object Content {
             Cond(dayFrom = 2)),
         Mail("m_harun_format", "Pak Harun", "harun@unsenja.sj", "Format laporan mingguan",
             "Selamat pagi.\n\nTolong laporan mingguan memakai format baru. Datanya ada di aplikasi Kerja, tugas \"Laporan mingguan\". Batas waktunya {tgl:5}.\n\nTerima kasih,\nHarun",
-            Cond(dayFrom = 3), listOf(MailAction("Balas: Siap, Pak", "Siap, Pak. Akan saya kerjakan.", listOf(friend("harun", 1))))),
+            Cond(dayFrom = 3), listOf(MailAction("Balas: Siap, Pak", "Siap, Pak. Akan saya kerjakan.", listOf(friend("harun", 1)), dayTo = 5))),
         Mail("m_lowongan_awal", "Dita", "dita@unsenja.sj", "Info yang kamu cari",
             "Aira cerita kamu lagi cari jalan ke Kota Pelabuhan. Kebetulan aku dapat ini.\n\n---\nUniversitas Pelabuhan membuka program pertukaran mahasiswa baru untuk satu semester. Pendaftaran lewat surel paling lambat malam bulan purnama.",
             Cond(dayFrom = 3, all = setOf("tekad", "kenal_dita")),
@@ -595,7 +603,7 @@ object Content {
     val tracks = listOf(
         Track("senja", "Langit Senja", "Tema utama", 7, 76),
         Track("pagi", "Pagi di Kota", "Ringan", 21, 96),
-        Track("hujan", "Hari Hujan", "Tenang", 33, 64, unlock = "kafe_dita"),
+        Track("hujan", "Sudut Kafe", "Tenang", 33, 64, unlock = "kafe_dita"),
         Track("lentera", "Lentera", "Hangat", 45, 84, unlock = "bukit_1"),
         Track("taman", "Sore di Taman", "Ceria", 63, 104, unlock = "futsal_main"),
         Track("kantor", "Jam Kuliah", "Rapi", 71, 90, unlock = "laporan"),
@@ -644,7 +652,10 @@ object Content {
 
     // ---------------------------------------------------------------- calendar
 
-    val calendar = ChatBab2.calendar + ChatBab3.calendar + ChatBab4.calendar + ChatBab5.calendar + ChatBab6.calendar + ChatBab7.calendar + ChatSem2a.calendar + ChatSem2b.calendar + ChatSem3.calendar + ChatSem4.calendar + KotaHidup.calendar + AiraJauh.calendar + Susulan.calendar + ChatTahun3.calendar + ChatTahun4.calendar + listOf(
+    /** Places with a roof: rain does not wear the mood down there (only on the way, and in parks, beach and hill). */
+    val ROOFED = setOf("rumah", "kantor", "kafe", "warung", "minimarket", "toko_bunga", "mall", "rumah_sakit", "gym", "bioskop", "masjid", "gereja", "stasiun")
+
+    val calendar = ChatBab2.calendar + ChatBab3.calendar + ChatBab4.calendar + ChatBab5.calendar + ChatBab6.calendar + ChatBab7.calendar + ChatSem2a.calendar + ChatSem2b.calendar + ChatSem3.calendar + ChatSem4.calendar + KotaHidup.calendar + AiraJauh.calendar + Susulan.calendar + ChatTahun3.calendar + ChatTahun4.calendar + BelajarBareng.calendar + listOf(
         CalEvent(1, "19.00", "Ketemu Aira di Bukit Senja", open = "map:bukit"),
         CalEvent(2, "16.00", "Futsal di Taman Kota", Cond(all = setOf("futsal_ya")), open = "map:taman"),
         CalEvent(Days.TICKET, "16.00", "Temani Aira beli tiket di Stasiun", Cond(all = setOf("temani")), open = "map:stasiun"),
@@ -933,17 +944,25 @@ object Content {
         else -> "malam"
     }
 
-    fun sceneTrack(place: String, slot: Slot, rain: Boolean): String = when {
-        rain -> "hujan$RAIN_LAYER"
-        place == "bukit" -> if (slot == Slot.MALAM) "lentera" else "senja"
-        place == "taman" -> "taman"
-        place == "kantor" -> "kantor"
-        place == "stasiun" -> "peron"
-        place == "kafe" -> "hujan"
-        place == "lapangan" || place == "gym" -> "taman"
-        place == "pantai" || place == "sekolah" -> "senja"
-        slot == Slot.PAGI -> "pagi"
-        else -> "senja"
+    /**
+     * A scene's music: by place and hour, and a quiet song when the scene itself is sad (two or more sad
+     * faces, as at the hospital), whatever the place.
+     */
+    fun sceneTrack(place: String, slot: Slot, rain: Boolean, lines: List<Line> = emptyList()): String {
+        val sad = lines.count { it is Line.Say && Mood.of(it) == Mood.SEDIH }
+        return when {
+            rain -> "hujan$RAIN_LAYER"
+            sad >= 2 || place == "rumah_sakit" -> if (slot == Slot.MALAM) "malam" else "peron"
+            place == "bukit" -> if (slot == Slot.MALAM) "lentera" else "senja"
+            place == "taman" -> "taman"
+            place == "kantor" -> "kantor"
+            place == "stasiun" -> "peron"
+            // Kafe Lentera's own song, "Sudut Kafe" (it used to be called Hari Hujan).
+            place == "kafe" -> "hujan"
+            place == "lapangan" || place == "gym" -> if (slot == Slot.SORE) "taman" else homeTrack(slot, false)
+            place == "pantai" || place == "sekolah" -> "senja"
+            else -> homeTrack(slot, false)
+        }
     }
 
     /** How close to Aira the last night needs: a promise needs [CLOSE_PROMISE], following her [CLOSE_FOLLOW]. */

@@ -3,6 +3,7 @@ package com.rudi.game.phone
 import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
+import android.view.ViewGroup
 import com.rudi.game.data.GameStore
 import com.rudi.game.data.SaveStore
 import com.rudi.game.story.ChoiceMap
@@ -38,12 +39,7 @@ class ChoiceMapPage(private val h: PhoneHost, private val onJump: () -> Unit) {
             val head = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
             head.addView(W.header(c, "Hari $day" + if (day == w.day && w.ending == null) " · hari ini" else ""), LinearLayout.LayoutParams(0, W.lp().height, 1f))
             if (canJump && GameStore.dayStart(c, day) != null) {
-                head.addView(W.button(c, "Mulai dari Hari $day", filled = false) {
-                    h.overlay.confirm("Kembali ke awal Hari $day?\nPermainan sekarang disimpan dulu di simpanan otomatis.", "Ulangi") {
-                        SaveStore(c).put(SaveStore.AUTOSAVE, h.engine.w)
-                        if (GameStore.jumpTo(c, day)) onJump()
-                    }
-                })
+                head.addView(W.button(c, "Mulai dari Hari $day", filled = false) { jump(day, "Hari $day") })
             }
             body.addView(head, W.lp().apply { topMargin = c.dp(10) })
 
@@ -80,6 +76,33 @@ class ChoiceMapPage(private val h: PhoneHost, private val onJump: () -> Unit) {
                 body.addView(card, W.lp().apply { topMargin = c.dp(6) })
             }
         }
+        // After Bab 1: the first morning of each chapter already passed, to start again from there.
+        val chapters = com.rudi.game.story.Life.chapters.filter { it.from > World.LAST_DAY && it.from <= w.day && GameStore.dayStart(c, it.from) != null }
+        if (canJump && chapters.isNotEmpty()) {
+            body.addView(W.header(c, "Awal bab"), W.lp().apply { topMargin = c.dp(14) })
+            for (ch in chapters) {
+                val card = W.card(c)
+                val row = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+                row.addView(c.ptext("Bab ${ch.number} · ${ch.title}, hari ${ch.from}", 14.5f, t.text), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                row.addView(W.button(c, "Mulai dari sini", filled = false) { jump(ch.from, "Bab ${ch.number}") })
+                card.addView(row)
+                body.addView(card, W.lp().apply { topMargin = c.dp(6) })
+            }
+        }
         return h.nav.page("Peta Pilihan", Apps.SETTINGS.color, W.scroll(c, body))
+    }
+
+    /**
+     * Go back to the morning of [day]. The game now is kept first in the hidden slot "Sebelum mengulang"
+     * (which simpan otomatis never overwrites), and the question says how far back it goes.
+     */
+    private fun jump(day: Int, what: String) {
+        val c = h.ctx
+        val back = h.engine.w.day - day
+        val far = if (back > 14) "\nKamu akan kembali $back hari." else ""
+        h.overlay.confirm("Kembali ke awal $what?$far\nPermainan sekarang disimpan dulu di slot Sebelum mengulang, yang bisa dimuat lagi lewat Muat permainan.", "Ulangi") {
+            SaveStore(c).put(SaveStore.BEFORE_LOAD, h.engine.w)
+            if (GameStore.jumpTo(c, day)) onJump()
+        }
     }
 }

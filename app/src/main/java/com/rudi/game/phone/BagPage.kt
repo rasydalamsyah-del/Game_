@@ -86,11 +86,17 @@ class BagPage(private val h: PhoneHost) {
         val buttons = W.row(c).apply { setPadding(0, c.dp(10), 0, 0) }
         if (e.canUse(i)) {
             val used = e.usedToday(i.id)
-            val use = W.button(c, if (used) "Besok lagi" else "Pakai", color = accent) {
-                val r = e.useItem(i.id)
-                h.sfx(if (r.ok) Sfx.SUCCESS else Sfx.ERROR)
-                h.toast(r.message)
-                if (r.ok) { h.changed(); fill() }
+            // How long using it takes, when that's more than a moment ("Pakai · 2 jam"), and a warning first
+            // when it would run over an appointment.
+            val mins = com.rudi.game.story.Catalog.useMinutes(i.id)
+            val dur = com.rudi.game.story.Reminders.duration(mins)
+            val use = W.button(c, if (used) "Besok lagi" else if (mins > 15) "Pakai · $dur" else "Pakai", color = accent) {
+                h.unlessSkipping(mins, "memakai ${i.name.lowercase()} ($dur)") {
+                    val r = e.useItem(i.id)
+                    h.sfx(if (r.ok) Sfx.SUCCESS else Sfx.ERROR)
+                    h.toast(r.message)
+                    if (r.ok) { h.changed(); fill() }
+                }
             }
             W.disable(use, used)
             buttons.addView(use, ShopUi.grow().apply { marginEnd = c.dp(6) })
@@ -104,7 +110,7 @@ class BagPage(private val h: PhoneHost) {
     private fun pickContact(i: Item) {
         val box = ShopUi.sheet(c)
         box.addView(c.ptext("Beri ${i.name} ke siapa?", 18f, t.text, bold = true))
-        box.addView(c.ptext("Dikirim lewat kurir (Rp 10.000 di kota, Rp 25.000 ke luar kota), jadi tidak perlu bertemu. Balasannya muncul di ChatApp.", 13f, t.textDim), W.lp().apply { topMargin = c.dp(2); bottomMargin = c.dp(8) })
+        box.addView(c.ptext("Dikirim lewat kurir (Rp 10.000 di kotamu, Rp 25.000 ke kota lain; gratis ke orang serumah), jadi tidak perlu bertemu. Balasannya muncul di ChatApp.", 13f, t.textDim), W.lp().apply { topMargin = c.dp(2); bottomMargin = c.dp(8) })
         for (ct in e.giftContacts()) {
             val row = W.row(c).apply { setPadding(c.dp(4), c.dp(8), c.dp(4), c.dp(8)) }
             row.addView(Avatar(c, ct.name, ct.color), LinearLayout.LayoutParams(c.dp(40), c.dp(40)))
@@ -129,7 +135,7 @@ class BagPage(private val h: PhoneHost) {
                     else -> ""
                 }
                 h.overlay.pop()
-                h.overlay.confirm("Kirim ${i.name} ke ${ct.name} lewat kurir?\nOngkos kirim ${com.rudi.game.data.SaveStore.money(e.courierFee(ct.id))}.$note", "Kirim") {
+                h.overlay.confirm(if (e.courierFee(ct.id) == 0L) "Berikan ${i.name} langsung ke ${ct.name}?$note" else "Kirim ${i.name} ke ${ct.name} lewat kurir?\nOngkos kirim ${com.rudi.game.data.SaveStore.money(e.courierFee(ct.id))}.$note", if (e.courierFee(ct.id) == 0L) "Berikan" else "Kirim") {
                     val r = e.giveItem(i.id, ct.id)
                     h.sfx(if (r.ok) Sfx.SUCCESS else Sfx.ERROR)
                     h.toast(r.message)
@@ -175,7 +181,11 @@ fun openShopAt(h: PhoneHost, placeId: String) {
             }
             if (note != null) info.addView(c.ptext(note, 13f, W.ink(if (!open) 0xFFE5484D.toInt() else accent), bold = true), W.lp().apply { topMargin = c.dp(6) })
             body.addView(info, W.lp().apply { bottomMargin = c.dp(4) })
-            for (i in e.shopItems(s)) {
+            // A long list (the mall) in the same groups as Belanja: Makanan, Minuman, Hiburan, Hadiah, Kebutuhan.
+            val all = e.shopItems(s)
+            val grouped = all.size > 12
+            for (i in Catalog.KINDS.flatMap { k -> all.filter { it.kind == k } } + all.filter { it.kind !in Catalog.KINDS }) {
+                if (grouped && all.first { it.kind == i.kind } === i) body.addView(W.header(c, Catalog.KIND_LABEL[i.kind] ?: i.kind))
                 val owned = e.ownedStoryItem(i.id)
                 body.addView(ShopUi.itemCard(h, i, SaveStore.money(i.price), accent, if (owned) "Sudah" else "Beli", here && open && !owned && i.price <= e.w.money) {
                     // One tap more before money changes hands, like the online order sheet.

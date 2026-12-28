@@ -64,6 +64,9 @@ object GameStore {
         if (now != null && slot.index != SaveStore.BEFORE_LOAD) store.put(SaveStore.BEFORE_LOAD, now)
         val keep = com.rudi.game.story.SaveRules.keepDays(now?.let { SaveStore.storyOf(it) }, slot.story, slot.day)
         restore(c, slot.data, keep)
+        // A load starts a new road: mornings saved from here on can be told from the old road's.
+        engine?.w?.vars?.set(com.rudi.game.story.SaveRules.PATH, store.nextPath())
+        commit(c)
     }
 
     /** Load a saved game. Day-start points after [keepDaysUpTo] belong to another game and are dropped. */
@@ -119,6 +122,8 @@ object GameStore {
     fun jumpTo(c: Context, day: Int): Boolean {
         val json = dayStart(c, day) ?: return false
         restore(c, json, keepDaysUpTo = day)
+        engine?.w?.vars?.set(com.rudi.game.story.SaveRules.PATH, SaveStore(c).nextPath())
+        commit(c)
         return true
     }
 

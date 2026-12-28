@@ -68,13 +68,20 @@ object AutoPlay {
 
     fun style(id: String): Style = styles.firstOrNull { it.id == id } ?: styles.first()
 
+    /** The option at [k], or the first one the wallet allows when that one costs too much (as on screen). */
+    private fun affordable(e: Engine, all: List<Option>, k0: Int): Option {
+        val os = all.filter { it.needs == null || (e.w.bag[it.needs] ?: 0) > 0 }
+        val k = os.indexOf(all[k0]).takeIf { it >= 0 } ?: 0
+        return os[k].takeIf { Engine.costOf(it.effects) <= maxOf(0L, e.w.money) } ?: os.firstOrNull { Engine.costOf(it.effects) <= maxOf(0L, e.w.money) } ?: os[k]
+    }
+
     private fun choose(texts: List<String>, st: Style): Int =
         texts.indexOfFirst { it.trim('"') in st.prefer }.takeIf { it >= 0 } ?: st.fallback.coerceAtMost(texts.lastIndex)
 
     private fun playScene(e: Engine, s: Scene, st: Style) {
         fun run(lines: List<Line>) {
             for (l in lines) when (l) {
-                is Line.Choose -> { val o = l.options[choose(l.options.map { it.text }, st)]; e.w.picked += o.text; e.apply(o.effects); run(o.then) }
+                is Line.Choose -> { val o = affordable(e, l.options, choose(l.options.map { it.text }, st)); e.w.picked += o.text; e.apply(o.effects); run(o.then) }
                 is Line.Do -> e.apply(l.effects)
                 is Line.Say -> Unit
             }
@@ -123,7 +130,7 @@ object AutoPlay {
 
     private fun runLines(e: Engine, lines: List<Line>, st: Style) {
         for (l in lines) when (l) {
-            is Line.Choose -> { val o = l.options[choose(l.options.map { it.text }, st)]; e.w.picked += o.text; e.apply(o.effects); runLines(e, o.then, st) }
+            is Line.Choose -> { val o = affordable(e, l.options, choose(l.options.map { it.text }, st)); e.w.picked += o.text; e.apply(o.effects); runLines(e, o.then, st) }
             is Line.Do -> e.apply(l.effects)
             is Line.Say -> Unit
         }

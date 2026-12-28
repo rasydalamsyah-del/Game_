@@ -83,7 +83,8 @@ class Review26Test {
 
     @Test fun mailWaitingForAReplyIsMarkedAndFoundAfterDeleting() {
         val e = afterBab1()
-        val m = Content.mails.first { it.actions.isNotEmpty() && it.actions.all { a -> a.dayTo == Int.MAX_VALUE } }
+        // A mail still open for a reply today (some close on a date written in them).
+        val m = Content.mails.first { it.actions.isNotEmpty() && it.cond.all.all { f -> f == com.rudi.game.story.Life.DONE } && it.actions.any { a -> a.dayTo >= e.w.day } }
         e.w.vars["surel_hari_" + m.id] = e.w.day
         assertTrue(e.needsReply(m))
         e.w.deletedMail += m.id

@@ -69,7 +69,7 @@ class YearFourTest {
         assertTrue(Life.moon(World.LAST_DAY) > 0.99f)
         for (r in Tanggal.ramadans.take(3)) {
             assertTrue("Ramadan mulai hari ${r.start} dengan bulan sabit tipis", Life.moon(r.start) < 0.25f)
-            assertTrue("Idul Fitri hari ${r.lebaran} dengan bulan sabit tipis", Life.moon(r.lebaran) < 0.25f)
+            assertTrue("Idulfitri hari ${r.lebaran} dengan bulan sabit tipis", Life.moon(r.lebaran) < 0.25f)
             assertTrue(Life.moon(r.start + 14) > 0.9f)
             assertTrue(Tanggal.calendarIndex(r.lebaran) - Tanggal.calendarIndex(r.start) in 29..30)
         }

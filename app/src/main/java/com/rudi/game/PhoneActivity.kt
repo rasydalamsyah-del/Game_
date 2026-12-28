@@ -86,8 +86,6 @@ class PhoneActivity : Activity(), PhoneHost {
         const val EXTRA_RECAP = "recap"
         /** Opened by a load: the Sebelumnya card offers to go back to the story from before it. */
         const val EXTRA_UNDO = "undo_load"
-        /** The note that a later morning save was kept is shown once per launch. */
-        private var keptNoticeShown = false
     }
 
 
@@ -192,7 +190,9 @@ class PhoneActivity : Activity(), PhoneHost {
 
         // Top: a menu button that drops down the need bars, and the search field beside it.
         val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        needsOpen = GameSettings(this).needsOpen
         menuButton = MenuDots(this).apply {
+            open = needsOpen
             background = roundRect(if (t.dark) 0xEEFFF8F0.toInt() else 0xFFFFFFFF.toInt(), dpf(25), 0x14000000, dp(1))
             contentDescription = "Kondisi tubuh: tampilkan atau sembunyikan bar"
             isClickable = true
@@ -208,7 +208,7 @@ class PhoneActivity : Activity(), PhoneHost {
             bounceOnPress()
             setOnClickListener { haptic(); openSearch() }
         }
-        search.addView(ptext("Cari aplikasi, kontak, tempat", 15f, 0xFF6E5A82.toInt()).apply { maxLines = 1 }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        search.addView(ptext("Cari aplikasi, kontak, tempat", 15f, 0xFF6E5A82.toInt()).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         search.addView(ptext("⌕", 22f, Apps.CHAT.color, bold = true))
         bar.addView(search, LinearLayout.LayoutParams(0, dp(50), 1f).apply { marginStart = dp(8) })
         col.addView(bar, W.lp().apply { setMargins(dp(6), 0, dp(6), 0) })
@@ -224,15 +224,20 @@ class PhoneActivity : Activity(), PhoneHost {
         }
         col.addView(needsBar, W.lp().apply { setMargins(dp(6), dp(8), dp(6), 0) })
 
+        // The middle (today's line, the clock, the apps, Saran) scrolls when a small screen or large icons
+        // make it taller than the room left; the dock stays fixed at the bottom.
+        val middle = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val middleScroll = android.widget.ScrollView(this).apply { isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; addView(middle) }
+        col.addView(middleScroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         glance = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(10), 0, dp(10), 0) }
-        col.addView(glance, W.lp().apply { topMargin = dp(12) })
+        middle.addView(glance, W.lp().apply { topMargin = dp(12) })
 
         clock = ClockWidget(this) { engine.w.minutes to "${com.rudi.game.story.Tanggal.full(engine.w.day)} · ${if (com.rudi.game.story.Life.bab1Done(engine.w)) com.rudi.game.story.Tanggal.stage(engine.w) else "Hari " + engine.w.day}" }
         W.tappable(clock) { openApp("calendar") }
         clock.background = null
         appBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         shownApps = emptyList()
-        col.addView(appBox, W.lp().apply { topMargin = dp(6) })
+        middle.addView(appBox, W.lp().apply { topMargin = dp(6) })
 
         // "What now?" card: a gentle hint about what can be done next, plus money and place.
         hint = LinearLayout(this).apply {
@@ -241,8 +246,7 @@ class PhoneActivity : Activity(), PhoneHost {
             background = roundRect(if (t.dark) 0xA6140E26.toInt() else 0xCCFFFFFF.toInt(), dpf(20), if (t.dark) 0x22FFFFFF else 0x22000000, dp(1))
             setPadding(dp(16), dp(12), dp(16), dp(12))
         }
-        col.addView(hint, W.lp().apply { setMargins(dp(6), dp(10), dp(6), 0) })
-        col.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
+        middle.addView(hint, W.lp().apply { setMargins(dp(6), dp(10), dp(6), dp(10)) })
         val dock = iconRow(Apps.dock, labels = false).apply { background = roundRect(t.dock, dpf(30)); setPadding(dp(8), dp(4), dp(8), 0) }
         dockRow = dock
         col.addView(dock, W.lp().apply { setMargins(dp(20), 0, dp(20), 0) })
@@ -250,6 +254,7 @@ class PhoneActivity : Activity(), PhoneHost {
         return col
     }
 
+    /** Whether the need bars are shown; kept in GameSettings, so they stay open the next time the game opens. */
     private var needsOpen = false
     private lateinit var menuButton: MenuDots
     private lateinit var appBox: LinearLayout
@@ -258,6 +263,7 @@ class PhoneActivity : Activity(), PhoneHost {
 
     private fun toggleNeeds() {
         needsOpen = !needsOpen
+        GameSettings(this).needsOpen = needsOpen
         if (needsOpen) {
             needsBar.refresh()
             needsBar.visibility = View.VISIBLE
@@ -276,7 +282,11 @@ class PhoneActivity : Activity(), PhoneHost {
      */
     private fun layoutIcons() {
         val w = engine.w
-        val open = Apps.home.filter { Unlocks.appOpen(w, it.id) }
+        // Apps that were open from the start keep their places; each new one goes after them, in the
+        // order it opened (as on a real phone), so nothing already on the screen moves.
+        val order = w.unlocked.toList()
+        val open = Apps.home.filter { Unlocks.appOpen(w, it.id) }.sortedBy { a -> order.indexOf("app:" + a.id).let { if (it < 0) -1 else it } }
+        for (i in homeIcons) i.fresh = "app:" + i.app.id in w.unlocked && !w.has("dibuka_app:" + i.app.id)
         if (open == shownApps) return
         val fresh = if (shownApps.isEmpty()) emptySet() else open.toSet() - shownApps.toSet()
         shownApps = open
@@ -294,6 +304,7 @@ class PhoneActivity : Activity(), PhoneHost {
         for (row in open.drop(4).chunked(4)) appBox.addView(iconRow(row, slots = 4, home = true), W.lp().apply { topMargin = dp(4) })
         for (i in homeIcons) {
             i.badge = engine.badge(i.app.id)
+            i.fresh = "app:" + i.app.id in w.unlocked && !w.has("dibuka_app:" + i.app.id)
             if (i.app in fresh) {
                 i.alpha = 0f; i.scaleX = 0.2f; i.scaleY = 0.2f
                 i.animate().alpha(1f).scaleX(1f).scaleY(1f).setStartDelay(250).setDuration(460).setInterpolator(OvershootInterpolator(2.2f)).start()
@@ -344,10 +355,10 @@ class PhoneActivity : Activity(), PhoneHost {
             if (android.graphics.Color.alpha(t.homeShadow) > 0) setShadowLayer(dpf(4), 0f, dpf(1), t.homeShadow)
         })
         val next = (e.w.day..com.rudi.game.story.Life.horizon(e.w)).flatMap { d -> e.calendarFor(d).map { d to it } }.firstOrNull { (d, ev) ->
-            d > e.w.day || ev.time >= e.w.clock
+            d > e.w.day || ev.allDay || ev.time >= e.w.clock
         }
         // The next event on one line (cut with … when long), the weather on its own line under it.
-        val eventLine = next?.let { (d, ev) -> (if (d == e.w.day) "" else "${com.rudi.game.story.Tanggal.text(d)} · ") + "${ev.time} ${ev.title}" } ?: "Tidak ada acara"
+        val eventLine = next?.let { (d, ev) -> (if (d == e.w.day) "" else "${com.rudi.game.story.Tanggal.text(d)} · ") + (if (ev.allDay) "Libur: ${ev.title}" else "${ev.time} ${ev.title}") } ?: "Tidak ada acara"
         for ((text, top) in listOf(eventLine to dp(4), "${sky.weather.text} · ${sky.temp}°" to dp(1))) {
             glance.addView(ptext(text, 13.5f, t.homeText).apply {
                 maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
@@ -357,7 +368,13 @@ class PhoneActivity : Activity(), PhoneHost {
         for (i in icons) i.badge = e.badge(i.app.id)
         syncIcons()
         needsBar.refresh()
-        menuButton.alert = com.rudi.game.story.Needs.ALL.any { com.rudi.game.story.Needs.get(e.w, it) < com.rudi.game.story.Needs.LOW }
+        val nd = com.rudi.game.story.Needs
+        val low = nd.ALL.filter { nd.get(e.w, it) < nd.LOW }
+        menuButton.alert = low.isNotEmpty()
+        menuButton.levels = nd.ALL.map { nd.get(e.w, it) }
+        // Read out which bar is low, not only that the button opens the bars.
+        menuButton.contentDescription = if (low.isEmpty()) "Kondisi tubuh: ketuk untuk ${if (needsOpen) "menyembunyikan" else "melihat"} bar"
+            else "Kondisi tubuh: " + low.joinToString(", ") { nd.LABEL[it] ?: it } + " rendah, ketuk untuk ${if (needsOpen) "menyembunyikan" else "melihat"} bar"
         // Hint card.
         hint.removeAllViews()
         val fg = if (t.dark) 0xFFFFFFFF.toInt() else t.text
@@ -385,6 +402,7 @@ class PhoneActivity : Activity(), PhoneHost {
 
     override fun openApp(id: String, ref: String) {
         if (busy) return
+        if (Apps.home.any { it.id == id }) engine.w.flags += "dibuka_app:$id"
         // A "Panduan baru" banner opens its small guide card.
         if (id == "panduan") { com.rudi.game.story.Panduan.firsts.firstOrNull { it.key == ref }?.let { showTips(only = it) }; return }
         // A "Terbuka" notice opens what it announced.
@@ -512,7 +530,7 @@ class PhoneActivity : Activity(), PhoneHost {
             if (q.isBlank()) {
                 // Nothing typed yet: what is coming up today and who wrote last, so the page is not empty.
                 results.addView(W.header(this, "Saran"))
-                engine.calendarFor(w.day).filter { it.time >= w.clock }.take(2).forEach { ev -> item(ev.title, "Acara hari ini · ${ev.time}") { openApp("calendar") } }
+                engine.calendarFor(w.day).filter { it.allDay || it.time >= w.clock }.take(2).forEach { ev -> item(ev.title, "Acara hari ini · ${ev.shown}") { openApp("calendar") } }
                 engine.threadsByActivity().take(3).forEach { p -> item(p.name, "Obrolan terakhir") { openApp("chat", p.id) } }
                 if (results.childCount == 1) results.addView(W.empty(this, "Cari aplikasi, kontak, tempat, acara, atau catatan."))
                 return
@@ -525,7 +543,7 @@ class PhoneActivity : Activity(), PhoneHost {
             apps.forEach { a -> item(a.name, "Aplikasi") { openApp(a.id) } }
             people.forEach { p -> item(p.name, "Kontak · ${p.phone}") { openApp("chat", p.id) } }
             places.forEach { p -> item(p.name, "Tempat · buka di Peta") { openApp("map", p.id) } }
-            events.forEach { (d, ev) -> item(ev.title, "Kalender · " + (if (d == w.day) "hari ini" else "hari $d") + " · ${ev.time}") { openApp("calendar") } }
+            events.forEach { (d, ev) -> item(ev.title, "Kalender · " + (if (d == w.day) "hari ini" else "hari $d") + " · ${ev.shown}") { openApp("calendar") } }
             memos.forEach { m -> item(m.title, "Memo") { openApp("memo") } }
             if (results.childCount == 0) results.addView(W.empty(this, "Tidak ditemukan \"$q\"."))
         }
@@ -566,11 +584,13 @@ class PhoneActivity : Activity(), PhoneHost {
         if (nav.isHome) refreshHome() else { for (i in icons) i.badge = engine.badge(i.app.id); status.invalidate() }
         homeMusic()
         // Each new morning is kept by itself, so a day can be played again.
-        SaveStore(this).saveMorning(engine.w)?.let { later ->
-            if (keptNoticeShown) return@let
-            keptNoticeShown = true
-            toast("Pagi ${com.rudi.game.story.Tanggal.text(engine.w.day)} tidak disimpan otomatis, supaya simpanan pagi ${com.rudi.game.story.Tanggal.text(later)} tetap aman. Simpan manual kalau perlu.")
-        }
+        SaveStore(this).let { st -> st.saveMorning(engine.w)?.let { later ->
+            // Only on a morning that is really kept, and saying how far the gap runs.
+            val until = st.keptUntil(engine.w) ?: engine.w.day
+            val tg = com.rudi.game.story.Tanggal::text
+            toast((if (until > engine.w.day) "Pagi ${tg(engine.w.day)} sampai ${tg(until)}" else "Pagi ${tg(engine.w.day)}") +
+                " tidak disimpan otomatis, supaya pagi ${tg(later)} dari permainan sebelumnya tetap aman. Simpan manual kalau perlu.")
+        } }
         showNextBanner()
         if (!busy) checkEvents()
         firstGuide()
@@ -596,7 +616,9 @@ class PhoneActivity : Activity(), PhoneHost {
         // The written story ends: a look back, and the honest word that the next year isn't written yet.
         if (com.rudi.game.story.StoryEnd.due(e.w)) {
             com.rudi.game.story.StoryEnd.shown(e.w)
-            overlay.confirm(com.rudi.game.story.StoryEnd.text(e.w), "Simpan dan ke menu", "Lanjutkan hidup", safeNo = true) { leave() }
+            SaveStore(this).recordEnding(com.rudi.game.story.StoryEnd.pathId(e.w))
+            // Only its buttons close it; it can be read again in Pengaturan > Pencapaian.
+            overlay.confirm(com.rudi.game.story.StoryEnd.text(e.w), "Simpan dan ke menu", "Lanjutkan hidup", safeNo = true, modal = true) { leave() }
             return
         }
         // Health at 0: you faint and wake at the hospital the next morning (Pingsan.kt).
@@ -627,6 +649,8 @@ class PhoneActivity : Activity(), PhoneHost {
             changed()
         }
         view.onPick = { e.w.picked += it }
+        view.canAfford = { cost -> cost <= maxOf(0L, e.w.money) }
+        view.hasItem = { id -> (e.w.bag[id] ?: 0) > 0 }
         // The Log reaches back into earlier scenes; a call keeps its own title.
         val heading = title.substringBefore("  ·  ")
         view.history = { e.w.dialog }
@@ -645,7 +669,7 @@ class PhoneActivity : Activity(), PhoneHost {
             sfx(Sfx.SCENE)
             inScene = true
             homeHidden(true)   // the scene covers the home screen
-            Audio.play(Content.sceneTrack(place, e.sky.slot, e.sky.rain))
+            Audio.play(Content.sceneTrack(place, e.sky.slot, e.sky.rain, lines))
             view.onEnd = { inScene = false; homeHidden(!nav.isHome); if (!endingShown) homeMusic() }
         }
     }
@@ -844,12 +868,20 @@ class PhoneActivity : Activity(), PhoneHost {
         }
         val head = W.row(this)
         head.addView(ptext("Notifikasi", 20f, t.text, bold = true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        val quick = ptext("Simpan cepat", 13f, W.ink(t.accent, t.bg), bold = true).apply { setPadding(dp(10), dp(8), dp(10), dp(8)) }
+        val quick = ptext("Simpan cepat", 13f, W.ink(t.accent, t.bg), bold = true, gravity = Gravity.CENTER).apply { setPadding(dp(10), dp(8), dp(10), dp(8)); minHeight = dp(48) }
         W.tappable(quick) { quickSave() }
         head.addView(quick)
-        val clear = ptext("Hapus semua", 13f, W.ink(t.accent, t.bg), bold = true).apply { setPadding(dp(10), dp(8), dp(4), dp(8)) }
-        W.tappable(clear) { engine.w.notes.clear(); changed(); closeShade() }
-        head.addView(clear)
+        // Clears only what was already read: unread notices (and the numbers on the icons) stay, so nothing is lost
+        // by a slip of the finger. Grey, a gap from Simpan cepat, and read out in full.
+        val clear = ptext("Hapus yang dibaca", 13f, t.textDim, bold = true, gravity = Gravity.CENTER).apply {
+            setPadding(dp(10), dp(8), dp(4), dp(8)); minHeight = dp(48); contentDescription = "Hapus notifikasi yang sudah dibaca"
+        }
+        W.tappable(clear) {
+            val n = engine.w.notes.count { it.seen }
+            engine.w.notes.removeAll { it.seen }; changed(); closeShade()
+            toast(if (n > 0) "$n notifikasi yang sudah dibaca dihapus" else "Belum ada notifikasi yang sudah dibaca")
+        }
+        head.addView(clear, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(8) })
         panel.addView(head)
         panel.addView(ptext("${com.rudi.game.story.Tanggal.now(engine.w)} · ${engine.w.slot.label} ${engine.w.clock} · ${SaveStore.money(engine.w.money)}", 13f, t.textDim), W.lp().apply { bottomMargin = dp(4) })
         // After Bab 1, a countdown to the next full moon (the night Aira's calls go through, once agreed).
@@ -1299,6 +1331,7 @@ class PhoneActivity : Activity(), PhoneHost {
         resumed = false
         // A ringing call's vibration stops with the game in the background (its ring is quiet there too).
         runCatching { (getSystemService(VIBRATOR_SERVICE) as? android.os.Vibrator)?.cancel() }
+        com.rudi.game.phone.CallFlow.buzzing = false
         DebugShots.stop(this, dumpReceiver); dumpReceiver = null
         (wallpaper as? SkyView)?.running = false
         (wallpaper as? WallpaperView)?.running = false

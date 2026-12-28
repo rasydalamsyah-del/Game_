@@ -19,6 +19,20 @@ object SaveRules {
      */
     fun keepDays(nowStory: Int?, slotStory: Int, slotDay: Int): Int = if (nowStory == slotStory) slotDay else 0
 
-    fun keepsLater(heldStory: Int?, heldDay: Int, story: Int, day: Int): Int? =
-        if (heldStory == story && heldDay > day) heldDay else null
+    /**
+     * The playthrough within a story: a new number each time a save is loaded, so a morning kept from the
+     * road not taken can be told from this one's (0 in saves from before it existed).
+     */
+    const val PATH = "jalur"
+    fun pathOf(w: World): Int = w.v(PATH)
+
+    /**
+     * Whether the morning slot must be kept: it holds a later morning of the same story from another
+     * playthrough. Then the day it holds; null when this morning may go in. A morning of the same road,
+     * or of the old road on the same day or earlier, gives way.
+     */
+    fun keepsLater(heldStory: Int?, heldDay: Int, story: Int, day: Int, heldPath: Int = 0, path: Int = 0): Int? =
+        if (heldStory == story && heldPath != path && heldDay > day) heldDay
+        else if (heldStory == story && heldPath == path && path == 0 && heldDay > day) heldDay   // older saves: as before
+        else null
 }

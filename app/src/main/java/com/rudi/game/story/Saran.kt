@@ -16,7 +16,6 @@ object Saran {
         val reply = Content.threads.firstOrNull { e.pendingReply(it.id) != null }
         if (reply != null) return "Balas pesan dari ${reply.name}" to "chat"
         e.callsWaiting().firstOrNull()?.let { return "Telepon ${Content.contact(it)?.name ?: it}. Dia menunggu kabarmu" to "phone" }
-        if (e.unreadMail() > 0) return "Ada surel baru yang belum dibaca" to "mail"
         // A mail read but not answered, whose reply closes soon.
         if (Unlocks.appOpen(w, "mail")) e.inbox().firstOrNull { m -> e.replyBy(m)?.let { it - w.day in 0..2 } == true }?.let { m ->
             return "Balas surel dari ${m.from} sampai ${Tanggal.text(e.replyBy(m)!!)}" to "mail:" + m.id
@@ -32,12 +31,28 @@ object Saran {
         if (open.size >= 2) return "Pilih: " + open.joinToString(" atau ") { Content.place(it).name } + ". Waktunya hanya cukup untuk satu" to "map"
         if (open.size == 1) return "Pergi ke ${Content.place(open[0]).name} lewat Peta" to "map:" + open[0]
         if (w.day == World.LAST_DAY && w.ending == null) return if (w.slot == Slot.MALAM) "Festival Lentera sudah mulai di Bukit Senja" to "map" else "Malam ini Festival Lentera. Tunggu sampai malam" to "calendar"
+        // A new mail that asks for an answer, or came today (not pay slips or promotions, which only mark the icon).
+        if (Unlocks.appOpen(w, "mail")) e.inbox().firstOrNull { m -> m.id !in w.readMail && (e.needsReply(m) || (e.mailDay(m) == w.day && !routineMail(m))) }?.let { m ->
+            return "Ada surel baru dari ${m.from}" to "mail:" + m.id
+        }
+        // An assignment due today or tomorrow.
+        if (Unlocks.appOpen(w, Campus.APP)) Campus.tasksOpen(w).filter { it.due - w.day in 0..1 }.minByOrNull { it.due }?.let { t ->
+            return "Tugas ${t.title} batasnya ${if (t.due == w.day) "hari ini" else "besok"}. Kerjakan di rumah atau di Kampus" to Campus.APP
+        }
+        // The club you joined meets within the hour.
+        Campus.joined(w)?.let { c ->
+            if (Campus.weekday(w.day) == c.weekday && w.day >= Campus.FIRST_DAY && !Campus.met(w, c, w.day) && w.minutes in (c.start - 60)..(c.start + 30))
+                return "Kegiatan ${c.name} pukul ${World.clockText(c.start)} di ${Content.place(c.place).name}" to (if (w.location == c.place) Campus.APP else "map:" + c.place)
+        }
         if (Needs.workReason(w) != null) return if (w.location == "rumah") "Kamu kelelahan. Istirahat dulu, atau tidur lewat Kalender" to "calendar" else "Kamu kelelahan. Pulang dan istirahat" to "map:rumah"
         val job = e.jobsToday().firstOrNull { e.canWork(it) }
         if (job != null) return "Ada pekerjaan: ${job.title}" to "work"
         if (e.canSleep) return "Sudah malam. Tidur lewat Kalender" to "calendar"
         return "Jelajahi kota lewat Peta, atau tunggu waktu berlalu di Kalender" to "map"
     }
+
+    /** Mail that only marks the icon: pay slips and shop promotions. */
+    private fun routineMail(m: Mail) = "slip" in m.id || m.subject.startsWith("Promo") || m.subject.startsWith("Slip")
 
     /**
      * Health, food and drink before anything else, in the words of the Needs warnings, with where to fix it.

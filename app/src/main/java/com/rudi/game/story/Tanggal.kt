@@ -10,7 +10,7 @@ package com.rudi.game.story
  * the first one in the fourth year. The year itself is never named.
  *
  * Holidays and birthdays hang on these dates: Hari Kemerdekaan, Natal, Tahun Baru,
- * Ramadan and Idul Fitri, and everyone's birthday from their profile.
+ * Ramadan and Idulfitri, and everyone's birthday from their profile.
  */
 object Tanggal {
     val MONTHS = listOf("Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember")
@@ -149,6 +149,11 @@ object Tanggal {
 
     /** "23 Agustus". */
     fun text(day: Int): String = of(day).let { "${it.first} ${MONTHS[it.second - 1]}" }
+
+    /** The year of the story [day] falls in, counted from 1 (the town's calendar never names the year itself). */
+    fun yearNo(day: Int): Int = of(day).third + 1
+    /** "1 Februari", with ", tahun ke-2" when [day] is in another year than [now]. */
+    fun textFrom(day: Int, now: Int): String = text(day) + if (yearNo(day) != yearNo(now)) ", tahun ke-${yearNo(day)}" else ""
     /** "Sabtu, 23 Agustus". */
     fun full(day: Int): String = Campus.dayName(day) + ", " + text(day)
     /** "23 Agu". */
@@ -161,7 +166,7 @@ object Tanggal {
     class Holiday(val id: String, val name: String, val days: IntRange, val noClass: Boolean, val note: String)
 
     /**
-     * Holidays of the first two years. Ramadan and Idul Fitri move with the moon, about
+     * Holidays of the first two years. Ramadan and Idulfitri move with the moon, about
      * eleven days earlier each year; the dates here follow that.
      */
     val holidays: List<Holiday> by lazy {
@@ -170,10 +175,10 @@ object Tanggal {
         for (d in on(17, 8)) list += Holiday("merdeka", "Hari Kemerdekaan", d..d, true, "Upacara pagi dan lomba tujuh belasan di Lapangan Kota.")
         for (d in on(25, 12)) list += Holiday("natal", "Hari Natal", d..d, true, "Lonceng Gereja Kasih berbunyi sejak pagi.")
         for (d in on(1, 1)) list += Holiday("tahun_baru", "Tahun Baru", d..d, true, "Kembang api di atas Pelabuhan Senja tengah malam tadi.")
-        // Ramadan begins the evening after a new moon (Life.newMoon) and lasts to the next; Idul Fitri follows.
+        // Ramadan begins the evening after a new moon (Life.newMoon) and lasts to the next; Idulfitri follows.
         for (y in ramadans) {
             list += Holiday("ramadan", "Bulan Ramadan", y.start until y.lebaran, false, "Sahur sebelum subuh, buka puasa saat azan magrib.")
-            list += Holiday("lebaran", "Libur Idul Fitri", y.holiday, true, "Idul Fitri jatuh pada ${full(y.lebaran)}. Kampus libur.")
+            list += Holiday("lebaran", "Libur Idulfitri", y.holiday, true, "Idulfitri jatuh pada ${full(y.lebaran)}. Kampus libur.")
         }
         // The other national holidays (tanggal merah). In an exam week the faculty keeps the exam and
         // the day stays on the calendar without closing the campus.
@@ -188,7 +193,7 @@ object Tanggal {
         list.sortedBy { it.days.first }
     }
 
-    /** One Ramadan: its first day, Idul Fitri, the days lectures stop, and Iduladha seventy days on. */
+    /** One Ramadan: its first day, Idulfitri, the days lectures stop, and Iduladha seventy days on. */
     class Ramadan(val start: Int, val lebaran: Int, val holiday: IntRange, val moon: Int = 0) {
         /** 10 Dzulhijjah: three new moons after Ramadan's, plus nine dates. */
         val adha: Int get() = dayOfIndex(kotlin.math.ceil(Life.newMoon(moon + 3) + 9.5).toInt())
@@ -258,7 +263,7 @@ object Tanggal {
 
     /**
      * Ramadan of each year, twelve lunar months apart (about eleven days earlier each year).
-     * The holiday is a week around Idul Fitri, shorter where the finals would start.
+     * The holiday is a week around Idulfitri, shorter where the finals would start.
      */
     val ramadans: List<Ramadan> by lazy {
         (0 until 8).map { n ->

@@ -63,6 +63,23 @@ object Unlocks {
         // A chat that was missed (asleep, or busy past its hour) still opens what it would have opened
         // the next day, so no app, person or place stays locked for good.
         for ((day, keys) in fallback) if (w.day > day) for (k in keys) if (k !in w.unlocked) e.unlock(k)
+        // The same for every chat that opens something on one day only (Ayah, Nadia and the family group,
+        // Pak Seno, Kelompok 3, the class group, Wulan, KKN): once its last day is over and it never came
+        // (you slept, or fainted), what it opens opens anyway, if the story got there.
+        for ((b, keys) in openers) {
+            if (w.day <= b.cond.dayTo || b.id in w.delivered || keys.all { it in w.unlocked }) continue
+            val c = b.cond
+            if (!w.flags.containsAll(c.all) || c.none.any { w.has(it) } || (c.minVar != null && w.v(c.minVar.first) < c.minVar.second)) continue
+            for (k in keys) if (k !in w.unlocked) e.unlock(k)
+        }
+    }
+
+    /** Chats with a last day that open something (a contact, app or place), with what they open. */
+    private val openers: List<Pair<Beat, List<String>>> by lazy {
+        Content.beats.filter { it.cond.dayTo != Int.MAX_VALUE }.mapNotNull { b ->
+            val keys = b.effects.filterIsInstance<Effect.Unlock>().map { it.key }
+            if (keys.isEmpty()) null else b to keys
+        }
     }
 
     /** What each day's chats open, by day: opened anyway once that day is over. */

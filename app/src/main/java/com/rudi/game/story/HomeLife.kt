@@ -37,15 +37,30 @@ object HomeLife {
         Activity("mi", "Masak mi instan", "Makan +20, Sehat -1 · Rp 4.000", 20, listOf(Effect.Money(-4_000, "Mi instan"), n(Needs.MAKAN, 20), n(Needs.SEHAT, -1)), price = 4_000),
         Activity("tidur_siang", "Tidur siang", "Energi +25, Waras +3 · antara 11.00 dan 16.00, sekali sehari", 90,
             listOf(n(Needs.ENERGI, 25), n(Needs.WARAS, 3)), from = 11 * 60, until = 16 * 60, perDay = true),
-        Activity("mandi", "Mandi", "Sehat +4, Waras +4, Energi +3 · sekali tiap bagian hari", 15,
+        Activity("mandi", "Mandi", "Sehat +4, Waras +4, Energi +3 pada dua mandi pertama sehari, sesudahnya Waras +2 · sekali tiap bagian hari", 15,
             listOf(n(Needs.SEHAT, 4), n(Needs.WARAS, 4), n(Needs.ENERGI, 3)), perSlot = true),
-        Activity("tv", "Nonton TV", "Waras +8, Energi +3", 60, listOf(n(Needs.WARAS, 8), n(Needs.ENERGI, 3)), perSlot = true),
+        Activity("tv", "Nonton TV", "Waras +8, Energi +3 · sekali tiap bagian hari", 60, listOf(n(Needs.WARAS, 8), n(Needs.ENERGI, 3)), perSlot = true),
         Activity("konsol", "Main konsol game", "Waras +15, Energi -3 · perlu konsol di Tas, sekali sehari", 60,
             listOf(n(Needs.WARAS, 15), n(Needs.ENERGI, -3)), perDay = true, needs = "konsol", keeps = true),
-        Activity("bersih", "Bersihkan kamar", "Energi -10, Waras +10 · sekali sehari", 60,
+        Activity("bersih", "Bersihkan kamar", "Energi -10, Waras +10 · kamar rapi lagi untuk tiga hari · sekali sehari", 60,
             listOf(n(Needs.ENERGI, -10), n(Needs.WARAS, 10)), perDay = true),
-        Activity("latihan", "Latihan di gym", "Fisik +3, Energi -12, Sehat +6, Waras +6 · sekali sehari", 60,
-            listOf(n(Needs.ENERGI, -12), n(Needs.SEHAT, 6), n(Needs.WARAS, 6)), place = "gym", perDay = true),
+        // Gym Raga charges a day ticket at the desk; Fisik +2 a visit (UKM Futsal, once a week, gives +4).
+        Activity("latihan", "Latihan di gym", "Fisik +2, Energi -12, Sehat +6, Waras +6 · tiket harian Rp 15.000 · sekali sehari", 60,
+            listOf(Effect.Money(-15_000, "Tiket harian Gym Raga"), n(Needs.ENERGI, -12), n(Needs.SEHAT, 6), n(Needs.WARAS, 6)), place = "gym", price = 15_000, perDay = true),
+        // Bioskop Lentera: a ticket at the counter, this week's film (it changes every Friday).
+        Activity("nonton", "Nonton film di Bioskop Lentera", "Waras +20, Energi -4 · tiket di loket Rp 35.000 · 2 jam · film baru tiap Jumat", 120,
+            listOf(Effect.Money(-35_000, "Tiket di loket Bioskop Lentera"), n(Needs.WARAS, 20), n(Needs.ENERGI, -4)), place = "bioskop", price = 35_000,
+            from = 12 * 60, until = 21 * 60, perDay = true),
+        // A quiet moment in the mosque or the church, whoever you are (the game doesn't ask).
+        Activity("tenang_masjid", "Duduk tenang sejenak", "Waras +5 · 20 menit di serambi yang sejuk · sekali sehari", 20,
+            listOf(n(Needs.WARAS, 5)), place = "masjid", perDay = true),
+        Activity("tenang_gereja", "Duduk tenang sejenak", "Waras +5 · 20 menit di bangku kayu yang sunyi · sekali sehari", 20,
+            listOf(n(Needs.WARAS, 5)), place = "gereja", perDay = true),
+        // A shower in the park or on the beach: a roof to wait under instead of the usual walk.
+        Activity("berteduh_taman", "Berteduh di gazebo", "Waras +4 · mendengar hujan di atap gazebo · saat hujan, sekali sehari", 30,
+            listOf(n(Needs.WARAS, 4)), place = "taman", perDay = true, cond = Cond(all = setOf("hujan"))),
+        Activity("berteduh_pantai", "Berteduh di warung pantai", "Waras +4, Minum +10 · teh hangat sambil melihat hujan di laut · Rp 5.000 · saat hujan, sekali sehari", 30,
+            listOf(Effect.Money(-5_000, "Teh hangat di warung pantai"), n(Needs.WARAS, 4), n(Needs.MINUM, 10)), place = "pantai", price = 5_000, perDay = true, cond = Cond(all = setOf("hujan"))),
         // Semester four (Lomba.kt): afternoons that count toward the election and the essay.
         Activity("kampanye", "Kampanye himpunan", "Sosial +2, Energi -8 · menyapa mahasiswa bersama Fikri · mulai 13.00 sampai 17.30 (kampus tutup 19.00), sekali sehari", 90,
             listOf(Effect.Var(Campus.SOSIAL, 2), n(Needs.ENERGI, -8)), place = "kantor", from = 13 * 60, until = 17 * 60 + 30, perDay = true,
@@ -91,6 +106,10 @@ object HomeLife {
 
     fun at(place: String) = all.filter { it.place == place }
 
+    /** The film at Bioskop Lentera this week (a new one each Friday): titles made up for the town. */
+    fun film(day: Int): String = listOf("Layang-Layang di Atas Dermaga", "Kopi Terakhir di Stasiun", "Lima Hari Musim Hujan", "Rumah di Ujung Rel",
+        "Surat untuk Mercusuar", "Pasar Malam Kota Kecil", "Nelayan yang Pulang", "Bintang di Atap Kos")[((day + 1) / 7).mod(8)]
+
     /** Whether [a] is on offer at all today (a campaign afternoon only during the campaign). */
     fun offered(w: World, a: Activity): Boolean = a.cond?.copy(from = 0, until = 24 * 60, slots = emptySet())?.ok(w) ?: true
 
@@ -104,11 +123,13 @@ object HomeLife {
             w.ending != null -> "Cerita sudah selesai."
             !offered(w, a) -> "Tidak ada hari ini."
             w.location != a.place -> "Hanya bisa di $placeName."
+            a.place == "rumah" && Kos.lockedOut(w) -> "Pintu kos terkunci sampai pagi."
             a.place != "rumah" && !e.placeOpen(Content.place(a.place)) -> "$placeName sedang tutup."
             w.minutes < a.from -> "Bisa mulai pukul ${World.clockText(a.from)}."
             w.minutes >= a.until -> "Sudah lewat. Hanya sampai pukul ${World.clockText(a.until)}."
             w.minutes + a.minutes > 23 * 60 + 59 -> "Sudah terlalu malam."
-            w.has(key(w, a)) -> if (a.perSlot) "Sudah tadi. Coba lagi nanti." else "Sudah hari ini. Besok lagi."
+            w.has(key(w, a)) -> if (!a.perSlot) "Sudah hari ini. Besok lagi."
+                else Slot.values().getOrNull(w.slot.ordinal + 1)?.let { "Sudah tadi. Bisa lagi mulai pukul ${World.clockText(it.start)}." } ?: "Sudah tadi. Bisa lagi besok pagi."
             a.needs != null && (w.bag[a.needs] ?: 0) <= 0 -> "Perlu ${(Catalog.item(a.needs)?.name ?: a.needs).lowercase()} di Tas."
             w.money < a.price -> "Uangmu tidak cukup."
             a.effects.any { it is Effect.Need && it.name == Needs.ENERGI && it.add < 0 && Needs.get(w, Needs.ENERGI) + it.add < 0 } -> "Kamu terlalu lelah."
@@ -122,17 +143,29 @@ object HomeLife {
         val w = e.w
         if (a.perDay || a.perSlot) w.flags += key(w, a)
         if (a.needs != null && !a.keeps) e.apply(listOf(Effect.Item(a.needs, -1)))
-        e.apply(a.effects)
-        if (a.id == "latihan") Campus.raise(w, Campus.FISIK, 3)
+        // The room: tidy for three days after a clean, then rest at home lifts the mind only half as much.
+        if (a.place == "rumah" && CLEANED !in w.vars) w.vars[CLEANED] = w.day
+        val untidy = a.place == "rumah" && a.id != "bersih" && messy(w)
+        // Only the first two baths of a day do the body good; the rest just feel nice.
+        if (a.id == "mandi") { if (w.v(BATH_DAY) != w.day) { w.vars[BATH_DAY] = w.day; w.vars[BATHS] = 0 }; w.vars[BATHS] = w.v(BATHS) + 1 }
+        val effects = if (a.id == "mandi" && w.v(BATHS) > 2) listOf(n(Needs.WARAS, 2)) else a.effects
+        e.apply(if (!untidy) effects else effects.map { if (it is Effect.Need && it.name == Needs.WARAS && it.add > 0) n(Needs.WARAS, (it.add + 1) / 2) else it })
+        if (a.id == "bersih") w.vars[CLEANED] = w.day
+        if (a.id == "latihan") Campus.raise(w, Campus.FISIK, 2)
         if (a.id == "alarm_sahur_off") w.flags -= Engine.ALARM_SAHUR
         a.counts?.let { w.vars[it] = w.v(it) + 1 }
         e.advance(a.minutes)
         e.refresh()
-        return when (a.id) {
+        val line = when (a.id) {
             "tidur_siang" -> "Tidur siang yang nyenyak. Energimu pulih."
             "masak" -> "Masakanmu sederhana tapi enak, dan lebih hemat."
             "bersih" -> "Kamarmu rapi lagi. Rasanya lega."
             "latihan" -> "Badan pegal, tapi pikiran segar."
+            "nonton" -> "Kamu menonton \"${film(w.day)}\". Lampu bioskop menyala lagi, dan kamu keluar sambil tersenyum."
+            "berteduh_taman" -> "Kamu duduk di gazebo taman. Hujan memukul atap seng pelan-pelan, dan kolam di tengah taman penuh lingkaran kecil."
+            "berteduh_pantai" -> "Teh hangat di bangku kayu warung pantai. Hujan turun di laut, dan garis cakrawala hilang jadi abu-abu."
+            "tenang_masjid" -> "Kamu duduk di serambi masjid. Angin dari halaman membuat pikiranmu pelan lagi."
+            "tenang_gereja" -> "Kamu duduk di bangku kayu paling belakang. Cahaya dari kaca jendela jatuh di lantai."
             "kampanye" -> "Kalian menempel poster dan menyapa kelas-kelas. Fikri mencatat siapa yang tertarik. Sudah ${w.v(Lomba.KAMPANYE)} sore berkampanye."
             "naskah" -> "Dua jam di perpustakaan. Naskahnya bertambah beberapa halaman. Sudah ${w.v(Lomba.NASKAH)} sore menulis."
             "alarm_sahur_on" -> "Alarm sahur terpasang. Selama Ramadan kamu bangun pukul 03.30."
@@ -148,8 +181,16 @@ object HomeLife {
             "igd" -> "Dokter jaga memeriksamu dan memberi vitamin. Kata dokter, kamu cuma perlu makan dan tidur yang cukup."
             "tv" -> "Acara TV-nya lumayan menghibur."
             "konsol" -> "Satu jam main game. Pikiranmu lebih ringan."
-            "mandi" -> "Segar setelah mandi."
+            "mandi" -> if (w.v(BATHS) > 2) "Segar setelah mandi, walau sudah mandi dua kali hari ini." else "Segar setelah mandi."
             else -> "Selesai."
         }
+        return if (untidy && effects.any { it is Effect.Need && it.name == Needs.WARAS && it.add > 0 }) "$line Kamarmu mulai berantakan, jadi istirahatnya kurang terasa. Bersihkan kamar dulu." else line
     }
+
+    const val CLEANED = "kamar_dibersihkan_hari"
+    private const val BATH_DAY = "mandi_hari"
+    private const val BATHS = "mandi_kali"
+
+    /** Three days or more since the room was last cleaned. */
+    fun messy(w: World): Boolean = CLEANED in w.vars && w.day - w.v(CLEANED) >= 3
 }

@@ -41,7 +41,7 @@ object KotaLanjut {
         Tanggal.ramadans.forEachIndexed { i, r ->
             if (r.start > Life.LIVED_DAYS) return@forEachIndexed
             if (i == 2 || i >= 4) out += n("n_ramadan_$i", "Kota", pick(listOf("Pasar takjil buka lagi di dekat Masjid Al-Hikmah", "Ramadan tiba, lapak takjil memenuhi gang masjid", "Bulan puasa, jam buka kantin kampus bergeser ke sore"), i), "Kolak, gorengan dan es buah jadi buruan menjelang magrib.", r.start, "masjid", Slot.SORE, days = 20)
-            if (i >= 1) out += n("n_lebaran_$i", "Kota", pick(listOf("Arus mudik Lebaran: kereta tambahan ke desa pesisir", "Stasiun Senja padat pemudik menjelang Idul Fitri", "Pemudik mulai berangkat, kota mulai sepi"), i), "Stasiun Senja menambah jadwal kereta pagi dan sore selama libur Lebaran.", r.lebaran - 5, "stasiun", days = 8)
+            if (i >= 1) out += n("n_lebaran_$i", "Kota", pick(listOf("Arus mudik Lebaran: kereta tambahan ke desa pesisir", "Stasiun Senja padat pemudik menjelang Idulfitri", "Pemudik mulai berangkat, kota mulai sepi"), i), "Stasiun Senja menambah jadwal kereta pagi dan sore selama libur Lebaran.", r.lebaran - 5, "stasiun", days = 8)
         }
         for ((id, _, day) in Tanggal.lunarHolidays.filter { it.first == "iduladha" }) out += n("n_adha_$day", "Kota", "Iduladha: Masjid Al-Hikmah bagikan daging kurban", "Panitia menyembelih kambing dan sapi sumbangan warga, lalu membagikan dagingnya ke rumah-rumah.", day - 1, "masjid", days = 3)
         out
@@ -50,17 +50,63 @@ object KotaLanjut {
     /** After graduation: a few things that come back every year. */
     private val yearlyNews: List<News> by lazy {
         val out = ArrayList<News>()
+        // Each year's news in its own words, with the cohort's number, so the years read as years.
+        val ordinal = listOf("kelima", "keenam", "ketujuh", "kedelapan", "kesembilan", "kesepuluh", "kesebelas", "kedua belas")
+        fun <T> at(i: Int, xs: List<T>) = xs[i.mod(xs.size)]
         for (y in 4 until years.last + 1) {
             val base = y * World.YEAR_DAYS
-            out += n("n_maba_$y", "Kampus", "Universitas Senja sambut mahasiswa baru", "Adik-adik tingkat memenuhi aula. Himpunan memandu kampus keliling, seperti dulu.", base + 5, "kantor", Slot.PAGI)
-            out += n("n_wisuda_$y", "Kampus", "Wisuda Universitas Senja di aula utama", "Ratusan toga hitam di halaman aula. Keluarga datang dari desa-desa sekitar kota.", Skripsi.WISUDA + (y - 3) * World.YEAR_DAYS - 5, "kantor", days = 7)
-            out += n("n_angin_$y", "Cuaca", "Musim angin barat datang, nelayan diminta waspada", "Gelombang tinggi diperkirakan sampai Maret.", Tanggal.dayOf(5, 11, y), "pantai")
-            out += n("n_kemarau_$y", "Cuaca", "Kemarau tiba, Pantai Senja kembali ramai", "Langit cerah diperkirakan sampai September.", Tanggal.dayOf(10, 6, y), "pantai")
+            val k = y - 4
+            val maba = at(k, listOf(
+                "Universitas Senja sambut mahasiswa baru angkatan ${ordinal.getOrElse(k) { "baru" }}" to "Adik-adik tingkat memenuhi aula. Himpunan memandu kampus keliling, seperti dulu.",
+                "Aula utama penuh mahasiswa baru angkatan ${ordinal.getOrElse(k) { "baru" }}" to "Ospek tahun ini memakai peta kampus bergambar. Kantin menambah dua meja panjang.",
+                "Angkatan ${ordinal.getOrElse(k) { "baru" }} Universitas Senja mulai kuliah" to "Antrean daftar ulang mengular sampai ruang TU fakultas. Panitia membagikan air minum gratis.",
+            ))
+            val wisuda = at(k, listOf(
+                "Wisuda Universitas Senja di aula utama" to "Ratusan toga hitam di halaman aula. Keluarga datang dari desa-desa sekitar kota.",
+                "Halaman aula Universitas Senja penuh toga" to "Penjual bunga di gerbang kampus kehabisan buket sebelum siang.",
+                "Universitas Senja melepas lulusan tahun ini" to "Rektor menyebut lulusan tahun ini paling banyak meneliti kampung halamannya sendiri.",
+            ))
+            val angin = at(k, listOf(
+                "Musim angin barat datang, nelayan diminta waspada" to "Gelombang tinggi diperkirakan sampai Maret.",
+                "Angin barat tiba lebih awal tahun ini" to "Dinas perikanan meminta perahu kecil tetap di dermaga saat bendera merah berkibar.",
+                "Ombak tinggi di pesisir, nelayan Tanjung Lentera menepi" to "Harga ikan di pasar naik. Warga desa memperbaiki jaring sambil menunggu angin reda.",
+            ))
+            val kemarau = at(k, listOf(
+                "Kemarau tiba, Pantai Senja kembali ramai" to "Langit cerah diperkirakan sampai September.",
+                "Musim kemarau, pedagang jagung bakar kembali ke pantai" to "Senja di Pantai Senja kembali jingga, kata para fotografer.",
+                "Langit cerah sepanjang minggu, kemarau sudah datang" to "Petani di pinggir kota mulai menanam palawija.",
+            ))
+            out += n("n_maba_$y", "Kampus", maba.first, maba.second, base + 5, "kantor", Slot.PAGI)
+            out += n("n_wisuda_$y", "Kampus", wisuda.first, wisuda.second, Skripsi.WISUDA + (y - 3) * World.YEAR_DAYS - 5, "kantor", days = 7)
+            out += n("n_angin_$y", "Cuaca", angin.first, angin.second, Tanggal.dayOf(5, 11, y), "pantai")
+            out += n("n_kemarau_$y", "Cuaca", kemarau.first, kemarau.second, Tanggal.dayOf(10, 6, y), "pantai")
         }
         out
     }
 
-    val news: List<News> get() = yearThree + holidayNews + yearlyNews
+    val news: List<News> get() = yearThree + holidayNews + yearlyNews + choiceNews
+
+    /** News that follows what you did in years three and four (and where you went after). */
+    private val choiceNews: List<News> = listOf(
+        n("n_album_malam", "Hiburan", "Malam peluncuran album Senja Akustik, kafe penuh sampai ke trotoar",
+            "Reza dan bandnya membawakan lima lagu baru. Di barisan depan, beberapa mahasiswa tingkat akhir ikut bernyanyi di lagu terakhir, dan pemilik kafe menambah kursi dua kali.",
+            912, "kafe", Slot.MALAM, days = 12, all = setOf("rilis_reza_datang")),
+        n("n_skripsi_pesisir", "Kampus", "Penelitian tentang nelayan Tanjung Lentera dibacakan di balai desa",
+            "Seorang lulusan baru Universitas Senja memaparkan temuannya tentang musim angin barat dan utang solar nelayan. Kepala desa meminta salinannya untuk rapat koperasi.",
+            1095, "pantai", Slot.SORE, days = 14, all = setOf("skripsi_pesisir", "sidang_selesai")),
+        n("n_skripsi_kota", "Kampus", "Pengurus Pasar Malam baca skripsi tentang pedagangnya",
+            "Penelitian mahasiswa Universitas Senja tentang pedagang Pasar Malam diterima pengurus pasar. Usulan soal lampu dan iuran kebersihan akan dibahas bulan depan.",
+            1095, "pasar", Slot.MALAM, days = 14, all = setOf("skripsi_kota", "sidang_selesai")),
+        n("n_kereta_pelabuhan", "Kota", "Kereta pagi ke Kota Pelabuhan ramai lulusan baru",
+            "Sepekan sesudah wisuda, gerbong kereta pagi penuh kardus dan ransel. Petugas stasiun menambah satu gerbong barang untuk kiriman pindahan.",
+            1118, "stasiun", Slot.PAGI, days = 12, all = setOf("pindah_pelabuhan")),
+        n("n_dermaga_desa", "Kota", "Dermaga Tanjung Lentera dapat lampu baru",
+            "Koperasi nelayan memasang dua belas lampu tenaga surya di dermaga. Kata Pak Karta, banyak anak muda yang pulang ke desa tahun ini dan ikut membantu.",
+            1130, "pantai", Slot.MALAM, days = 14, all = setOf("pindah_desa")),
+        n("n_lulusan_tinggal", "Kota", "Makin banyak lulusan Universitas Senja memilih tinggal di kota",
+            "Pemilik kos di sekitar kampus mencatat kamar yang biasanya kosong sesudah wisuda kini tetap terisi. Beberapa lulusan bekerja di toko dan kantor di pusat kota.",
+            1125, "taman", Slot.SORE, days = 14, all = setOf("tetap_di_kota")),
+    )
 
     // ------------------------------------------------------------------ forum
 
@@ -105,25 +151,52 @@ object KotaLanjut {
 
     private val adhaDays get() = Tanggal.lunarHolidays.filter { it.first == "iduladha" && it.third > World.LAST_DAY }.map { it.third }
 
+    private val AWAY = setOf("pindah_desa", "pindah_pelabuhan")
+
     val beats: List<Beat> by lazy {
         adhaDays.mapIndexed { i, day ->
-            Beat("iduladha_$day", "grup_keluarga", Cond(dayFrom = day, dayTo = day, from = 7 * 60, all = LIFE), listOf(
-                g("ibu", "Selamat Iduladha, Nak. Ayah ikut patungan kambing kurban di masjid desa tahun ini"),
+            // Sent before the 06.30 prayer; each year's words differ, and at home in Tanjung Lentera the family asks you along.
+            Beat("iduladha_$day", "grup_keluarga", Cond(dayFrom = day, dayTo = day, from = 5 * 60 + 30, all = LIFE, none = setOf("pindah_desa")), listOf(
+                g("ibu", pick(listOf("Selamat Iduladha, Nak. Ayah ikut patungan kambing kurban di masjid desa tahun ini", "Selamat Iduladha, Nak. Tahun ini kurbannya sapi, patungan tujuh keluarga", "Selamat Iduladha. Ibu masak gulai buat tetangga, nanti Ibu fotokan", "Selamat Iduladha, Nak. Ayah sudah di masjid dari subuh"), i)),
                 g("ayah", pick(listOf("Kambingnya Ayah yang pilih. Paling gemuk sekampung.", "Dagingnya nanti dibagi ke tetangga yang belum melaut.", "Pak Karta yang menyembelih. Ayah yang memegang."), i)),
-                g("nadia", "Aku bantu bungkus daging. Tanganku bau sampai besok"),
+                g("nadia", pick(listOf("Aku bantu bungkus daging. Tanganku bau sampai besok", "Tahun ini aku yang catat kupon daging. Kayak panitia beneran", "Aku sudah boleh bantu motong sayur buat gulai, Kak", "Kak, salat Id di sana jam berapa? Di sini sudah mau mulai"), i)),
             ), listOf(
-                Reply("Selamat Iduladha. Salam untuk Pak Karta dan tetangga.", listOf(friend("ibu", 1), friend("ayah", 1)), listOf(g("ibu", "Nanti Ibu sampaikan"), g("nadia", "Di kota ada salat Id juga kan, Kak?"))),
+                Reply("Selamat Iduladha. Salam untuk Pak Karta dan tetangga.", listOf(friend("ibu", 1), friend("ayah", 1)), listOf(g("ibu", "Nanti Ibu sampaikan"), g("nadia", "Nanti salat Id di mana, Kak?"))),
+                Reply("Selamat Iduladha. Nanti aku kirim foto masjid di sini.", listOf(friend("nadia", 1)), listOf(g("nadia", "Iya! Kirim ya"), g("ibu", "Hati-hati di jalan, Nak"))),
+            ))
+        } + adhaDays.map { day ->
+            // Back home in Tanjung Lentera: you go to the village mosque with them.
+            Beat("iduladha_rumah_$day", "grup_keluarga", Cond(dayFrom = day, dayTo = day, from = 5 * 60 + 30, all = LIFE + setOf("pindah_desa")), listOf(
+                g("ibu", "Nak, bangun. Salat Id di masjid desa jam setengah tujuh"),
+                g("nadia", "Kak, nanti bantu aku bungkus daging ya. Tahun lalu aku sendirian"),
+            ), listOf(
+                Reply("Iya, Bu. Aku siap-siap.", listOf(friend("ibu", 1), friend("nadia", 1)), listOf(g("ayah", "Ayah tunggu di depan."))),
+            ))
+        } + adhaDays.map { day ->
+            // In Kota Pelabuhan: Aira writes from the mosque near Gang Dermaga.
+            Beat("iduladha_aira_$day", "aira", Cond(dayFrom = day, dayTo = day, from = 9 * 60, all = LIFE + setOf("pindah_pelabuhan")), listOf(
+                Msg(false, "Selamat Iduladha, {nama}"),
+                Msg(false, "Masjid dekat Gang Dermaga lagi bagi-bagi daging. Ibu kos titip satu kantong buat kamu, nanti aku antar"),
+            ), listOf(
+                Reply("Selamat Iduladha, Ra. Aku tunggu, nanti kita masak bareng.", listOf(love(1)), listOf(Msg(false, "Sate di teras? Setuju"))),
             ))
         }
     }
 
     val scenes: List<Scene> by lazy {
         adhaDays.map { day ->
-            Scene("salat_adha_$day", "Iduladha di Masjid Al-Hikmah", Cond(dayFrom = day, dayTo = day, from = 6 * 60, until = 11 * 60, at = "masjid", all = LIFE), listOf(
+            Scene("salat_adha_$day", "Iduladha di Masjid Al-Hikmah", Cond(dayFrom = day, dayTo = day, from = 6 * 60, until = 11 * 60, at = "masjid", all = LIFE, none = AWAY), listOf(
                 Say("", "Halaman Masjid Al-Hikmah penuh sajadah sampai ke jalan. Takbir terdengar sejak subuh."),
                 Say("", "Selesai salat, warga bergotong royong di halaman belakang. Bapak-bapak memotong, ibu-ibu membungkus, anak-anak berlarian membawa kantong plastik."),
                 Say("", "Kamu ikut membagikan kantong daging ke rumah-rumah di gang kos. Bu Sri memberimu satu kantong untuk dimasak sendiri."),
             ), effects = listOf(Effect.Item("bahan_masak", 1), Effect.Need(Needs.WARAS, 10), Effect.Time(2 * 60), flag("pernah_iduladha")))
+        } + adhaDays.map { day ->
+            Scene("adha_rumah_$day", "Iduladha di Tanjung Lentera", Cond(dayFrom = day, dayTo = day, from = 6 * 60, until = 11 * 60, at = "rumah", all = LIFE + setOf("pindah_desa")), listOf(
+                Say("", "Salat Id di masjid desa, dekat dermaga. Angin laut membawa suara takbir sampai ke perahu-perahu."),
+                Say("Ayah", "Bantu Ayah dan Pak Karta di belakang, ya. Tangan muda lebih cepat."),
+                Say("", "Kamu memegang ember, Pak Karta memotong, Ayah menimbang. Nadia membungkus daging di teras sambil menghitung kupon."),
+                Say("Nadia", "Kak, punyamu kurang rapi. Sini aku ajari.", Mood.SENYUM),
+            ), effects = listOf(friend("ayah", 1), friend("nadia", 1), Effect.Need(Needs.WARAS, 10), Effect.Time(3 * 60), flag("pernah_iduladha")))
         }
     }
 

@@ -114,7 +114,7 @@ class CalendarApp(private val h: PhoneHost) {
                 if (d == e.w.day && e.w.minutes >= ev.until) card.alpha = 0.5f
                 val route = stepOf(ev)
                 if (route != null) row.addView(View(c).apply { background = roundRect(routeColor(route.first), c.dpf(3)) }, LinearLayout.LayoutParams(c.dp(5), c.dp(34)).apply { marginEnd = c.dp(8) })
-                row.addView(c.ptext(ev.time, 15f, W.ink(Apps.CALENDAR.color), bold = true), LinearLayout.LayoutParams(c.dp(56), ViewGroup.LayoutParams.WRAP_CONTENT))
+                row.addView(c.ptext(ev.shown, 15f, W.ink(Apps.CALENDAR.color), bold = true), LinearLayout.LayoutParams(c.dp(56), ViewGroup.LayoutParams.WRAP_CONTENT))
                 val mid = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
                 mid.addView(c.ptext(ev.title, 15f, t.text))
                 if (route != null) mid.addView(LinearLayout(c).apply { addView(W.pill(c, "Rute ${route.first.name}", routeColor(route.first))) }, W.lp().apply { topMargin = c.dp(3) })
@@ -123,7 +123,7 @@ class CalendarApp(private val h: PhoneHost) {
                     // Today's events open where they happen: the place on the map, or the Kerja app.
                     row.addView(c.ptext("›", 22f, t.textDim))
                     val (app, ref) = if (ev.place != null) "map" to ev.place!! else ev.open to ""
-                    card.contentDescription = ev.time + " " + ev.title + ", ketuk untuk membuka"
+                    card.contentDescription = ev.shown + " " + ev.title + ", ketuk untuk membuka"
                     W.tappable(card) { h.nav.back(); h.openApp(app, ref) }
                 }
                 card.addView(row)
@@ -149,12 +149,14 @@ class CalendarApp(private val h: PhoneHost) {
         W.disable(wait, e.w.minutes >= 23 * 60)
         body.addView(wait, W.lp().apply { bottomMargin = c.dp(8) })
         val festivalNight = e.w.day >= World.LAST_DAY && !com.rudi.game.story.Life.bab1Done(e.w)
-        val sleep = W.button(c, if (festivalNight) "Tidur (malam terakhir)" else "Tidur sampai besok pagi", color = Apps.CALENDAR.color) {
+        val away = e.w.location != "rumah"
+        val homeMin = if (away) e.travelCost(com.rudi.game.story.Content.place("rumah")) else 0
+        val sleep = W.button(c, if (festivalNight) "Tidur (malam terakhir)" else if (away) "Pulang lalu tidur ($homeMin menit)" else "Tidur sampai besok pagi", color = Apps.CALENDAR.color) {
             val msg = if (festivalNight && e.w.ending == null) "Ini malam bulan purnama. Kalau tidur sekarang, kamu melewatkan Festival Lentera. Tetap tidur?" else "Tidur dan lanjut ke hari ${e.w.day + 1}?"
             if (festivalNight && e.w.ending == null) h.overlay.confirm(msg, "Tidur") { h.nav.back(); e.sleep(); h.changed() }
             else h.unlessSkippingSleep {
-                (h as? com.rudi.game.PhoneActivity)?.showDaySummary { h.nav.back(); e.sleep(); h.changed() }
-                    ?: h.overlay.confirm(msg, "Tidur") { h.nav.back(); e.sleep(); h.changed() }
+                (h as? com.rudi.game.PhoneActivity)?.showDaySummary { h.nav.back(); e.goHomeToSleep(); e.sleep(); h.changed() }
+                    ?: h.overlay.confirm(msg, "Tidur") { h.nav.back(); e.goHomeToSleep(); e.sleep(); h.changed() }
             }
         }
         W.disable(sleep, !e.canSleep)
@@ -210,6 +212,9 @@ class MailApp(private val h: PhoneHost) {
     private val t get() = Themes.cur.t
     private val e get() = h.engine
     private val list = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
+    /** The filter pill that is on (null: Semua), and the earlier years opened below the fold. */
+    private var kind: String? = null
+    private val openYears = HashSet<Int>()
 
     fun build(): View {
         refresh()
@@ -219,9 +224,41 @@ class MailApp(private val h: PhoneHost) {
     private fun refresh() {
         list.removeAllViews()
         list.setPadding(0, c.dp(6), 0, c.dp(30))
-        val inbox = e.inbox()
-        if (inbox.isEmpty()) list.addView(W.empty(c, "Kotak masuk kosong."))
+        val all = e.inbox()
+        val inbox = all.filter { kind == null || e.mailKind(it) == kind }
+        // Semua, Kampus, Pay, Pribadi; and Tandai semua dibaca when something is unread.
+        if (all.isNotEmpty()) {
+            val pills = W.row(c).apply { setPadding(c.dp(14), c.dp(4), c.dp(14), c.dp(8)) }
+            for (k in listOf(null, "Kampus", "Pay", "Pribadi")) {
+                val n = all.count { (k == null || e.mailKind(it) == k) && it.id !in e.w.readMail }
+                pills.addView(ShopUi.chip(c, (k ?: "Semua") + if (n > 0) " $n" else "", kind == k, Apps.MAIL.color).apply {
+                    contentDescription = (k ?: "Semua surel") + if (n > 0) ", $n belum dibaca" else ""
+                    setOnClickListener { kind = k; refresh() }
+                }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = c.dp(6) })
+            }
+            list.addView(android.widget.HorizontalScrollView(c).apply { isHorizontalScrollBarEnabled = false; addView(pills) })
+            if (inbox.any { it.id !in e.w.readMail }) list.addView(W.button(c, "Tandai semua dibaca", filled = false, color = Apps.MAIL.color) {
+                e.markAllMailRead(kind); h.changed(); refresh()
+            }, W.lp(ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(c.dp(14), 0, c.dp(14), c.dp(6)) })
+        }
+        if (inbox.isEmpty()) list.addView(W.empty(c, if (all.isEmpty()) "Kotak masuk kosong." else "Tidak ada surel di sini."))
+        // This year's mail in full; each earlier year folds into one row that opens on a tap.
+        val tg = com.rudi.game.story.Tanggal
+        val nowYear = tg.yearNo(e.w.day)
+        var lastYear = nowYear
         for (m in inbox) {
+            val y = tg.yearNo(e.mailDay(m))
+            if (y != lastYear) {
+                lastYear = y
+                val count = inbox.count { tg.yearNo(e.mailDay(it)) == y }
+                val fold = W.row(c).apply { setPadding(c.dp(16), c.dp(14), c.dp(16), c.dp(10)) }
+                fold.addView(c.ptext("Tahun ke-$y", 14f, t.text, bold = true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                fold.addView(c.ptext("$count surel  " + if (y in openYears) "▲" else "▼", 13f, t.textDim))
+                fold.contentDescription = "Surel tahun ke-$y, $count surel, ketuk untuk ${if (y in openYears) "melipat" else "membuka"}"
+                W.tappable(fold) { if (!openYears.remove(y)) openYears += y; refresh() }
+                list.addView(fold)
+            }
+            if (y != nowYear && y !in openYears) continue
             val unread = m.id !in e.w.readMail
             val row = W.row(c).apply { setPadding(c.dp(16), c.dp(12), c.dp(16), c.dp(12)) }
             W.tappable(row) { open(m) }
@@ -229,7 +266,7 @@ class MailApp(private val h: PhoneHost) {
             val mid = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; setPadding(c.dp(14), 0, 0, 0) }
             val top = W.row(c)
             top.addView(c.ptext(m.from, 15f, t.text, bold = unread), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            top.addView(c.ptext(com.rudi.game.story.Tanggal.text(e.mailDay(m)), 12f, t.textDim))
+            top.addView(c.ptext(com.rudi.game.story.Tanggal.textFrom(e.mailDay(m), e.w.day), 12f, t.textDim))
             mid.addView(top)
             mid.addView(c.ptext(m.subject, 14f, if (unread) t.text else t.textDim, bold = unread).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
             mid.addView(c.ptext(com.rudi.game.story.Persona.text(e.mailBody(m)).replace("\n", " "), 12.5f, t.textDim).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
@@ -277,7 +314,7 @@ class MailApp(private val h: PhoneHost) {
         h.changed()
         val body = W.col(c)
         body.addView(c.ptext(m.subject, 21f, t.text, bold = true))
-        body.addView(c.ptext("${m.from} <${m.address}>\n${com.rudi.game.story.Tanggal.full(e.mailDay(m))}", 13f, t.textDim), W.lp().apply { topMargin = c.dp(4); bottomMargin = c.dp(14) })
+        body.addView(c.ptext("${m.from} <${m.address}>\n${com.rudi.game.story.Campus.dayName(e.mailDay(m))}, ${com.rudi.game.story.Tanggal.textFrom(e.mailDay(m), e.w.day)}", 13f, t.textDim), W.lp().apply { topMargin = c.dp(4); bottomMargin = c.dp(14) })
         body.addView(c.ptext(com.rudi.game.story.Persona.text(e.mailBody(m)), 15.5f, t.text).apply { setLineSpacing(0f, 1.3f) })
         // Official mail points to where the thing lives: Kuliah, Pay or Kalender.
         m.open?.let { app -> Apps.all.firstOrNull { it.id == app }?.let { info ->
@@ -321,18 +358,21 @@ class NewsApp(private val h: PhoneHost) {
     fun build(): View {
         val body = W.col(c, padH = 14)
         val feed = e.newsFeed().sortedByDescending { it.day }
-        if (feed.isEmpty()) body.addView(W.empty(c, "Belum ada berita."))
-        feed.forEachIndexed { i, n ->
+        val earlier = e.newsEarlier()
+        if (feed.isEmpty() && earlier.isEmpty()) body.addView(W.empty(c, "Belum ada berita."))
+        (feed + earlier).forEachIndexed { i, n ->
+            val old = i >= feed.size
+            if (i == feed.size) body.addView(W.header(c, "Kabar sebelumnya"))
             val card = W.card(c).apply { setPadding(0, 0, 0, c.dp(14)) }
             card.clipToOutline = true
-            card.addView(picture(n, if (i == 0) 1.9f else 2.6f))
+            card.addView(picture(n, if (i == 0 && !old) 1.9f else 2.6f))
             val inner = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; setPadding(c.dp(16), c.dp(12), c.dp(16), 0) }
             val tag = W.row(c)
             tag.addView(W.pill(c, n.category, Apps.NEWS.color))
-            if (n.id !in e.w.readNews) tag.addView(W.pill(c, "Baru", 0xFFE5484D.toInt()), LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = c.dp(6) })
+            if (!old && n.id !in e.w.readNews) tag.addView(W.pill(c, "Baru", 0xFFE5484D.toInt()), LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = c.dp(6) })
             tag.addView(c.ptext(published(n), 12f, t.textDim), LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = c.dp(8) })
             inner.addView(tag)
-            inner.addView(c.ptext(n.title, if (i == 0) 19f else 16f, t.text, bold = true), W.lp().apply { topMargin = c.dp(8) })
+            inner.addView(c.ptext(n.title, if (i == 0 && !old) 19f else 16f, t.text, bold = true), W.lp().apply { topMargin = c.dp(8) })
             card.addView(inner)
             W.tappable(card) { open(n) }
             body.addView(card, W.lp().apply { bottomMargin = c.dp(12) })
@@ -348,7 +388,7 @@ class NewsApp(private val h: PhoneHost) {
         PlaceView(c).apply { place = n.place; slot = n.at; rain = n.rainy; festival = n.festival; ratio = r }
     else CgView(c, n.picture, false).apply { ratio = r }
 
-    fun openById(id: String) { e.newsFeed().firstOrNull { it.id == id }?.let { open(it) } }
+    fun openById(id: String) { (e.newsFeed() + e.newsEarlier()).firstOrNull { it.id == id }?.let { open(it) } }
 
     private fun open(n: News) {
         e.w.readNews += n.id

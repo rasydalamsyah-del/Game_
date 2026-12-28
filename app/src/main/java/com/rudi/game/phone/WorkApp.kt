@@ -100,7 +100,9 @@ class WorkApp(private val h: PhoneHost) {
             if (!Lowongan.hired(e.w, o.job)) Lowongan.clash(e.w, o)?.let { card.addView(c.ptext("Bentrok dengan $it", 13f, W.ink(CLASH), bold = true), W.lp().apply { topMargin = c.dp(4) }) }
             val why = Lowongan.whyNot(e, o)
             if (why != null) card.addView(c.ptext(why, 13f, t.textDim), W.lp().apply { topMargin = c.dp(6) })
-            else card.addView(W.button(c, "Lamar dan ikut tes", color = Apps.WORK.color) { applyTest(o, job) }, W.lp().apply { topMargin = c.dp(8) })
+            else card.addView(W.button(c, "Lamar dan ikut tes", color = Apps.WORK.color) {
+                h.unlessSkipping(Lowongan.MINUTES, "melamar (1 jam)") { applyTest(o, job) }
+            }, W.lp().apply { topMargin = c.dp(8) })
             body.addView(card, W.lp().apply { bottomMargin = c.dp(8) })
         }
     }

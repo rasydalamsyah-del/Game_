@@ -7,7 +7,7 @@ import com.rudi.game.story.Line.Say
  * The town keeps living after Bab 1: news, the neighbourhood forum and Jendela posts for every
  * chapter of the first two years; birthdays from everyone's profile (Tanggal.birthdays); and the
  * holidays of the calendar (Tanggal.holidays): Hari Kemerdekaan, Natal, Tahun Baru, Ramadan and
- * Idul Fitri, with the trip home for Lebaran.
+ * Idulfitri, with the trip home for Lebaran.
  */
 object KotaHidup {
     private val LIFE = setOf(Life.DONE)
@@ -101,7 +101,7 @@ object KotaHidup {
             Reply("Maaf, Bu. Tiketnya habis dan aku ada sif kerja. Aku telepon pagi Lebaran ya.", listOf(friend("ibu", 1), flag("lebaran_kota")), listOf(g("ibu", "Ya sudah, Nak. Yang penting sehat"), g("nadia", "Nanti aku kirim foto opornya biar Kakak iri"))),
         )),
         Beat("lebaran_jauh", "grup_keluarga", d(R1.lebaran, 8, none = setOf("mudik_lebaran_pulang")), listOf(
-            g("nadia", "Selamat Idul Fitri, Kak! Ini opornya. Iri kan"),
+            g("nadia", "Selamat Idulfitri, Kak! Ini opornya. Iri kan"),
             g("ibu", "Mohon maaf lahir dan batin, Nak. Ibu sisihkan ketupat buat kamu"),
             g("ayah", "Selamat Lebaran. Ayah bangga kamu kuat di sana."),
         ), listOf(
@@ -113,7 +113,7 @@ object KotaHidup {
         ), listOf(
             Reply("Siap. Jam 3 pagi, jangan telat, Dik.", listOf(friend("ibu", 1), friend("nadia", 1)), listOf(g("nadia", "Aku pasang tiga alarm"), g("ibu", "Mohon maaf lahir batin ya, Nak"), g("ayah", "Selamat berpuasa."))),
         )),
-        // Idul Fitri of the second year: the same question as every year, then from home or from the city.
+        // Idulfitri of the second year: the same question as every year, then from home or from the city.
         Beat("lebaran2_tanya", "grup_keluarga", d(R2.lebaran - 8, 19), listOf(
             g("ibu", "Nak, Lebaran sebentar lagi. Kampusmu libur {tg:${R2.holiday.first}} sampai {tg:${R2.holiday.last}} kan?"),
             g("nadia", "Pulang ya, Kak. Tahun ini aku yang anyam ketupat"),
@@ -123,7 +123,7 @@ object KotaHidup {
             Reply("Maaf, Bu. Tahun ini aku di kota. Aku telepon pagi Lebaran.", listOf(friend("ibu", 1)), listOf(g("ibu", "Ya sudah, Nak. Jaga kesehatan"), g("ayah", "Lebaran depan, pulang ya."))),
         )),
         Beat("lebaran_2", "grup_keluarga", d(R2.lebaran, 8, none = setOf("mudik_lebaran_t2_pulang")), listOf(
-            g("ibu", "Selamat Idul Fitri, Nak. Mohon maaf lahir dan batin"),
+            g("ibu", "Selamat Idulfitri, Nak. Mohon maaf lahir dan batin"),
             g("nadia", "Ketupat tahun ini aku yang anyam. Bentuknya agak aneh, tapi enak"),
             g("ayah", "Kami kangen. Telepon ya, Nak."),
         ), listOf(
@@ -149,9 +149,9 @@ object KotaHidup {
         Beat("tahun_baru_2", "grup_kelas", d(EVE_2, 17), listOf(
             g("salsa", "Malam tahun baru ke Bukit Senja? Kembang api Pelabuhan kelihatan dari sana"),
             g("reza", "Aku bawa gitar"),
-            g("putri", "Jam 11 malam. Jangan ada yang telat"),
+            g("putri", "Jam setengah dua belas malam. Jangan ada yang telat"),
         ), listOf(
-            Reply("Aku datang. Jam 11 di Bukit Senja.", listOf(friend("salsa", 1), friend("reza", 1), flag("tahun_baru_bukit")), listOf(g("fikri", "Termos teh hangat siap"), g("gilang", "Aku bawa jagung"))),
+            Reply("Aku datang. Jam setengah dua belas di Bukit Senja.", listOf(friend("salsa", 1), friend("reza", 1), flag("tahun_baru_bukit")), listOf(g("fikri", "Termos teh hangat siap"), g("gilang", "Aku bawa jagung"))),
             Reply("Aku tidur cepat malam ini.", emptyList(), listOf(g("salsa", "Oke, nanti aku kirim fotonya"), g("gilang", "Selamat tahun baru duluan!"))),
         )),
     )
@@ -195,21 +195,22 @@ object KotaHidup {
             )),
             Say("", "Siangnya kalian makan nasi bungkus di bawah pohon, sementara anak-anak kecil masih berlari dengan bendera di tangan."),
         ), effects = listOf(Effect.Need(Needs.WARAS, 15), Effect.Time(3 * 60), flag("lomba_17an"))),
-        Scene("tahun_baru_bukit", "Malam tahun baru", Cond(dayFrom = EVE_2, dayTo = EVE_2, from = 21 * 60, until = 23 * 60 + 50, at = "bukit", all = LIFE + setOf("tahun_baru_bukit")), listOf(
+        Scene("tahun_baru_bukit", "Malam tahun baru", Cond(dayFrom = EVE_2, dayTo = EVE_2, from = 23 * 60 + 30, until = 23 * 60 + 58, at = "bukit", all = LIFE + setOf("tahun_baru_bukit")), listOf(
             Say("", "Bukit Senja dingin dan ramai. Reza memetik gitar pelan, Fikri menuang teh dari termos ke gelas-gelas plastik."),
+            Say("Fikri", "Tadi Bu Hartini bilang ke anak-anak Kos Cempaka: malam ini pintu dibuka sampai jam satu."),
             Say("Salsa", "Lima menit lagi. Semua lihat ke arah pelabuhan.", Mood.SENYUM),
             Say("", "Tepat tengah malam kembang api pertama pecah di atas pelabuhan. Cahayanya memantul di laut, merah, hijau, keemasan."),
             Say("Putri", "Tahun lalu aku belajar sampai pagi di malam tahun baru. Ini jauh lebih baik.", Mood.SENYUM),
-        ), effects = listOf(friend("salsa", 1), friend("reza", 1), friend("putri", 1), Effect.Need(Needs.WARAS, 15), flag("tahun_baru_bersama"))),
+        ), effects = listOf(friend("salsa", 1), friend("reza", 1), friend("putri", 1), Effect.Need(Needs.WARAS, 15), flag("tahun_baru_bersama"), flag(Kos.NEW_YEAR_OPEN), Effect.Time(30))),
     )
 
     private val holidayCalendar = listOf(
         CalEvent(R1.lebaran - 1, "06.00", "Mudik Lebaran: kereta pagi ke Tanjung Lentera", Cond(all = LIFE + setOf("mudik_lebaran")), open = "map:stasiun"),
         CalEvent(R2.lebaran - 1, "06.00", "Mudik Lebaran: kereta pagi ke Tanjung Lentera", Cond(all = LIFE + setOf("mudik_lebaran_t2")), open = "map:stasiun"),
         CalEvent(MERDEKA_1, "08.00", "Lomba tujuh belasan di Lapangan Kota", Cond(all = LIFE + setOf("ikut_17an")), open = "map:lapangan"),
-        CalEvent(EVE_2, "23.00", "Malam tahun baru di Bukit Senja", Cond(all = LIFE + setOf("tahun_baru_bukit")), open = "map:bukit"),
+        CalEvent(EVE_2, "23.30", "Malam tahun baru di Bukit Senja", Cond(all = LIFE + setOf("tahun_baru_bukit")), open = "map:bukit"),
     ) + Tanggal.holidays.filter { it.id != "ramadan" && it.days.first in (World.LAST_DAY + 1)..Life.LIVED_DAYS }
-        .map { CalEvent(it.days.first, "00.00", it.name + if (it.noClass && !Campus.lecturesOver(it.days.first)) " · libur kuliah" else "", Cond(all = LIFE)) } +
+        .map { CalEvent(it.days.first, "00.00", it.name + if (it.noClass && !Campus.lecturesOver(it.days.first)) " · libur kuliah" else "", Cond(all = LIFE), waitable = false, allDay = true) } +
         Tanggal.holidays.filter { it.id == "ramadan" && it.days.first <= Life.LIVED_DAYS }.map { CalEvent(it.days.first - 1, "20.00", "Besok puasa Ramadan pertama · alarm sahur bisa dipasang di Kos", Cond(all = LIFE)) } +
         listOf("ibu", "ayah", "aira", "bima").flatMap { who ->
             Tanggal.birthdays.filter { it.first == who }.flatMap { (_, date, month) -> Tanggal.daysOn(date, month, World.LAST_DAY + 1, Life.LIVED_DAYS) }
@@ -237,7 +238,7 @@ object KotaHidup {
         n("n10_makrab", "Kampus", "Musim malam keakraban, villa di lereng bukit penuh", "Pengelola villa meminta rombongan mahasiswa memesan lebih awal.", 155, "bukit", Slot.SORE),
         n("n11_ramadan", "Kota", "Pasar takjil buka di dekat Masjid Al-Hikmah", "Selama Ramadan, puluhan lapak kolak, gorengan dan es buah buka mulai pukul 15.30.", R1.start, "masjid", Slot.SORE, days = 28),
         n("n12_perahu", "Ekonomi", "Bengkel kecil kota ramai pesanan mesin perahu", "Nelayan dari desa-desa pesisir memperbaiki mesin sebelum musim tangkap.", 204, "lapangan"),
-        n("n12_lebaran", "Kota", "Arus mudik Lebaran: kereta tambahan ke desa pesisir", "Stasiun Senja menambah jadwal kereta pagi dan sore selama libur Idul Fitri.", R1.lebaran - 6, "stasiun", Slot.PAGI, days = 10),
+        n("n12_lebaran", "Kota", "Arus mudik Lebaran: kereta tambahan ke desa pesisir", "Stasiun Senja menambah jadwal kereta pagi dan sore selama libur Idulfitri.", R1.lebaran - 6, "stasiun", Slot.PAGI, days = 10),
         n("n13_uas", "Kampus", "UAS semester genap, kampus terapkan jam tenang", "Pengeras suara di halaman fakultas dimatikan selama pekan ujian.", 246, "kantor"),
         n("n14_kemarau", "Cuaca", "Kemarau tiba, Pantai Senja kembali ramai", "Langit cerah diperkirakan bertahan beberapa minggu. Penjual layang-layang bermunculan.", 253, "pantai", Slot.SORE, days = 20),
         n("n15_maba", "Kampus", "Mahasiswa baru angkatan ketiga tiba", "Lebih dari seribu mahasiswa baru mengikuti orientasi. Banyak yang datang dari desa pesisir.", 281, "kantor", Slot.PAGI),
@@ -353,7 +354,7 @@ object KotaHidup {
                 Reply("Selamat berpuasa semua. Nadia, jam 3 lewat lima saja.", listOf(friend("ibu", 1), friend("nadia", 1)), listOf(g("nadia", "Jam 3 tepat. Tidak ada tawar-menawar"), g("ayah", "Selamat berpuasa."), g("ibu", "Mohon maaf lahir batin ya, Nak"))),
             ))
             out += Beat("lebaran_${r.lebaran}", "grup_keluarga", d(r.lebaran, 7), listOf(
-                g("ibu", "Selamat Idul Fitri, Nak. Mohon maaf lahir dan batin"),
+                g("ibu", "Selamat Idulfitri, Nak. Mohon maaf lahir dan batin"),
                 g("ayah", "Ketupat sudah matang sejak subuh."),
                 g("nadia", "Pulang, Kak? Kalau tidak, aku foto semua kue nastarnya"),
             ), listOf(
@@ -448,7 +449,16 @@ object KotaHidup {
     }
 
     val beats: List<Beat> = birthdayBeats + holidayBeats + laterHolidayBeats + ramadanBeats
-    val scenes: List<Scene> = holidayScenes + ramadanScenes
+    /** Christmas Eve: the choir at Gereja Kasih, which anyone in town may come and listen to. */
+    private val natalScenes: List<Scene> = (0..3).map { y -> Tanggal.dayOf(24, 12, y) }.filter { it > World.LAST_DAY }.map { day ->
+        Scene("natal_paduan_$day", "Malam Natal di Gereja Kasih", Cond(dayFrom = day, dayTo = day, from = 18 * 60, until = 20 * 60, at = "gereja", all = LIFE), listOf(
+            Say("", "Halaman Gereja Kasih dihias lampu kecil. Pintu dibuka lebar, dan warga dari berbagai kampung berdiri sampai ke pagar."),
+            Say("", "Paduan suara anak-anak bernyanyi pelan, lalu makin keras. Lonceng tua berbunyi sekali di akhir lagu."),
+            Say("", "Seorang ibu di sebelahmu membagikan kue kering ke siapa saja yang berdiri di dekatnya. \"Selamat malam, Nak. Terima kasih sudah datang.\""),
+        ), effects = listOf(Effect.Need(Needs.WARAS, 8), Effect.Time(45)))
+    }
+
+    val scenes: List<Scene> = holidayScenes + ramadanScenes + natalScenes
     val calendar: List<CalEvent> = holidayCalendar + writtenRamadans.map { r ->
         CalEvent(r.start + 10, "17.30", "Bukber kelas di Kafe Lentera", Cond(all = LIFE + setOf("ikut_bukber_" + r.start)), open = "map:kafe")
     }

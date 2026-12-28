@@ -51,6 +51,11 @@ class GameSettings(private val context: Context) {
         get() = p.getBoolean("vibrate", true)
         set(v) = p.edit().putBoolean("vibrate", v).apply()
 
+    /** The need bars on the home screen, left open or folded away by the player. */
+    var needsOpen: Boolean
+        get() = p.getBoolean("needsOpen", false)
+        set(v) = p.edit().putBoolean("needsOpen", v).apply()
+
     /** Getar saat telepon masuk: the phone in the game vibrates while it rings (on from the start). */
     var vibrateRing: Boolean
         get() = p.getBoolean("vibrateRing", true)

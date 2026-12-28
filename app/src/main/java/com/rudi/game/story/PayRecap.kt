@@ -7,7 +7,9 @@ package com.rudi.game.story
  * payments that are still listed one by one.
  */
 object PayRecap {
-    class Recap(val month: String, val income: Long, val spending: Long, val top: List<Pair<String, Long>>, val spendingBefore: Long?)
+    /** [days] and [daysBefore]: game days lived in each month (a break day spans two or three dates). */
+    class Recap(val month: String, val income: Long, val spending: Long, val top: List<Pair<String, Long>>, val spendingBefore: Long?,
+                val days: Int = 0, val daysBefore: Int = 0)
 
     /** The kind of spending a payment is, from its label and the shop item it names. */
     fun kindOf(label: String): String {
@@ -19,7 +21,11 @@ object PayRecap {
             l.startsWith("patungan") || l.startsWith("iuran") -> "Patungan"
             item?.kind == "hadiah" -> "Hadiah"
             item?.kind == "hiburan" || l.contains("bioskop") || l.startsWith("pasar malam") -> "Hiburan"
-            item?.kind == "makanan" || item?.kind == "minuman" || l.contains("mi instan") || l.contains("sarapan") -> "Makan dan minum"
+            listOf("igd", "obat", "rumah sakit", "periksa", "klinik", "apotek").any { l.contains(it) } -> "Kesehatan"
+            listOf("tiket kereta", "kereta", "kurir", "ongkos", "kiriman barang", "pindahan", "angkot", "ojek").any { l.contains(it) } -> "Perjalanan"
+            l.contains("cd ") || l.contains("senja akustik") || l.contains("konser") -> "Hiburan"
+            item?.kind == "makanan" || item?.kind == "minuman" || listOf("mi instan", "sarapan", "kantin", "bukber", "takjil", "jajan", "jagung", "makan", "bakso", "warung").any { l.contains(it) } -> "Makan dan minum"
+            listOf("pulsa", "kartu mahasiswa", "fotokopi", "gym", "bahan").any { l.contains(it) } -> "Kebutuhan"
             item?.kind == "kebutuhan" -> "Kebutuhan"
             else -> "Lainnya"
         }
@@ -38,6 +44,7 @@ object PayRecap {
         val top = last.filter { it.amount < 0 && !it.label.startsWith(World.SUMMARY) }.groupBy { kindOf(it.label) }
             .map { (k, l) -> k to l.sumOf { -it.amount } }.sortedByDescending { it.second }.take(3)
         val before = byMonth[now - 2]?.filter { it.amount < 0 }?.sumOf { -it.amount }
-        return Recap(Tanggal.MONTHS[(now - 1).mod(12)], income, spending, top, before)
+        fun daysIn(k: Int) = (maxOf(1, w.day - 120)..w.day).count { key(it) == k }
+        return Recap(Tanggal.MONTHS[(now - 1).mod(12)], income, spending, top, before, daysIn(now - 1), daysIn(now - 2))
     }
 }

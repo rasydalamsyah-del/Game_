@@ -20,6 +20,8 @@ import com.rudi.game.ui.roundRect
 /** Incoming and outgoing phone calls: ringing screen, then the conversation as a scene. */
 class CallFlow(private val h: PhoneHost) {
     companion object {
+        /** A ring's buzz is running; onPause stops the vibrator and clears this, so the ring loop starts it again. */
+        @JvmStatic var buzzing = false
         /** Rings (one every two seconds) before an unanswered call is missed: about 24 seconds. */
         const val RINGS = 12
 
@@ -105,6 +107,8 @@ class CallFlow(private val h: PhoneHost) {
             override fun run() {
                 if (!ringing || root.parent == null) { ringBuzz(false); com.rudi.game.audio.Audio.duck(false); return }
                 if (com.rudi.game.audio.Audio.foreground) {
+                    // Back from the background (onPause stopped it): the buzz starts again with the ring.
+                    if (!buzzing) ringBuzz(true)
                     if (rings >= RINGS) {
                         // One notice is enough: the notification says it was missed and can be returned.
                         close { h.engine.missCall(call); h.changed() }
@@ -127,8 +131,13 @@ class CallFlow(private val h: PhoneHost) {
      */
     private fun ringBuzz(on: Boolean) {
         val v = c.getSystemService(android.content.Context.VIBRATOR_SERVICE) as? android.os.Vibrator ?: return
-        if (!on) { runCatching { v.cancel() }; return }
-        if (!com.rudi.game.data.GameSettings(c).vibrateRing || !com.rudi.game.audio.Audio.foreground || !v.hasVibrator()) return
+        if (!on) { buzzing = false; runCatching { v.cancel() }; return }
+        val s = com.rudi.game.data.GameSettings(c)
+        // Off with the game's own Getar too, and silent when the real phone is set to Senyap.
+        val am = c.getSystemService(android.content.Context.AUDIO_SERVICE) as? android.media.AudioManager
+        if (am?.ringerMode == android.media.AudioManager.RINGER_MODE_SILENT) return
+        if (!s.vibrate || !s.vibrateRing || !com.rudi.game.audio.Audio.foreground || !v.hasVibrator()) return
+        buzzing = true
         val pattern = longArrayOf(0, 400, 800)
         runCatching {
             if (android.os.Build.VERSION.SDK_INT >= 26) v.vibrate(android.os.VibrationEffect.createWaveform(pattern, 0))

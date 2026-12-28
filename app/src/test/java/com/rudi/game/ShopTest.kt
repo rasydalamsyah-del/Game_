@@ -41,7 +41,9 @@ class ShopTest {
         assertTrue("at least two online shops open from the start", e.onlineShops().count { e.isShopOpen(it) } >= 2)
         assertFalse(e.isShopOpen("gadgetku"))
         val mall = Catalog.shop("mall")!!
-        assertEquals(Catalog.items.size, mall.items.size)
+        assertEquals(Catalog.items.count { it.price > 0 }, mall.items.size)
+        // No shop, in person or online, sells anything for Rp 0.
+        for (sh in Catalog.shops) for (id in sh.items) assertTrue("${sh.id} sells $id for nothing", Catalog.item(id)!!.price > 0)
         assertTrue(Catalog.shop("warung")!!.items.size < mall.items.size)
         assertEquals(listOf("kafe"), e.shopsAt("kafe").map { it.id })
     }

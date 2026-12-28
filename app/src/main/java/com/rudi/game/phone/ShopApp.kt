@@ -6,6 +6,7 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.rudi.game.data.SaveStore
+import com.rudi.game.story.deliveryTo
 import com.rudi.game.story.Catalog
 import com.rudi.game.story.Item
 import com.rudi.game.story.Needs
@@ -254,6 +255,7 @@ class ShopApp(private val h: PhoneHost) {
             val info = W.card(c, 18f)
             info.addView(c.ptext(Catalog.blurb[s.id] ?: s.name, 15f, t.text, bold = true))
             info.addView(c.ptext("${ShopUi.delivery(s)} · ${s.pointsPer10k} poin tiap Rp 10.000 · pesanan ${e.shopHoursText(s)}", 13f, t.textDim), W.lp().apply { topMargin = c.dp(4) })
+            if (s.place == null) info.addView(c.ptext(e.deliveryTo() + ".", 13f, t.textDim), W.lp().apply { topMargin = c.dp(4) })
             info.addView(c.ptext("Poinmu: ${e.w.points} · Saldo: ${SaveStore.money(e.w.money)}", 13f, W.ink(accent), bold = true), W.lp().apply { topMargin = c.dp(6) })
             if (!open) info.addView(c.ptext("Sedang tutup. Pesan lagi saat jam buka.", 13f, W.ink(0xFFE5484D.toInt()), bold = true), W.lp().apply { topMargin = c.dp(6) })
             body.addView(info)

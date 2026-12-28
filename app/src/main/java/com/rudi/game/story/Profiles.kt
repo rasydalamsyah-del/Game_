@@ -145,6 +145,8 @@ object Profiles {
         )),
         "dita" to Profile("Kakak tingkat", "Mahasiswi semester lima, rekan satu meja di ruang TU. Cepat, rapi, dan tahu semua kabar kampus lebih dulu dari siapa pun.", listOf(
             f(T, "Mejanya penuh catatan tempel warna-warni, semuanya rapi.", talk(1)),
+            f(C, "Memberimu gantungan kunci kerang yang warnanya seperti langit senja.", memory("gantungan_kerang")),
+            f(C, "Menggambar peta kecil jalan setapak hutan pinus untukmu.", memory("peta_hutan_dita")),
             f(T, "Diam-diam penasaran dengan jawaban-jawabanmu.", told("dita_2q") or near(3)),
             f(T, "Suka kalau kamu menepati tenggat dan mau kerja bareng.", pleased(2)),
             likes("kopi", "Kopi susu, gulanya sedikit.", talk(1)),

@@ -93,7 +93,8 @@ sealed class Line {
     data class Choose(val options: List<Option>) : Line()
     data class Do(val effects: List<Effect>) : Line()
 }
-data class Option(val text: String, val effects: List<Effect> = emptyList(), val then: List<Line> = emptyList())
+/** [needs]: an item from Tas the option uses; it is only offered while you have one. */
+data class Option(val text: String, val effects: List<Effect> = emptyList(), val then: List<Line> = emptyList(), val needs: String? = null)
 
 data class Scene(val id: String, val title: String, val cond: Cond, val lines: List<Line>, val effects: List<Effect> = emptyList())
 
@@ -182,7 +183,11 @@ data class WebPage(val url: String, val title: String, val body: String, val con
  * A calendar entry. [open] is what tapping it opens: "map:<place>" or an app id.
  * [waitable] events can be waited for with "Tunggu sampai acara".
  */
-data class CalEvent(val day: Int, val time: String, val title: String, val cond: Cond = Cond.ALWAYS, val open: String = "", val waitable: Boolean = true) {
+data class CalEvent(val day: Int, val time: String, val title: String, val cond: Cond = Cond.ALWAYS, val open: String = "", val waitable: Boolean = true,
+                    /** A whole day (a national holiday): no hour, nothing to wait for, no alarm. */
+                    val allDay: Boolean = false) {
+    /** What stands where the hour goes: "19.00", or "Libur" for a whole day. */
+    val shown: String get() = if (allDay) "Libur" else time
     val minutes: Int get() = time.split(".").let { it[0].toInt() * 60 + it[1].toInt() }
     val place: String? get() = if (open.startsWith("map:")) open.removePrefix("map:") else null
     /**

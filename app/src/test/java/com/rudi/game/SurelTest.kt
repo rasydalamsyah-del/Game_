@@ -20,7 +20,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-/** Rudi's ask of 25 December: official mail from the schedules (KRS, UTS, UAS, grades, graduation, payslips), and Ibu on Idul Fitri. */
+/** Rudi's ask of 25 December: official mail from the schedules (KRS, UTS, UAS, grades, graduation, payslips), and Ibu on Idulfitri. */
 class SurelTest {
     @Before fun quiet() { Kejadian.quiet = true }
     @After fun loud() { Kejadian.quiet = false }
@@ -87,7 +87,8 @@ class SurelTest {
         val student = Surel.mails.filter { !it.id.startsWith("surel_wisuda_") }
         val graduate = Surel.mails.filter { m -> if (m.id.startsWith("surel_wisuda_")) m.id == "surel_wisuda_${Skripsi.WISUDA}" else ("lulus" !in m.cond.none || m.cond.dayFrom <= Skripsi.SIDANG_1) }
         for (life in listOf(student, graduate)) {
-            val days = life.map { it.cond.dayFrom }.sorted()
+            // Two answers to one choice (Pak Seno's notes) come on the same day, and only one of them arrives.
+            val days = life.distinctBy { it.id.removeSuffix("_jawab").removeSuffix("_bimbingan") + "@" + it.cond.dayFrom }.map { it.cond.dayFrom }.sorted()
             for (d in days) assertTrue("week of ${Tanggal.text(d)}", days.count { it in d until d + 7 } <= 2)
         }
     }
@@ -120,7 +121,7 @@ class SurelTest {
         assertTrue(e.mailBody(grades).contains("beasiswa prestasi Rp 1.500.000 sudah masuk"))
         val invite = Content.mails.first { it.id == "surel_wisuda_${Skripsi.WISUDA}" }
         assertFalse(invite.body.contains("Tata Usaha")); assertFalse(invite.body.contains("dua tamu"))
-        // Home for Lebaran: the night away wakes on Idul Fitri, and Ibu writes once you're back.
+        // Home for Lebaran: the night away wakes on Idulfitri, and Ibu writes once you're back.
         val r = Tanggal.ramadans[0]
         val home = afterBab1(r.lebaran - 1)
         home.apply(listOf(com.rudi.game.story.Effect.Overnight(6 * 60)))

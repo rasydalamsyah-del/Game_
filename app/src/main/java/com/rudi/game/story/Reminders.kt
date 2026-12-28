@@ -19,6 +19,13 @@ object Reminders {
 
     /** Whether the scene that belongs to [ev] has been played (or its job done). */
     fun attended(w: World, ev: CalEvent): Boolean {
+        // The club's afternoon: attended once you went (Campus.met), not by a scene at its place.
+        if (ev.title.startsWith("UKM: ")) return Campus.clubs.any { "UKM: " + it.name == ev.title && Campus.met(w, it, ev.day) }
+        // A city job's shift counts as attended once today's shift is done (jobsDone), not by a scene at its place.
+        if (ev.title.startsWith("Shift: ")) {
+            val job = Content.jobs.firstOrNull { "Shift: " + it.title == ev.title } ?: return false
+            return w.jobsDone.keys.any { it.startsWith(job.id + "@" + ev.day) || it == job.id + "@" + ev.day }
+        }
         val place = ev.place
         if (place != null) {
             if (ev.day == World.LAST_DAY && place == "bukit" && "festival" in w.doneEvents) return true
@@ -44,7 +51,7 @@ object Reminders {
         return e.calendarFor(w.day).filter { it.waitable && (it.minutes > w.minutes || (it.place != null && w.minutes < it.until)) && !attended(w, it) }
     }
 
-    private fun key(ev: CalEvent) = "pengingat:" + ev.day + "@" + ev.time + ":" + ev.title
+    fun key(ev: CalEvent) = "pengingat:" + ev.day + "@" + ev.time + ":" + ev.title
 
     /**
      * Raise the reminder for each appointment that is [LEAD] minutes away or less, once

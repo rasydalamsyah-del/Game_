@@ -193,11 +193,21 @@ object Kos {
 
     /** Coming home to Kos Cempaka after the door is locked (only after Bab 1). */
     fun arriveHome(w: World) {
-        if (current(w)?.id == "melati" && Life.bab1Done(w) && w.minutes >= CURFEW) w.flags += LOCKED_OUT
+        // (The id "melati" is Kos Cempaka's: kept from before its rename so saves still find it.)
+        if (locksAt(w, w.minutes)) w.flags += LOCKED_OUT
     }
+
+    /** Whether coming home at [minutes] finds Kos Cempaka's door locked (not on New Year's Eve, when it stays open till 01.00). */
+    fun locksAt(w: World, minutes: Int): Boolean = current(w)?.id == "melati" && Life.bab1Done(w) && minutes >= CURFEW &&
+        !w.has(NEW_YEAR_OPEN)
+    /** Set by the New Year scene: Bu Hartini leaves the door open until one tonight. */
+    const val NEW_YEAR_OPEN = "izin_larut_tahun_baru"
+    /** Whether the door is locked tonight (you're out on the porch): no room, no kitchen, no rest in bed. */
+    fun lockedOut(w: World): Boolean = w.has(LOCKED_OUT)
 
     /** What the night did, on top of Needs.sleep. */
     fun night(w: World) {
+        w.flags -= NEW_YEAR_OPEN   // only for that one night
         if (w.has(LOCKED_OUT)) {
             w.flags -= LOCKED_OUT
             Needs.add(w, Needs.ENERGI, -20); Needs.add(w, Needs.WARAS, -6)

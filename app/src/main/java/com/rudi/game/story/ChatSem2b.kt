@@ -78,11 +78,11 @@ object ChatSem2b {
             Reply("Terima kasih, Pak. Saya siapkan.", listOf(friend("seno", 1)), listOf(t("Semester ini kamu lebih rapi. Teruskan."), t("Semangat."))),
         )),
         Beat("gk3_s2b", "grup_kelompok", d(246, 10), listOf(
-            g("fikri", "Belajar terakhir sebelum UAS, perpustakaan kota, jam 9?"),
+            g("fikri", "Belajar terakhir sebelum UAS, besok Minggu jam 9 di Kafe Lentera?"),
             g("gilang", "Aku datang. Aku sekarang orang yang belajar"),
             g("nayla", "Aku bawa ringkasan. Kali ini ada gambarnya juga"),
         ), listOf(
-            Reply("Datang! Kelompok 3 terakhir di tahun pertama.", listOf(friend("nayla", 1), friend("fikri", 1), friend("gilang", 1), Effect.Var(Campus.AKADEMIK, 2)), listOf(g("fikri", "Jangan bikin aku sedih dulu"), g("gilang", "Tahun depan kita masih sekelompok, kan?"))),
+            Reply("Datang! Kelompok 3 terakhir di tahun pertama.", BelajarBareng.yes(246), listOf(g("fikri", "Jangan bikin aku sedih dulu"), g("gilang", "Tahun depan kita masih sekelompok, kan?"))),
             Reply("Aku belajar sendiri kali ini. Semangat semua!", emptyList(), listOf(g("nayla", "Semangat juga!"), g("gilang", "Jangan lupa makan"))),
         )),
 

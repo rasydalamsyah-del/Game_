@@ -35,10 +35,13 @@ object SaveLoadPanel {
         val hint = context.label("Tekan lama sebuah simpanan, atau ketuk ⋯, untuk menghapusnya.", 13f, Palette.TEXT_DIM)
         fun refresh() {
             list.removeAllViews()
+            current = if (GameStore.started(context)) GameStore.engine(context).w.let { SaveStore.storyOf(it) to com.rudi.game.story.SaveRules.pathOf(it) } else null
             // Loading: the autosave, then the starts of the last days (newest first), then the player's slots.
             val order = if (saving) (1..SaveStore.SLOT_COUNT).toList()
             else listOfNotNull(SaveStore.BEFORE_LOAD.takeIf { store.get(it) != null }) + listOf(SaveStore.AUTOSAVE) +
-                (SaveStore.SLOT_COUNT + 1..SaveStore.SLOT_COUNT + SaveStore.DAY_SLOTS).filter { store.get(it) != null }.sortedByDescending { store.get(it)?.day ?: 0 } +
+                (SaveStore.SLOT_COUNT + 1..SaveStore.SLOT_COUNT + SaveStore.DAY_SLOTS).filter { store.get(it) != null }
+                    // This playthrough's mornings first, then those of an earlier one ("permainan sebelumnya").
+                    .sortedWith(compareBy<Int> { if (old(store.get(it))) 1 else 0 }.thenByDescending { store.get(it)?.day ?: 0 }) +
                 (1..SaveStore.SLOT_COUNT).toList()
             // The newest save gets a "Terbaru" mark, so an old one is not loaded by mistake.
             val newest = order.mapNotNull { store.get(it) }.maxByOrNull { it.time }?.index
@@ -115,6 +118,9 @@ object SaveLoadPanel {
         val texts = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; setPadding(c.dp(14), 0, 0, 0) }
         val name = slotName(index, slot)
         texts.addView(c.label(name + if (newest) "  ·  Terbaru" else "", 16f, Palette.TEXT, Fonts.medium))
+        if (SaveStore.isDaySlot(index) && old(slot)) texts.addView(c.label("permainan sebelumnya", 11.5f, Palette.TEXT_DIM, Fonts.medium).apply {
+            background = roundRect(0x22FFFFFF, c.dpf(10)); setPadding(c.dp(8), c.dp(2), c.dp(8), c.dp(2))
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = c.dp(3); bottomMargin = c.dp(2) })
         if (slot != null) {
             texts.addView(c.label(slot.label, 14f, Palette.GOLD))
             texts.addView(c.label(dateFormat.format(Date(slot.time)), 12f, Palette.TEXT_DIM))
@@ -125,9 +131,16 @@ object SaveLoadPanel {
         return row
     }
 
+    /** A morning from an earlier playthrough of the story in play (or from another story). */
+    private var current: Pair<Int, Int>? = null
+    private fun old(slot: SaveSlot?): Boolean {
+        val cur = current ?: return false
+        return slot != null && (slot.story != cur.first || slot.path != cur.second)
+    }
+
     private fun slotName(index: Int, slot: SaveSlot?): String = when {
         index == SaveStore.AUTOSAVE -> "Simpan otomatis"
-        index == SaveStore.BEFORE_LOAD -> "Sebelum memuat (otomatis)"
+        index == SaveStore.BEFORE_LOAD -> "Sebelum memuat atau mengulang (otomatis)"
         SaveStore.isDaySlot(index) -> "Awal hari ${slot?.day ?: ""} (otomatis)"
         else -> "Slot $index"
     }

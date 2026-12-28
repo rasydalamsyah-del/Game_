@@ -99,8 +99,12 @@ object SettingsPanel {
             s.voiceVolume = it; com.rudi.game.audio.Narrator.volume = it / 100f; if (s.readAloud) voiceSample()
         }
         val sfx = SliderView(c, "Volume efek suara", 0, 100, s.sfxVolume, { "$it%" }) { s.sfxVolume = it; com.rudi.game.audio.Audio.sfx(com.rudi.game.phone.Sfx.TAP) }
-        val vibrate = ToggleView(c, "Getar saat ketuk", s.vibrate) { s.vibrate = it }
-        val vibrateRing = ToggleView(c, "Getar saat telepon masuk", s.vibrateRing) { s.vibrateRing = it }
+        lateinit var vibrateRing: ToggleView
+        // With Getar off, nothing vibrates: the ring's switch is shown dimmed (it follows Getar).
+        fun paintRing(on: Boolean) { vibrateRing.alpha = if (on) 1f else 0.45f; vibrateRing.isEnabled = on }
+        val vibrate = ToggleView(c, "Getar saat ketuk", s.vibrate) { s.vibrate = it; paintRing(it) }
+        vibrateRing = ToggleView(c, "Getar saat telepon masuk", s.vibrateRing) { s.vibrateRing = it }
+        paintRing(s.vibrate)
         val motion = ToggleView(c, "Gerakan latar" + if (s.motionFollowsPhone) " (mengikuti setelan HP)" else "", s.backgroundMotion) { s.backgroundMotion = it; onMotionChanged(it) }
         val reminders = ToggleView(c, "Pengingat acara", s.reminders) { s.reminders = it; com.rudi.game.story.Reminders.enabled = it }
         // Shown when the phone has no Indonesian voice: the switch turns itself off and says why.

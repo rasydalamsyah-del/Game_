@@ -72,7 +72,7 @@ private fun Engine.receive(itemId: String, qty: Int = 1) {
 fun Engine.buyInPerson(shopId: String, itemId: String): ShopResult {
     val s = Catalog.shop(shopId) ?: return fail("Toko tidak ditemukan.")
     val placeId = s.place ?: return fail("${s.name} hanya melayani pesanan online.")
-    val item = Catalog.item(itemId)?.takeIf { it.id in s.items } ?: return fail("Barang ini tidak dijual di ${s.name}.")
+    val item = Catalog.item(itemId)?.takeIf { it.id in s.items && it.price > 0 } ?: return fail("Barang ini tidak dijual di ${s.name}.")
     if (w.location != placeId) {
         val where = Content.places.firstOrNull { it.id == placeId }?.name ?: s.name
         return fail("Kamu harus ke $where dulu.")
@@ -89,9 +89,19 @@ fun Engine.buyInPerson(shopId: String, itemId: String): ShopResult {
 // ------------------------------------------------------------------ online
 
 /** When an order placed now would arrive. Next-day shops arrive at Catalog.NEXT_DAY_AT. */
+/** Minutes added to a delivery once you live out of Kota Senja: the shops are in the city, you are not. */
+fun Engine.deliveryExtra(): Int = if (w.has("pindah_desa") || w.has("pindah_pelabuhan")) maxOf(Kos.commute(w), 120) else 0
+
+/** Where orders go, for the shop's page: "Diantar ke kos di Kota Senja". */
+fun Engine.deliveryTo(): String = when {
+    w.has("pindah_desa") -> "Diantar ke rumah di Tanjung Lentera, ${deliveryExtra() / 60} jam lebih lama dari di kota"
+    w.has("pindah_pelabuhan") -> "Diantar ke Kota Pelabuhan, ${deliveryExtra() / 60} jam lebih lama dari di kota"
+    else -> "Diantar ke kosmu di Kota Senja"
+}
+
 fun Engine.arrivalOf(s: Shop): Pair<Int, Int> {
     if (s.delivery >= 24 * 60) return (w.day + s.delivery / (24 * 60)) to Catalog.NEXT_DAY_AT
-    val m = w.minutes + s.delivery
+    val m = w.minutes + s.delivery + deliveryExtra()
     return (w.day + m / (24 * 60)) to (m % (24 * 60))
 }
 
@@ -190,9 +200,13 @@ fun Engine.useItem(itemId: String): ShopResult {
     val item = Catalog.item(itemId) ?: return fail("Barang tidak dikenal.")
     if ((w.bag[itemId] ?: 0) <= 0) return fail("${item.name} tidak ada di tas.")
     if (item.id == "bahan_masak") return fail("Bahan masakan dimasak lewat aplikasi Rumah, saat kamu di rumah.")
+    if (item.id == Needs.UMBRELLA) return fail("Payung tinggal di Tas. Selama ada di sana, hujan tidak membuat suasana hatimu turun.")
     if (item.id == "cincin") return fail("Cincin ini untuk melamar. Pilih \"Lamar\" lewat Ajak di chat orang yang kamu pacari.")
     if (!canUse(item)) return fail("${item.name} tidak bisa dipakai sendiri. Mungkin cocok jadi hadiah.")
     if (usedToday(itemId)) return fail("${item.name} sudah dipakai hari ini. Besok lagi ya.")
+    // A cinema ticket is used at the cinema, while it is open.
+    if (itemId == "tiket_bioskop" && (w.location != "bioskop" || !placeOpen(Content.place("bioskop"))))
+        return fail("Tiket dipakai di Bioskop Lentera, pukul 12.00 sampai 23.00. Berangkat lewat Peta.")
     if (Basi.stale(w, itemId)) return ShopResult(true, Basi.eatStale(this, itemId))
     apply(item.needs.map { (k, v) -> Effect.Need(k, v) })
     if (itemId in Catalog.durable) w.flags += "pakai_${itemId}@${w.day}" else apply(listOf(Effect.Item(itemId, -1)))
@@ -235,8 +249,20 @@ fun Engine.giftGiven(itemId: String, contactId: String): Boolean = w.has("hadiah
  * What the courier charges to take a gift to [contactId]: Rp 10.000 in town, Rp 25.000 out of town
  * (the family in Desa Tanjung Lentera, Aira in Kota Pelabuhan after she moves).
  */
-fun Engine.courierFee(contactId: String): Long =
-    if (contactId in setOf("ibu", "ayah", "nadia") || (contactId == "aira" && w.day > World.LAST_DAY)) 25_000 else 10_000
+fun Engine.courierFee(contactId: String): Long {
+    val mine = when { w.has("pindah_desa") -> "desa"; w.has("pindah_pelabuhan") -> "pelabuhan"; else -> "senja" }
+    val theirs = when {
+        contactId in setOf("ibu", "ayah", "nadia") -> "desa"
+        contactId == "sekar" || (contactId == "aira" && w.day > World.LAST_DAY) -> "pelabuhan"
+        else -> "senja"
+    }
+    return when {
+        // Living with the family again: you just hand it over.
+        mine == "desa" && contactId in setOf("ibu", "ayah", "nadia") -> 0
+        mine == theirs -> 10_000
+        else -> 25_000
+    }
+}
 
 /** Give one item to a contact. A gift that suits them brings you closer, once per item per person. */
 fun Engine.giveItem(itemId: String, contactId: String): ShopResult {

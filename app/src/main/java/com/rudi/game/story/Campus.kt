@@ -192,6 +192,67 @@ object Campus {
             "Refleksi kelompok" to "Tulis refleksi tentang cara kelompokmu bekerja."),
     )
 
+    /** The same weekly slot in later years (stage 1 to 3 = years two to four), so a thesis course never asks for a self-introduction. */
+    private val laterTitles = listOf(
+        mapOf(
+            "bind" to listOf("Kerangka karya ilmiah" to "Susun kerangka tulisan ilmiah lima bagian tentang satu masalah di Kota Senja.",
+                "Kutipan dan daftar pustaka" to "Rapikan sepuluh kutipan dan daftar pustaka sesuai gaya selingkung jurnal kampus.",
+                "Abstrak 200 kata" to "Tulis abstrak dua ratus kata untuk artikel yang kamu baca minggu ini."),
+            "stat" to listOf("Tabel silang" to "Buat tabel silang pekerjaan orang tua dan kota asal mahasiswa angkatanmu.",
+                "Uji beda rata-rata" to "Bandingkan rata-rata jam belajar dua kelas dengan uji t.",
+                "Korelasi sederhana" to "Hitung korelasi jarak rumah dan waktu tempuh dua puluh mahasiswa."),
+            "sej" to listOf("Harga ikan dari masa ke masa" to "Kumpulkan harga ikan di Pasar Senja dari arsip koran tiga dekade.",
+                "Koperasi nelayan" to "Tulis sejarah singkat koperasi nelayan pertama di pesisir Senja.",
+                "Jalur dagang pelabuhan" to "Petakan jalur dagang Pelabuhan Senja sebelum dan sesudah rel kereta."),
+            "ing" to listOf("Academic summary" to "Ringkas satu artikel jurnal berbahasa Inggris dalam tiga ratus kata.",
+                "Paraphrasing practice" to "Tulis ulang lima paragraf akademik dengan kata-katamu sendiri.",
+                "Short argumentative essay" to "Esai argumentasi satu halaman berbahasa Inggris tentang transportasi kota."),
+            "sos" to listOf("Rancangan kuesioner" to "Susun kuesioner dua puluh butir lengkap dengan skala jawabannya.",
+                "Pedoman wawancara" to "Buat pedoman wawancara untuk tiga pedagang Pasar Malam.",
+                "Uji coba instrumen" to "Coba kuesionermu pada lima teman, lalu catat butir yang membingungkan."),
+        ),
+        mapOf(
+            "bind" to listOf("Latar belakang proposal" to "Tulis dua halaman latar belakang untuk rencana penelitianmu.",
+                "Rumusan masalah" to "Rumuskan tiga pertanyaan penelitian yang bisa dijawab dalam satu semester.",
+                "Tinjauan pustaka singkat" to "Bandingkan lima penelitian terdahulu yang paling dekat dengan topikmu."),
+            "stat" to listOf("Membersihkan data" to "Rapikan data survei seratus responden: isian kosong, ganda dan salah ketik.",
+                "Regresi linear" to "Jalankan regresi sederhana dan tafsirkan koefisiennya dalam satu halaman.",
+                "Grafik untuk laporan" to "Buat tiga grafik yang jujur dari data survei kelas."),
+            "sej" to listOf("Catatan lapangan" to "Tulis catatan lapangan dari satu sore di dermaga nelayan.",
+                "Profil kampung pesisir" to "Susun profil penduduk dan mata pencarian satu kampung pesisir.",
+                "Perempuan di pasar ikan" to "Wawancarai dua pedagang perempuan tentang peran mereka di pasar ikan."),
+            "ing" to listOf("Journal reading log" to "Catat tiga artikel jurnal internasional: tujuan, metode dan temuannya.",
+                "Critical review" to "Kritik satu artikel jurnal berbahasa Inggris dalam satu halaman.",
+                "Vocabulary of research" to "Kumpulkan tiga puluh istilah penelitian dan contoh kalimatnya."),
+            "sos" to listOf("Draf Bab 1 proposal" to "Tulis draf Bab 1 proposal untuk dibahas di seminar Pak Seno.",
+                "Tanggapan untuk teman" to "Beri tanggapan tertulis untuk proposal satu teman seminar.",
+                "Revisi sesudah seminar" to "Perbaiki proposalmu sesuai catatan dari seminar minggu lalu."),
+        ),
+        mapOf(
+            "bind" to listOf("Penyuntingan Bab 1" to "Sunting Bab 1 skripsimu: kalimat panjang, ejaan dan istilah yang tidak konsisten.",
+                "Penyuntingan Bab 2" to "Periksa kutipan dan parafrase di Bab 2 skripsimu.",
+                "Halaman depan dan abstrak" to "Rapikan halaman judul, kata pengantar dan abstrak skripsi."),
+            "stat" to listOf("Uji instrumen skripsi" to "Uji validitas dan reliabilitas kuesioner skripsimu.",
+                "Analisis data skripsi" to "Jalankan analisis utama skripsimu dan catat hasilnya dalam tabel.",
+                "Tabel hasil penelitian" to "Susun tabel dan grafik hasil untuk Bab 4 skripsi."),
+            "sej" to listOf("Kebijakan pesisir" to "Ulas satu kebijakan pemerintah kota tentang kawasan pesisir.",
+                "Dampak pembangunan dermaga" to "Tulis analisis singkat dampak pembangunan dermaga baru bagi nelayan.",
+                "Usulan program warga" to "Rancang satu usulan program pemberdayaan untuk kampung pesisir."),
+            "ing" to listOf("Slide presentasi 10 menit" to "Buat slide presentasi sepuluh menit dalam bahasa Inggris tentang penelitianmu.",
+                "Abstract in English" to "Terjemahkan dan rapikan abstrak skripsimu ke bahasa Inggris.",
+                "Q and A practice" to "Siapkan jawaban untuk lima pertanyaan penguji dalam bahasa Inggris."),
+            "sos" to listOf("Draf Bab 2" to "Kirim draf Bab 2 skripsi ke Pak Seno sebelum bimbingan.",
+                "Draf Bab 4" to "Kirim draf Bab 4: hasil penelitian dan pembahasannya.",
+                "Revisi bimbingan" to "Perbaiki naskah sesuai catatan bimbingan minggu lalu."),
+        ),
+    )
+
+    private fun weekly(id: String, monday: Int, k: Int): Pair<String, String> {
+        val st = stage(monday)
+        val list = if (st == 0) weeklyTitles.getValue(id) else laterTitles[st - 1].getValue(id)
+        return list[(k / courses.size) % 3]
+    }
+
     val tasks: List<Task> = listOf(
         Task("esai", "bind", "Esai: tempat yang paling kamu rindukan", "Satu halaman tentang satu tempat di Kota Senja dan kenapa kamu merindukannya.", 3, 7),
         Task("lks", "stat", "Lembar kerja: rata-rata dan median", "Hitung rata-rata dan median dari data curah hujan Kota Senja.", 4, 11),
@@ -199,7 +260,7 @@ object Campus {
         Task(ESSAY, "bind", "Esai: orang yang paling berubah dalam hidupku", "Pilih orangnya dengan membalas surel Bu Laras, lalu tulis satu halaman yang jujur.", 20, 27),
     ) + weeks().mapIndexed { k, monday ->
         val c = courses[(k + 1) % courses.size]
-        val (title, desc) = weeklyTitles.getValue(c.id)[(k / courses.size) % 3]
+        val (title, desc) = weekly(c.id, monday, k)
         Task("tugas_${c.id}_$k", c.id, title, desc, monday, monday + 6)
     }
 
@@ -238,13 +299,23 @@ object Campus {
     fun doTask(e: Engine, t: Task): String? {
         if (taskBlocked(e, t) != null) return null
         val w = e.w
-        val score = (50 + stat(w, AKADEMIK) * 45 / 100 + if (w.location == PLACE) 5 else 0).coerceAtMost(100)
+        // Sleepy or low work shows in the grade (up to 10 points); handing in two days early earns a little.
+        val low = minOf(Needs.get(w, Needs.ENERGI), Needs.get(w, Needs.WARAS))
+        val tired = if (low < 30) ((30 - low) / 2).coerceIn(3, 10) else 0
+        val early = if (t.due - w.day >= 2) 3 else 0
+        val score = (50 + stat(w, AKADEMIK) * 45 / 100 + (if (w.location == PLACE) 5 else 0) - tired + early).coerceIn(0, 100)
         w.vars[taskKey(t)] = score
         e.apply(listOf(Effect.Need(Needs.ENERGI, -10), Effect.Need(Needs.WARAS, -4)))
         raise(w, AKADEMIK, 1)
         e.advance(t.minutes)
         e.refresh()
-        return "Tugas dikumpulkan. Nilainya $score."
+        val why = when {
+            tired > 0 && Needs.get(w, Needs.WARAS) < Needs.get(w, Needs.ENERGI) -> " Pikiranmu sedang penat, jadi hasilnya kurang rapi."
+            tired > 0 -> " Kamu mengerjakannya sambil mengantuk."
+            early > 0 -> " Dikumpulkan lebih awal, dosennya senang."
+            else -> ""
+        }
+        return "Tugas dikumpulkan. Nilainya $score.$why"
     }
 
     // ------------------------------------------------------------ quizzes
@@ -252,6 +323,8 @@ object Campus {
     class Quiz(val id: String, val course: String, val day: Int, val title: String = "Kuis")
 
     /** Midterms (Bab 4) and finals (Bab 7) start on these days of every semester: every course that week. */
+    /** The slot that becomes the thesis seminar (year three) and thesis supervision (year four). */
+    const val THESIS_COURSE = "sos"
     const val UTS_WEEK = 45
     const val UAS_WEEK = 108
 
@@ -263,8 +336,10 @@ object Campus {
         } +
         (0 until SEMESTERS).flatMap { s ->
             val base = s * SEMESTER
-            courses.map { Quiz("uts${s + 1}_" + it.id, it.id, base + UTS_WEEK + it.weekday, "UTS") } +
-                courses.map { Quiz("uas${s + 1}_" + it.id, it.id, base + UAS_WEEK + it.weekday, "UAS") }
+            // No written exam for the thesis seminar and thesis supervision (years three and four): those are graded by the drafts.
+            val written = courses.filter { !(it.id == THESIS_COURSE && stage(base + UTS_WEEK) >= 2) }
+            written.map { Quiz("uts${s + 1}_" + it.id, it.id, base + UTS_WEEK + it.weekday, "UTS") } +
+                written.map { Quiz("uas${s + 1}_" + it.id, it.id, base + UAS_WEEK + it.weekday, "UAS") }
         }
 
     fun quizKey(q: Quiz) = "kuis_nilai_" + q.id
@@ -332,9 +407,18 @@ object Campus {
     fun club(id: String): Club = clubs.first { it.id == id }
     fun joined(w: World): Club? = clubs.firstOrNull { w.has("ukm_" + it.id) }
     fun join(w: World, id: String) {
+        // The first club counts at once; a change takes effect from next Monday (no switching every day).
+        val switching = w.has(CLUB_EVER)
         leave(w)
-        w.flags += "ukm_$id"
+        w.flags += "ukm_$id"; w.flags += CLUB_EVER
+        w.vars[CLUB_FROM] = if (switching) (w.day + 1..w.day + 7).first { weekday(it) == 0 } else w.day
     }
+    private const val CLUB_EVER = "ukm_pernah"
+    const val CLUB_FROM = "ukm_mulai"
+    /** The first day the club you joined counts. */
+    fun clubFrom(w: World): Int = w.vars[CLUB_FROM] ?: 0
+    /** Whether joining now is a change, which counts from next Monday. */
+    fun switching(w: World): Boolean = w.has(CLUB_EVER)
     fun leave(w: World) { clubs.forEach { w.flags -= "ukm_" + it.id } }
     /** The next day (today or later) the club meets. */
     fun nextMeeting(w: World, c: Club): Int = (w.day..w.day + 7).first { weekday(it) == c.weekday && it >= FIRST_DAY && !(it == w.day && w.minutes > c.start + 30) }
@@ -347,6 +431,7 @@ object Campus {
         return when {
             w.ending != null -> "Cerita sudah selesai."
             joined(w)?.id != c.id -> "Gabung dulu."
+            w.day < clubFrom(w) -> "Kamu ikut mulai ${Tanggal.full(clubFrom(w))}."
             w.day < FIRST_DAY || weekday(w.day) != c.weekday -> "Kegiatannya setiap ${DAY_NAMES[c.weekday + 2]} pukul ${World.clockText(c.start)}."
             met(w, c, w.day) -> "Kamu sudah ikut hari ini."
             w.minutes > c.start + 30 -> "Kegiatan hari ini sudah jalan. Ikut minggu depan."

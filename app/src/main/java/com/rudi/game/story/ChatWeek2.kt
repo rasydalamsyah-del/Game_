@@ -107,6 +107,38 @@ object ChatWeek2 {
                 them("Sejam itu dekat kalau pemandangannya bagus"))),
         )),
 
+        // Day 10, Monday: what Dita promised on Sunday night, on your desk at the office.
+        Beat("dita_d10_kerang", "dita", on(10, 8, 30, all = setOf("suka_laut")), listOf(
+            them("Pagi! Gantungan kerangnya sudah aku taruh di mejamu di ruang TU"),
+            them("Yang warnanya paling senja buat kamu. Punyaku yang agak pucat, hehe"),
+        ), listOf(
+            Reply("Sudah aku pasang di tas, Kak. Makasih.", listOf(friend("dita", 1)), listOf(them("Cocok. Sekarang tasmu bunyi ombak"))),
+        ), effects = listOf(Effect.Item("gantungan_kerang", 1), flag("gantungan_kerang"))),
+        Beat("dita_d10_peta", "dita", on(10, 8, 30, all = setOf("suka_hutan")), listOf(
+            them("Pagi! Aku gambarkan peta kecil jalan setapak hutan pinus yang aku ceritakan"),
+            them("Aku selipkan di mejamu di ruang TU. Jangan diketawain, gambarku jelek"),
+        ), listOf(
+            Reply("Bagus kok, Kak. Aku simpan.", listOf(friend("dita", 1)), listOf(them("Hehe. Kalau sudah ke sana, ceritakan ya"))),
+        ), effects = listOf(Effect.Item("peta_hutan", 1), flag("peta_hutan_dita"))),
+
+        // Day 12: Ibu heard from Aira's mother what you brought; and Aira's slice of cake for one who didn't come.
+        Beat("ibu_d12_bunga", "ibu", Cond(dayFrom = Days.FAREWELL + 1, dayTo = Days.FAREWELL + 1, from = 9 * 60, all = setOf("pamit_bawa_bunga")), listOf(
+            them("Nak, ibunya Aira cerita kamu bawa bunga semalam. Aira sampai menyimpannya di botol"),
+        ), listOf(
+            Reply("Iya, Bu. Seperti pesan Ibu.", listOf(friend("ibu", 1)), listOf(them("Anak Ibu. Ibu bangga"))),
+        )),
+        Beat("ibu_d12_kue", "ibu", Cond(dayFrom = Days.FAREWELL + 1, dayTo = Days.FAREWELL + 1, from = 9 * 60, all = setOf("pamit_bawa_kue"), none = setOf("pamit_bawa_bunga")), listOf(
+            them("Nak, ibunya Aira cerita kamu bawa kue semalam. Katanya Bima hampir menghabiskannya, hihi"),
+        ), listOf(
+            Reply("Iya, Bu. Untung masih kebagian.", listOf(friend("ibu", 1)), listOf(them("Anak Ibu. Ibu bangga"))),
+        )),
+        Beat("aira_d12_kue", "aira", Cond(dayFrom = Days.FAREWELL + 1, dayTo = Days.FAREWELL + 1, from = 10 * 60, all = setOf("undangan_pamit"), none = setOf("pamit_11")), listOf(
+            them("kue yang aku simpan semalam aku titipkan di Warung Bu Sri ya"),
+            them("ambil sebelum basi, hehe"),
+        ), listOf(
+            Reply("Makasih, Ra. Nanti aku ambil.", listOf(love(1)), listOf(them("sama-sama"))),
+        ), effects = listOf(Effect.Item("kue", 1))),
+
         // ------------------------------------------------ Day 9, Sunday: Aira's list
 
         Beat("aira_d9a", "aira", on(Days.LIST, 10), listOf(

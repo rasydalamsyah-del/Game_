@@ -56,7 +56,13 @@ class PayApp(private val h: PhoneHost) {
         for ((kind, sum) in r.top) line("   $kind", SaveStore.money(sum), t.textDim, dim = true)
         r.spendingBefore?.takeIf { it > 0 }?.let { before ->
             val diff = r.spending - before
-            val text = when {
+            // When the months held very different numbers of days (a break runs two or three dates a day),
+            // compare a day's spending, not the month's.
+            val uneven = r.days > 0 && r.daysBefore > 0 && (r.days * 2 < r.daysBefore * 3 && r.daysBefore * 2 < r.days * 3).not()
+            val text = if (uneven) {
+                val a = r.spending / r.days; val b = before / r.daysBefore
+                "Rata-rata ${SaveStore.money(a)} sehari, " + (if (a >= b) "naik" else "turun") + " dari ${SaveStore.money(b)} (jumlah hari bermainnya berbeda karena libur)"
+            } else when {
                 diff == 0L -> "Pengeluaran sama dengan bulan sebelumnya"
                 diff > 0 -> "Pengeluaran naik ${SaveStore.money(diff)} dari bulan sebelumnya"
                 else -> "Pengeluaran turun ${SaveStore.money(-diff)} dari bulan sebelumnya"

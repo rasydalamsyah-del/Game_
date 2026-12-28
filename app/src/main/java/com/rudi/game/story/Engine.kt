@@ -55,7 +55,7 @@ class Engine(val w: World) {
             is Effect.Need -> Needs.add(w, e.name, e.add)
             is Effect.Overnight -> {
                 val here = w.location; sleep(); w.minutes = e.wakeAt; w.location = here
-                // A night away that wakes on Idul Fitri is Lebaran at home (Surel: Ibu writes when you're back).
+                // A night away that wakes on Idulfitri is Lebaran at home (Surel: Ibu writes when you're back).
                 Tanggal.ramadans.firstOrNull { it.lebaran == w.day }?.let { w.flags += Surel.homeFlag(it) }
             }
             is Effect.Item -> { val n = (w.bag[e.id] ?: 0) + e.count; if (n > 0) w.bag[e.id] = n else w.bag.remove(e.id); Basi.changed(this, e.id, e.count) }
@@ -90,7 +90,8 @@ class Engine(val w: World) {
     fun advance(minutes: Int) {
         val before = w.minutes
         w.minutes = (w.minutes + minutes).coerceAtMost(23 * 60 + 59)
-        Needs.decay(w, w.minutes - before, atHome = doing == 0 && w.location == "rumah", working = doing == 1)
+        Needs.decay(w, w.minutes - before, atHome = doing == 0 && w.location == "rumah" && !Kos.lockedOut(w), working = doing == 1,
+            sheltered = doing != 2 && w.location in Content.ROOFED && !(w.location == "rumah" && Kos.lockedOut(w)))
         refresh()
     }
 
@@ -119,7 +120,7 @@ class Engine(val w: World) {
         Romance.nightly(this)   // closeness fades with someone you have ignored for days
         AiraJauh.nightly(this)  // Aira, far away, writes first after two quiet weeks
         Kos.morning(this)       // rent and Ibu's monthly transfer
-        thr()                   // the Lebaran bonus from each job, three days before Idul Fitri
+        thr()                   // the Lebaran bonus from each job, three days before Idulfitri
         // The first morning of a break: a word that the days now run faster than the dates.
         if (Life.bab1Done(w) && Campus.onBreak(w.day) && !Campus.lecturesOver(w.day) && Tanggal.datesOf(w.day).size > 1)
             announce("libur_cepat:" + Campus.semester(w.day), true) {
@@ -148,11 +149,11 @@ class Engine(val w: World) {
                 announce("sakit_shift:${j.id}@${w.day}", true) { notify("work", boss0, "Semoga cepat sembuh. Shift ${j.title.lowercase()} hari ini kami ganti dulu, tidak dihitung bolos.") }
                 continue
             }
-            // Lebaran: city jobs close from the eve of Idul Fitri (the mudik trains) to the day after, so no shift is skipped.
+            // Lebaran: city jobs close from the eve of Idulfitri (the mudik trains) to the day after, so no shift is skipped.
             val r = Tanggal.ramadans.firstOrNull { w.day in (it.lebaran - 1)..(it.lebaran + 1) }
             if (r != null) {
                 announce("lebaran_shift:${j.id}@${r.lebaran}", true) {
-                    notify("work", boss0, "Selamat Idul Fitri, mohon maaf lahir dan batin. Shift ${j.title.lowercase()} libur sampai ${Tanggal.text(r.lebaran + 1)}, tidak dihitung bolos.")
+                    notify("work", boss0, "Selamat Idulfitri, mohon maaf lahir dan batin. Shift ${j.title.lowercase()} libur sampai ${Tanggal.text(r.lebaran + 1)}, tidak dihitung bolos.")
                 }
                 continue
             }
@@ -193,11 +194,22 @@ class Engine(val w: World) {
             notify("work", "Pekerjaan hari ini", j.title + " · " + j.place, j.id)
         }
         for (e in Content.calendar) announce("cal:" + e.day + e.title, e.day == w.day && e.cond.ok(w)) {
-            notify("calendar", "Hari ini " + e.time, e.title, e.day.toString())
+            // One line for an appointment that is already less than an hour away (no second "Pengingat").
+            // (Only with Pengingat on: turned off, it stays a plain "Hari ini".)
+            val soon = Reminders.enabled && e.waitable && !e.allDay && e.minutes > w.minutes && e.minutes - w.minutes <= Reminders.LEAD
+            if (soon) w.announced += Reminders.key(e)
+            notify("calendar", "Hari ini " + e.shown + if (soon) " (" + Reminders.duration(e.minutes - w.minutes) + " lagi)" else "", e.title, e.day.toString())
         }
         announce("weather:" + w.day, Unlocks.appOpen(w, "weather")) { notify("weather", "Cuaca " + Tanggal.full(w.day), weather.text + ", " + weather.temp + "°C") }
         Profiles.checkNew(this)   // "Profil X: hal baru" when something about someone opens
         Reminders.tick(this)      // "Pengingat" about an hour before today's appointments
+        // Kos Cempaka's 22.00 lock: one word at 21.00 when you're out and the way home is getting close to it.
+        if (w.location != "rumah" && w.minutes >= 21 * 60 && w.minutes < Kos.CURFEW) {
+            val home = travelCost(Content.place("rumah"))
+            announce("jam_malam:" + w.day, Kos.locksAt(this.w, w.minutes + home + 30)) {
+                notify("rumah", "Pintu kos dikunci pukul 22.00", "Pulang dari ${Content.place(w.location).name} makan $home menit. Berangkat sebelum ${World.clockText(Kos.CURFEW - home)} supaya tidak tidur di teras.")
+            }
+        }
         Social.tick(this)         // Jendela: posts whose time has come, answers and reactions
         Campus.tick(this)         // Kuliah: new assignments, tomorrow's quiz
     }
@@ -248,7 +260,7 @@ class Engine(val w: World) {
     }
 
     /**
-     * THR (tunjangan hari raya): three days before Idul Fitri each job you hold pays a Lebaran bonus,
+     * THR (tunjangan hari raya): three days before Idulfitri each job you hold pays a Lebaran bonus,
      * twice a shift's pay; the TU staff job a month's worth.
      */
     private fun thr() {
@@ -264,7 +276,7 @@ class Engine(val w: World) {
         for (j in held) announce("thr:" + r.lebaran + ":" + j.id, true) {
             val bonus = if (j.id == "staf_tu") j.pay * 20 else j.pay * 2
             pay(bonus, "THR Lebaran · " + j.title)
-            notify("pay", "THR Lebaran", "${j.title}: ${Kos.rp(bonus)}. Selamat Idul Fitri.")
+            notify("pay", "THR Lebaran", "${j.title}: ${Kos.rp(bonus)}. Selamat Idulfitri.")
         }
     }
 
@@ -383,6 +395,16 @@ class Engine(val w: World) {
 
     /** Unread conversations count once each: one new bubble shows until the chat is opened. */
     fun unread(thread: String): Int = if (messages(thread).drop(seen(thread)).any { !it.fromMe }) 1 else 0
+    /** How many messages from others in [thread] are not read yet, for the number on its row. */
+    fun unreadCount(thread: String): Int = messages(thread).drop(seen(thread)).count { !it.fromMe }
+
+    /** When a message came, as a chat list says it: the time today, "Kemarin", a weekday this week, else the date. */
+    fun whenText(day: Int, time: String): String = when {
+        day <= 0 || day == w.day -> time
+        day == w.day - 1 -> "Kemarin"
+        w.day - day < 7 -> Campus.DAY_NAMES[(day - 1).mod(7)]
+        else -> Tanggal.text(day)
+    }
 
     fun totalUnread(): Int = Content.threads.sumOf { unread(it.id) }
 
@@ -479,6 +501,23 @@ class Engine(val w: World) {
     /** Why the trip to [placeId] can't be made right now (too tired for a far place), or null. */
     fun travelBlocked(placeId: String): String? = Content.place(placeId).let { Needs.travelReason(w, it, travelCost(it)) }
 
+    /**
+     * Before sleeping away from your room: the trip home first (however tired), so the kos door and its
+     * 22.00 lock apply. Returns the minutes it took.
+     */
+    fun goHomeToSleep(): Int {
+        if (w.location == "rumah") return 0
+        val p = Content.place("rumah")
+        val m = travelCost(p)
+        Needs.add(w, Needs.ENERGI, -travelEnergy(p))
+        doing = 2
+        try { advance(m) } finally { doing = 0 }
+        w.location = "rumah"
+        Kos.arriveHome(w)
+        if (w.has(Kos.LOCKED_OUT)) notify("rumah", "Pintu kos sudah dikunci", "Lewat pukul 22.00, Bu Hartini sudah mengunci pintu. Malam ini kamu tidur di teras.")
+        return m
+    }
+
     /** Travel somewhere. Returns the scene that plays there, if any. */
     fun travel(placeId: String): Scene? {
         val p = Content.place(placeId)
@@ -506,7 +545,13 @@ class Engine(val w: World) {
     fun finishScene(s: Scene) {
         w.doneEvents += s.id
         Romance.touchScene(w, s)
-        apply(s.effects)
+        // A cost at the end of a scene (a shared bill, a ticket) that you can't pay: a friend covers it, and says so.
+        val (owed, rest) = s.effects.partition { it is Effect.Money && it.amount < 0 && w.money < -it.amount }
+        for (m in owed.filterIsInstance<Effect.Money>()) {
+            val who = listOf("Bima", "Dita", "Nayla").first { name -> Content.contacts.any { it.name == name && Unlocks.contactOpen(w, it.id) } }
+            notify("pay", "$who menalangi", "Uangmu kurang untuk ${m.label.lowercase()} (${Kos.rp(-m.amount)}). $who membayarkannya dulu: \"Santai, kapan-kapan saja.\"")
+        }
+        apply(rest)
         Content.laterMemory(s.id)?.let { newCgs += it }   // years two to four in Galeri > Kenangan
         if (s.id == "festival") Content.pickEnding(w).let { w.ending = it.id; newCgs += it.cg }
         refresh()
@@ -605,6 +650,15 @@ class Engine(val w: World) {
     private fun mailHere(m: Mail): Boolean = (MAIL_DAY + m.id) in w.vars || (m.cond.ok(w) && (m.show?.invoke(w) ?: true))
     /** What a mail says, for this save. */
     fun mailBody(m: Mail): String = m.live?.invoke(w) ?: m.body
+    /** Surel's filter: Kampus (the university), Pay, or Pribadi (friends and shops). */
+    fun mailKind(m: Mail): String = when {
+        m.address.endsWith("@pay.sj") -> "Pay"
+        m.address.endsWith("@unsenja.sj") && m.from != "Dita" -> "Kampus"
+        else -> "Pribadi"
+    }
+    /** Tandai semua dibaca: every mail in the inbox, or of one kind. */
+    fun markAllMailRead(kind: String? = null) { w.readMail += inbox().filter { kind == null || mailKind(it) == kind }.map { it.id } }
+
     fun unreadMail(): Int = if (!Unlocks.appOpen(w, "mail")) 0 else inbox().count { it.id !in w.readMail }
     fun mailDone(m: Mail): Boolean = "mail:" + m.id in w.doneEvents
     /** The day a mail arrived (older saves: its first possible day). */
@@ -618,6 +672,9 @@ class Engine(val w: World) {
     }
 
     fun newsFeed(): List<News> = Content.news.filter { it.cond.ok(w) }.reversed()
+    /** Kabar sebelumnya: the last five items no longer on the front page, so Berita is never empty. */
+    fun newsEarlier(n: Int = 5): List<News> = Content.news.filter { it.cond.dayTo < w.day && it.cond.copy(dayTo = Int.MAX_VALUE).ok(w) }
+        .sortedByDescending { it.cond.dayTo }.take(n)
 
     // ------------------------------------------------------------------ jobs
 
@@ -682,6 +739,7 @@ class Engine(val w: World) {
     fun send(to: String, amount: Long, note: String): Boolean {
         if (amount <= 0 || amount > w.money) return false
         val name = Content.contact(to)?.name ?: to
+        val treat = Kiriman.isTreat(to, amount, w)
         pay(-amount, "Kirim ke $name" + if (note.isNotBlank()) " ($note)" else "")
         // The person answers in their chat, once a day each; Ibu and Ayah send it back when you are short.
         if (Content.threads.any { it.id == to }) {
@@ -689,15 +747,21 @@ class Engine(val w: World) {
             val lines = if (key in w.flags) emptyList() else Kiriman.reply(to, amount, w.money, w)
             w.flags += key
             w.sent += SentPhoto(to, -1, beats(to).size, w.clock, lines, w.day, note = "Mengirim ${Kos.rp(amount)} lewat Pay" + if (note.isNotBlank()) ": $note" else "")
-            if (lines.isNotEmpty()) {
-                notify("chat", name, lines.first(), to)
-                if (Kiriman.returns(to, w.money)) pay(amount, "Dikembalikan $name")
+            if (lines.isNotEmpty()) notify("chat", name, lines.first(), to)
+            // Ibu and Ayah send back every transfer while you are short, with a short word after the first.
+            if (Kiriman.returns(to, w.money)) {
+                pay(amount, "Dikembalikan $name")
+                if (lines.isEmpty()) {
+                    val again = if (to == "ibu") "Nak, yang ini juga Ibu kembalikan ya" else "Yang ini juga Ayah kembalikan, Nak"
+                    w.sent[w.sent.lastIndex] = w.sent.last().copy(reply = listOf(again))
+                    notify("chat", name, again, to)
+                }
             }
+            // Closeness: at most once a month for each person you send money to (not when it comes back).
+            val month = "kiriman_dekat_${to}@" + Tanggal.calendarIndex(w.day) / 30
+            if (!Kiriman.returns(to, w.money) && month !in w.flags && Content.contact(to) != null) { w.flags += month; apply(listOf(Effect.Var(to, 1))) }
         }
-        if (to == "aira" && amount >= 15_000) {
-            if (!w.has("traktir")) w.flags += "traktir"
-            w.flags += "traktir_dibalas"
-        }
+        if (treat) { w.flags += "traktir"; w.flags += "traktir_dibalas" }
         refresh()
         return true
     }
@@ -742,7 +806,22 @@ class Engine(val w: World) {
 
     // ------------------------------------------------------------- calendar
 
-    fun calendarFor(day: Int): List<CalEvent> = (Content.calendar.filter { it.day == day && it.cond.ok(w) } + shiftsOn(day)).sortedBy { it.minutes }
+    fun calendarFor(day: Int): List<CalEvent> = (Content.calendar.filter { it.day == day && it.cond.ok(w) } + shiftsOn(day) + campusOn(day)).sortedBy { it.minutes }
+
+    /** Kuliah in Kalender: quizzes and exams, assignment deadlines, and the club you joined (from Bab 1's end). */
+    fun campusOn(day: Int): List<CalEvent> {
+        if (!Life.bab1Done(w) || !Unlocks.appOpen(w, Campus.APP) || day < w.day) return emptyList()
+        val out = ArrayList<CalEvent>()
+        for (q in Campus.quizzes) if (q.day == day && Campus.quizKey(q) !in w.vars)
+            out += CalEvent(day, World.clockText(Campus.course(q.course, q.day).start), "${q.title} ${Campus.course(q.course, q.day).name}", open = Campus.APP, waitable = false)
+        for (t in Campus.tasks) if (t.due == day && t.given <= w.day && !Campus.taskDone(w, t))
+            out += CalEvent(day, "23.59", "Batas tugas: ${t.title}", open = Campus.APP, waitable = false)
+        Campus.joined(w)?.let { c ->
+            if (Campus.weekday(day) == c.weekday && day >= Campus.FIRST_DAY && day >= Campus.clubFrom(w) && Campus.inLectures(day) && !Tanggal.noClass(day) && !Campus.met(w, c, day))
+                out += CalEvent(day, World.clockText(c.start), "UKM: ${c.name}", open = "map:" + c.place)
+        }
+        return out
+    }
 
     /** The shifts of the city jobs you have, on [day] (shown in the Calendar). */
     fun shiftsOn(day: Int): List<CalEvent> = Content.jobs.filter { it.shifts.isNotEmpty() && Lowongan.hired(w, it.id) && it.onShift(day) && day >= w.day }
@@ -759,7 +838,7 @@ class Engine(val w: World) {
      * hour before, plus the trip there, like the sahur alarm. Never before 03.00.
      */
     private fun earlyAlarm() {
-        val ev = calendarFor(w.day).firstOrNull { it.minutes < 7 * 60 } ?: return
+        val ev = calendarFor(w.day).firstOrNull { it.waitable && !it.allDay && it.minutes < 7 * 60 } ?: return
         val trip = ev.place?.let { id -> Content.places.firstOrNull { it.id == id }?.travel } ?: 0
         val at = (ev.minutes - 30 - trip).coerceAtLeast(3 * 60)
         if (at >= w.minutes) return
@@ -777,6 +856,8 @@ class Engine(val w: World) {
     }
 
     companion object {
+        /** Money a list of effects spends (positive), 0 if none. */
+        fun costOf(fx: List<Effect>): Long = -fx.filterIsInstance<Effect.Money>().sumOf { it.amount }.coerceAtMost(0)
         const val MAIL_DAY = "surel_hari_"
         /** The sahur alarm, set at home during Ramadan: sleeping then wakes you at 03.30. */
         const val ALARM_SAHUR = "alarm_sahur"

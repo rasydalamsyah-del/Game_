@@ -115,8 +115,10 @@ class KuliahApp(private val h: PhoneHost) {
         why.startsWith("Kelas dibuka") || why.startsWith("Kumpul mulai") -> {
             val wait = from - w.minutes
             small("Tunggu sampai ${World.clockText(from)}") {
-                h.overlay.confirm("Tunggu ${Reminders.duration(wait)} sampai pukul ${World.clockText(from)}?", "Tunggu") {
-                    e.advance(wait); e.refresh(); h.changed(); fill()
+                h.unlessSkipping(wait, "menunggu ${Reminders.duration(wait)}") {
+                    h.overlay.confirm("Tunggu ${Reminders.duration(wait)} sampai pukul ${World.clockText(from)}?", "Tunggu") {
+                        e.advance(wait); e.refresh(); h.changed(); fill()
+                    }
                 }
             }
         }
@@ -225,14 +227,16 @@ class KuliahApp(private val h: PhoneHost) {
         body.addView(W.header(c, "UKM"))
         val mine = Campus.joined(w)
         if (mine == null) {
-            gap(c.ptext("Pilih satu unit kegiatan mahasiswa. Kegiatannya seminggu sekali, dan bisa diganti kapan saja.", 13f, t.textDim))
+            gap(c.ptext("Pilih satu unit kegiatan mahasiswa. Kegiatannya seminggu sekali." + if (Campus.switching(w)) " Pindah UKM berlaku mulai Senin depan." else "", 13f, t.textDim))
             for (club in Campus.clubs) {
                 val box = W.card(c)
                 box.addView(c.ptext(club.name, 15f, t.text, bold = true))
                 box.addView(c.ptext(club.desc, 12.5f, t.textDim), W.lp().apply { topMargin = c.dp(2) })
                 box.addView(W.pill(c, "Setiap ${Campus.DAY_NAMES[club.weekday + 2]} ${World.clockText(club.start)} · ${Content.place(club.place).name}", accent), ShopUi.wrap().apply { topMargin = c.dp(6) })
                 box.addView(W.button(c, "Gabung", filled = false, color = accent) {
-                    Campus.join(w, club.id); h.sfx(Sfx.POP); h.toast("Kamu bergabung dengan ${club.name}."); h.changed(); fill()
+                    h.overlay.confirm("Gabung ${club.name}? Kegiatannya tiap ${Campus.DAY_NAMES[club.weekday + 2]} ${World.clockText(club.start)} di ${Content.place(club.place).name}." + if (Campus.switching(w)) "\nKamu mulai ikut Senin depan." else "", "Gabung") {
+                        Campus.join(w, club.id); h.sfx(Sfx.POP); h.toast("Kamu bergabung dengan ${club.name}."); h.changed(); fill()
+                    }
                 }, W.lp().apply { topMargin = c.dp(8) })
                 gap(box)
             }
@@ -291,6 +295,14 @@ class KuliahApp(private val h: PhoneHost) {
             if (absent > 0) name.addView(c.ptext("Tidak hadir $absent kali", 12f, t.textDim))
             row.addView(name, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             row.addView(c.ptext(if (score == null) "-" else "${Campus.letter(score).first} · $score", 14f, if (score == null) t.textDim else t.text, bold = score != null))
+            box.addView(row)
+        }
+        // The club you joined, in the same week view.
+        Campus.joined(w)?.let { club ->
+            val row = W.row(c).apply { setPadding(0, c.dp(4), 0, c.dp(4)) }
+            row.addView(c.ptext(Campus.DAY_NAMES[club.weekday + 2], 14f, t.textDim, bold = true), LinearLayout.LayoutParams(c.dp(64), ViewGroup.LayoutParams.WRAP_CONTENT))
+            row.addView(c.ptext(club.name + " · " + Content.place(club.place).name, 14f, t.text), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            row.addView(c.ptext(World.clockText(club.start), 13f, t.textDim))
             box.addView(row)
         }
         gap(box, 12)

@@ -16,6 +16,8 @@ object Kejadian {
                val cost: Long = 0,
                /** An item from the bag the choice uses up. */
                val item: String? = null,
+               /** Minutes the choice takes, so the phone can warn before it runs over an appointment. */
+               val minutes: Int = 0,
                val act: (Engine) -> Unit)
     class Event(
         val id: String, val title: String, val text: String,
@@ -140,16 +142,27 @@ object Kejadian {
                 Pick("Bilang sedang buru-buru", "Mas Bram mengangguk dan memanggil penghuni lain.") {})),
 
         // --- kerja serabutan (odd jobs in the city)
+        // Life after moving: the house in Tanjung Lentera and the room in Gang Dermaga have their own days.
+        Event("rumah_masakan_ibu", "Masakan Ibu", "Ibu memasak ikan bakar dan sayur asem. \"Makan dulu sebelum ke mana-mana.\" Kamu kenyang tanpa keluar uang.", 6,
+            cond = { it.w.has("pindah_desa") }, now = { Needs.add(it.w, Needs.MAKAN, 45); Needs.add(it.w, Needs.WARAS, 4) }),
+        Event("rumah_perahu", "Membantu Ayah di perahu", "Ayah memintamu memegang tali selagi ia menambal lambung Lentera Kecil. Tanganmu bau cat, Ayah bersiul.", 4,
+            cond = { it.w.has("pindah_desa") }, now = { it.w.vars["ayah"] = it.w.v("ayah") + 1; Needs.add(it.w, Needs.ENERGI, -8); Needs.add(it.w, Needs.WARAS, 6) }),
+        Event("rumah_pr_nadia", "PR Nadia", "Nadia menyodorkan buku PR di meja makan. \"Kak, rumus ini maksudnya apa?\" Setengah jam kemudian ia mengerti, dan pura-pura tidak senang.", 4,
+            cond = { it.w.has("pindah_desa") }, now = { it.w.vars["nadia"] = it.w.v("nadia") + 1; Needs.add(it.w, Needs.WARAS, 3); it.advance(30) }),
+        Event("dermaga_makan_ratih", "Makan malam Bu Ratih", "Bu Ratih, pemilik kos di Gang Dermaga, memasak terlalu banyak dan mengetuk pintu semua penghuni. Ada sup ikan dan kerupuk.", 5,
+            cond = { it.w.has("pindah_pelabuhan") }, now = { Needs.add(it.w, Needs.MAKAN, 35); Needs.add(it.w, Needs.WARAS, 4) }),
+        Event("dermaga_sore_aira", "Sore di dermaga", "Aira mengirim pesan: \"Ke dermaga yuk, mataharinya lagi bagus.\" Kalian duduk di ujung dermaga sampai lampu-lampu perahu menyala.", 5,
+            cond = { it.w.has("pindah_pelabuhan") && it.w.v("aira") > 0 }, now = { it.w.vars["aira"] = it.w.v("aira") + 1; Needs.add(it.w, Needs.WARAS, 8); it.advance(60) }),
         Event("serabutan_warung", "Warung Bu Sri kekurangan orang", "Bu Sri kewalahan pagi ini. \"Bisa bantu cuci piring dua jam sebelum makan siang? Ibu bayar.\"", 4,
             picks = listOf(
-                Pick("Bantu dua jam (Rp 40.000)", "Tanganmu keriput kena air sabun, tapi Bu Sri menambahkan sebungkus nasi.", until = 11 * 60) {
+                Pick("Bantu dua jam (Rp 40.000)", "Tanganmu keriput kena air sabun, tapi Bu Sri menambahkan sebungkus nasi.", until = 11 * 60, minutes = 120) {
                     it.advance(120); it.pay(40_000, "Bantu warung Bu Sri"); Needs.add(it.w, Needs.ENERGI, -12)
                     // Fasting: the rice is wrapped for magrib, into the bag; otherwise eaten at the warung.
                     if (Puasa.fasting(it.w)) it.apply(listOf(Effect.Item("nasi_bungkus", 1))) else Needs.add(it.w, Needs.MAKAN, 30) },
                 Pick("Tidak bisa hari ini", "Bu Sri tersenyum. \"Lain kali ya.\"") {})),
         Event("serabutan_paket", "Titip antar paket", "Tetangga kos minta tolong antar paket ke kantor pos sebelum siang.", 3,
             picks = listOf(
-                Pick("Antar (Rp 15.000)", "Paket sampai tepat waktu. Kamu dapat uang jajan dan jalan pagi.", until = 11 * 60 + 15) {
+                Pick("Antar (Rp 15.000)", "Paket sampai tepat waktu. Kamu dapat uang jajan dan jalan pagi.", until = 11 * 60 + 15, minutes = 45) {
                     it.advance(45); it.pay(15_000, "Antar paket tetangga"); Needs.add(it.w, Needs.ENERGI, -5) },
                 Pick("Tolak dengan sopan", "Ia mengerti dan memesan kurir.") {})),
 

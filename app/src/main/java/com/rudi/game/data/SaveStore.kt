@@ -5,7 +5,7 @@ import com.rudi.game.story.World
 import java.text.NumberFormat
 import java.util.Locale
 
-data class SaveSlot(val index: Int, val data: String, val label: String, val time: Long, val day: Int, val story: Int = 1)
+data class SaveSlot(val index: Int, val data: String, val label: String, val time: Long, val day: Int, val story: Int = 1, val path: Int = 0)
 
 /**
  * Save slots. Slot 0 is the autosave; slots 1..[SLOT_COUNT] are the player's.
@@ -16,7 +16,8 @@ class SaveStore(context: Context) {
 
     fun get(index: Int): SaveSlot? {
         val data = p.getString("w${index}_data", null) ?: return null
-        return SaveSlot(index, data, p.getString("w${index}_label", "") ?: "", p.getLong("w${index}_time", 0L), p.getInt("w${index}_day", 1), p.getInt("w${index}_story", 1))
+        return SaveSlot(index, data, p.getString("w${index}_label", "") ?: "", p.getLong("w${index}_time", 0L), p.getInt("w${index}_day", 1), p.getInt("w${index}_story", 1),
+            p.getInt("w${index}_jalur", 0))
     }
 
     fun put(index: Int, w: World) {
@@ -25,6 +26,7 @@ class SaveStore(context: Context) {
             .putString("w${index}_label", describe(w))
             .putInt("w${index}_day", w.day)
             .putInt("w${index}_story", storyOf(w))
+            .putInt("w${index}_jalur", com.rudi.game.story.SaveRules.pathOf(w))
             .putLong("w${index}_time", System.currentTimeMillis())
             .apply()
     }
@@ -41,9 +43,11 @@ class SaveStore(context: Context) {
         if (w.ending != null) return null
         val slot = daySlot(w.day)
         // Only a morning of this same story is protected; one from an older story (before Mulai Baru) gives way.
-        val heldStory = get(slot)?.story
-        if (heldStory == storyOf(w) && dayOf(slot) == w.day) return null
-        com.rudi.game.story.SaveRules.keepsLater(heldStory, dayOf(slot), storyOf(w), w.day)?.let { return it }
+        val held = get(slot)
+        val heldStory = held?.story
+        val path = com.rudi.game.story.SaveRules.pathOf(w)
+        if (heldStory == storyOf(w) && held.path == path && dayOf(slot) == w.day) return null
+        com.rudi.game.story.SaveRules.keepsLater(heldStory, dayOf(slot), storyOf(w), w.day, held?.path ?: 0, path)?.let { return it }
         put(slot, w)
         p.edit().putInt("w${slot}_morning", w.day).apply()
         return null
@@ -66,7 +70,26 @@ class SaveStore(context: Context) {
     /** Empty a slot (Simpan and Muat: Hapus). */
     fun delete(index: Int) {
         p.edit().remove("w${index}_data").remove("w${index}_label").remove("w${index}_day").remove("w${index}_time")
-            .remove("w${index}_story").remove("w${index}_morning").apply()
+            .remove("w${index}_story").remove("w${index}_morning").remove("w${index}_jalur").apply()
+    }
+
+    /** A new playthrough number, given to the game each time a save is loaded (SaveRules.PATH). */
+    fun nextPath(): Int = (p.getInt("jalur_terakhir", 0) + 1).also { p.edit().putInt("jalur_terakhir", it).apply() }
+
+    /**
+     * The last day, from [w]'s day on, whose morning will not be saved because its slot holds a later
+     * morning of another playthrough (for the notice); null when today's is saved.
+     */
+    fun keptUntil(w: World): Int? {
+        val path = com.rudi.game.story.SaveRules.pathOf(w)
+        var last: Int? = null
+        for (d in w.day until w.day + DAY_SLOTS) {
+            val s = daySlot(d)
+            val h = get(s) ?: break
+            if (com.rudi.game.story.SaveRules.keepsLater(h.story, dayOf(s), storyOf(w), d, h.path, path) == null) break
+            last = d
+        }
+        return last
     }
 
     /** Whether the game in play is already kept in one of the player's own slots (as it is now, or newer). */

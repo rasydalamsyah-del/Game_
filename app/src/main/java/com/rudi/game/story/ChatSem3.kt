@@ -147,7 +147,7 @@ object ChatSem3 {
             g("gilang", "Aku sekarang tutor. Aku yang bawa soal latihan"),
             g("nayla", "Aku bawa ringkasan bergambar edisi ketiga"),
         ), listOf(
-            Reply("Tradisi harus dijaga. Jam 9 di perpustakaan kota.", listOf(friend("nayla", 1), friend("fikri", 1), friend("gilang", 1), Effect.Var(Campus.AKADEMIK, 2)), listOf(g("fikri", "Siap"), g("gilang", "Siapkan es teh"))),
+            Reply("Tradisi harus dijaga. Besok Minggu jam 9 di Kafe Lentera.", BelajarBareng.yes(386), listOf(g("fikri", "Siap"), g("gilang", "Siapkan es teh"))),
             Reply("Aku belajar sendiri dulu kali ini.", emptyList(), listOf(g("nayla", "Oke. Semangat!"), g("gilang", "Jangan lupa makan"))),
         )),
 

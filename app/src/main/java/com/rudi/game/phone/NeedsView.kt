@@ -208,7 +208,10 @@ object NeedsCard {
                     }
                 }
             }
-            if (e.w.location == "rumah" && e.w.ending == null) {
+            if (e.w.location == "rumah" && e.w.ending == null && com.rudi.game.story.Kos.lockedOut(e.w)) {
+                body.addView(W.header(c, "Di rumah"))
+                body.addView(c.ptext("Pintu kos terkunci sampai pagi. Malam ini kamu tidur di teras.", 13f, t.textDim))
+            } else if (e.w.location == "rumah" && e.w.ending == null) {
                 body.addView(W.header(c, "Di rumah"))
                 for (a in Needs.HOME_ACTIONS) {
                     val b = W.button(c, a.label + "  ·  " + a.desc + if (com.rudi.game.story.Puasa.breaks(h.engine.w, a.effects)) com.rudi.game.story.Puasa.NOTE else "", filled = false) {

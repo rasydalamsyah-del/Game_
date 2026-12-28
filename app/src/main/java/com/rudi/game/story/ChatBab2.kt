@@ -247,6 +247,6 @@ object ChatBab2 {
                 MailAction("Tentang Ayah", "Bu, saya memilih menulis tentang ayah saya, nelayan di Desa Tanjung Lentera.", listOf(flag("esai_ayah"), friend("ayah", 1))),
                 MailAction("Tentang Aira", "Bu, saya memilih menulis tentang sahabat kecil saya yang baru pindah kota.", listOf(flag("esai_aira"), love(1))),
                 MailAction("Tentang Nadia", "Bu, saya memilih menulis tentang adik saya, yang ternyata sudah besar.", listOf(flag("esai_nadia"), friend("nadia", 1))),
-            )),
+            ).map { it.copy(dayTo = 26) }),
     )
 }

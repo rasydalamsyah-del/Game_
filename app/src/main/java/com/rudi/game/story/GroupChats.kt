@@ -33,7 +33,7 @@ object GroupChats {
             Msg(false, "Selamat datang! Aku Yoga, IT. Kalau printer macet, panggil aku", from = "yoga"),
             Msg(false, "Abis itu kita berdoa bareng. Aku juga cuma bisa itu wkwk", from = "yoga"),
             Msg(false, "Yoga, bukankah printernya sudah diperbaiki minggu lalu?", from = "harun"),
-            Msg(false, "Sudah Pak. Diperbaiki, lalu macet lagi, lalu diperbaikki lagi", from = "yoga"),
+            Msg(false, "Sudah Pak. Diperbaiki, lalu macet lagi, lalu diperbaiki lagi", from = "yoga"),
             Msg(false, "Pokoknya kertasnya dikipas dulu sebelum dimasukin, {nama}. Rahasia ruang TU.", from = "dita"),
         ), listOf(
             Reply("Salam kenal semua, mohon bimbingannya.", listOf(friend("harun", 1)), listOf(
@@ -325,7 +325,7 @@ object GroupChats {
 
     /**
      * After Bab 1 the two groups live slowly: Aira's first photo on the harbour platform with Sekar,
-     * each Idul Fitri, the start of each year at the office, and your graduation.
+     * each Idulfitri, the start of each year at the office, and your graduation.
      */
     private val later: List<Beat> by lazy {
         val r = Tanggal.ramadans.filter { it.lebaran in (World.LAST_DAY + 1)..Life.WRITTEN_DAYS }
@@ -370,7 +370,7 @@ object GroupChats {
                     Reply("Mohon maaf lahir dan batin juga, semua.", listOf(friend("sekar", 1)), listOf(g("bima", "Lebaran depan reuni beneran ya"))),
                 )),
                 Beat("gk_lebaran_${x.lebaran}", "grup_kantor", Cond(dayFrom = x.lebaran, dayTo = x.lebaran, from = 9 * 60, all = LIFE), listOf(
-                    g("harun", "Selamat Hari Raya Idul Fitri. Mohon maaf lahir dan batin."),
+                    g("harun", "Selamat Hari Raya Idulfitri. Mohon maaf lahir dan batin."),
                     g("dita", "Maaf lahir batin, tim! Kantor buka lagi sesudah cuti bersama"),
                 ), listOf(
                     Reply("Mohon maaf lahir dan batin, Pak, Kak.", listOf(friend("harun", 1)), listOf(g("yoga", "Sama-sama!"))),

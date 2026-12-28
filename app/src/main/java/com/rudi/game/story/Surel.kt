@@ -6,7 +6,7 @@ package com.rudi.game.story
  * timetables and the grades; a graduate gets the wedding-style invitation to the ceremony; a month with
  * wages gets its payslip from Pay. Each is two or three sentences with a way into Kuliah or Pay, and they
  * fall at most twice in a week. Each arrives only while it is still news (a timetable before its exams are
- * over) and, once arrived, stays in the inbox. Also here: Ibu's word on the morning of Idul Fitri about the fast.
+ * over) and, once arrived, stays in the inbox. Also here: Ibu's word on the morning of Idulfitri about the fast.
  */
 object Surel {
     private const val AKADEMIK = "Bagian Akademik"
@@ -63,9 +63,10 @@ object Surel {
     private fun slipMails(busy: List<Int>): List<Mail> = (World.LAST_DAY + 1..Life.LIVED_DAYS).filter { d -> Tanggal.datesOf(d).any { it.first == 1 } }.map { first ->
         // On the first of the month, or a few days on when the campus has just written, so no week gets three.
         val d = (first..first + 9).firstOrNull { c -> busy.none { kotlin.math.abs(it - c) <= 3 } } ?: first
-        val key = monthKey(first) - 1
+        // The month that just ended: the one before the 1st this day holds (a break day can span the turn of a month).
+        val key = Tanggal.datesOf(first).first { it.first == 1 }.let { it.third * 12 + it.second - 1 } - 1
         val month = Tanggal.MONTHS[key.mod(12)]
-        Mail("surel_slip_$key", "Pay", "laporan@pay.sj", "Slip gaji $month",
+        Mail("surel_slip_$key", "Pay", "laporan@pay.sj", "Slip gaji $month, tahun ke-${key.floorDiv(12) + 1}",
             "", Cond(dayFrom = d, dayTo = d + 20, all = LIFE), open = "pay",
             live = { w -> "Ringkasan gaji $month: ${w.v(shiftVar(key))} kali kerja, total ${Kos.rp(w.v(wageVar(key)) * 1000L)}. Rincian setiap pembayaran dan ringkasan bulan lalu ada di aplikasi Pay." },
             show = { w -> w.v(wageVar(key)) > 0 })
@@ -73,7 +74,7 @@ object Surel {
 
     val mails: List<Mail> by lazy {
         val campus = semesterMails() + wisudaMails()
-        campus + slipMails(campus.map { it.cond.dayFrom }) + exchangeMail
+        campus + slipMails(campus.map { it.cond.dayFrom } + replyMails.map { it.cond.dayFrom }) + exchangeMail + replyMails
     }
 
     /**
@@ -84,23 +85,69 @@ object Surel {
         "Terima kasih sudah mendaftar program pertukaran satu semester ke Universitas Pelabuhan. Tahun ini hanya ada dua tempat, dan keduanya diberikan kepada mahasiswa tingkat akhir yang sedang meneliti di sana. Berkasmu lengkap dan dinilai baik, tetapi belum bisa kami terima. Program ini hanya dibuka sekali setahun dan tidak dibuka lagi untuk angkatanmu. Kami doakan kuliahmu lancar di Kota Senja.",
         Cond(dayFrom = 120, from = 9 * 60, all = setOf(Life.DONE, "bab1_akhir_susul"))))
 
-    // ------------------------------------------------------------- Idul Fitri
+    /**
+     * Mails that ask for an answer in the later years, each answered by a second mail a few days on,
+     * so the choice shows: Pak Seno's notes on the thesis draft, and Kak Dita's news from her new job.
+     */
+    private val replyMails: List<Mail> = listOf(
+        Mail("surel_revisi_bab2", "Pak Seno", "seno@unsenja.sj", "Catatan revisi Bab 2 skripsimu",
+            "Selamat pagi.\n\nBab 2 sudah saya baca. Kerangkanya baik, tapi tinjauan pustakanya masih seperti daftar, belum menjadi argumen. Ada dua cara: kamu perbaiki sendiri minggu ini, atau kita duduk bersama di ruang dosen hari Kamis.\n\nSalam,\nSeno",
+            Cond(dayFrom = 1010, from = 8 * 60, all = setOf(Life.DONE, "proposal_diterima")),
+            listOf(
+                MailAction("Saya perbaiki minggu ini", "Baik, Pak. Saya perbaiki sendiri minggu ini dan kirim lagi Jumat.", listOf(flag("revisi_sendiri")), dayTo = 1016),
+                MailAction("Minta bimbingan Kamis", "Pak, boleh saya datang Kamis? Saya ingin bertanya cara menyusun argumennya.", listOf(flag("revisi_bimbingan"), friend("seno", 1)), dayTo = 1016),
+            )),
+        Mail("surel_revisi_bab2_jawab", "Pak Seno", "seno@unsenja.sj", "Re: Catatan revisi Bab 2",
+            "Revisinya sudah saya terima. Sekarang tiap sumber berbicara satu sama lain, dan itu yang saya maksud. Lanjut ke Bab 3.\n\nSeno",
+            Cond(dayFrom = 1017, from = 9 * 60, all = setOf(Life.DONE, "revisi_sendiri"))),
+        Mail("surel_revisi_bab2_bimbingan", "Pak Seno", "seno@unsenja.sj", "Re: Catatan revisi Bab 2",
+            "Terima kasih sudah datang Kamis. Pertanyaanmu tepat, dan catatan kita di papan tulis singkatnya begini: mulai dari pertanyaan, bukan dari nama penulis. Bab 2-mu akan jauh lebih kuat.\n\nSeno",
+            Cond(dayFrom = 1017, from = 9 * 60, all = setOf(Life.DONE, "revisi_bimbingan"))),
+        Mail("surel_dita_kerja", "Dita", "dita@unsenja.sj", "Kabar dari kantor baru",
+            "Hai!\n\nAku sudah tiga bulan di kantor baru, bagian kepegawaian sebuah rumah sakit. Ternyata kerja TU dulu banyak terpakai. Kamu sendiri sudah mulai kepikiran mau kerja di mana sesudah lulus? Cerita dong.\n\nDita",
+            Cond(dayFrom = 710, from = 19 * 60, all = setOf(Life.DONE, "kenal_dita")),
+            listOf(
+                MailAction("Cerita rencanamu", "Kak, aku masih bingung antara tetap di Kota Senja atau mencoba di luar. Kakak dulu memutuskan bagaimana?", listOf(flag("tanya_dita_kerja"), friend("dita", 1)), dayTo = 716),
+                MailAction("Ucapkan selamat saja", "Selamat ya, Kak! Aku ikut senang. Nanti aku cerita kalau sudah lebih jelas.", listOf(friend("dita", 1)), dayTo = 716),
+            )),
+        Mail("surel_dita_kerja_jawab", "Dita", "dita@unsenja.sj", "Re: Kabar dari kantor baru",
+            "Jujur, aku dulu juga bingung. Yang membantu: aku menulis tiga hal yang tidak mau aku lepas, lalu memilih kerja yang menjaga ketiganya. Coba deh. Dan kalau butuh surat rekomendasi, bilang saja, Pak Harun pasti mau.\n\nDita",
+            Cond(dayFrom = 717, from = 19 * 60, all = setOf(Life.DONE, "tanya_dita_kerja"))),
+    )
+
+    /**
+     * Idulfitri morning in the city: "Aku telepon pagi Lebaran" is kept. From 07.00 to 12.00 a call to Ibu
+     * goes through, and the phone goes round from Ibu to Ayah to Nadia. Not for one who went home (homeFlag).
+     */
+    val lebaranCalls: List<Call> by lazy {
+        Tanggal.ramadans.filter { it.lebaran in (World.LAST_DAY + 1)..Life.LIVED_DAYS }.map { r ->
+            Call("ibu_lebaran_tel_${r.lebaran}", "ibu", false, Cond(dayFrom = r.lebaran, dayTo = r.lebaran, from = 7 * 60, until = 12 * 60, all = LIFE, none = setOf(homeFlag(r))), listOf(
+                Line.Say("Ibu", "Nak! Ibu sudah menunggu dari tadi. Mohon maaf lahir dan batin, ya."),
+                Line.Say("", "Di belakang suara Ibu terdengar takbir dari masjid desa dan piring-piring yang beradu."),
+                Line.Say("Ayah", "Mohon maaf lahir batin, Nak. Di kota salat Id di mana tadi?"),
+                Line.Say("Nadia", "KAK! Ketupatku tahun ini bentuknya bagus, nanti aku fotokan. Mohon maaf lahir batin!"),
+                Line.Say("Ibu", "Sudah, sudah, HP-nya gantian. Jaga kesehatan di sana, Nak. Lebaran depan pulang, ya."),
+            ), effects = listOf(Effect.Var("ibu", 1), Effect.Var("ayah", 1), Effect.Var("nadia", 1), Effect.Need(Needs.WARAS, 8)))
+        }
+    }
+
+    // ------------------------------------------------------------- Idulfitri
 
     /** Days of this Ramadan held to magrib (Puasa.check counts them). */
     fun fastVar(r: Tanggal.Ramadan) = "puasa_ramadan_${r.start}"
     fun fastedFlag(r: Tanggal.Ramadan) = "puasa_pernah_${r.start}"
-    /** Woke at home in Tanjung Lentera on the day of Idul Fitri (Engine sets it when a night away lands on it). */
+    /** Woke at home in Tanjung Lentera on the day of Idulfitri (Engine sets it when a night away lands on it). */
     fun homeFlag(r: Tanggal.Ramadan) = "lebaran_di_rumah_${r.start}"
 
     private fun t(text: String) = Msg(false, text)
 
     /**
-     * The evening of Idul Fitri, at home or in the city: Ibu names the days of fasting held, warmly, or,
+     * The evening of Idulfitri, at home or in the city: Ibu names the days of fasting held, warmly, or,
      * for one who didn't fast, says only that she's proud you look after yourself. Never a reproach.
      */
     val beats: List<Beat> by lazy {
         Tanggal.ramadans.filter { it.lebaran <= Life.LIVED_DAYS }.flatMap { r ->
-            // In the city: the evening of Idul Fitri (or the next, if the day was spent elsewhere).
+            // In the city: the evening of Idulfitri (or the next, if the day was spent elsewhere).
             val at = Cond(dayFrom = r.lebaran, dayTo = r.lebaran + 1, from = 20 * 60 + 30, all = LIFE + setOf(fastedFlag(r)), none = setOf(homeFlag(r)))
             // Home for Lebaran: the mudik scene skips to the day after; Ibu writes once you're back in your room.
             val back = Cond(dayFrom = r.lebaran, dayTo = r.lebaran + 3, from = 20 * 60 + 30, all = LIFE + setOf(homeFlag(r), fastedFlag(r)))
@@ -111,7 +158,7 @@ object Surel {
                     t("Ayah dari tadi bilang rumah jadi sepi lagi."),
                 ), listOf(
                     Reply("Sudah, Bu. Opor Ibu masih terasa sampai sekarang.", listOf(Effect.Var("ibu", 1)), listOf(t("Nanti Ibu kirim resepnya. Masak sendiri di kos, ya"), t("Ketupatnya juga masih ada, Nadia simpan buat kamu"))),
-                    Reply("Terima kasih, Bu. Doakan tahun depan lancar lagi.", listOf(Effect.Var("ibu", 1)), listOf(t("Ibu selalu doakan, Nak"), t("Istirahat ya. Besok sudah kerja lagi"))),
+                    Reply("Terima kasih, Bu. Doakan tahun depan lancar lagi.", listOf(Effect.Var("ibu", 1)), listOf(t("Ibu selalu doakan, Nak"), t("Masih libur, kan? Istirahat dulu ya"))),
                 )),
                 Beat("ibu_idulfitri_pulang_${r.start}", "ibu", back.copy(all = LIFE + setOf(homeFlag(r)), none = setOf(fastedFlag(r))), listOf(
                     t("Nak, sudah sampai kos? Terima kasih sudah pulang Lebaran ini."),
@@ -121,15 +168,15 @@ object Surel {
                     Reply("Sudah, Bu. Kangen rumah lagi.", listOf(Effect.Var("ibu", 1)), listOf(t("Rumah selalu menunggumu, Nak"), t("Ketupatnya masih ada, Nadia simpan buat kamu"))),
                 )),
                 Beat("ibu_idulfitri_puasa_${r.start}", "ibu", at, listOf(
-                    t("Nak, tadi Ibu lupa bilang. Selamat Idul Fitri, mohon maaf lahir dan batin."),
+                    t("Nak, Ibu mau bilang satu hal lagi soal Lebaran ini."),
                     t("Ibu dengar puasamu tuntas {var:${fastVar(r)}} hari bulan ini. Ibu bangga sekali."),
                     t("Di sini opornya habis sebelum zuhur. Nadia nambah tiga kali."),
                 ), listOf(
                     Reply("Mohon maaf lahir dan batin juga, Bu. Kangen masakan Ibu.", listOf(Effect.Var("ibu", 1)), listOf(t("Ibu juga kangen. Nanti Ibu bungkuskan rendang kalau kamu pulang"), t("Jaga kesehatan, ya"))),
-                    Reply("Terima kasih, Bu. Doakan tahun depan lancar lagi.", listOf(Effect.Var("ibu", 1)), listOf(t("Ibu selalu doakan, Nak"), t("Istirahat ya. Besok sudah kerja lagi"))),
+                    Reply("Terima kasih, Bu. Doakan tahun depan lancar lagi.", listOf(Effect.Var("ibu", 1)), listOf(t("Ibu selalu doakan, Nak"), t("Masih libur, kan? Istirahat dulu ya"))),
                 )),
                 Beat("ibu_idulfitri_${r.start}", "ibu", at.copy(all = LIFE, none = setOf(fastedFlag(r), homeFlag(r))), listOf(
-                    t("Nak, tadi Ibu lupa bilang. Selamat Idul Fitri, mohon maaf lahir dan batin."),
+                    t("Nak, Ibu mau bilang satu hal lagi soal Lebaran ini."),
                     t("Ibu bangga kamu jaga diri di kota. Makan yang cukup, tidur yang cukup, ya."),
                     t("Di sini opornya habis sebelum zuhur. Nadia nambah tiga kali."),
                 ), listOf(

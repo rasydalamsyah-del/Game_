@@ -354,7 +354,7 @@ class MapApp(private val h: PhoneHost, private val focus: String = "") {
                 val arrive = e.w.minutes + e.travelCost(p)
                 val from = Content.places.firstOrNull { it.id == e.w.location }?.name
                 (if (from != null) "Dari $from: " else "Perjalanan ") +
-                    "${e.travelCost(p)} menit · tiba ${clock(arrive)}" + if (!openAt(p, arrive)) " (sudah tutup)" else ""
+                    "${e.travelCost(p)} menit · tiba ${clock(arrive)}" + if (!openAt(p, arrive)) " (sudah tutup)" else if (p.id == "rumah" && com.rudi.game.story.Kos.locksAt(e.w, arrive)) " (pintu kos sudah dikunci)" else ""
             }
         }
         sheet.addView(c.ptext(info, 13f, if (open) t.textDim else W.ink(red), bold = !open), W.lp().apply { topMargin = c.dp(2) })

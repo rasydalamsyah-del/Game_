@@ -27,7 +27,10 @@ class AppIcon(context: Context, val app: AppInfo, private val showLabel: Boolean
     private val theme = look ?: Themes.cur
 
     var badge = 0
-        set(v) { field = v; contentDescription = if (v > 0) "${app.name}, $v baru" else app.name; invalidate() }
+        set(v) { field = v; contentDescription = if (v > 0) "${app.name}, $v baru" else if (fresh) "${app.name}, aplikasi baru" else app.name; invalidate() }
+    /** Opened in the story but not tapped yet: a small dot under the name, like a new app on a real phone. */
+    var fresh = false
+        set(v) { field = v; badge = badge; invalidate() }
 
     init { contentDescription = app.name }
 
@@ -116,7 +119,21 @@ class AppIcon(context: Context, val app: AppInfo, private val showLabel: Boolean
             canvas.drawCircle(cx + rad * 0.62f, cy + rad * 0.62f, rad * 0.12f, p)
         }
 
-        if (showLabel) canvas.drawText(app.name, cx, cy + rad + context.dpf(18 * theme.textScale), text)
+        if (showLabel) {
+            // A name wider than its cell shrinks to 85%, then ends in "…", so it never runs into the next icon.
+            val room = width - context.dpf(4)
+            val full = context.spf(12 * theme.textScale)
+            text.textSize = full
+            var label = app.name
+            if (text.measureText(label) > room) {
+                text.textSize = full * 0.85f
+                while (label.length > 2 && text.measureText("$label…") > room) label = label.dropLast(1)
+                if (label != app.name) label = "$label…"
+            }
+            val ly = cy + rad + context.dpf(18 * theme.textScale)
+            canvas.drawText(label, cx, ly, text)
+            if (fresh) { p.color = app.color; canvas.drawCircle(cx, ly + context.dpf(6), context.dpf(3), p) }
+        }
 
         if (badge > 0) {
             val bx = cx + rad * 0.78f; val by = cy - rad * 0.8f; val br = context.dpf(10)

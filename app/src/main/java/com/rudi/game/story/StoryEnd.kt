@@ -42,4 +42,19 @@ object StoryEnd {
     }
 
     fun shown(w: World) { w.flags += SHOWN }
+
+    /** The four-year endings, by where life goes: recorded across games (Pencapaian), with a hint for the ones not seen. */
+    class Path(val id: String, val title: String, val hint: String)
+    val paths = listOf(
+        Path("empat_pelabuhan", "Empat tahun: Kota Pelabuhan", "Pindah ke kota tempat Aira tinggal sesudah lulus."),
+        Path("empat_desa", "Empat tahun: pulang ke Tanjung Lentera", "Pulang ke rumah Ibu dan Ayah sesudah lulus."),
+        Path("empat_kota", "Empat tahun: tetap di Kota Senja", "Lulus dan memilih tinggal di kota tempatmu kuliah."),
+        Path("empat_sidang", "Empat tahun: sidang belum selesai", "Sampai di hari terakhir yang tertulis sebelum sidang skripsi selesai."),
+    )
+    fun pathId(w: World): String = when {
+        !w.has("lulus") -> "empat_sidang"
+        w.has("pindah_pelabuhan") || w.has("ikut_ke_pelabuhan") -> "empat_pelabuhan"
+        w.has("pindah_desa") || w.has("pulang_ke_desa") -> "empat_desa"
+        else -> "empat_kota"
+    }
 }

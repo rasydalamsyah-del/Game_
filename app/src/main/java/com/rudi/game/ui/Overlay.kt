@@ -27,11 +27,12 @@ class OverlayHost(private val root: FrameLayout) {
     fun whenTopCloses(then: () -> Unit) { stack.lastOrNull()?.let { onClose[it] = then } }
 
     /** [fullHeight] panels fill the screen with margins; others are centred dialogs. */
-    fun push(content: View, fullHeight: Boolean = true) {
+    /** [modal]: a tap on the dark around the panel does not close it (a card that can't be read again). */
+    fun push(content: View, fullHeight: Boolean = true, modal: Boolean = false) {
         val scrim = FrameLayout(ctx).apply {
             setBackgroundColor(Palette.SCRIM)
             isClickable = true
-            setOnClickListener { if (stack.lastOrNull() === this) pop() }
+            setOnClickListener { if (!modal && stack.lastOrNull() === this) pop() }
         }
         val m = ctx.dp(18)
         val lp = FrameLayout.LayoutParams(
@@ -101,7 +102,7 @@ class OverlayHost(private val root: FrameLayout) {
      * A small yes/no dialog. With [safeNo] the "no" button is the bright main one, for a "yes"
      * that costs the player something (leaving a job halfway), so a quick tap keeps them safe.
      */
-    fun confirm(message: String, yes: String, no: String = "Batal", safeNo: Boolean = false, onNo: (() -> Unit)? = null, onYes: () -> Unit) {
+    fun confirm(message: String, yes: String, no: String = "Batal", safeNo: Boolean = false, modal: Boolean = false, onNo: (() -> Unit)? = null, onYes: () -> Unit) {
         val c = ctx
         val box = LinearLayout(c).apply {
             orientation = LinearLayout.VERTICAL
@@ -109,15 +110,21 @@ class OverlayHost(private val root: FrameLayout) {
             background = roundRect(Palette.PANEL, c.dpf(22), Palette.GOLD_SOFT, c.dp(1.5f))
             setPadding(c.dp(22), c.dp(26), c.dp(22), c.dp(22))
         }
-        box.addView(c.label(message, 18f, Palette.TEXT, Fonts.medium, Gravity.CENTER).apply {
-            setLineSpacing(0f, 1.2f)
-        })
+        // A long message scrolls inside the box, so the buttons below always stay on screen.
+        val msg = c.label(message, 18f, Palette.TEXT, Fonts.medium, Gravity.CENTER).apply { setLineSpacing(0f, 1.2f) }
+        val maxH = (c.resources.displayMetrics.heightPixels * 0.62f).toInt()
+        val scroll = object : android.widget.ScrollView(c) {
+            override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+                super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(maxH, MeasureSpec.AT_MOST))
+            }
+        }.apply { isFillViewport = false; addView(msg) }
+        box.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         val row = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
         // An empty [no] gives a single button: a notice, not a question.
         if (no.isNotEmpty()) row.addView(c.pillButton(no, filled = safeNo) { pop(); onNo?.invoke() }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = c.dp(8) })
         row.addView(c.pillButton(yes, filled = !safeNo || no.isEmpty()) { pop(); onYes() }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = if (no.isNotEmpty()) c.dp(8) else 0 })
         box.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = c.dp(22) })
-        push(box, fullHeight = false)
+        push(box, fullHeight = false, modal = modal)
     }
 
     /** A short message that floats up near the bottom and fades away. */

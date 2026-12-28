@@ -220,6 +220,8 @@ class StoryEngineTest {
     fun cannotSendMoreThanBalance() {
         val e = Engine(Engine.newWorld())
         assertFalse(e.send("aira", e.w.money + 1, ""))
+        // The ice cream promised for being late on the first day (ChatWeek1).
+        e.w.flags += "telat_d1"
         assertTrue(e.send("aira", 15_000, "es krim"))
         assertTrue(e.w.has("traktir"))
     }

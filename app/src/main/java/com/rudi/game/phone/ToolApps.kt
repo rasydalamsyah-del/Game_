@@ -480,13 +480,26 @@ class SettingsApp(private val h: PhoneHost, private val onLook: () -> Unit, priv
         val ach = W.card(c)
         ach.addView(c.ptext("Kenangan terbuka: ${store.unlockedCount()} / ${SaveStore.GALLERY_SIZE}", 15f, t.text))
         ach.addView(c.ptext("Akhir cerita ditemukan: ${Content.endings.count { store.endingSeen(it.id) }} / ${Content.endings.size}", 15f, t.text), W.lp().apply { topMargin = c.dp(4) })
+        // After a first ending, the ones not found yet show their hint instead of a bare "???".
+        val any = store.anyEndingSeen()
         for (en in Content.endings) {
             val seen = store.endingSeen(en.id)
-            ach.addView(c.ptext((if (seen) "✓ " else "• ") + (if (seen) en.title else "???"), 13.5f, if (seen) W.ink(t.accent) else t.textDim), W.lp().apply { topMargin = c.dp(2) })
+            val label = if (seen) en.title else if (any && en.hint.isNotEmpty()) "??? · ${en.hint}" else "???"
+            ach.addView(c.ptext((if (seen) "✓ " else "• ") + label, 13.5f, if (seen) W.ink(t.accent) else t.textDim), W.lp().apply { topMargin = c.dp(2) })
+        }
+        val paths = com.rudi.game.story.StoryEnd.paths
+        ach.addView(c.ptext("Akhir empat tahun: ${paths.count { store.endingSeen(it.id) }} / ${paths.size}", 15f, t.text), W.lp().apply { topMargin = c.dp(8) })
+        for (p in paths) {
+            val seen = store.endingSeen(p.id)
+            ach.addView(c.ptext((if (seen) "✓ " else "• ") + (if (seen) p.title else "??? · ${p.hint}"), 13.5f, if (seen) W.ink(t.accent) else t.textDim), W.lp().apply { topMargin = c.dp(2) })
         }
         val w = h.engine.w
         ach.addView(c.ptext("Permainan ini: ${com.rudi.game.story.Tanggal.now(w)}, ${w.galleryPhotos.size} foto, ${w.paydays()} kali gajian, ${w.calls.size} panggilan", 13f, t.textDim), W.lp().apply { topMargin = c.dp(8) })
         body.addView(ach)
+        // The four-year card, once shown, can be read again here.
+        if (w.has(com.rudi.game.story.StoryEnd.SHOWN)) body.addView(W.button(c, "Baca lagi kartu empat tahun", filled = false, color = t.accent) {
+            h.overlay.confirm(com.rudi.game.story.StoryEnd.text(w), "Tutup", "") {}
+        }, W.lp().apply { topMargin = c.dp(8) })
 
         body.addView(W.header(c, "Permainan"))
         fun item(title: String, sub: String, action: () -> Unit) {
@@ -503,7 +516,7 @@ class SettingsApp(private val h: PhoneHost, private val onLook: () -> Unit, priv
         item("Muat permainan", "Lanjutkan dari slot, simpan otomatis atau awal hari") {
             SaveLoadPanel.open(h.overlay, c, saving = false) { slot -> (h as? com.rudi.game.PhoneActivity)?.loadSlot(slot) }
         }
-        item("Peta Pilihan", if (store.anyEndingSeen()) "Semua keputusan sepanjang cerita, dan ulangi dari awal hari mana pun" else "Lihat keputusan minggu ini. Mengulang hari terbuka setelah satu akhir cerita") {
+        item("Peta Pilihan", if (store.anyEndingSeen()) "Keputusan dua minggu pertama, dan ulangi dari awal hari atau awal bab" else "Lihat keputusan minggu ini. Mengulang hari terbuka setelah satu akhir cerita") {
             (h as? com.rudi.game.PhoneActivity)?.openChoiceMap()
         }
         item("Lihat panduan", "Cara bermain, kebutuhan, kuliah, Tas, puasa dan simpanan pagi") { (h as? com.rudi.game.PhoneActivity)?.showTips(all = true) }

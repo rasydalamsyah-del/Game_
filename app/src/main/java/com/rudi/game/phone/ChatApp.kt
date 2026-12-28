@@ -115,10 +115,14 @@ class ChatApp(private val h: PhoneHost) {
             if (unread > 0 || waiting) t.text else t.textDim).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
         row.addView(mid, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         val right = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.END }
-        right.addView(c.ptext(last?.time ?: "", 12f, if (unread > 0) W.ink(t.accent, t.bg) else t.textDim).apply { maxLines = 1 },
+        // The time of the newest message that arrived (the same one the list is sorted by), with its day.
+        val newest = msgs.take(maxOf(e.seen(ct.id), 1)).lastOrNull().let { seen -> if (unread > 0) e.firstUnseen(ct.id) ?: seen else seen } ?: msgs.lastOrNull()
+        val stamp = (if (unread > 0) msgs.lastOrNull() else newest)?.let { e.whenText(it.day, it.time) } ?: ""
+        right.addView(c.ptext(stamp, 12f, if (unread > 0) W.ink(t.accent, t.bg) else t.textDim).apply { maxLines = 1 },
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         if (unread > 0) {
-            right.addView(c.ptext(unread.toString(), 11f, t.onAccent, bold = true, gravity = Gravity.CENTER).apply {
+            val count = e.unreadCount(ct.id)
+            right.addView(c.ptext(if (count > 9) "9+" else count.toString(), 11f, t.onAccent, bold = true, gravity = Gravity.CENTER).apply {
                 // The accent darkened until the white number reads at 4.5:1 (Senja's violet alone is 3.8:1).
                 background = roundRect(com.rudi.game.ui.Contrast.ensure(t.accent, t.onAccent, 4.5), c.dpf(11)); minWidth = c.dp(22); setPadding(c.dp(6), c.dp(2), c.dp(6), c.dp(2))
             }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, c.dp(22)).apply { topMargin = c.dp(6) })
@@ -329,7 +333,7 @@ class ChatApp(private val h: PhoneHost) {
                 setPadding(c.dp(14), c.dp(9), c.dp(12), c.dp(7))
             }
             val fg = if (m.fromMe) t.bubbleMeText else t.bubbleThemText
-            if (writer != null) bubble.addView(c.ptext(writer.name, 12.5f, W.ink(writer.color, t.bubbleThem), bold = true), W.lp().apply { bottomMargin = c.dp(2) })
+            if (writer != null) bubble.addView(c.ptext(writer.name, 12.5f, W.ink(com.rudi.game.story.Persona.colorOf(writer.id, writer.color), t.bubbleThem), bold = true), W.lp().apply { bottomMargin = c.dp(2) })
             val snap = if (m.snap >= 0) e.w.photos.firstOrNull { it.id == m.snap } else null
             if (snap != null) {
                 bubble.setPadding(c.dp(6), c.dp(6), c.dp(6), c.dp(7))
@@ -365,8 +369,16 @@ class ChatApp(private val h: PhoneHost) {
             // 76% of a phone's width, and no more than 440 dp on a tablet, so a message reads as a message.
             val maxW = minOf((c.resources.displayMetrics.widthPixels * 0.76f).toInt(), c.dp(440))
             bubble.measure(View.MeasureSpec.makeMeasureSpec(maxW, View.MeasureSpec.AT_MOST), View.MeasureSpec.UNSPECIFIED)
+            // In a group, a small face beside the first bubble of each writer's run, and room for it under the rest.
+            val face = ct.isGroup && !m.fromMe && m.from.isNotEmpty()
+            if (face) {
+                if (writer != null) wrap.addView(Avatar(c, writer.name, com.rudi.game.story.Persona.colorOf(writer.id, writer.color)).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO },
+                    FrameLayout.LayoutParams(c.dp(28), c.dp(28), Gravity.TOP or Gravity.START))
+                // Read out who wrote it first.
+                Content.contact(m.from)?.let { who -> bubble.contentDescription = who.name + ": " + (bubble.contentDescription ?: m.text) }
+            }
             wrap.addView(bubble, FrameLayout.LayoutParams(minOf(bubble.measuredWidth, maxW), ViewGroup.LayoutParams.WRAP_CONTENT,
-                if (m.fromMe) Gravity.END else Gravity.START))
+                if (m.fromMe) Gravity.END else Gravity.START).apply { if (face) leftMargin = c.dp(34) })
             bubbles.addView(wrap, W.lp().apply { bottomMargin = c.dp(6) })
             if (animate) {
                 bubble.alpha = 0f
@@ -600,8 +612,9 @@ fun android.content.Context.chatAvatarOf(ct: Contact, last: Msg? = null): View =
 class GroupAvatar(ctx: android.content.Context, ct: Contact) : FrameLayout(ctx) {
     init {
         val a = Content.contact(ct.members[0]); val b = Content.contact(ct.members.getOrElse(1) { ct.members[0] })
-        addView(Avatar(ctx, b?.name ?: ct.name, b?.color ?: com.rudi.game.story.Persona.colorOf(ct.id, ct.color)), LayoutParams(0, 0, Gravity.BOTTOM or Gravity.END))
-        addView(Avatar(ctx, a?.name ?: ct.name, a?.color ?: com.rudi.game.story.Persona.colorOf(ct.id, ct.color)), LayoutParams(0, 0, Gravity.TOP or Gravity.START))
+        val pc = com.rudi.game.story.Persona::colorOf
+        addView(Avatar(ctx, b?.name ?: ct.name, b?.let { pc(it.id, it.color) } ?: pc(ct.id, ct.color)), LayoutParams(0, 0, Gravity.BOTTOM or Gravity.END))
+        addView(Avatar(ctx, a?.name ?: ct.name, a?.let { pc(it.id, it.color) } ?: pc(ct.id, ct.color)), LayoutParams(0, 0, Gravity.TOP or Gravity.START))
         contentDescription = "Grup " + ct.name
     }
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {

@@ -94,7 +94,7 @@ object Puasa {
             return
         }
         w.flags += "$DAY_DONE${w.day}"
-        // For Ibu's word on Idul Fitri (Surel.beats): the days held in this Ramadan.
+        // For Ibu's word on Idulfitri (Surel.beats): the days held in this Ramadan.
         Tanggal.ramadans.firstOrNull { w.day in it.start until it.lebaran }?.let { r -> w.vars[Surel.fastVar(r)] = w.v(Surel.fastVar(r)) + 1; w.flags += Surel.fastedFlag(r) }
         Needs.add(w, Needs.WARAS, CALM)
         w.vars[COUNT] = w.v(COUNT) + 1

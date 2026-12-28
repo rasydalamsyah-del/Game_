@@ -65,7 +65,10 @@ object Needs {
      * Wear from [minutes] that just passed; call after the clock moved (w.minutes is
      * the end of the span). [atHome] is resting in your room, [working] is doing a job.
      */
-    fun decay(w: World, minutes: Int, atHome: Boolean, working: Boolean) {
+    /** The folding umbrella (Catalog): kept in the bag, never used up. */
+    const val UMBRELLA = "payung"
+
+    fun decay(w: World, minutes: Int, atHome: Boolean, working: Boolean, sheltered: Boolean = false) {
         if (minutes <= 0) return
         val end = w.minutes
         val start = (end - minutes).coerceAtLeast(0)
@@ -81,8 +84,8 @@ object Needs {
             // Out and about wears you down slowly; trips and work cost the rest.
             add(w, ENERGI, -ticks(45))
             if (working) add(w, WARAS, -ticks(60))
-            // Out in the rain (not at your desk) dampens the mood.
-            else if (w.has("hujan")) add(w, WARAS, -ticks(60))
+            // Out in the rain (on the way, or in a place with no roof) dampens the mood; a kafe or the mall keeps you dry.
+            else if (w.has("hujan") && !sheltered && (w.bag[UMBRELLA] ?: 0) <= 0) add(w, WARAS, -ticks(60))
         }
         // A good mood fades back toward calm on its own; it takes fun and friends to keep it up.
         // Above GLAD it fades twice as fast, so even a day full of fun rarely touches 100.
@@ -124,7 +127,7 @@ object Needs {
     /** Today's falls in Kesehatan, biggest first: (reason, points). */
     fun hurts(w: World): List<Pair<String, Int>> = w.vars.filterKeys { it.startsWith(FELL) }.map { it.key.removePrefix(FELL) to it.value }.filter { it.second > 0 }.sortedByDescending { it.second }
     val HURT_NAMES = mapOf("lapar" to "perut kosong", "haus" to "kurang minum", "lelah" to "kelelahan", "penat" to "pikiran penat",
-        "tidur_lapar" to "tidur dengan perut kosong", "basi" to "makanan basi", "flu" to "flu", "hujan" to "kehujanan")
+        "tidur_lapar" to "tidur dengan perut kosong", "basi" to "makanan basi", "flu" to "flu")
     /** "Kesehatan turun 18 hari ini: 12 dari perut kosong, 6 dari kelelahan.", or null. */
     fun hurtLine(w: World): String? {
         val h = hurts(w); if (h.isEmpty()) return null
@@ -152,7 +155,8 @@ object Needs {
 
     /** Why the trip to [p] can't be made now, or null. Home and nearby places are always in reach. */
     fun travelReason(w: World, p: Place, minutes: Int = p.travel): String? {
-        if (p.id == w.location || minutes <= NEAR) return null
+        // Going home is always possible, however tired (you get there slowly).
+        if (p.id == w.location || minutes <= NEAR || p.id == "rumah") return null
         // The last night's festival is never taken away by tiredness.
         if (w.day >= World.LAST_DAY && p.id == "bukit") return null
         if (get(w, ENERGI) < TIRED) return "Kamu terlalu lelah untuk pergi sejauh ini. Pulang dan istirahat, atau tidur dulu."
@@ -208,5 +212,5 @@ object Needs {
     )
 
     /** Whether [a] can be done now: at home, with enough money, before the story ends. */
-    fun canDo(w: World, a: HomeAction): Boolean = w.location == "rumah" && w.money >= a.price && w.ending == null
+    fun canDo(w: World, a: HomeAction): Boolean = w.location == "rumah" && !Kos.lockedOut(w) && w.money >= a.price && w.ending == null
 }

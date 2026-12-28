@@ -34,6 +34,9 @@ object Romance {
     const val LAST_DATE = 22 * 60
     const val RING = "cincin"
 
+    /** Aira's visits home after she moves (AiraJauh and the later chats): the flag that sets one, and its days. */
+    val AIRA_VISITS = listOf("aira_bukit_siang" to 115..118, "aira_kunjung_s3" to 396..399, "aira_kunjung_t3" to 816..819, "aira_kunjung_t4" to 975..978)
+
     /** The player's age, for the age-gap rule (the player is a first-year university student). */
     const val PLAYER_AGE = 18
     /** No romance with someone this many years older or younger than the player (keeps out staff and lecturers). */
@@ -266,6 +269,13 @@ object Romance {
     )
 
     /** The date scene: a few lines, then one choice of two warm options (+1 each). */
+    private fun <T> pickOf(i: Int, xs: List<T>): T = xs[i.mod(xs.size)]
+
+    /** What each person loves talking about, for the answer on a date that suits them. */
+    private val HOBBY = mapOf("aira" to "langit dan bintang", "bima" to "futsal", "dita" to "rencana kariernya", "nayla" to "gambar-gambarnya",
+        "salsa" to "fotografi", "reza" to "lagu yang sedang ia pelajari", "putri" to "buku yang sedang ia baca", "gilang" to "pertandingan futsal",
+        "fikri" to "kegiatan himpunan", "wulan" to "tanaman", "damar" to "mesin motor", "sekar" to "Kota Pelabuhan", "yoga" to "komputer")
+
     internal fun dateScene(w: World, id: String, place: Place, propose: Boolean): Scene {
         val n = name(id)
         val v = voice(id)
@@ -287,19 +297,32 @@ object Romance {
             lines += Say("", "$n memakai cincin itu dan tersenyum lebar. Kalian resmi bertunangan.")
         } else {
             lines += Say(n, if (liked(id, place.id)) v.love.format(place.name) else v.talk)
+            // What they say depends on how often you've gone out and where you went last time.
+            val count = w.romanceLog["jumlah:$id"] ?: 0
+            val lastPlace = w.romanceLog["tempat:$id"]?.let { Content.places.getOrNull(it) }
+            val opener = when {
+                count == 0 -> "Makasih sudah ngajak. Rasanya sudah lama kita nggak ngobrol santai begini."
+                lastPlace != null && lastPlace.id != place.id -> "Kemarin kita ke ${lastPlace.name}, sekarang ${place.name} ya. Aku suka gantian begini."
+                lastPlace != null -> "${place.name} lagi? Hehe, nggak apa-apa. Aku nggak bosan."
+                else -> "Makasih sudah ngajak lagi."
+            }
+            // One answer suits who they are (their hobby, from Kontak), the other is just pleasant: you learn the person.
+            val hobby = HOBBY[id]
+            val fits = Option(if (hobby != null) "Bertanya soal $hobby" else "Bertanya soal kesukaannya", plus, listOf(Say(n, if (hobby != null) "Kamu mau dengar soal $hobby? Sini, aku ceritakan..." else "Kamu mau dengar? Oke, dari mana ya mulainya...", Mood.SENYUM)))
             lines += when (st) {
                 Stage.KENAL, Stage.TEMAN -> listOf(
-                    Say(n, "Makasih sudah ngajak. Rasanya sudah lama kita nggak ngobrol santai begini."),
-                    Choose(listOf(
-                        Option("Mengobrol soal masa lalu", plus, listOf(Say(n, "Hehe, kamu masih ingat itu?"))),
-                        Option("Membelikan minuman hangat", plus, listOf(Say(n, "Makasih. Kamu perhatian banget."))),
-                    )))
+                    Say(n, opener),
+                    Choose(listOf(fits, pickOf(count, listOf(
+                        Option("Mengobrol soal kuliah", emptyList(), listOf(Say(n, "Iya, minggu ini padat sekali."))),
+                        Option("Membelikan minuman hangat", emptyList(), listOf(Say(n, "Makasih. Lain kali gantian aku ya."))),
+                        Option("Mengomentari cuaca", emptyList(), listOf(Say(n, "Hehe, iya. Semoga nggak hujan."))),
+                    ))).let { if (count % 2 == 0) it else it.reversed() }))
                 Stage.DEKAT -> listOf(
-                    Say(n, v.near),
-                    Choose(listOf(
-                        Option("Berjalan pelan di sampingnya", plus, listOf(Say(n, "Kita jalan pelan-pelan saja ya. Aku nggak buru-buru."))),
-                        Option("Memotretnya diam-diam", plus, listOf(Say(n, "Eh, kamu motret aku ya? ...Simpan saja deh."))),
-                    )))
+                    Say(n, if (count % 2 == 0) v.near else opener),
+                    Choose(listOf(fits, pickOf(count, listOf(
+                        Option("Berjalan pelan di sampingnya", emptyList(), listOf(Say(n, "Kita jalan pelan-pelan saja ya. Aku nggak buru-buru."))),
+                        Option("Memotretnya diam-diam", emptyList(), listOf(Say(n, "Eh, kamu motret aku ya? ...Simpan saja deh."))),
+                    ))).let { if (count % 2 == 0) it else it.reversed() }))
                 else -> listOf(
                     Say(n, v.sweet),
                     Choose(listOf(
@@ -361,6 +384,10 @@ fun Engine.busyFor(id: String): String? {
     if (w.day == World.LAST_DAY) return "Hari ini purnama. $n menunggumu di festival nanti malam."
     when (id) {
         "aira" -> {
+            // After the festival Aira lives in Kota Pelabuhan: only on the days she comes back (AiraJauh visits),
+            // or when you moved there too, can you go out together.
+            if (w.day > World.LAST_DAY && !w.has("pindah_pelabuhan") && Romance.AIRA_VISITS.none { (f, r) -> w.has(f) && w.day in r })
+                return "Aira sekarang tinggal di Kota Pelabuhan. Telepon dia, atau tunggu dia pulang saat libur."
             if (w.day == 1 && "bukit_1" !in w.doneEvents) return "Aira menunggumu di Bukit Senja jam 7 malam."
             if (m < 10 * 60) return "Pagi begini Aira masih sibuk berkemas. Ajak lagi nanti siang."
             if (w.day == Days.RAIN && !w.has("bantu_aira") && m < 17 * 60) return "Aira sedang berkemas di rumah, kardusnya banyak sekali hari ini."
@@ -429,6 +456,9 @@ fun Engine.finishDate(scene: Scene) {
     val id = parts[1]
     if (w.romanceLog["selesai:$id"] == w.day) return
     w.romanceLog["selesai:$id"] = w.day
+    // Remembered for the next date's opening line ("Kemarin kita ke Kafe, sekarang Pantai ya").
+    w.romanceLog["jumlah:$id"] = (w.romanceLog["jumlah:$id"] ?: 0) + 1
+    Content.places.indexOfFirst { it.id == parts[2] }.takeIf { it >= 0 }?.let { w.romanceLog["tempat:$id"] = it }
     apply(scene.effects)
     if (parts[0] == "lamar" && Romance.stage(w, id) == Romance.Stage.PACARAN && (w.bag[Romance.RING] ?: 0) > 0) {
         apply(listOf(Effect.Item(Romance.RING, -1)))

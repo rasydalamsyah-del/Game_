@@ -80,12 +80,12 @@ object ChatBab7 {
 
         // ------------------------------------------------------------ Day 106, Saturday: the last study night
         Beat("gk3_b7a", "grup_kelompok", d(106, 10), listOf(
-            g("nayla", "Besok perpustakaan kota buka. Belajar UAS terakhir bareng?"),
+            g("nayla", "Besok Minggu jam 9 di Kafe Lentera, belajar UAS terakhir bareng?"),
             g("gilang", "Aku ikut. Statistikaku sudah naik lho, berkat seseorang"),
             g("fikri", "Siapa?"),
             g("gilang", "Rahasia"),
         ), listOf(
-            Reply("Aku ikut. Jam 9 ya.", listOf(friend("nayla", 1), friend("gilang", 1), Effect.Var(Campus.AKADEMIK, 2)), listOf(g("nayla", "Aku bawa ringkasan semua mata kuliah"), g("fikri", "Kelompok 3 siap UAS"))),
+            Reply("Aku ikut. Minggu jam 9 di Kafe Lentera ya.", BelajarBareng.yes(106), listOf(g("nayla", "Aku bawa ringkasan semua mata kuliah"), g("fikri", "Kelompok 3 siap UAS"))),
             Reply("Aku belajar sendiri saja kali ini.", emptyList(), listOf(g("nayla", "Oke. Semangat ya"), g("gilang", "Jangan lupa makan"))),
         )),
 

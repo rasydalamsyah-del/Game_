@@ -194,7 +194,10 @@ class RomanceTest {
         val chooses = r.scene!!.lines.filterIsInstance<Line.Choose>()
         assertEquals("one choice", 1, chooses.size)
         assertEquals(2, chooses[0].options.size)
-        assertTrue("both options warm", chooses[0].options.all { o -> o.effects.any { it is com.rudi.game.story.Effect.Var && it.name == "aira" && it.add == 1 } })
+        // One option suits her (+1), the other is kind but plain; neither hurts.
+        fun warmth(o: com.rudi.game.story.Option) = o.effects.filterIsInstance<com.rudi.game.story.Effect.Var>().filter { it.name == "aira" }.sumOf { it.add }
+        assertEquals("one option suits her", 1, chooses[0].options.count { warmth(it) == 1 })
+        assertTrue("neither hurts", chooses[0].options.all { warmth(it) >= 0 })
         assertTrue(r.scene!!.lines.count { it is Line.Say } in 3..5)
         assertTrue("she answers in the chat", e.messages("aira").any { it.fromMe && it.text.startsWith("Mau jalan ke") })
         playDate(e, r.scene!!)

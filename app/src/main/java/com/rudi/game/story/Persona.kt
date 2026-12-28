@@ -46,7 +46,7 @@ object Persona {
 
     /** Follow the player of [w]. Call when a game starts or loads. */
     fun use(w: World) { set(w.playerName, w.playerGender); vars = w.vars }
-    /** The save's numbers, for `{var:name}` (a count Ibu names on Idul Fitri). */
+    /** The save's numbers, for `{var:name}` (a count Ibu names on Idulfitri). */
     var vars: Map<String, Int> = emptyMap()
     private val VAR = Regex("\\{var:([a-z0-9_]+)\\}")
 
