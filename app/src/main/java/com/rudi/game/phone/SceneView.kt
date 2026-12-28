@@ -204,6 +204,8 @@ class SceneView(
 
     /** Told the text of each option the player picks. */
     var onPick: ((String) -> Unit)? = null
+    /** The text box with its choices, so a choice's note can sit just above it. */
+    private var textBox: View? = null
     /** Whether the player has the money a choice spends; one that costs more shows dimmed, "Uangmu kurang". */
     var canAfford: (Long) -> Boolean = { true }
     /** Whether Tas holds an item; an option that gives one is only offered while it does. */
@@ -286,6 +288,7 @@ class SceneView(
         addView(tools, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).apply { setMargins(0, context.dp(40), context.dp(14), 0) })
 
         val box = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        textBox = box
         nameTag = context.label("", 15f, 0xFF1E1230.toInt(), Fonts.medium).apply {
             background = roundRect(Palette.GOLD, context.dpf(14)); setPadding(context.dp(16), context.dp(6), context.dp(16), context.dp(6)); elevation = 2f
         }
@@ -579,12 +582,18 @@ class SceneView(
         keepOn()
         if (skip) setSkip(false)
         arrow.alpha = 0f
+        val store = com.rudi.game.data.SaveStore(context)
+        val mark = com.rudi.game.data.GameSettings(context).markPicked
         l.options.filter { it.needs == null || hasItem(it.needs) }.forEachIndexed { i, o ->
             val cost = com.rudi.game.story.Engine.costOf(o.effects)
             val afford = canAfford(cost)
-            val label = com.rudi.game.story.SceneText.option(o) + if (afford) "" else "\nUangmu kurang (${com.rudi.game.data.SaveStore.money(cost)})"
+            // Taken in this or an earlier game: a small mark and a softer frame, never a lock.
+            val before = mark && store.picked(o.text)
+            val label = com.rudi.game.story.SceneText.option(o) + (if (afford) "" else "\nUangmu kurang (${com.rudi.game.data.SaveStore.money(cost)})") +
+                if (before) "\n✓ pernah dipilih" else ""
             val b = context.label(label, 15f, if (afford) Palette.TEXT else Palette.TEXT_DIM, Fonts.medium, Gravity.CENTER).apply {
-                background = roundRect(0xE6281A40.toInt(), context.dpf(22), if (afford) Palette.GOLD else Palette.GOLD_SOFT, context.dp(1.5f))
+                background = roundRect(0xE6281A40.toInt(), context.dpf(22), if (afford && !before) Palette.GOLD else Palette.GOLD_SOFT, context.dp(1.5f))
+                if (before) contentDescription = com.rudi.game.story.SceneText.option(o) + ", pernah dipilih"
                 setPadding(context.dp(16), context.dp(12), context.dp(16), context.dp(12))
                 isClickable = true
                 bounceOnPress()
@@ -595,6 +604,7 @@ class SceneView(
                     waitingChoice = false
                     keepOn()
                     onPick?.invoke(o.text)
+                    store.markPicked(o.text)
                     com.rudi.game.story.SceneText.option(o).let { log += "Kamu" to it; onSaid?.invoke("Kamu", it) }
                     onEffects(o.effects)
                     com.rudi.game.story.SceneText.note(o)?.let { note -> body.text = ""; showNote(note) }
@@ -612,8 +622,12 @@ class SceneView(
         val n = context.label(text, 13f, Palette.GOLD, Fonts.medium, Gravity.CENTER).apply {
             background = roundRect(0xCC140C28.toInt(), context.dpf(14)); setPadding(context.dp(14), context.dp(6), context.dp(14), context.dp(6)); alpha = 0f
         }
-        addView(n, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = context.dp(96) })
-        n.animate().alpha(1f).setDuration(250).withEndAction { n.animate().alpha(0f).setStartDelay(1600).setDuration(400).withEndAction { removeView(n) }.start() }.start()
+        // Just above the text box, where the eye already is (not far up near the top).
+        val above = (textBox?.height ?: 0) + context.dp(36 + 10)
+        addView(n, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = above })
+        // Longer with large text, or when the player taps on by hand (no Auto).
+        val stay = 1600L + (if (com.rudi.game.data.GameSettings(context).textScale >= 2) 1000L else 0L) + (if (!auto) 800L else 0L)
+        n.animate().alpha(1f).setDuration(250).withEndAction { n.animate().alpha(0f).setStartDelay(stay).setDuration(400).withEndAction { removeView(n) }.start() }.start()
     }
 
     private fun end() {

@@ -113,6 +113,10 @@ class SaveStore(context: Context) {
     fun endingSeen(id: String): Boolean = p.getBoolean("end_$id", false)
     fun anyEndingSeen(): Boolean = p.all.keys.any { it.startsWith("end_") }
 
+    /** Answers in scenes taken in any game, by their text (for "✓ pernah dipilih"). */
+    fun picked(text: String): Boolean = p.getBoolean("dipilih_" + text.hashCode(), false)
+    fun markPicked(text: String) { if (!picked(text)) p.edit().putBoolean("dipilih_" + text.hashCode(), true).apply() }
+
     /** Choice-map branches found in any game. */
     fun found(key: String): Boolean = p.getBoolean("found_$key", false)
     fun markFound(keys: List<String>) {

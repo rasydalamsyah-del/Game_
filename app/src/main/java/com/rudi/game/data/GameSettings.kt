@@ -131,6 +131,11 @@ class GameSettings(private val context: Context) {
         get() = p.getInt("iconSize", 1)
         set(v) = p.edit().putInt("iconSize", v).apply()
 
+    /** Pilihan yang pernah diambil: a small "✓ pernah dipilih" on answers taken in any game (on from the start). */
+    var markPicked: Boolean
+        get() = p.getBoolean("markPicked", true)
+        set(v) = p.edit().putBoolean("markPicked", v).apply()
+
     /** 0 small, 1 normal, 2 large. */
     var textScale: Int
         get() = p.getInt("textScale", 1)

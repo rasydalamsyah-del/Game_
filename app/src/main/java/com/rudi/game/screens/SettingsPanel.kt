@@ -104,6 +104,7 @@ object SettingsPanel {
         fun paintRing(on: Boolean) { vibrateRing.alpha = if (on) 1f else 0.45f; vibrateRing.isEnabled = on }
         val vibrate = ToggleView(c, "Getar saat ketuk", s.vibrate) { s.vibrate = it; paintRing(it) }
         vibrateRing = ToggleView(c, "Getar saat telepon masuk", s.vibrateRing) { s.vibrateRing = it }
+        val picked = ToggleView(c, "Tandai pilihan yang pernah diambil", s.markPicked) { s.markPicked = it }
         paintRing(s.vibrate)
         val motion = ToggleView(c, "Gerakan latar" + if (s.motionFollowsPhone) " (mengikuti setelan HP)" else "", s.backgroundMotion) { s.backgroundMotion = it; onMotionChanged(it) }
         val reminders = ToggleView(c, "Pengingat acara", s.reminders) { s.reminders = it; com.rudi.game.story.Reminders.enabled = it }
@@ -202,6 +203,7 @@ object SettingsPanel {
         body.addView(vibrate, full)
         body.addView(vibrateRing, full)
         body.addView(motion, full)
+        body.addView(picked, full)
         body.addView(reminders, full)
         body.addView(readAloud, full)
         body.addView(voiceNote, LinearLayout.LayoutParams(full).apply { bottomMargin = c.dp(6) })
